@@ -1,0 +1,4 @@
+config,decode_tps,wall_s,completion_tokens,note,source
+"single instance (GPU0, 128K retrieval)",878.0,7.232,118,isolated baseline,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-validation results.json + single-128000.json (direct-open)
+simultaneous GPU0 instance,899.7,7.415,122,"one request per instance; max-running 1 each; INDEPENDENT instances, NOT continuous batching",DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-validation results.json + simultaneous-gpu0.json
+simultaneous GPU1 instance,791.6,7.365,125,aggregate decode = 899.7+791.6 = 1691.3 tok/s (DERIVED sum) = 1.93x isolated,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-validation results.json + simultaneous-gpu1.json

@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# scripts/check - one-command local quality gate.
+#
+# Runs every validator, the disclosure audit, and the negative-control
+# suite. Outcomes per check: PASS / FAIL / SKIPPED / BLOCKED.
+#
+# Exit codes:
+#   0 - no failures (SKIPPED optional checks are reported, not hidden)
+#   1 - at least one FAIL
+#   2 - BLOCKED: the environment cannot run required checks
+#       (for example python3 missing)
+#
+# Missing optional tooling (shellcheck, systemd-analyze, docker compose,
+# a YAML parser) produces an honest SKIPPED with a stated reason. It is
+# never converted into a pass.
+set -uo pipefail
+run_validator() {
+  python3 scripts/validate.py "$1" --root "$ROOT"
+}
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "BLOCKED: python3 is required to run the quality gate" >&2
+  exit 2
+fi
+
+PASSED=0
+FAILED=0
+SKIPPED=0
+BLOCKED=0
+FAILED_NAMES=()
+SKIPPED_NAMES=()
+BLOCKED_NAMES=()
+
+run_check() {
+  local id="$1"
+  local output status
+  output="$(run_validator "$id" 2>&1)"
+  status=$?
+  local summary
+  summary="$(printf '%s\n' "$output" | head -n 1 | sed 's/^RESULT [A-Za-z0-9-]* [A-Z]* -- //')"
+  case "$status" in
+    0)
+      PASSED=$((PASSED + 1))
+      printf '[PASS]    %s\n' "$summary"
+      ;;
+    1)
+      FAILED=$((FAILED + 1))
+      FAILED_NAMES+=("$id")
+      printf '[FAIL]    %s\n' "$summary"
+      printf '%s\n' "$output" | tail -n +2 | sed 's/^/            /'
+      ;;
+    3)
+      SKIPPED=$((SKIPPED + 1))
+      SKIPPED_NAMES+=("$id")
+      printf '[SKIPPED] %s\n' "$summary"
+      ;;
+    4)
+      BLOCKED=$((BLOCKED + 1))
+      BLOCKED_NAMES+=("$id")
+      printf '[BLOCKED] %s\n' "$summary"
+      printf '%s\n' "$output" | tail -n +2 | sed 's/^/            /'
+      ;;
+    *)
+      BLOCKED=$((BLOCKED + 1))
+      BLOCKED_NAMES+=("$id")
+      printf '[BLOCKED] %s: unexpected validator exit code %s\n' "$id" "$status"
+      printf '%s\n' "$output" | sed 's/^/            /'
+      ;;
+  esac
+}
+
+echo "== local-ai-infrastructure quality gate =="
+echo "root: $ROOT"
+echo
+
+for id in shell-syntax python-syntax required-files markdown-links \
+          config-consistency example-env-files systemd-template compose-syntax \
+          svg-diagram dry-run-behavior endpoint-conflicts gpu-assignments \
+          required-settings safety-invariants \
+          evidence-dataset claim-references tp-claims chart-data \
+          chart-regeneration fixture-runner power-dimensions required-caveats \
+          gate-reliability arithmetic-notes \
+          shellcheck-optional systemd-verify-optional; do
+  run_check "$id"
+done
+
+echo
+echo "-- disclosure audit --"
+if python3 scripts/disclosure-audit --root "$ROOT"; then
+  PASSED=$((PASSED + 1))
+  printf '[PASS]    disclosure-audit\n'
+else
+  audit_status=$?
+  if [ "$audit_status" -eq 2 ]; then
+    BLOCKED=$((BLOCKED + 1))
+    printf '[BLOCKED] disclosure-audit (configuration error)\n'
+  else
+    FAILED=$((FAILED + 1))
+    FAILED_NAMES+=("disclosure-audit")
+    printf '[FAIL]    disclosure-audit (findings above)\n'
+  fi
+fi
+
+echo
+echo "-- negative controls --"
+if python3 scripts/negative-controls --root "$ROOT"; then
+  PASSED=$((PASSED + 1))
+  printf '[PASS]    negative-controls\n'
+else
+  nc_status=$?
+  FAILED=$((FAILED + 1))
+  FAILED_NAMES+=("negative-controls")
+  printf '[FAIL]    negative-controls (controls above did not behave as asserted)\n'
+fi
+
+echo
+echo "== summary =="
+echo "passed: $PASSED  failed: $FAILED  skipped: $SKIPPED  blocked: $BLOCKED"
+if [ "$SKIPPED" -gt 0 ]; then
+  echo "skipped (optional tooling missing; stated reasons above): ${SKIPPED_NAMES[*]}"
+fi
+if [ "$FAILED" -gt 0 ]; then
+  echo "failed checks: ${FAILED_NAMES[*]}"
+  exit 1
+fi
+if [ "$BLOCKED" -gt 0 ]; then
+  echo "blocked checks: ${BLOCKED_NAMES[*]}"
+  exit 2
+fi
+exit 0

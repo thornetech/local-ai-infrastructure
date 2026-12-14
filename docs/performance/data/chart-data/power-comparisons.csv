@@ -1,0 +1,7 @@
+family,config,value,unit,scope,window,method,note,source
+flashnext,single,364.0,W,GPU1,1004.6 s,1-Hz power integration,"FlashNext single (C); 938.9 useful/h",NGC-015
+flashnext,dual,647.0,W,GPU0+1 combined,923.3 s,1-Hz power integration,"FlashNext dual (D) = 473.7 (GPU0) + 173.3 (GPU1); 1707.7 useful/h; ~1.78x power for ~1.82x throughput (campaign record quotes 1.77x/1.82x; 647.0/364.0 = 1.7775 rounds to 1.78)",NGC-015 / NGC-007
+fc1,nvfp4,567.6,W,GPU1,45.7 min,1-Hz power integration,"FC1 A-stream (NVFP4, v0.7.2)",NGC-014
+fc1,mxfp8,471.4,W,GPU1,15.6 min,1-Hz power integration,"FC1 B-stream (MXFP8, v0.7.2); ~8% lower throughput; unequal windows vs NVFP4 arm",NGC-014
+q4opt,prod_baseline,529.4,W,GPU1,958.3 s,GPU1 busy power x wall,"q4opt A (v0.7.1 + RadixArk production baseline)",NGC-026
+q4opt,v073_nvfp4,554.2,W,GPU1,904.3 s,GPU1 busy power x wall,"q4opt C (v0.7.3 + official NVFP4)",NGC-026

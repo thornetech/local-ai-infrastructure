@@ -1,0 +1,26 @@
+# fixture_runner gate - illustrative reliability gate
+# WARNING: synthetic records only (campaign=SYNTHETIC-FIXTURE).
+# This gate illustrates the production-gate lesson (a faster configuration
+# that fails a reliability gate is rejected); with synthetic data it is NOT
+# a measured reliability result. See docs/decision-records/005-*.md.
+# threshold: 0.950 (configure with --threshold)
+# rule: candidates are ranked by mean decode_tps; a candidate
+#       whose mean reliability_score is below the threshold is rejected
+#       EVEN IF faster; the selected candidate is the fastest gate-passing one.
+
+== candidates (mean decode_tps, descending) ==
+
+  synth-b: 1450.00 tok/s, reliability 0.800 -> REJECTED (reliability 0.800 < threshold 0.950)
+  synth-c: 1150.00 tok/s, reliability 0.960 -> PASS
+  synth-a: 1000.00 tok/s, reliability 0.980 -> PASS
+  synth-d: 890.00 tok/s, reliability 0.990 -> PASS
+
+== gate outcome ==
+
+REJECTED-DESPITE-FASTER: synth-b is the fastest candidate (1450.00 tok/s)
+  but fails the reliability gate (reliability 0.800 < threshold 0.950).
+  It is rejected in favor of slower gate-passing candidates - the production-gate
+  lesson, demonstrated with synthetic data.
+
+SELECTED: synth-c (1150.00 tok/s, reliability 0.960 >= 0.950) - the fastest
+  gate-passing candidate.

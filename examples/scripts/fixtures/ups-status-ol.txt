@@ -1,0 +1,6 @@
+# Synthetic NUT-style status sample (utility power). Fixture, not a real UPS dump.
+ups.status: OL
+battery.charge: 100.0
+battery.runtime: 1800
+input.voltage: 120.0
+output.voltage: 120.0

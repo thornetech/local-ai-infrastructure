@@ -1,0 +1,5 @@
+SYNTHETIC FIXTURE - not a model file.
+This placeholder exists so the inventory example runs without model
+downloads. Real pack files are gigabytes; this file is a few hundred
+bytes of filler text.
+filler: 0123456789abcdef 0123456789abcdef 0123456789abcdef

@@ -1,0 +1,5 @@
+width,conv_tps,struct_tps,prose_tps,note,source
+2,246.5,236.4,226.0,"2-run means (derived); CATASTROPHIC collapse vs width 8: conv -38% / struct -53% / prose -31% (study headline: -40%); engine auto-tuner GDN-mixer split at T=2 windows, ~12.5 ms/window staging",DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / spec-comparison run-4/run-5 (raw: 245.7/235.9/225.9 and 247.2/236.9/226.0)
+4,408.1,457.8,343.0,2-run means (derived); best conv/prose,"DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / spec-comparison run-2/run-7 (raw 405.9/451.2/341.2, 410.3/464.4/344.7)"
+6,390.4,486.6,337.4,2-run means (derived),"DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / spec-comparison run-3/run-6 (raw 392.9/491.6/338.7, 387.8/481.6/336.1)"
+8,398.2,506.8,329.5,2-run means (derived); best struct,"DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / spec-comparison run-1/run-8 (raw 397.8/507.9/328.6, 398.6/505.6/330.3)"

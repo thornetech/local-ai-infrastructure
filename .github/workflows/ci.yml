@@ -1,0 +1,55 @@
+# CPU-only quality-gate workflow.
+#
+# Action pin verification (2026-12-14):
+#   actions/checkout v7.0.1 -> commit 3d3c42e5aac5ba805825da76410c181273ba90b1
+#   (verified against the upstream repository API; action.yml at that tag
+#   declares the node24 runtime, avoiding Node.js 20 deprecation warnings).
+# Re-verify the pin whenever the action major version changes.
+#
+# What is verified locally vs on GitHub:
+#   - Locally verified: every check scripts/check runs (validators, example
+#     dry-runs, disclosure audit, negative controls) on a CPU-only host.
+#   - Requires GitHub execution: the workflow itself (runner availability,
+#     pin resolution, action runtime). The first push to a GitHub remote is
+#     the first true CI run; until then this file is reviewed, not proven.
+#
+# Deliberate absences: no secrets, no deployment permissions, no GPU, no
+# model downloads, no network-dependent steps beyond the checkout itself.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Record tool versions
+        # Informational: documents the runtime the gate saw. Ordered
+        # BEFORE the gate so a failing gate still leaves a runtime
+        # record in the job log.
+        run: |
+          python3 --version
+          bash --version | head -n 1
+          docker compose version 2>/dev/null || echo "docker compose: not available on runner"
+          shellcheck --version 2>/dev/null | head -n 2 || echo "shellcheck: not available on runner"
+
+      - name: Quality gate
+        # Runs every validator, example dry-runs, the disclosure audit,
+        # and the negative-control suite. Exit 0 required.
+        run: ./scripts/check

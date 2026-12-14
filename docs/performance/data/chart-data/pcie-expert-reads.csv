@@ -1,0 +1,4 @@
+config_family,share_min,share_max,unit,note,source
+final-scaling dual runs,22.8,37.5,"% of decode expert reads","plotted dual/peer configurations (peer share 1;1 layouts)",DEC5 engine logs per study FINDINGS F3 (corrected range per C7)
+cache-experiment dual runs,65.7,74.7,"% of decode expert reads","cache-experiment dual configurations (expert-cache 2048 peer layouts)",DEC5 engine logs per study FINDINGS F3 (corrected range per C7)
+overall recorded range,12.6,74.7,"% of decode expert reads","all recorded dual/peer configurations; single-GPU runs keep every expert resident (0% cross-GPU by construction)",corrected historical range (C7); study FINDINGS F3

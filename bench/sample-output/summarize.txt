@@ -1,0 +1,27 @@
+# fixture_runner summarize - per-config throughput summary
+# WARNING: synthetic records only (campaign=SYNTHETIC-FIXTURE).
+# These are NOT measured results; they must not be cited as such.
+# source: bench/fixtures/measurements.jsonl
+# records: 20 valid, 5 invalid (invalid records are intentional negatives; see validate-records)
+
+== per-config throughput summary (grouped by config / metric / scope) ==
+
+config synth-a
+  aggregate_tps [scope gpu-telemetry]: n=1 mean=1900.00 tok/s min=1900.00 max=1900.00
+  decode_tps [scope gpu-telemetry]: n=2 mean=1025.00 tok/s min=1000.00 max=1050.00
+  decode_tps [scope system-wall]: n=1 mean=950.00 tok/s min=950.00 max=950.00
+  prefill_tps [scope gpu-telemetry]: n=1 mean=5000.00 tok/s min=5000.00 max=5000.00
+
+config synth-b
+  decode_tps [scope gpu-telemetry]: n=2 mean=1475.00 tok/s min=1450.00 max=1500.00
+  decode_tps [scope system-wall]: n=1 mean=1400.00 tok/s min=1400.00 max=1400.00
+  prefill_tps [scope gpu-telemetry]: n=1 mean=7500.00 tok/s min=7500.00 max=7500.00
+
+config synth-c
+  decode_tps [scope gpu-telemetry]: n=2 mean=1175.00 tok/s min=1150.00 max=1200.00
+  decode_tps [scope system-wall]: n=1 mean=1100.00 tok/s min=1100.00 max=1100.00
+  prefill_tps [scope gpu-telemetry]: n=1 mean=6000.00 tok/s min=6000.00 max=6000.00
+
+config synth-d
+  decode_tps [scope gpu-telemetry]: n=2 mean=890.00 tok/s min=880.00 max=900.00
+  prefill_tps [scope gpu-telemetry]: n=1 mean=4000.00 tok/s min=4000.00 max=4000.00

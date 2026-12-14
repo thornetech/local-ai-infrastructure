@@ -1,0 +1,7 @@
+comparison,workload,baseline_tps,variant_tps,baseline_accept,variant_accept,source
+DQ6 -> DQ8 (dense Q6_K -> Q8_0; experts NVFP4 both),conv,608,512,75.6,68.8,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dq8-022017 run-1/run-4 vs run-2/run-3
+DQ6 -> DQ8,struct,1175,1131,96.0,95.8,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dq8-022017
+DQ6 -> DQ8,prose,500,424,67.3,60.6,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dq8-022017
+KV int8 -> fp16 (weights identical),conv,608,551,75.6,72.7,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / kv-022858 run-1/run-4 vs run-2/run-3
+KV int8 -> fp16,struct,1174,1081,96.0,94.3,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / kv-022858
+KV int8 -> fp16,prose,500,451,67.3,64.8,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / kv-022858 (run-2; run-3 prose 450)

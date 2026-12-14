@@ -1,0 +1,4 @@
+# Synthetic NUT-style status sample (on battery, below the example thresholds).
+ups.status: OB DISCHRG
+battery.charge: 12.0
+battery.runtime: 90

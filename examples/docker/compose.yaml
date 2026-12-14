@@ -1,0 +1,61 @@
+# Minimal UI-layer example (reference configuration).
+#
+# ONE optional container: a chat UI in front of loopback-only serving
+# lanes. Serving itself runs as hardened systemd units
+# (../systemd/) - that asymmetry is a deliberate, documented decision.
+#
+# Network model: host networking WITH an explicitly loopback-bound UI.
+# The serving lanes bind 127.0.0.1 only, and a bridge-networked container
+# CANNOT reach host loopback services; with network_mode: host the
+# container shares the host network stack, so the endpoint URL in .env
+# (http://127.0.0.1:<lane port>) resolves to the host's serving lanes.
+# The UI itself binds loopback only (HOST env, upstream-supported at the
+# pinned tag), so it is not reachable on non-loopback host interfaces.
+# See README "Network model" before running this anywhere but a trusted
+# single-user machine.
+#
+# No credentials are embedded. No ports are published (host networking
+# leaves none applicable). The image reference is version-pinned via .env;
+# :latest is deliberately not used.
+
+name: local-ai-ui-example
+
+services:
+  ui:
+    # Version-pinned UI image; set UI_IMAGE in .env (example:
+    # ghcr.io/open-webui/open-webui:v0.14.0). Verify the tag against the
+    # project's releases before use - tags change, and this example does
+    # not track them for you.
+    image: ${UI_IMAGE:?UI_IMAGE must be set in .env to a versioned image reference}
+
+    # Host networking: required for the UI to reach loopback-only serving
+    # endpoints. See README "Network model".
+    network_mode: host
+
+    # Survive daemon restarts and host reboots (after the serving lanes
+    # are up); do NOT resurrect a UI that was deliberately stopped.
+    restart: unless-stopped
+
+    environment:
+      # Loopback bind for the UI process itself. The pinned image's start
+      # script reads HOST and defaults it to 0.0.0.0 (verified against the
+      # pinned tag's source, backend/start.sh); defaulting to loopback
+      # keeps the UI off every non-loopback host interface even under host
+      # networking. Re-verify on image upgrade.
+      - HOST=${UI_BIND_HOST:-127.0.0.1}
+      - PORT=${UI_PORT:-8080}
+      # Backend endpoint configuration (OpenAI-compatible base URL).
+      # Env-var names honored by UI images change across versions; the
+      # name below is the widely documented one for this image family.
+      # Verify against your pinned image's docs, or configure the
+      # connection in the UI's admin settings instead (README "Endpoint
+      # configuration").
+      - OPENAI_API_BASE_URL=${LLM_API_BASE_URL:?LLM_API_BASE_URL must be set in .env}
+
+    # Named persistent volume for UI state (database, uploads). Named
+    # volume, not a host bind mount: the example commits to no host path.
+    volumes:
+      - ui-data:/app/backend/data
+
+volumes:
+  ui-data:

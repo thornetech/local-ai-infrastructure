@@ -1,0 +1,3 @@
+snapshot_id	date	tier	manifest
+snap-2026-001	2026-12-01T03:17:00Z	1	data/snap-2026-001/SHA256SUMS
+snap-2026-002	2026-12-08T03:17:00Z	2	data/snap-2026-002/SHA256SUMS

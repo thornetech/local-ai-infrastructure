@@ -1,0 +1,47 @@
+# fixture_runner efficiency - synthetic performance-per-watt / energy-per-token
+# WARNING: synthetic records only (campaign=SYNTHETIC-FIXTURE).
+# Computed ONLY from synthetic power+throughput records; scope labels are
+# echoed from each record's scope field. NOT measured results.
+# formulas:
+#   performance_per_watt = mean_throughput_tps / mean_power_w  [tok/s per W]
+#   energy_per_token     = mean_power_w / mean_throughput_tps  [J per token]
+#   (unit identity: W / (tok/s) = J/token)
+
+config synth-a
+  scope gpu-telemetry
+    aggregate_tps: n=1 powered=1 mean_throughput=1900.00 tok/s mean_power=500.00 W
+      performance_per_watt=3.8000 tok/s/W  energy_per_token=0.2632 J/token
+    decode_tps: n=2 powered=2 mean_throughput=1025.00 tok/s mean_power=252.50 W
+      performance_per_watt=4.0594 tok/s/W  energy_per_token=0.2463 J/token
+    prefill_tps: n=1 powered=1 mean_throughput=5000.00 tok/s mean_power=300.00 W
+      performance_per_watt=16.6667 tok/s/W  energy_per_token=0.0600 J/token
+  scope system-wall
+    decode_tps: n=1 powered=1 mean_throughput=950.00 tok/s mean_power=320.00 W
+      performance_per_watt=2.9688 tok/s/W  energy_per_token=0.3368 J/token
+
+config synth-b
+  scope gpu-telemetry
+    decode_tps: n=2 powered=2 mean_throughput=1475.00 tok/s mean_power=405.00 W
+      performance_per_watt=3.6420 tok/s/W  energy_per_token=0.2746 J/token
+    prefill_tps: n=1 powered=1 mean_throughput=7500.00 tok/s mean_power=450.00 W
+      performance_per_watt=16.6667 tok/s/W  energy_per_token=0.0600 J/token
+  scope system-wall
+    decode_tps: n=1 powered=1 mean_throughput=1400.00 tok/s mean_power=520.00 W
+      performance_per_watt=2.6923 tok/s/W  energy_per_token=0.3714 J/token
+
+config synth-c
+  scope gpu-telemetry
+    decode_tps: n=2 powered=2 mean_throughput=1175.00 tok/s mean_power=302.50 W
+      performance_per_watt=3.8843 tok/s/W  energy_per_token=0.2574 J/token
+    prefill_tps: n=1 powered=1 mean_throughput=6000.00 tok/s mean_power=350.00 W
+      performance_per_watt=17.1429 tok/s/W  energy_per_token=0.0583 J/token
+  scope system-wall
+    decode_tps: n=1 powered=1 mean_throughput=1100.00 tok/s mean_power=420.00 W
+      performance_per_watt=2.6190 tok/s/W  energy_per_token=0.3818 J/token
+
+config synth-d
+  scope gpu-telemetry
+    decode_tps: n=2 powered=2 mean_throughput=890.00 tok/s mean_power=202.50 W
+      performance_per_watt=4.3951 tok/s/W  energy_per_token=0.2275 J/token
+    prefill_tps: n=1 powered=1 mean_throughput=4000.00 tok/s mean_power=220.00 W
+      performance_per_watt=18.1818 tok/s/W  energy_per_token=0.0550 J/token

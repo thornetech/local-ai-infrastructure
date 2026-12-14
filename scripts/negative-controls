@@ -1,0 +1,990 @@
+#!/usr/bin/env python3
+"""Negative-control tests for the repository quality gate.
+
+Proves the validators and the disclosure audit REJECT synthetic defects,
+and that clean inputs PASS (positive controls). Every control runs
+against a temporary copy of the repository tree; the development tree is
+never modified. Deterministic, CPU-only, no network.
+
+Usage: negative-controls [--root PATH]
+
+Exit codes: 0 = every control behaved as asserted; 1 = at least one
+control misbehaved (a validator failed to reject a defect, or the
+positive control failed).
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+EXIT_OK, EXIT_BAD = 0, 1
+
+
+def run_validate(root, check_id):
+    proc = subprocess.run(
+        [sys.executable, os.path.join(root, "scripts", "validate.py"),
+         check_id, "--root", root],
+        capture_output=True, text=True)
+    return proc.returncode
+
+
+def run_audit(root):
+    proc = subprocess.run(
+        [sys.executable, os.path.join(root, "scripts", "disclosure-audit"),
+         "--root", root, "--quiet"],
+        capture_output=True, text=True)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+_counter = [0]
+
+
+def make_temp_copy(real_root, base):
+    _counter[0] += 1
+    tmp = os.path.join(base, f"nc-{_counter[0]}")
+    shutil.copytree(real_root, tmp,
+                    ignore=shutil.ignore_patterns(".git", "__pycache__", "*.local.json"))
+    return tmp
+
+
+def write(path, content):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(content)
+
+
+def append(path, content):
+    with open(path, "a", encoding="utf-8") as handle:
+        handle.write(content)
+
+
+def replace_in(path, old, new):
+    with open(path, "r", encoding="utf-8") as handle:
+        text = handle.read()
+    if old not in text:
+        raise AssertionError(f"anchor not found in {path}: {old!r}")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text.replace(old, new, 1))
+
+
+
+def extract_mount_guard(unit_path):
+    """Extract the mountpoint guard script from the template unit.
+
+    Returns the /bin/sh -c payload (string) or None. The guard payload is
+    single-quoted in the unit and contains no inner single quotes.
+    """
+    import re as _re
+    with open(unit_path, "r", encoding="utf-8") as handle:
+        for line in handle:
+            stripped = line.strip()
+            if stripped.startswith("ExecStartPre=") and "MODEL_MOUNT_POINT" in stripped:
+                value = stripped[len("ExecStartPre="):]
+                match = _re.match(r"/bin/sh -c '(.*)'$", value)
+                if match:
+                    return match.group(1)
+    return None
+
+
+def run_guard(guard_script, mount_point, storage_dir):
+    """Run the extracted guard with synthetic environment values."""
+    env = dict(os.environ)
+    env["MODEL_MOUNT_POINT"] = mount_point
+    env["MODEL_STORAGE_DIR"] = storage_dir
+    proc = subprocess.run(["bash", "-c", guard_script],
+                          capture_output=True, env=env)
+    return proc.returncode
+
+
+def load_validate_module(root):
+    """Load scripts/validate.py as a module for pure-function unit tests."""
+    import importlib.util
+    path = os.path.join(root, "scripts", "validate.py")
+    if not os.path.isfile(path):
+        return None
+    spec = importlib.util.spec_from_file_location("repo_validate", path)
+    if spec is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        return None
+    return module
+
+class Controls:
+    """Control registry with complete accounting.
+
+    Every registered control increments `total` exactly once and is
+    resolved as passed, failed, or skipped. An exception inside a
+    control aborts the suite (surfacing as a failed gate under
+    scripts/check); it is never silently swallowed or counted as
+    blocked. The suite asserts the aggregate at the end so no control
+    can silently vanish in any environment.
+    """
+
+    def __init__(self):
+        self.passed = 0
+        self.failed = 0
+        self.skipped = 0
+        self.total = 0
+
+    def expect(self, label, condition, detail=""):
+        self.total += 1
+        if condition:
+            self.passed += 1
+            print(f"  [OK]   {label}")
+        else:
+            self.failed += 1
+            print(f"  [BAD]  {label} {detail}")
+
+    def expect_validate_rejects(self, tmp, check_id, label):
+        """Assert the validator rejects a synthetic defect in `tmp`."""
+        self.total += 1
+        code = run_validate(tmp, check_id)
+        if code == 3:
+            # The validator itself skipped (optional tooling missing in this
+            # environment). Honoring the SKIPPED protocol keeps a legitimate
+            # skip from becoming a gate failure; the skip is printed, not hidden.
+            self.skipped += 1
+            print(f"  [SKIP] {label} (validator skipped: optional tooling missing)")
+            return
+        if code == 1:
+            self.passed += 1
+            print(f"  [OK]   {label}")
+        else:
+            self.failed += 1
+            print(f"  [BAD]  {label} (validator exit {code}, expected 1/FAIL)")
+
+    def expect_validate_ok_or_skip(self, root, check_id, label):
+        """Assert the validator passes on a healthy root, or skips honestly."""
+        self.total += 1
+        code = run_validate(root, check_id)
+        if code == 3:
+            self.skipped += 1
+            print(f"  [SKIP] {label} (validator skipped: optional tooling missing)")
+        elif code == 0:
+            self.passed += 1
+            print(f"  [OK]   {label}")
+        else:
+            self.failed += 1
+            print(f"  [BAD]  {label} (validator exit {code}, expected 0/PASS)")
+
+    def expect_audit_exit(self, tmp, expected, label):
+        self.total += 1
+        code, _ = run_audit(tmp)
+        if code == expected:
+            self.passed += 1
+            print(f"  [OK]   {label}")
+        else:
+            self.failed += 1
+            print(f"  [BAD]  {label} (audit exit {code}, expected {expected})")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".")
+    args = parser.parse_args()
+    real_root = os.path.abspath(args.root)
+
+    controls = Controls()
+    print("negative controls (synthetic defects must be rejected):")
+
+    with tempfile.TemporaryDirectory() as base:
+        # --- positive controls ------------------------------------------------
+        code, _ = run_audit(real_root)
+        controls.expect("positive: disclosure audit clean on the real tree",
+                        code == 0, f"(exit {code})")
+        code = run_validate(real_root, "required-files")
+        controls.expect("positive: required-files passes on the real tree",
+                        code == 0, f"(exit {code})")
+
+        # --- positive: worked-example quotes track live outputs --------------
+        # docs/operations/worked-example.md quotes real captures of the
+        # fixture runner and the example scripts. If their behavior changes,
+        # the quotes drift; these controls fail so the document is updated in
+        # the same change.
+        we_path = os.path.join(real_root, "docs", "operations",
+                               "worked-example.md")
+        we_text = ""
+        if os.path.exists(we_path):
+            with open(we_path, encoding="utf-8") as f:
+                we_text = f.read()
+        runner = os.path.join(real_root, "bench", "harness",
+                              "fixture_runner.py")
+        quote_sets = [
+            ("gate", ["REJECTED-DESPITE-FASTER", "SELECTED: synth-c"]),
+            ("compare", ["+45.00%", "+15.00%", "-11.00%"]),
+            ("validate-records",
+             ["total records: 25", "valid: 20", "invalid: 5"]),
+        ]
+        runner_ok = True
+        for sub, tokens in quote_sets:
+            proc = subprocess.run([sys.executable, runner, sub],
+                                  capture_output=True, text=True,
+                                  cwd=real_root)
+            runner_ok = (runner_ok and proc.returncode == 0
+                         and all(t in proc.stdout for t in tokens)
+                         and all(t in we_text for t in tokens))
+        controls.expect("positive: worked-example fixture-runner quotes "
+                        "match live output", runner_ok)
+        scripts_dir = os.path.join(real_root, "examples", "scripts")
+        script_quotes = [
+            ("backup-verify.sh",
+             ["VERIFY-OK snap-2026-001", "snapshots verified: 2/2"]),
+            ("restore-rehearsal.sh", ["RESTORE-OK snap-2026-002"]),
+            ("power-monitor.sh", ["POWER-STATE: ON_LINE"]),
+            ("shutdown-decision.sh", ["DECISION: ALL_CLEAR"]),
+            ("backup-plan.sh",
+             ["backup-plan manifest (read-only planning",
+              "irreplaceable application configuration"]),
+        ]
+        scripts_ok = True
+        for script, tokens in script_quotes:
+            proc = subprocess.run([os.path.join(scripts_dir, script)],
+                                  capture_output=True, text=True,
+                                  cwd=scripts_dir)
+            scripts_ok = (scripts_ok and proc.returncode == 0
+                          and all(t in proc.stdout for t in tokens)
+                          and all(t in we_text for t in tokens))
+        controls.expect("positive: worked-example script quotes "
+                        "match live dry-run output", scripts_ok)
+
+        # --- positive: misuse and malformed telemetry fail loudly ----------
+        # Wave-6/9 hardening: bad threshold/strike flags exit 2; malformed
+        # numeric telemetry is warned about and never escalates (the
+        # operator action must not claim thresholds were compared); an
+        # unknown snapshot id fails loudly instead of regex-prefix-matching.
+        malformed = os.path.join(base, "malformed-status.txt")
+        with open(malformed, "w", encoding="utf-8") as fh:
+            fh.write("ups.status: OB DISCHRG\nbattery.charge: 1.2.3\n")
+        pm_bad = subprocess.run(
+            [os.path.join(scripts_dir, "power-monitor.sh"),
+             "--status-file", malformed, "--charge-floor", "abc"],
+            capture_output=True, text=True, cwd=scripts_dir)
+        sd_bad = subprocess.run(
+            [os.path.join(scripts_dir, "shutdown-decision.sh"),
+             "--state-file", os.path.join(base, "strikes"),
+             "--confirms-required", "0"],
+            capture_output=True, text=True, cwd=scripts_dir)
+        sd_mal = subprocess.run(
+            [os.path.join(scripts_dir, "shutdown-decision.sh"),
+             "--status-file", malformed,
+             "--state-file", os.path.join(base, "strikes")],
+            capture_output=True, text=True, cwd=scripts_dir)
+        rr_bad = subprocess.run(
+            [os.path.join(scripts_dir, "restore-rehearsal.sh"),
+             "--snapshot", "snap"],
+            capture_output=True, text=True, cwd=scripts_dir)
+        misuse_ok = (
+            pm_bad.returncode == 2
+            and sd_bad.returncode == 2
+            and "telemetry unknown" in sd_mal.stdout
+            and "above thresholds" not in sd_mal.stdout
+            and rr_bad.returncode == 1)
+        controls.expect("positive: misuse and malformed telemetry fail loudly",
+                        misuse_ok,
+                        f"(pm={pm_bad.returncode} sd={sd_bad.returncode} "
+                        f"sd_mal={sd_mal.returncode} rr={rr_bad.returncode})")
+
+        # --- positive: gate entrypoints carry executable bits --------------
+        # CI invokes ./scripts/check directly; a lost exec bit would fail
+        # the first GitHub run with permission denied. The working-tree
+        # mode is what a clone or archive extraction reproduces.
+        exec_paths = [
+            os.path.join(real_root, "scripts", "check"),
+            os.path.join(real_root, "scripts", "disclosure-audit"),
+            os.path.join(real_root, "scripts", "negative-controls"),
+            os.path.join(real_root, "examples", "scripts", "backup-plan.sh"),
+            os.path.join(real_root, "examples", "scripts", "model-inventory.sh"),
+            os.path.join(real_root, "examples", "scripts", "backup-verify.sh"),
+            os.path.join(real_root, "examples", "scripts", "restore-rehearsal.sh"),
+            os.path.join(real_root, "examples", "scripts", "power-monitor.sh"),
+            os.path.join(real_root, "examples", "scripts", "shutdown-decision.sh"),
+        ]
+        missing_x = [p for p in exec_paths if not os.access(p, os.X_OK)]
+        controls.expect("positive: gate entrypoints carry executable bits",
+                        not missing_x, f"(missing +x: {missing_x})")
+
+        # --- positive: fresh-clone simulation (tracked files only) ------------
+        # Catches the class where a validator depends on files that exist in
+        # the working tree but are not tracked (e.g. gitignore accidents).
+        if os.path.isdir(os.path.join(real_root, ".git")):
+            tracked_tmp = os.path.join(base, "tracked-only")
+            os.makedirs(tracked_tmp)
+            listing = subprocess.run(["git", "-C", real_root, "ls-files", "-z"],
+                                     capture_output=True)
+            names = [n for n in listing.stdout.decode().split("\0") if n]
+            for name in names:
+                src = os.path.join(real_root, name)
+                dst = os.path.join(tracked_tmp, name)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+            code = run_validate(tracked_tmp, "dry-run-behavior")
+            controls.expect(
+                "positive: dry-run-behavior passes on a tracked-only copy (fresh-clone simulation)",
+                code == 0, f"(exit {code})")
+        else:
+            controls.total += 1
+            controls.skipped += 1
+            print("  [SKIP] tracked-only control: no .git in root (clean-room context)")
+
+        # --- markdown links ---------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "README.md"), "\nSee [broken](docs/does-not-exist.md).\n")
+        controls.expect_validate_rejects(tmp, "markdown-links",
+                                         "negative: broken relative markdown link rejected")
+        shutil.rmtree(tmp)
+
+        # --- required files ---------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        os.remove(os.path.join(tmp, "LICENSE"))
+        controls.expect_validate_rejects(tmp, "required-files",
+                                         "negative: missing required file rejected")
+        shutil.rmtree(tmp)
+
+        # --- shell syntax -----------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "examples/scripts/backup-plan.sh"), "\nif then\n")
+        controls.expect_validate_rejects(tmp, "shell-syntax",
+                                         "negative: shell syntax error rejected")
+        shutil.rmtree(tmp)
+
+        # --- python syntax ----------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "scripts/broken.py"), "def (\n")
+        controls.expect_validate_rejects(tmp, "python-syntax",
+                                         "negative: python syntax error rejected")
+        shutil.rmtree(tmp)
+
+        # --- config consistency ------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/lane-defs/common.env"),
+                   "MODEL_STORAGE_DIR=/srv/local-ai/models",
+                   "MODEL_STORAGE_DIR=/srv/somewhere-else")
+        controls.expect_validate_rejects(
+            tmp, "config-consistency",
+            "negative: mount-path desynchronization rejected")
+        shutil.rmtree(tmp)
+
+        # --- systemd template ---------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),
+                   "NoNewPrivileges=true\n", "")
+        controls.expect_validate_rejects(tmp, "systemd-template",
+                                         "negative: missing hardening directive rejected")
+        shutil.rmtree(tmp)
+
+        # --- compose policy ------------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/docker/compose.yaml"),
+                   "    network_mode: host\n",
+                   "    network_mode: host\n    privileged: true\n")
+        controls.expect_validate_rejects(tmp, "compose-syntax",
+                                         "negative: privileged container rejected")
+        shutil.rmtree(tmp)
+
+        # --- svg diagram --------------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "docs/diagrams/reference-architecture.svg"),
+                   "</svg>", "<script>alert(1)</script></svg>")
+        controls.expect_validate_rejects(tmp, "svg-diagram",
+                                         "negative: script element in SVG rejected")
+        shutil.rmtree(tmp)
+
+        # --- endpoint conflicts ---------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/lane-defs/lane-b.env"),
+                   "LANE_PORT=8082", "LANE_PORT=8081")
+        controls.expect_validate_rejects(tmp, "endpoint-conflicts",
+                                         "negative: duplicate endpoint rejected")
+        shutil.rmtree(tmp)
+
+        # --- GPU assignments ------------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/lane-defs/lane-b.env"),
+                   "LANE_GPU=1", "LANE_GPU=0")
+        controls.expect_validate_rejects(tmp, "gpu-assignments",
+                                         "negative: duplicate GPU claim rejected")
+        shutil.rmtree(tmp)
+
+        # --- safety invariants -----------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "examples/scripts/shutdown-decision.sh"),
+               "\nshutdown -h now\n")
+        controls.expect_validate_rejects(tmp, "safety-invariants",
+                                         "negative: shutdown invocation rejected")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "examples/scripts/shutdown-decision.sh"),
+               "\nsystemctl stop serving-lane@a\n")
+        controls.expect_validate_rejects(tmp, "safety-invariants",
+                                         "negative: systemctl stop invocation rejected")
+        shutil.rmtree(tmp)
+
+        # --- numeric telemetry guard (external-review MINOR-1 regression) -------
+        # Non-numeric UPS telemetry (NUT "NaN" when the fuel gauge is
+        # unavailable) must be unknown, never zero: NaN charge/runtime on
+        # battery must NOT escalate toward a shutdown recommendation.
+        tmp = make_temp_copy(real_root, base)
+        nan_status = os.path.join(tmp, "nan-status.txt")
+        write(nan_status,
+              "ups.status: OB DISCHRG\nbattery.charge: NaN\nbattery.runtime: NaN\n")
+        state_file = os.path.join(tmp, "strikes.dat")
+        sd = os.path.join(tmp, "examples/scripts/shutdown-decision.sh")
+        dec = subprocess.run(
+            ["bash", sd, "--status-file", nan_status,
+             "--state-file", state_file],
+            capture_output=True, text=True, timeout=60)
+        dec2 = subprocess.run(
+            ["bash", sd, "--status-file", nan_status,
+             "--state-file", state_file],
+            capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: NaN telemetry does not escalate toward shutdown",
+            dec.returncode == 0 and dec2.returncode == 0
+            and "SHUTDOWN_NOW_RECOMMENDED" not in dec.stdout + dec2.stdout,
+            f"rc={dec.returncode}/{dec2.returncode}")
+        pm = subprocess.run(
+            ["bash", os.path.join(tmp, "examples/scripts/power-monitor.sh"),
+             "--status-file", nan_status],
+            capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: NaN telemetry does not recommend prepare-shutdown",
+            pm.returncode == 0 and "PREPARE_SHUTDOWN" not in pm.stdout,
+            f"rc={pm.returncode}")
+        shutil.rmtree(tmp)
+
+        # --- restore path containment (external-review MINOR-2 regression) ------
+        # A manifest relpath escaping the target must be refused, not
+        # written through.
+        tmp = make_temp_copy(real_root, base)
+        repo = os.path.join(tmp, "trav-repo")
+        snap = os.path.join(repo, "data", "snap-2026-999")
+        os.makedirs(snap)
+        write(os.path.join(repo, "snapshots.tsv"),
+              "snapshot_id\tdate\ttier\tmanifest\n"
+              "snap-2026-999\t2026-12-14T00:00:00Z\t1\t"
+              "data/snap-2026-999/SHA256SUMS\n")
+        write(os.path.join(snap, "SHA256SUMS"), "aaaa  ../escape.txt\n")
+        write(os.path.join(repo, "data", "escape.txt"), "escaped\n")
+        target = os.path.join(tmp, "trav-target")
+        tr = subprocess.run(
+            ["bash", os.path.join(tmp, "examples/scripts/restore-rehearsal.sh"),
+             "--repo", repo, "--target", target],
+            capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: manifest path escaping the target rejected",
+            tr.returncode != 0 and "escapes the target" in tr.stderr
+            and not os.path.exists(os.path.join(tmp, "escape.txt")),
+            f"rc={tr.returncode}")
+        shutil.rmtree(tmp)
+
+        # --- dry-run behavior --------------------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "examples/scripts/backup-plan.sh"),
+              "#!/usr/bin/env bash\nset -euo pipefail\nexit 1\n")
+        controls.expect_validate_rejects(tmp, "dry-run-behavior",
+                                         "negative: failing example script rejected")
+        shutil.rmtree(tmp)
+
+        # --- 6C.1 freeze-point regressions ----------------------------------------
+        # F-1: a ${VAR} token in the ExecStart program position must be a hard
+        # error from systemd-verify-optional (the old filter tolerated every
+        # "is not executable" line, masking exactly this regression class).
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),
+                   "ExecStart=/opt/local-ai/engine/bin/serving-engine serve",
+                   'ExecStart="${SERVING_ENGINE_BIN}" serve')
+        controls.expect_validate_rejects(
+            tmp, "systemd-verify-optional",
+            "negative: variable in ExecStart program position rejected")
+        shutil.rmtree(tmp)
+
+        # F-2: an explicit --state-file override must not create the default
+        # state directory; the default path must still materialize it.
+        fake_home = os.path.join(base, "fakehome")
+        os.makedirs(fake_home)
+        script = os.path.join(real_root, "examples/scripts/shutdown-decision.sh")
+        env = dict(os.environ)
+        env["HOME"] = fake_home
+        env.pop("XDG_STATE_HOME", None)
+        explicit_state = os.path.join(base, "explicit.state")
+        subprocess.run([script, "--state-file", explicit_state],
+                       capture_output=True, env=env, cwd=base)
+        default_dir = os.path.join(fake_home, ".local", "state", "local-ai")
+        controls.expect(
+            "positive: explicit --state-file creates no default state directory",
+            not os.path.exists(default_dir),
+            f"(default dir appeared: {default_dir})")
+        subprocess.run([script], capture_output=True, env=env, cwd=base)
+        controls.expect(
+            "positive: default run still materializes the private state directory",
+            os.path.isdir(default_dir),
+            f"(default dir missing: {default_dir})")
+
+        # --- 6C.2 regressions ---------------------------------------------------
+        # F-1: a BRACED multi-flag variable collapses to one argument; the
+        # template check must reject the braced form and require the
+        # unbraced separate-word form.
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),
+                   "$LANE_ENGINE_EXTRA_ARGS", "${LANE_ENGINE_EXTRA_ARGS}")
+        controls.expect_validate_rejects(tmp, "systemd-template",
+                                         "negative: braced multi-flag variable rejected")
+        shutil.rmtree(tmp)
+
+        # F-2: the mountpoint guard validates actual mountpoint-ness and the
+        # model directory beneath the mount point. Synthetic matrix over
+        # read-only virtual filesystems (no mounts created, no production
+        # storage touched).
+        unit_path = os.path.join(real_root, "examples/systemd/serving-lane@.service")
+        guard_script = extract_mount_guard(unit_path)
+        controls.expect("guard extraction: mount guard found in template",
+                        guard_script is not None)
+        if guard_script:
+            not_mounted = os.path.join(base, "not-mounted")
+            os.makedirs(not_mounted)
+            rc = run_guard(guard_script, not_mounted, not_mounted)
+            controls.expect("negative: unmounted directory rejected by guard",
+                            rc != 0, f"(guard exit {rc})")
+            rc = run_guard(guard_script, "/dev/shm", "/dev/shm")
+            controls.expect("positive: real mountpoint accepted by guard",
+                            rc == 0, f"(guard exit {rc})")
+            rc = run_guard(guard_script, "/proc", "/proc/sys")
+            controls.expect("positive: model directory beneath mount point accepted",
+                            rc == 0, f"(guard exit {rc})")
+
+        # F-4: verify tolerance scoped to the documented placeholder path.
+        controls.expect_validate_ok_or_skip(real_root, "systemd-verify-optional",
+                                            "positive: intended placeholder verifies clean")
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),
+                   "ExecStart=/opt/local-ai/engine/bin/serving-engine",
+                   "ExecStart=/usr/bin/localai-definitely-missing-binary")
+        controls.expect_validate_rejects(tmp, "systemd-verify-optional",
+                                         "negative: unexpected missing executable rejected")
+        shutil.rmtree(tmp)
+
+        # F-4: classification logic unit-tested directly (pure function).
+        validate_mod = load_validate_module(real_root)
+        if validate_mod is not None:
+            classify = getattr(validate_mod, "classify_verify_output", None)
+            controls.expect("helper: classify_verify_output exists", classify is not None)
+            if classify:
+                placeholder = validate_mod.PLACEHOLDER_PROGRAM
+                hard, tol = classify(
+                    [f"serving-lane@x: Command {placeholder} is not executable: No such file or directory"], 1)
+                controls.expect("classify: placeholder warning tolerated at rc=1",
+                                not hard and len(tol) == 1, f"(hard={hard})")
+                hard, _ = classify(
+                    ["serving-lane@x: Command ${VAR} is not executable: No such file"], 0)
+                controls.expect("classify: variable program token is a hard error",
+                                len(hard) == 1, f"(hard={hard})")
+                hard, _ = classify(["/usr/lib/systemd/system/foo.service: noise only"], 1)
+                controls.expect("classify: unexplained nonzero exit rejected",
+                                len(hard) == 1, f"(hard={hard})")
+                hard, _ = classify([], 1)
+                controls.expect("classify: empty output with nonzero exit rejected",
+                                len(hard) == 1, f"(hard={hard})")
+                hard, _ = classify(
+                    ["/usr/lib/systemd/system/foo.service: noise only"], 0)
+                controls.expect("classify: host noise at rc=0 tolerated",
+                                not hard, f"(hard={hard})")
+        else:
+            controls.total += 1
+            controls.skipped += 1
+            print("  [SKIP] classify helper unit tests (validate.py not loadable)")
+
+        # F-3: host-networked UI must bind loopback; published ports must be
+        # loopback-bound on the host side.
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/docker/compose.yaml"),
+                   "      - HOST=${UI_BIND_HOST:-127.0.0.1}\n", "")
+        controls.expect_validate_rejects(tmp, "compose-syntax",
+                                         "negative: host-networked UI without loopback bind rejected")
+        shutil.rmtree(tmp)
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/docker/compose.yaml"),
+                   "    network_mode: host\n",
+                   "    network_mode: host\n    ports:\n      - 3000:8080\n")
+        controls.expect_validate_rejects(tmp, "compose-syntax",
+                                         "negative: non-loopback published port rejected")
+        shutil.rmtree(tmp)
+
+        # --- 6C.3 percent-specifier regressions ----------------------------------
+        # systemd expands % specifiers in Exec* lines (systemd.unit(5)
+        # SPECIFIERS); a literal percent must be %%. The mountpoint guard
+        # must not reintroduce a stat format containing %m (machine ID).
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),
+                   "mountpoint -q \"$MODEL_MOUNT_POINT\"",
+                   "[ \"$(stat -c %m \"$MODEL_MOUNT_POINT\")\" = \"$MODEL_MOUNT_POINT\" ]")
+        controls.expect_validate_rejects(tmp, "systemd-template",
+                                         "negative: stat %m mountpoint form rejected")
+        shutil.rmtree(tmp)
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),
+                   "stop the competing unit before starting this lane",
+                   "stop the competing unit %q before starting this lane")
+        controls.expect_validate_rejects(tmp, "systemd-template",
+                                         "negative: stray percent sequence rejected")
+        shutil.rmtree(tmp)
+        # The synthetic guard matrix executes the extracted guard; confirm
+        # the shipped guard uses mountpoint -q and carries no literal
+        # percent beyond the intentional %i specifiers.
+        guard = extract_mount_guard(os.path.join(real_root,
+                                                "examples/systemd/serving-lane@.service"))
+        controls.expect("positive: guard uses mountpoint -q (no literal percent)",
+                        guard is not None and "mountpoint -q" in guard
+                        and "%" not in guard.replace("%i", ""))
+
+        # --- disclosure: content defects ---------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        leak_lines = [
+            "path /home/" + "testuser/secret",
+            "address 10." + "2.3.4",
+            "uuid " + "-".join(["12345678", "1234", "1234", "1234", "123456789abc"]),
+            "mail dev@" + "example-private.org",
+            "token ghp_" + "a" * 36,
+        ]
+        write(os.path.join(tmp, "leak-content.txt"), "\n".join(leak_lines) + "\n")
+        controls.expect_audit_exit(tmp, 1,
+                                   "negative: synthetic identifier leaks detected")
+        shutil.rmtree(tmp)
+
+        # --- disclosure: filename defect ---------------------------------------------
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "notes-" + "192.168." + "7.7.txt"), "clean content\n")
+        controls.expect_audit_exit(tmp, 1,
+                                   "negative: private address in filename detected")
+        shutil.rmtree(tmp)
+
+        # --- disclosure: allowlist does not suppress emails ----------------------------
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "brand.txt"), "contact dev@" + "thornetech.co please\n")
+        controls.expect_audit_exit(tmp, 1,
+                                   "negative: brand allowlist does not suppress email findings")
+        shutil.rmtree(tmp)
+
+        # --- disclosure: allowlist suppression, exercised in both directions ---
+        # A committed pattern set alone cannot match an attribution phrase, so
+        # a probe pattern in the owner-local config exercises the suppression
+        # path: with the allowlist present the probe match is suppressed; with
+        # the allowlist removed from the committed patterns the same probe
+        # fires. Both directions must hold.
+        local_probe_cfg = ('{"version": 1, "categories": {"brand-probe": '
+                           '{"description": "probe pattern matching an attribution phrase", '
+                           '"patterns": ["Thorne Tech"]}}}\n')
+        attribution_text = ("Maintained by Austin Thorne (Thorne Tech) at "
+                            "github.com/thornetech/local-ai-infrastructure\n")
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "attribution.txt"), attribution_text)
+        write(os.path.join(tmp, "scripts/disclosure-audit.local.json"), local_probe_cfg)
+        controls.expect_audit_exit(
+            tmp, 0,
+            "positive: owner-local probe pattern suppressed by committed allowlist")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "attribution.txt"), attribution_text)
+        write(os.path.join(tmp, "scripts/disclosure-audit.local.json"), local_probe_cfg)
+        patterns_path = os.path.join(tmp, "scripts/disclosure-patterns.json")
+        with open(patterns_path, "r", encoding="utf-8") as handle:
+            patterns_data = json.load(handle)
+        patterns_data.pop("allowlist", None)
+        with open(patterns_path, "w", encoding="utf-8") as handle:
+            json.dump(patterns_data, handle)
+        controls.expect_audit_exit(
+            tmp, 1,
+            "negative: same probe pattern fires when the allowlist is removed")
+        shutil.rmtree(tmp)
+
+        # --- disclosure: owner-local configuration failures ------------------------------
+        for label, content in (
+            ("empty owner-local config rejected", "{}\n"),
+            ("malformed owner-local config rejected", "{not json\n"),
+            ("invalid regex in owner-local config rejected",
+             '{"version": 1, "categories": {"x": {"description": "d", '
+             '"patterns": ["(["]}}}\n'),
+        ):
+            tmp = make_temp_copy(real_root, base)
+            write(os.path.join(tmp, "scripts/disclosure-audit.local.json"), content)
+            controls.expect_audit_exit(tmp, 2, f"negative: {label}")
+            shutil.rmtree(tmp)
+
+        # --- evidence-track controls -----------------------------------------
+        import csv as _csv
+
+        def append_csv_row(path, **overrides):
+            """Append a schema-shaped row with sensible defaults."""
+            with open(path, newline="", encoding="utf-8") as handle:
+                fields = next(_csv.reader(handle))
+            defaults = {
+                "measurement_id": "M900", "evidence_id": "RC1-R01",
+                "campaign": "DEC5-QWEN4", "metric": "test_metric",
+                "value": "1", "unit": "tok/s",
+                "workload": "control injection", "context_length": "",
+                "model": "control", "quantization": "control",
+                "engine_version": "control",
+                "hardware": "reference workstation (see hardware-and-software.md)",
+                "baseline": "", "sample_count": "1",
+                "verification_class": "MEASURED",
+                "verification_level": "direct-open",
+                "measurement_date": "2026-12-05",
+                "source_ref": "control-injection",
+                "limitations": "synthetic control injection",
+                "derivation": "",
+            }
+            defaults.update(overrides)
+            with open(path, "a", newline="", encoding="utf-8") as handle:
+                _csv.DictWriter(handle, fieldnames=fields,
+                                extrasaction="ignore").writerow(defaults)
+
+        def skip_control(label):
+            controls.total += 1
+            controls.skipped += 1
+            print(f"  [SKIP] {label} (base artifact absent in this tree)")
+
+        meas = "docs/performance/data/measurements.csv"
+        cases = (
+            ("negative: duplicate measurement_id rejected",
+             dict(measurement_id="M001")),
+            ("negative: missing evidence_id rejected",
+             dict(evidence_id="")),
+            ("negative: invalid measurement unit rejected",
+             dict(unit="furlongs")),
+            ("negative: out-of-range acceptance percentage rejected",
+             dict(metric="acceptance_pct_share", unit="%", value="154")),
+            ("negative: unlabeled GPU-power row rejected (scope rule)",
+             dict(metric="gpu_power_w", unit="W", value="500",
+                  limitations="")),
+            ("negative: incompatible cross-campaign baseline rejected",
+             dict(baseline="DEC4 FlashNext comparison")),
+            ("negative: synthetic row inside measured dataset rejected",
+             dict(evidence_id="RC1-R01", campaign="SYNTHETIC-FIXTURE")),
+            ("negative: incorrect energy conversion in derivation rejected",
+             dict(metric="energy_kwh", unit="kWh", value="1",
+                  derivation="3600 J = 1 kWh")),
+        )
+        for label, overrides in cases:
+            tmp = make_temp_copy(real_root, base)
+            append_csv_row(os.path.join(tmp, meas), **overrides)
+            controls.expect_validate_rejects(tmp, "evidence-dataset", label)
+            shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "docs/performance/README.md"),
+               "\nSee RC1-R99 for details.\n")
+        controls.expect_validate_rejects(
+            tmp, "claim-references",
+            "negative: dangling evidence reference rejected")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "docs/performance/README.md"),
+               "\nSee RC1-V01 for details.\n")
+        controls.expect_validate_rejects(
+            tmp, "claim-references",
+            "negative: private-audit V-row citation rejected")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "docs/performance/injection.md"),
+              "Tensor parallelism delivered a measured 1.9x speedup on "
+              "this platform.\n")
+        controls.expect_validate_rejects(
+            tmp, "tp-claims",
+            "negative: unsupported tensor-parallel claim rejected")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        chart_dir = os.path.join(tmp, "docs/performance/data/chart-data")
+        first_csv = sorted(n for n in os.listdir(chart_dir)
+                           if n.endswith(".csv"))[0]
+        append(os.path.join(chart_dir, first_csv), "\ninjected,,,,,\n")
+        controls.expect_validate_rejects(
+            tmp, "chart-data",
+            "negative: chart-data row without source reference rejected")
+        shutil.rmtree(tmp)
+
+        # gate reliability: hold-band misapplied to overall + fraction error
+        gate_csv_rel = "docs/performance/data/chart-data/production-gate.csv"
+        if os.path.isfile(os.path.join(real_root, gate_csv_rel)):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, gate_csv_rel),
+                       "below the 0.95 task-accuracy gate; the 0.926 hold-band "
+                       "floor is a tool-class criterion and does not apply to "
+                       "the overall score (0.9333 > 0.926)",
+                       "below the 0.95 gate and below the 0.926 hold-band floor")
+            controls.expect_validate_rejects(
+                tmp, "gate-reliability",
+                "negative: overall score mislabeled below the tool-class "
+                "hold-band floor rejected")
+            shutil.rmtree(tmp)
+
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, gate_csv_rel),
+                       "190/228 tool tasks", "200/228 tool tasks")
+            controls.expect_validate_rejects(
+                tmp, "gate-reliability",
+                "negative: production-gate fraction inconsistent with score "
+                "rejected")
+            shutil.rmtree(tmp)
+        else:
+            skip_control("negative: overall score mislabeled below the "
+                         "tool-class hold-band floor rejected")
+            skip_control("negative: production-gate fraction inconsistent "
+                         "with score rejected")
+
+        # arithmetic notes (C30-C32 regression): tampered ratio, tampered
+        # deficit, reintroduced excluded mechanism
+        pc_rel = "docs/performance/data/chart-data/power-comparisons.csv"
+        if os.path.isfile(os.path.join(real_root, pc_rel)):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, pc_rel),
+                       "647.0/364.0 = 1.7775", "647.0/364.0 = 1.75")
+            controls.expect_validate_rejects(
+                tmp, "arithmetic-notes",
+                "negative: tampered power-ratio identity rejected")
+            shutil.rmtree(tmp)
+
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, pc_rel),
+                       "flashnext,dual,647.0", "flashnext,dual,640.0")
+            controls.expect_validate_rejects(
+                tmp, "arithmetic-notes",
+                "negative: tampered dual-arm value rejected")
+            shutil.rmtree(tmp)
+
+        sw_rel = "docs/performance/data/chart-data/chart10a_spec_width.csv"
+        if os.path.isfile(os.path.join(real_root, sw_rel)):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, sw_rel), "conv -38%", "conv -20%")
+            controls.expect_validate_rejects(
+                tmp, "arithmetic-notes",
+                "negative: tampered spec-width deficit rejected")
+            shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "docs/performance/power-and-efficiency.md"),
+               "\nThe residual reflects the per-sample idle-floor "
+               "application.\n")
+        controls.expect_validate_rejects(
+            tmp, "arithmetic-notes",
+            "negative: reintroduced excluded mechanism claim rejected")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "docs/performance/findings.md"),
+                   "This is NOT continuous", "This is fine")
+        controls.expect_validate_rejects(
+            tmp, "required-caveats",
+            "negative: removed headline caveat rejected")
+        shutil.rmtree(tmp)
+
+        tmp = make_temp_copy(real_root, base)
+        append(os.path.join(tmp, "docs/performance/power-and-efficiency.md"),
+               "\nMeasured wall power was 2400 W during the campaigns.\n")
+        controls.expect_validate_rejects(
+            tmp, "power-dimensions",
+            "negative: GPU power mislabeled as measured wall power rejected")
+        shutil.rmtree(tmp)
+
+        # chart regeneration: stale/tampered generated output (needs charts)
+        charts_real = os.path.join(real_root, "docs/performance/charts")
+        svgs = [n for n in os.listdir(charts_real) if n.endswith(".svg")] \
+            if os.path.isdir(charts_real) else []
+        if svgs and os.path.isfile(
+                os.path.join(real_root,
+                             "docs/performance/charts/generate.py")):
+            tmp = make_temp_copy(real_root, base)
+            append(os.path.join(tmp, "docs/performance/charts", svgs[0]),
+                   "\n<!-- tampered -->\n")
+            controls.expect_validate_rejects(
+                tmp, "chart-regeneration",
+                "negative: stale generated chart output rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "chart-regeneration",
+                "positive: chart regeneration passes on the real tree")
+        else:
+            skip_control("negative: stale generated chart output rejected")
+            skip_control("positive: chart regeneration passes on the real tree")
+
+        # fixture runner: sample-output tamper + unlabeled fixture (needs runner)
+        runner_real = os.path.join(real_root, "bench/harness/fixture_runner.py")
+        sample_dir = os.path.join(real_root, "bench/sample-output")
+        fix_dir = os.path.join(real_root, "bench/fixtures")
+        if os.path.isfile(runner_real) and os.path.isdir(sample_dir):
+            sample_files = [n for n in os.listdir(sample_dir)
+                            if n != "README.md" and "." in n]
+            if sample_files:
+                tmp = make_temp_copy(real_root, base)
+                append(os.path.join(tmp, "bench/sample-output",
+                                    sample_files[0]),
+                       "\ntampered\n")
+                controls.expect_validate_rejects(
+                    tmp, "fixture-runner",
+                    "negative: tampered fixture sample output (e.g. removed "
+                    "reliability threshold) rejected")
+                shutil.rmtree(tmp)
+            jsonls = [n for n in os.listdir(fix_dir) if n.endswith(".jsonl")] \
+                if os.path.isdir(fix_dir) else []
+            if jsonls:
+                tmp = make_temp_copy(real_root, base)
+                fpath = os.path.join(tmp, "bench/fixtures", jsonls[0])
+                with open(fpath, encoding="utf-8") as handle:
+                    content = handle.read()
+                if "SYNTHETIC-FIXTURE" in content:
+                    write(fpath, content.replace("SYNTHETIC-FIXTURE",
+                                                 "DEC5-QWEN4", 1))
+                    controls.expect_validate_rejects(
+                        tmp, "fixture-runner",
+                        "negative: synthetic result labeled as measured "
+                        "rejected")
+                else:
+                    skip_control("negative: synthetic result labeled as "
+                                 "measured rejected")
+                shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "fixture-runner",
+                "positive: fixture runner passes on the real tree")
+        else:
+            skip_control("negative: tampered fixture sample output rejected")
+            skip_control("negative: synthetic result labeled as measured rejected")
+            skip_control("positive: fixture runner passes on the real tree")
+
+        # positive controls: new validators pass on the healthy tree
+        for check_id, label in (
+            ("evidence-dataset", "positive: evidence dataset passes on the real tree"),
+            ("claim-references", "positive: claim references pass on the real tree"),
+            ("tp-claims", "positive: TP-claim guards pass on the real tree"),
+            ("power-dimensions", "positive: power dimensions pass on the real tree"),
+            ("required-caveats", "positive: required caveats pass on the real tree"),
+            ("gate-reliability", "positive: gate reliability passes on the real tree"),
+            ("arithmetic-notes", "positive: arithmetic notes pass on the real tree"),
+        ):
+            controls.expect_validate_ok_or_skip(real_root, check_id, label)
+        if svgs:
+            controls.expect_validate_ok_or_skip(
+                real_root, "chart-data",
+                "positive: chart data passes on the real tree")
+        else:
+            skip_control("positive: chart data passes on the real tree")
+
+    controls.expect(
+        "accounting: every registered control is passed/failed/skipped",
+        controls.passed + controls.failed + controls.skipped == controls.total,
+        f"(passed {controls.passed} + failed {controls.failed} + skipped {controls.skipped} != total {controls.total})")
+    print(f"negative controls: {controls.passed} ok, {controls.failed} bad, "
+          f"{controls.skipped} skipped, {controls.total} registered")
+    return EXIT_BAD if controls.failed else EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

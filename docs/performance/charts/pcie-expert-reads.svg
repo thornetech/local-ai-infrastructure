@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="pcie-expert-reads-title pcie-expert-reads-desc">
+<title id="pcie-expert-reads-title">Decode expert reads crossing PCIe — recorded ranges</title>
+<desc id="pcie-expert-reads-desc">Horizontal range bars show the recorded share of decode expert reads crossing PCIe for three configuration families: final-scaling dual runs (22.8–37.5%), cache-experiment dual runs (65.7–74.7%) and the overall recorded range (12.6–74.7%, corrected per C7). A placement-policy confound is disclosed: placements differ across families, so this is not a clean GPU-count experiment. Single-GPU runs keep every expert resident (0% cross-GPU by construction) and are not plotted.</desc>
+<rect width="960" height="540" fill="#FFFFFF"/>
+<text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Decode expert reads crossing PCIe — recorded ranges</text>
+<text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">% of decode expert reads crossing PCIe, by configuration family (corrected per C7)</text>
+<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">placement-policy confound: placement policies differ across families — not a clean GPU-count experiment</text>
+<text x="40" y="84" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">single-GPU runs keep every expert resident (0% cross-GPU by construction) — not plotted</text>
+<line x1="260" y1="100" x2="260" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="260" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">0</text>
+<line x1="341.75" y1="100" x2="341.75" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="341.75" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">10</text>
+<line x1="423.5" y1="100" x2="423.5" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="423.5" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">20</text>
+<line x1="505.25" y1="100" x2="505.25" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="505.25" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">30</text>
+<line x1="587" y1="100" x2="587" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="587" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">40</text>
+<line x1="668.75" y1="100" x2="668.75" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="668.75" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">50</text>
+<line x1="750.5" y1="100" x2="750.5" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="750.5" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">60</text>
+<line x1="832.25" y1="100" x2="832.25" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="832.25" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">70</text>
+<line x1="914" y1="100" x2="914" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="914" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">80</text>
+<line x1="260" y1="430" x2="914" y2="430" stroke="#374151" stroke-width="1.2"/>
+<text x="587" y="462" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#374151" text-anchor="middle">share of decode expert reads crossing PCIe (%)</text>
+<text x="70" y="154" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#374151" text-anchor="start">final-scaling dual runs</text>
+<rect x="446.39" y="137" width="120.173" height="26" fill="#0072B2"/>
+<line x1="446.39" y1="131" x2="446.39" y2="169" stroke="#374151" stroke-width="1.5"/>
+<line x1="566.562" y1="131" x2="566.562" y2="169" stroke="#374151" stroke-width="1.5"/>
+<text x="446.39" y="125" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">22.8–37.5%</text>
+<text x="70" y="244" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#374151" text-anchor="start">cache-experiment dual runs</text>
+<rect x="797.097" y="227" width="73.575" height="26" fill="#E69F00"/>
+<line x1="797.097" y1="221" x2="797.097" y2="259" stroke="#374151" stroke-width="1.5"/>
+<line x1="870.673" y1="221" x2="870.673" y2="259" stroke="#374151" stroke-width="1.5"/>
+<text x="797.097" y="215" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">65.7–74.7%</text>
+<text x="70" y="334" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#374151" text-anchor="start">overall recorded range</text>
+<rect x="363.005" y="317" width="507.668" height="26" fill="#6b7280"/>
+<line x1="363.005" y1="311" x2="363.005" y2="349" stroke="#374151" stroke-width="1.5"/>
+<line x1="870.673" y1="311" x2="870.673" y2="349" stroke="#374151" stroke-width="1.5"/>
+<text x="363.005" y="305" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">12.6–74.7%</text>
+<text x="40" y="505" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">Thorne Tech — local-ai-infrastructure · benchmark evidence track · evidence era: December 2026</text>
+<text x="40" y="521" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">source: data/chart-data/pcie-expert-reads.csv · evidence: RC1-R10 (corrected per C7) · regenerated by docs/performance/charts/generate.py</text>
+</svg>

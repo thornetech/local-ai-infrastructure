@@ -1,0 +1,5 @@
+unit,slot,tg_tokens,decode_dur_s,done_offset_s,source
+instance-a,1,1765,3.94,0.0,"journal 2026-12-05 12:17:02-03 UTC (retained systemd journals, audited window)"
+instance-a,2,1777,4.54,0.0,"journal 2026-12-05 12:17:02-03 UTC (retained systemd journals, audited window)"
+instance-b,1,1809,3.43,0.0,"journal 2026-12-05 12:17:02-03 UTC (retained systemd journals, audited window)"
+instance-b,2,1618,5.09,1.0,"journal 2026-12-05 12:17:02-03 UTC (retained systemd journals, audited window)"

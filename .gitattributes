@@ -1,0 +1,30 @@
+# Line-ending normalization for reproducibility.
+#
+# Committed generated artifacts (chart SVGs, fixture-runner sample
+# outputs) are compared byte-for-byte: `generate.py --check` reads the
+# committed SVGs in binary mode against freshly rendered LF output, and
+# the fixture-runner gate compares live stdout against
+# bench/sample-output/. On a Windows checkout with core.autocrlf=true
+# those files would land as CRLF and every comparison would report a
+# false mismatch. Pinning LF for the text artifact classes makes every
+# checkout reproduce byte-identical files regardless of client config.
+#
+# Scope is deliberate: only the text classes that participate in
+# byte-comparison or gate parsing. Binary fixture extensions
+# (*.basalt, *.gguf) and other paths are intentionally not listed.
+
+*.svg text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.env text eol=lf
+*.service text eol=lf
+*.conf text eol=lf
+*.tsv text eol=lf
+*.txt text eol=lf
+*.ini text eol=lf
+bench/sample-output/** text eol=lf

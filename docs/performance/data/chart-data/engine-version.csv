@@ -1,0 +1,6 @@
+config,engine,context,conv_decode_delta_vs_a_pct,note,source
+A (baseline),basalt 0.6.2-dev @ 0b31983148e9,short,0.0,"baseline = 0.6.2-dev + RadixArk NVFP4 (+618 commits over v0.6.2 — comparisons baseline-conditional)",CMP7-004 (FINAL_REPORT §2; 07-public/data/throughput-medians.csv)
+B (v0.7.0),basalt v0.7.0 @ bf55f01d0fca,short,-10.1,"decode-only regression; B prefill at 32K was +33% FASTER (23,710 vs 17,860 tok/s) — the regression is decode-side",CMP7-004
+B (v0.7.0),basalt v0.7.0 @ bf55f01d0fca,32768,-29.6,"matches the upstream 0.7.0 known issue (claimed a few %-12%; observed up to ~30% at 32K on this baseline)",CMP7-004
+B (v0.7.0),basalt v0.7.0 @ bf55f01d0fca,250000,-17.3,"decode-only regression; acceptance 61-68% vs A 69-82% documented (CSV medians span wider: B 61-72%, A 68-82% — corrections C28)",CMP7-004
+C (v0.7.1),basalt v0.7.1 @ 7f065b409ba3,short,0.0,"recovery to ≈A ±5% — the 0.7.0 regression is fixed in v0.7.1",CMP7-004 (FINAL_REPORT §8.2)

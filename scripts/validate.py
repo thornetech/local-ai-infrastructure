@@ -1,0 +1,1686 @@
+#!/usr/bin/env python3
+"""Repository validators for the one-command quality gate.
+
+Usage: validate.py <check-id> --root <path>
+
+Each check prints one RESULT line first:
+    RESULT <check-id> <PASS|FAIL|SKIPPED|BLOCKED> -- <summary>
+followed by detail lines. Exit codes: 0 PASS, 1 FAIL, 3 SKIPPED,
+4 BLOCKED (environment cannot run the check). Missing optional
+tooling yields SKIPPED with a stated reason - never a silent pass.
+
+Python standard library only. Deterministic and CPU-only.
+"""
+
+import argparse
+import configparser
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+EXIT_PASS, EXIT_FAIL, EXIT_SKIP, EXIT_BLOCK = 0, 1, 3, 4
+# The documented literal placeholder program path in the reference unit.
+# The systemd-verify tolerance is scoped to exactly this path; anything
+# else unexecutable (including ${VAR}-style program tokens) is a hard
+# error. Keep in sync with examples/systemd/serving-lane@.service.
+PLACEHOLDER_PROGRAM = "/opt/local-ai/engine/bin/serving-engine"
+HOST_NOISE_PREFIX = "/usr/lib/systemd/"
+
+LOOPBACK_HOSTS = {"127.0.0.1", "::1", "[::1]", "localhost"}
+
+
+# ---------------------------------------------------------------- helpers
+
+def repo_files(root, subdir=None, suffixes=None):
+    """Walk the tree (excluding .git and caches); yield relative paths."""
+    base = os.path.join(root, subdir) if subdir else root
+    skip_dirs = {".git", "__pycache__", ".venv", "venv"}
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = sorted(d for d in dirnames if d not in skip_dirs)
+        for name in sorted(filenames):
+            if suffixes and not name.endswith(tuple(suffixes)):
+                continue
+            full = os.path.join(dirpath, name)
+            yield os.path.relpath(full, root)
+
+
+def read_text(path):
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+
+def parse_env_file(path):
+    """Parse KEY=VALUE environment files (comments and blanks skipped)."""
+    values = {}
+    for line in read_text(path).splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if "=" not in stripped:
+            continue
+        key, _, value = stripped.partition("=")
+        values[key.strip()] = value.strip()
+    return values
+
+
+def parse_unit_file(path):
+    """Parse a systemd unit file preserving duplicate keys.
+
+    Returns {section: [(key, value), ...]}.
+    """
+    sections = {}
+    current = None
+    for line in read_text(path).splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith((";", "#")):
+            continue
+        if stripped.startswith("[") and stripped.endswith("]"):
+            current = stripped[1:-1]
+            sections.setdefault(current, [])
+            continue
+        if current is None or "=" not in stripped:
+            continue
+        key, _, value = stripped.partition("=")
+        sections[current].append((key.strip(), value.strip()))
+    return sections
+
+
+def unit_directives(sections, section, key):
+    return [value for k, value in sections.get(section, []) if k == key]
+
+
+def unit_value(sections, section, key, default=None):
+    values = unit_directives(sections, section, key)
+    return values[-1] if values else default
+
+
+def emit(check_id, status, summary, details=()):
+    print(f"RESULT {check_id} {status} -- {summary}")
+    for line in details:
+        print(f"  {line}")
+    return {"PASS": EXIT_PASS, "FAIL": EXIT_FAIL,
+            "SKIPPED": EXIT_SKIP, "BLOCKED": EXIT_BLOCK}[status]
+
+
+def fail(check_id, details):
+    return emit(check_id, "FAIL", f"{len(details)} issue(s)", details)
+
+
+def fail_one(check_id, message):
+    return emit(check_id, "FAIL", message, [message])
+
+
+# ---------------------------------------------------------------- checks
+
+def check_shell_syntax(root):
+    targets = [p for p in repo_files(root, "examples/scripts", (".sh",))]
+    targets += [p for p in repo_files(root, "scripts", (".sh",))] if os.path.isdir(
+        os.path.join(root, "scripts")) else []
+    check_script = os.path.join(root, "scripts", "check")
+    if os.path.isfile(check_script):
+        targets.append(os.path.relpath(check_script, root))
+    problems = []
+    for rel in targets:
+        proc = subprocess.run(["bash", "-n", os.path.join(root, rel)],
+                              capture_output=True, text=True)
+        if proc.returncode != 0:
+            problems.append(f"{rel}: {proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else 'bash -n failed'}")
+    if problems:
+        return fail("shell-syntax", problems)
+    return emit("shell-syntax", "PASS", f"{len(targets)} shell file(s) parse clean")
+
+
+def check_python_syntax(root):
+    targets = [p for p in repo_files(root, "scripts", (".py",))]
+    for name in ("disclosure-audit", "negative-controls"):
+        path = os.path.join(root, "scripts", name)
+        if os.path.isfile(path):
+            targets.append(os.path.relpath(path, root))
+    problems = []
+    for rel in targets:
+        try:
+            with open(os.path.join(root, rel), "r", encoding="utf-8") as handle:
+                compile(handle.read(), rel, "exec")
+        except SyntaxError as exc:
+            problems.append(f"{rel}: {exc}")
+    if problems:
+        return fail("python-syntax", problems)
+    return emit("python-syntax", "PASS", f"{len(targets)} python file(s) compile clean")
+
+
+REQUIRED_FILES = [
+    "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
+    ".gitignore", ".github/workflows/ci.yml",
+    "docs/architecture.md", "docs/hardware-reference.md", "docs/reproducing.md",
+    "docs/diagrams/reference-architecture.svg",
+    "docs/decision-records/001-two-lanes-one-gpu-each.md",
+    "docs/decision-records/002-expert-split-not-tensor-parallel.md",
+    "docs/decision-records/003-kv-int8-for-1m-context.md",
+    "docs/decision-records/004-speculative-decoder-selection.md",
+    "docs/decision-records/005-production-gate-beats-peak-throughput.md",
+    "docs/decision-records/006-128gb-coexistence-budget.md",
+    "docs/operations/service-management.md", "docs/operations/gpu-allocation.md",
+    "docs/operations/backup-and-power.md", "docs/operations/troubleshooting.md",
+    "docs/operations/worked-example.md", "docs/operations/monitoring-integration.md",
+    "examples/systemd/README.md", "examples/systemd/serving-lane@.service",
+    "examples/systemd/lane-defs/common.env",
+    "examples/systemd/lane-defs/lane-a.env",
+    "examples/systemd/lane-defs/lane-b.env",
+    "examples/docker/README.md", "examples/docker/compose.yaml",
+    "examples/docker/.env.example",
+    "examples/scripts/README.md",
+    "examples/scripts/backup-plan.sh", "examples/scripts/model-inventory.sh",
+    "examples/scripts/backup-verify.sh", "examples/scripts/restore-rehearsal.sh",
+    "examples/scripts/power-monitor.sh", "examples/scripts/shutdown-decision.sh",
+    "bench/README.md",
+    "docs/performance/README.md", "docs/performance/findings.md",
+    "docs/performance/methodology.md", "docs/performance/limitations.md",
+    "docs/performance/hardware-and-software.md",
+    "docs/performance/power-and-efficiency.md",
+    "docs/performance/negative-results.md", "docs/performance/corrections.md",
+    "docs/performance/data/schema.md",
+    "docs/performance/data/evidence-index.csv",
+    "docs/performance/data/measurements.csv",
+    "docs/performance/case-studies/dual-gpu-pcie-tradeoff.md",
+    "docs/performance/case-studies/production-gate-case-study.md",
+    "docs/performance/case-studies/one-million-context-single-gpu.md",
+    "docs/performance/case-studies/quantization-and-efficiency.md",
+    "docs/performance/charts/generate.py", "docs/performance/charts/README.md",
+    "bench/harness/fixture_runner.py", "bench/harness/README.md",
+    "bench/fixtures/measurements.jsonl", "bench/sample-output/README.md",
+    "scripts/check", "scripts/validate.py", "scripts/disclosure-audit",
+    "scripts/negative-controls",
+    "scripts/disclosure-patterns.json",
+    "scripts/disclosure-audit.local.example.json",
+]
+
+
+def check_required_files(root):
+    missing = [p for p in REQUIRED_FILES if not os.path.isfile(os.path.join(root, p))]
+    if missing:
+        return fail("required-files", [f"missing: {p}" for p in missing])
+    return emit("required-files", "PASS", f"{len(REQUIRED_FILES)} required file(s) present")
+
+
+def strip_code_fences(text):
+    out, in_fence = [], False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            out.append("")
+            continue
+        out.append("" if in_fence else line)
+    return "\n".join(out)
+
+
+LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
+SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+
+
+def heading_slugs(text):
+    slugs = set()
+    for line in strip_code_fences(text).splitlines():
+        match = re.match(r"^(#{1,6})\s+(.*)$", line)
+        if not match:
+            continue
+        title = match.group(2).strip()
+        slug = re.sub(r"[^\w\s-]", "", title.lower())
+        slug = re.sub(r"\s+", "-", slug.strip())
+        slugs.add(slug)
+    return slugs
+
+
+def check_markdown_links(root):
+    problems = []
+    checked = 0
+    slug_cache = {}
+    for rel in repo_files(root, None, (".md",)):
+        path = os.path.join(root, rel)
+        base_dir = os.path.dirname(path)
+        text = strip_code_fences(read_text(path))
+        slugs = heading_slugs(read_text(path))
+        for match in LINK_RE.finditer(text):
+            target = match.group(1)
+            if SCHEME_RE.match(target) or target.startswith("#"):
+                continue
+            file_part, _, fragment = target.partition("#")
+            if not file_part:
+                if fragment and fragment not in slugs:
+                    problems.append(f"{rel}: same-file anchor not found: #{fragment}")
+                checked += 1
+                continue
+            resolved = os.path.normpath(os.path.join(base_dir, file_part))
+            checked += 1
+            if not os.path.exists(resolved):
+                problems.append(f"{rel}: broken relative link: {target}")
+                continue
+            if fragment and resolved.lower().endswith(".md"):
+                target_slugs = slug_cache.get(resolved)
+                if target_slugs is None:
+                    target_slugs = heading_slugs(read_text(resolved))
+                    slug_cache[resolved] = target_slugs
+                if fragment not in target_slugs:
+                    problems.append(f"{rel}: cross-file anchor not found: {target}")
+    if problems:
+        return fail("markdown-links", problems)
+    return emit("markdown-links", "PASS", f"{checked} relative link(s) resolve")
+
+
+LANE_REQUIRED_KEYS = ["LANE_GPU", "LANE_HOST", "LANE_PORT",
+                      "LANE_MODEL_PATH", "LANE_MAX_RUNNING",
+                      "LANE_ENGINE_EXTRA_ARGS"]
+COMMON_REQUIRED_KEYS = ["MODEL_MOUNT_POINT", "MODEL_STORAGE_DIR"]
+
+
+def check_example_env_files(root):
+    problems = []
+    common_path = os.path.join(root, "examples/systemd/lane-defs/common.env")
+    common = parse_env_file(common_path)
+    for key in COMMON_REQUIRED_KEYS:
+        if not common.get(key):
+            problems.append(f"common.env: missing or empty {key}")
+    for name in ("lane-a.env", "lane-b.env"):
+        values = parse_env_file(os.path.join(root, "examples/systemd/lane-defs", name))
+        for key in LANE_REQUIRED_KEYS:
+            if not values.get(key):
+                problems.append(f"{name}: missing or empty {key}")
+        try:
+            port = int(values.get("LANE_PORT", "0"))
+            if not 1 <= port <= 65535:
+                problems.append(f"{name}: LANE_PORT out of range: {values.get('LANE_PORT')}")
+        except ValueError:
+            problems.append(f"{name}: LANE_PORT not an integer: {values.get('LANE_PORT')}")
+        try:
+            running = int(values.get("LANE_MAX_RUNNING", "0"))
+            if running < 1:
+                problems.append(f"{name}: LANE_MAX_RUNNING must be >= 1")
+        except ValueError:
+            problems.append(f"{name}: LANE_MAX_RUNNING not an integer")
+    docker_env = parse_env_file(os.path.join(root, "examples/docker/.env.example"))
+    image = docker_env.get("UI_IMAGE", "")
+    if not image or ":" not in image or image.endswith(":latest"):
+        problems.append("docker .env.example: UI_IMAGE must be version-pinned (no :latest)")
+    base_url = docker_env.get("LLM_API_BASE_URL", "")
+    if not base_url.startswith(("http://127.0.0.1:", "http://localhost:", "http://[::1]:")):
+        problems.append("docker .env.example: LLM_API_BASE_URL must point at a loopback endpoint")
+    bind = docker_env.get("UI_BIND_HOST", "")
+    if bind not in LOOPBACK_HOSTS:
+        problems.append(
+            "docker .env.example: UI_BIND_HOST must be a loopback value "
+            "(loopback-bound UI by default; host-networked exposure control)")
+    if problems:
+        return fail("example-env-files", problems)
+    return emit("example-env-files", "PASS", "example env files complete and well-typed")
+
+
+def check_systemd_template(root):
+    path = os.path.join(root, "examples/systemd/serving-lane@.service")
+    sections = parse_unit_file(path)
+    problems = []
+    required = {
+        "Unit": ["Description", "RequiresMountsFor", "StartLimitIntervalSec", "StartLimitBurst"],
+        "Service": ["Type", "User", "Group", "EnvironmentFile", "UMask",
+                    "NoNewPrivileges", "ExecStartPre", "ExecStart", "Restart",
+                    "RestartSec", "TimeoutStopSec", "KillMode"],
+        "Install": ["WantedBy"],
+    }
+    for section, keys in required.items():
+        for key in keys:
+            if not unit_directives(sections, section, key):
+                problems.append(f"[{section}]: missing {key}=")
+    if unit_value(sections, "Service", "NoNewPrivileges") != "true":
+        problems.append("[Service]: NoNewPrivileges must be true")
+    if unit_value(sections, "Service", "KillMode") != "control-group":
+        problems.append("[Service]: KillMode must be control-group")
+    if unit_value(sections, "Service", "UMask") != "0077":
+        problems.append("[Service]: UMask must be 0077")
+    if unit_value(sections, "Service", "Restart") != "on-failure":
+        problems.append("[Service]: Restart must be on-failure")
+    env_files = unit_directives(sections, "Service", "EnvironmentFile")
+    if len(env_files) < 2:
+        problems.append("[Service]: expected common + per-lane EnvironmentFile lines")
+    for line in env_files:
+        if line.startswith("-"):
+            problems.append(f"[Service]: EnvironmentFile must be required (no '-' prefix): {line}")
+    # Program-path position must be the documented literal placeholder:
+    # systemd forbids a variable there, and the verify-optional tolerance
+    # is scoped to exactly this path.
+    exec_start = unit_value(sections, "Service", "ExecStart", "")
+    program = exec_start.split()[0] if exec_start else ""
+    if program != PLACEHOLDER_PROGRAM:
+        problems.append(
+            f"[Service]: ExecStart program path must be the documented placeholder {PLACEHOLDER_PROGRAM!r} (got {program!r})")
+    # Multi-flag variable must use the unbraced separate-word form: a
+    # braced ${VAR} is always exactly one argument (systemd.service(5)).
+    if re.search(r"\$\{LANE_ENGINE_EXTRA_ARGS\}", exec_start):
+        problems.append(
+            "[Service]: ${LANE_ENGINE_EXTRA_ARGS} braced form collapses the multi-flag value into a single argument; use the unbraced $LANE_ENGINE_EXTRA_ARGS separate-word form")
+    if not re.search(r"(?<!\S)\$LANE_ENGINE_EXTRA_ARGS(?!\S)", exec_start):
+        problems.append("[Service]: ExecStart must expand $LANE_ENGINE_EXTRA_ARGS as an unbraced separate word")
+    # Percent-specifier rule: systemd expands % specifiers in Exec* and
+    # Description lines (systemd.unit(5) SPECIFIERS; systemd.service(5)
+    # "The command line accepts '%' specifiers"). This template intends
+    # only %% (literal percent) and %i (instance name); any other percent
+    # sequence would be silently expanded (e.g. %m -> machine ID) before
+    # the shell runs. The mountpoint guard uses mountpoint -q precisely to
+    # avoid needing a literal percent in a stat format string.
+    percent_sections = (("Unit", "Description"),)
+    percent_keys = [("Service", k) for k in ("ExecStart", "ExecStartPre",
+                                             "ExecStartPost", "ExecStop",
+                                             "ExecStopPost", "ExecReload")]
+    for section, key in percent_sections:
+        for value in unit_directives(sections, section, key):
+            for match in re.finditer(r"%(.)?", value):
+                if match.group(1) not in (None, "%", "i"):
+                    problems.append(
+                        f"[{section}]: {key}= contains unintended percent sequence "
+                        f"{match.group(0)!r}; systemd would expand it (literal "
+                        "percent must be written %%)")
+    for section, key in percent_keys:
+        for value in unit_directives(sections, section, key):
+            for match in re.finditer(r"%(.)?", value):
+                if match.group(1) not in (None, "%", "i"):
+                    problems.append(
+                        f"[{section}]: {key}= contains unintended percent sequence "
+                        f"{match.group(0)!r}; systemd would expand it before the "
+                        "shell runs (literal percent must be written %%)")
+    if problems:
+        return fail("systemd-template", problems)
+    return emit("systemd-template", "PASS", "template structure and hardening directives present")
+
+
+def check_compose_syntax(root):
+    compose_path = os.path.join(root, "examples/docker/compose.yaml")
+    env_example = os.path.join(root, "examples/docker/.env.example")
+    problems = []
+
+    docker = shutil.which("docker")
+    compose_bin = None
+    if docker:
+        proc = subprocess.run(["docker", "compose", "version"], capture_output=True, text=True)
+        if proc.returncode == 0:
+            compose_bin = ["docker", "compose"]
+
+    yaml_loaded = None
+    try:
+        import yaml  # opportunistic; not required
+        yaml_loaded = yaml.safe_load(read_text(compose_path))
+    except ImportError:
+        yaml_loaded = None
+    except Exception as exc:  # malformed YAML is a failure either way
+        problems.append(f"compose.yaml: YAML parse error: {exc}")
+
+    if compose_bin and not problems:
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(compose_path, os.path.join(tmp, "compose.yaml"))
+            shutil.copy(env_example, os.path.join(tmp, ".env"))
+            proc = subprocess.run(compose_bin + ["-f", os.path.join(tmp, "compose.yaml"),
+                                                 "config", "--quiet"],
+                                  capture_output=True, text=True, cwd=tmp)
+            if proc.returncode != 0:
+                problems.append(f"docker compose config failed: {proc.stderr.strip()[:400]}")
+
+    if yaml_loaded is not None and isinstance(yaml_loaded, dict):
+        services = yaml_loaded.get("services") or {}
+        if not services:
+            problems.append("compose.yaml: no services defined")
+        declared_volumes = set((yaml_loaded.get("volumes") or {}).keys())
+        for name, service in services.items():
+            image = str(service.get("image", ""))
+            if ":" not in image or image.endswith(":latest"):
+                problems.append(f"service {name}: image must be version-pinned: {image!r}")
+            if service.get("privileged"):
+                problems.append(f"service {name}: privileged mode is not allowed in examples")
+            if not service.get("restart"):
+                problems.append(f"service {name}: missing restart policy")
+            for vol in service.get("volumes") or []:
+                if isinstance(vol, str) and vol.startswith("/"):
+                    problems.append(f"service {name}: host bind mounts are not allowed in examples: {vol}")
+                elif isinstance(vol, str) and ":" in vol:
+                    src = vol.split(":", 1)[0]
+                    if not src.startswith("/") and src not in declared_volumes:
+                        problems.append(f"service {name}: named volume not declared: {src}")
+            # Network-model policy: a host-networked service shares the
+            # host stack, so its listen address is a host-interface
+            # exposure decision. The example therefore requires the UI to
+            # bind loopback explicitly (upstream-supported HOST env,
+            # verified against the pinned tag's source) when using host
+            # networking; published ports must be loopback-bound too.
+            if service.get("network_mode") == "host":
+                env_list = service.get("environment") or []
+                host_entry = [e for e in env_list
+                              if isinstance(e, str) and e.startswith("HOST=")]
+                if not host_entry:
+                    problems.append(
+                        f"service {name}: host-networked service must set HOST to a "
+                        "loopback bind (upstream-supported env verified at the pinned "
+                        "tag) or must not use host networking")
+                else:
+                    value = host_entry[0].split("=", 1)[1]
+                    if value not in LOOPBACK_HOSTS and not re.fullmatch(
+                            r"\$\{UI_BIND_HOST:-127\.0\.0\.1\}", value):
+                        problems.append(
+                            f"service {name}: HOST bind must default to loopback: {value!r}")
+            for port_entry in service.get("ports") or []:
+                port_str = str(port_entry)
+                # Bracket-aware host extraction: "[::1]:3000:8080" hosts
+                # on "::1"; plain "127.0.0.1:3000:8080" on "127.0.0.1".
+                bracketed = re.match(r"^\[([^\]]+)\]", port_str)
+                host_part = bracketed.group(1) if bracketed else port_str.split(":", 1)[0]
+                if host_part not in LOOPBACK_HOSTS:
+                    problems.append(
+                        f"service {name}: published ports must be loopback-bound on "
+                        f"the host side: {port_str!r}")
+            for var_name, modifier in re.findall(
+                    r"\$\{([A-Z_][A-Z0-9_]*)(:?[-?][^}]*)?\}",
+                    read_text(compose_path)):
+                env_values = parse_env_file(env_example)
+                if not modifier:
+                    if var_name not in env_values:
+                        problems.append(f"compose.yaml: ${{{var_name}}} has no default and is not in .env.example")
+                elif "?" in modifier:
+                    if var_name not in env_values:
+                        problems.append(f"compose.yaml: ${{{var_name}}} is required but not documented in .env.example")
+    if problems:
+        return fail("compose-syntax", problems)
+    if yaml_loaded is None:
+        if compose_bin:
+            return emit("compose-syntax", "SKIPPED",
+                        "docker compose schema check passed; structural policy rules not run (no YAML parser importable)")
+        return emit("compose-syntax", "SKIPPED",
+                    "docker compose unavailable and no YAML parser importable; structural rules not run")
+    return emit("compose-syntax", "PASS",
+                "compose parses; structural rules satisfied" +
+                (" (docker compose config run)" if compose_bin else ""))
+
+
+def check_svg_diagram(root):
+    path = os.path.join(root, "docs/diagrams/reference-architecture.svg")
+    import xml.etree.ElementTree as ET
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError as exc:
+        return fail_one("svg-diagram", f"SVG is not well-formed XML: {exc}")
+    root_el = tree.getroot()
+    tag = root_el.tag.split("}")[-1]
+    problems = []
+    if tag != "svg":
+        problems.append(f"root element is {tag}, expected svg")
+    if not root_el.get("viewBox"):
+        problems.append("svg root missing viewBox")
+    for el in root_el.iter():
+        el_tag = el.tag.split("}")[-1]
+        if el_tag in ("script", "foreignObject", "handler"):
+            problems.append(f"sanitization-unsafe element: {el_tag}")
+        for attr in el.attrib:
+            if attr.lower().startswith("on"):
+                problems.append(f"sanitization-unsafe event attribute: {attr}")
+    text_elements = [el for el in root_el.iter() if el.tag.split("}")[-1] == "text"]
+    if not text_elements:
+        problems.append("no <text> elements: diagram has no labels")
+    for el in text_elements:
+        if not el.get("font-family"):
+            problems.append("text element missing font-family (consistent typography rule)")
+        if not el.get("font-size"):
+            problems.append("text element missing font-size")
+    if problems:
+        return fail("svg-diagram", problems)
+    return emit("svg-diagram", "PASS",
+                f"well-formed; {len(text_elements)} labeled text element(s); sanitization-safe")
+
+
+def check_dry_run_behavior(root):
+    scripts_dir = os.path.join(root, "examples/scripts")
+    fixtures = os.path.join(scripts_dir, "fixtures")
+    problems = []
+
+    def hash_tree(base):
+        digest = hashlib.sha256()
+        for rel in sorted(os.path.relpath(os.path.join(dp, f), base)
+                          for dp, _, fs in os.walk(base) for f in fs):
+            digest.update(rel.encode())
+            digest.update(hashlib.sha256(open(os.path.join(base, rel), "rb").read()).digest())
+        return digest.hexdigest()
+
+    before = hash_tree(fixtures)
+
+    expectations = {
+        "backup-plan.sh": ["tier\t", "mini-tree/config"],
+        "model-inventory.sh": ["sha256", "example-model-a.basalt"],
+        "backup-verify.sh": ["VERIFY-OK", "snapshots verified: 2/2"],
+        "restore-rehearsal.sh": ["RESTORE-OK"],
+        "power-monitor.sh": ["POWER-STATE: ON_LINE"],
+        "shutdown-decision.sh": ["DECISION: ALL_CLEAR"],
+    }
+    for name, markers in expectations.items():
+        proc = subprocess.run([os.path.join(scripts_dir, name)],
+                              capture_output=True, text=True, cwd=root)
+        if proc.returncode != 0:
+            problems.append(f"{name}: exit {proc.returncode} in default dry-run mode")
+            continue
+        for marker in markers:
+            if marker not in proc.stdout:
+                problems.append(f"{name}: expected marker missing: {marker!r}")
+
+    # Two-strike decision scenario (transient state file; fixtures untouched).
+    with tempfile.TemporaryDirectory() as tmp:
+        state = os.path.join(tmp, "state")
+        script = os.path.join(scripts_dir, "shutdown-decision.sh")
+        fixture = os.path.join(fixtures, "ups-status-critical.txt")
+        first = subprocess.run([script, "--status-file", fixture, "--state-file", state],
+                               capture_output=True, text=True, cwd=root)
+        second = subprocess.run([script, "--status-file", fixture, "--state-file", state],
+                                capture_output=True, text=True, cwd=root)
+        if "DECISION: WAIT_AND_RECHECK" not in first.stdout:
+            problems.append("shutdown-decision: first strike did not yield WAIT_AND_RECHECK")
+        if "DECISION: SHUTDOWN_NOW_RECOMMENDED" not in second.stdout:
+            problems.append("shutdown-decision: second strike did not yield SHUTDOWN_NOW_RECOMMENDED")
+
+    after = hash_tree(fixtures)
+    if before != after:
+        problems.append("fixtures were modified by dry-run execution")
+
+    if problems:
+        return fail("dry-run-behavior", problems)
+    return emit("dry-run-behavior", "PASS",
+                "all example scripts exit 0 with expected markers; two-strike logic confirmed; fixtures unchanged")
+
+
+def check_endpoint_conflicts(root):
+    problems = []
+    seen = {}
+    lane_dir = os.path.join(root, "examples/systemd/lane-defs")
+    for name in sorted(os.listdir(lane_dir)) if os.path.isdir(lane_dir) else []:
+        if not name.endswith(".env") or name == "common.env":
+            continue
+        values = parse_env_file(os.path.join(lane_dir, name))
+        host = values.get("LANE_HOST", "")
+        port = values.get("LANE_PORT", "")
+        if host not in LOOPBACK_HOSTS:
+            problems.append(f"{name}: LANE_HOST must be loopback, got {host!r}")
+        key = (host, port)
+        if key in seen:
+            problems.append(f"endpoint conflict: {name} and {seen[key]} both use {host}:{port}")
+        else:
+            seen[key] = name
+    if problems:
+        return fail("endpoint-conflicts", problems)
+    return emit("endpoint-conflicts", "PASS",
+                f"{len(seen)} lane endpoint(s), loopback-only, unique")
+
+
+def check_gpu_assignments(root):
+    problems = []
+    seen = {}
+    lane_dir = os.path.join(root, "examples/systemd/lane-defs")
+    for name in sorted(os.listdir(lane_dir)) if os.path.isdir(lane_dir) else []:
+        if not name.endswith(".env") or name == "common.env":
+            continue
+        values = parse_env_file(os.path.join(lane_dir, name))
+        raw = values.get("LANE_GPU", "")
+        try:
+            gpu = int(raw)
+        except ValueError:
+            problems.append(f"{name}: LANE_GPU not an integer: {raw!r}")
+            continue
+        if gpu < 0:
+            problems.append(f"{name}: LANE_GPU must be >= 0: {raw}")
+        if gpu in seen:
+            problems.append(f"GPU conflict: {name} and {seen[gpu]} both claim GPU {gpu}")
+        else:
+            seen[gpu] = name
+    if problems:
+        return fail("gpu-assignments", problems)
+    return emit("gpu-assignments", "PASS",
+                f"{len(seen)} lane(s) claim distinct GPUs: {sorted(seen)}")
+
+
+def check_required_settings(root):
+    problems = []
+    sections = parse_unit_file(os.path.join(root, "examples/systemd/serving-lane@.service"))
+    if unit_value(sections, "Unit", "StartLimitBurst") not in ("3",):
+        problems.append("[Unit]: StartLimitBurst should be a bounded small value (example: 3)")
+    exec_start = unit_value(sections, "Service", "ExecStart", "")
+    if "${" not in exec_start:
+        problems.append("[Service]: ExecStart should assemble the command from environment variables")
+    guards = unit_directives(sections, "Service", "ExecStartPre")
+    if len(guards) < 2:
+        problems.append("[Service]: expected at least two ExecStartPre guards (mountpoint + mutex pattern)")
+    if problems:
+        return fail("required-settings", problems)
+    return emit("required-settings", "PASS", "unit settings and guard structure complete")
+
+
+SHUTDOWN_CMD_RE = re.compile(
+    r"^\s*(?:sudo\s+)?(?:shutdown|poweroff|halt|reboot)(?:\s|$)", re.MULTILINE)
+SYSTEMCTL_SHUTDOWN_RE = re.compile(
+    r"^\s*(?:sudo\s+)?systemctl\s+(?:stop|poweroff|halt|reboot|cold)(?:\s|$)", re.MULTILINE)
+
+
+def check_safety_invariants(root):
+    problems = []
+    scripts_dir = os.path.join(root, "examples/scripts")
+    for rel in repo_files(root, "examples/scripts", (".sh",)):
+        text = read_text(os.path.join(root, rel))
+        for pattern, label in ((SHUTDOWN_CMD_RE, "shutdown-command invocation"),
+                               (SYSTEMCTL_SHUTDOWN_RE, "systemctl shutdown invocation")):
+            match = pattern.search(text)
+            if match:
+                problems.append(f"{rel}: {label} found ({match.group(0).strip()!r}); "
+                                "examples must never execute power actions")
+    if problems:
+        return fail("safety-invariants", problems)
+    return emit("safety-invariants", "PASS",
+                "no example script invokes shutdown/power-off/reboot commands")
+
+
+def check_shellcheck_optional(root):
+    if not shutil.which("shellcheck"):
+        return emit("shellcheck-optional", "SKIPPED",
+                    "shellcheck not installed; required shell check is bash -n (shell-syntax)")
+    problems = []
+    for rel in repo_files(root, "examples/scripts", (".sh",)):
+        proc = subprocess.run(["shellcheck", "-S", "warning", os.path.join(root, rel)],
+                              capture_output=True, text=True)
+        if proc.returncode != 0:
+            problems.append(f"{rel}:\n{proc.stdout.strip()[:800]}")
+    if problems:
+        return fail("shellcheck-optional", problems)
+    return emit("shellcheck-optional", "PASS", "shellcheck clean at warning severity+")
+
+
+
+def classify_verify_output(lines, returncode):
+    """Classify systemd-analyze verify output. Pure function (unit-testable).
+
+    Tolerated: an "is not executable" line naming exactly PLACEHOLDER_PROGRAM
+    (the documented literal placeholder program path absent on the verify
+    host) and host system-unit noise lines. Everything else is a hard error:
+    other unexecutable-command lines (including ${VAR}-style program tokens,
+    which systemd forbids in that position), any unexplained line when the
+    verifier exits nonzero, and a nonzero exit with no explained output.
+    """
+    hard_errors, tolerated = [], []
+    for line in lines:
+        if line.startswith(HOST_NOISE_PREFIX):
+            continue
+        if " is not executable" in line:
+            if PLACEHOLDER_PROGRAM in line:
+                tolerated.append(line)
+            else:
+                hard_errors.append(line)
+            continue
+        if returncode != 0:
+            hard_errors.append(line)
+    if returncode != 0 and not hard_errors and not tolerated:
+        hard_errors.append(
+            f"systemd-analyze verify exited {returncode} with no explained output")
+    return hard_errors, tolerated
+
+
+def check_systemd_verify_optional(root):
+    if not shutil.which("systemd-analyze"):
+        return emit("systemd-verify-optional", "SKIPPED",
+                    "systemd-analyze not installed; structural template check still ran (systemd-template)")
+    unit = os.path.join(root, "examples/systemd/serving-lane@.service")
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = os.path.join(tmp, "serving-lane@.service")
+        shutil.copy(unit, dest)
+        proc = subprocess.run(["systemd-analyze", "verify", dest],
+                              capture_output=True, text=True)
+    # verify may warn "Command <path> is not executable" when the program
+    # path does not exist on the verify host. Classification (including the
+    # placeholder-only tolerance and the unexplained-nonzero rule) lives in
+    # classify_verify_output so it is unit-testable. verify writes its
+    # diagnostics to stderr; stdout may be empty, so both are inspected.
+    hard_errors, tolerated = classify_verify_output(
+        (proc.stdout + proc.stderr).splitlines(), proc.returncode)
+    if hard_errors:
+        return fail("systemd-verify-optional", hard_errors[:10])
+    summary = "systemd-analyze verify: no hard errors"
+    if tolerated:
+        summary += "; tolerated warning: literal placeholder program path absent on this host"
+    return emit("systemd-verify-optional", "PASS", summary)
+
+
+CHECKS = {
+    "shell-syntax": check_shell_syntax,
+    "python-syntax": check_python_syntax,
+    "required-files": check_required_files,
+    "markdown-links": check_markdown_links,
+    "config-consistency": None,   # filled below
+    "example-env-files": check_example_env_files,
+    "systemd-template": check_systemd_template,
+    "compose-syntax": check_compose_syntax,
+    "svg-diagram": check_svg_diagram,
+    "dry-run-behavior": check_dry_run_behavior,
+    "endpoint-conflicts": check_endpoint_conflicts,
+    "gpu-assignments": check_gpu_assignments,
+    "required-settings": check_required_settings,
+    "safety-invariants": check_safety_invariants,
+    "shellcheck-optional": check_shellcheck_optional,
+    "systemd-verify-optional": check_systemd_verify_optional,
+}
+
+
+def check_config_consistency(root):
+    problems = []
+    sections = parse_unit_file(os.path.join(root, "examples/systemd/serving-lane@.service"))
+    common = parse_env_file(os.path.join(root, "examples/systemd/lane-defs/common.env"))
+
+    # 1. Unit ${VAR} contract must be satisfiable from the env examples.
+    env_keys = set(common.keys())
+    lane_dir = os.path.join(root, "examples/systemd/lane-defs")
+    for name in os.listdir(lane_dir) if os.path.isdir(lane_dir) else []:
+        if name.endswith(".env") and name != "common.env":
+            env_keys |= set(parse_env_file(os.path.join(lane_dir, name)).keys())
+    unit_text = read_text(os.path.join(root, "examples/systemd/serving-lane@.service"))
+    unit_code = "\n".join(line for line in unit_text.splitlines()
+                          if not line.strip().startswith("#"))
+    for var in set(re.findall(r"\$\{([A-Z_][A-Z0-9_]*)\}", unit_code)):
+        if var not in env_keys:
+            problems.append(f"unit references ${{{var}}} but no env example defines it")
+
+    # 2. RequiresMountsFor == MODEL_MOUNT_POINT; guard validates the
+    #    mountpoint and the model directory beneath/at it.
+    mounts = unit_value(sections, "Unit", "RequiresMountsFor", "")
+    mount_point = common.get("MODEL_MOUNT_POINT", "")
+    storage = common.get("MODEL_STORAGE_DIR", "")
+    if mounts != mount_point:
+        problems.append(f"RequiresMountsFor={mounts!r} != MODEL_MOUNT_POINT={mount_point!r}")
+    if mount_point and storage:
+        if storage != mount_point and not storage.startswith(mount_point.rstrip("/") + "/"):
+            problems.append(
+                f"MODEL_STORAGE_DIR={storage!r} is neither MODEL_MOUNT_POINT={mount_point!r} nor beneath it")
+    guards = unit_directives(sections, "Service", "ExecStartPre")
+    mount_guard = [g for g in guards if "MODEL_MOUNT_POINT" in g]
+    if not mount_guard:
+        problems.append("no ExecStartPre guard references MODEL_MOUNT_POINT (mountpoint guard missing)")
+    else:
+        if "mountpoint -q" not in mount_guard[0]:
+            problems.append(
+                "mount guard must validate actual mountpoint-ness with "
+                "'mountpoint -q' (a literal '%m' stat format would be "
+                "expanded by systemd as the machine ID specifier)")
+        if "MODEL_STORAGE_DIR" not in mount_guard[0]:
+            problems.append("mount guard must also check MODEL_STORAGE_DIR exists beneath the mount point")
+
+    # 3. Lane definition filenames must match the unit's %i.env pattern.
+    env_file_lines = unit_directives(sections, "Service", "EnvironmentFile")
+    lane_line = [line for line in env_file_lines if "%i.env" in line]
+    if not lane_line:
+        problems.append("unit missing per-lane EnvironmentFile (%i.env)")
+    else:
+        for name in os.listdir(lane_dir) if os.path.isdir(lane_dir) else []:
+            if name.endswith(".env") and name != "common.env":
+                instance = name[:-4]
+                if f"/{instance}.env" not in lane_line[0].replace("%i", instance):
+                    problems.append(f"lane definition {name} does not match unit %i.env pattern")
+
+    # 4. Compose ${VAR} references must have defaults or .env.example entries.
+    compose_text = read_text(os.path.join(root, "examples/docker/compose.yaml"))
+    docker_env = parse_env_file(os.path.join(root, "examples/docker/.env.example"))
+    for var, modifier in re.findall(r"\$\{([A-Z_][A-Z0-9_]*)(:?[-?][^}]*)?\}", compose_text):
+        if not modifier and var not in docker_env:
+            problems.append(f"compose.yaml ${{{var}}} unresolved: no default, not in .env.example")
+        elif "?" in modifier and var not in docker_env:
+            problems.append(f"compose.yaml ${{{var}}} is required but not documented in .env.example")
+
+    if problems:
+        return fail("config-consistency", problems)
+    return emit("config-consistency", "PASS",
+                "unit/env contracts, mount-path synchronization, and compose references consistent")
+
+
+CHECKS["config-consistency"] = check_config_consistency
+
+# -------------------------------------------------- evidence track
+
+EVIDENCE_ID_RE = re.compile(r"^(?:RC1-[RS]\d{2,3}|CMP7-\d{3}|NGC-\d{3})$")
+MEASUREMENT_ID_RE = re.compile(r"^M\d{3,}$")
+CAMPAIGN_VOCAB = {"DEC1-HISTORICAL", "DEC4-FLASHNEXT", "DEC5-QWEN4",
+                  "DEC7-ENGINE-PACK", "DEC8-NEXTGEN"}
+CAMPAIGN_TOKENS = ("DEC1", "DEC4", "DEC5", "DEC7", "DEC8")
+VERIFICATION_CLASSES = {"MEASURED", "INDEPENDENTLY RE-DERIVED",
+                        "HISTORICALLY DOCUMENTED", "DERIVED", "ESTIMATED",
+                        "UNVERIFIED", "EXCLUDED"}
+VERIFICATION_LEVELS = {"direct-open", "scout-cited", "scout-cited+spot",
+                       "recomputed", "derived-arithmetic"}
+UNIT_VOCAB = {"%", "B", "B/token", "GB/s", "GiB", "GB", "J", "kJ", "KB/token",
+              "kWh", "MiB", "ms", "s", "tok/s", "us", "W", "Wh", "x",
+              "codes (of 3)", "tasks (of 18)", "unit tests / solved",
+              "tasks (of 12)", "codes", "sizes", "useful/h", "score",
+              "J/token", "cells"}
+NONNUMERIC_UNITS = {"unit tests / solved"}
+POWER_UNITS = {"W", "Wh", "J", "kJ", "kWh", "J/token"}
+SCOPE_TOKENS = ("scope", "telemetry", "gpu", "wall", "configured", "limit",
+                "estimate", "illustrative", "campaign", "recorded")
+EVIDENCE_INDEX_COLS = ["evidence_id", "campaign", "purpose",
+                       "verification_class", "limitations", "source_ref"]
+MEASUREMENT_COLS = ["measurement_id", "evidence_id", "campaign", "metric",
+                    "unit", "verification_class", "verification_level",
+                    "source_ref"]
+CASE_STUDY_FILES = [
+    "docs/performance/case-studies/dual-gpu-pcie-tradeoff.md",
+    "docs/performance/case-studies/production-gate-case-study.md",
+    "docs/performance/case-studies/one-million-context-single-gpu.md",
+    "docs/performance/case-studies/quantization-and-efficiency.md",
+]
+FIXTURE_SUBCOMMANDS = ["summarize", "compare", "efficiency", "gate",
+                       "report", "validate-records"]
+
+
+def _read_csv_rows(path, check_id, problems):
+    import csv as _csv
+    if not os.path.isfile(path):
+        problems.append(f"missing dataset file: {os.path.relpath(path, _REPO_ROOT[0])}")
+        return None
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = _csv.DictReader(handle)
+        rows = list(reader)
+        fields = reader.fieldnames or []
+    return rows, fields
+
+
+_REPO_ROOT = [None]
+
+
+def _is_number(text):
+    try:
+        float(str(text).replace(",", ""))
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _num(text):
+    return float(str(text).replace(",", ""))
+
+
+def check_evidence_dataset(root):
+    """Schema, uniqueness, FK integrity, units, ranges, percent sanity,
+    derivation labels, campaign disjointness, synthetic separation, and
+    power-scope rules over docs/performance/data/*.csv."""
+    _REPO_ROOT[0] = root
+    problems = []
+    idx_path = os.path.join(root, "docs/performance/data/evidence-index.csv")
+    meas_path = os.path.join(root, "docs/performance/data/measurements.csv")
+    loaded_idx = _read_csv_rows(idx_path, "evidence-dataset", problems)
+    loaded_meas = _read_csv_rows(meas_path, "evidence-dataset", problems)
+    if problems:
+        return fail("evidence-dataset", problems)
+    idx_rows, idx_fields = loaded_idx
+    meas_rows, meas_fields = loaded_meas
+
+    for col in EVIDENCE_INDEX_COLS:
+        if col not in idx_fields:
+            problems.append(f"evidence-index.csv missing column: {col}")
+    for col in MEASUREMENT_COLS:
+        if col not in meas_fields:
+            problems.append(f"measurements.csv missing column: {col}")
+    if problems:
+        return fail("evidence-dataset", problems)
+
+    index_ids = {}
+    for row in idx_rows:
+        eid = (row.get("evidence_id") or "").strip()
+        if not EVIDENCE_ID_RE.match(eid):
+            problems.append(f"evidence-index: bad evidence_id {eid!r}")
+            continue
+        if eid in index_ids:
+            problems.append(f"evidence-index: duplicate evidence_id {eid}")
+        index_ids[eid] = row
+        camp = (row.get("campaign") or "").strip()
+        if camp not in CAMPAIGN_VOCAB:
+            problems.append(f"{eid}: unknown campaign {camp!r}")
+        vclass = (row.get("verification_class") or "").strip()
+        if vclass not in VERIFICATION_CLASSES:
+            problems.append(f"{eid}: unknown verification_class {vclass!r}")
+        if not (row.get("source_ref") or "").strip():
+            problems.append(f"{eid}: empty source_ref")
+
+    meas_ids = set()
+    for row in meas_rows:
+        mid = (row.get("measurement_id") or "").strip()
+        eid = (row.get("evidence_id") or "").strip()
+        metric = (row.get("metric") or "").strip()
+        unit = (row.get("unit") or "").strip()
+        value = (row.get("value") or "").strip()
+        vmin = (row.get("value_min") or "").strip()
+        vmax = (row.get("value_max") or "").strip()
+        vclass = (row.get("verification_class") or "").strip()
+        vlevel = (row.get("verification_level") or "").strip()
+        camp = (row.get("campaign") or "").strip()
+        derivation = (row.get("derivation") or "").strip()
+        limits = (row.get("limitations") or "").strip()
+
+        if not MEASUREMENT_ID_RE.match(mid):
+            problems.append(f"measurements: bad measurement_id {mid!r}")
+        elif mid in meas_ids:
+            problems.append(f"measurements: duplicate measurement_id {mid}")
+        meas_ids.add(mid)
+        if eid not in index_ids:
+            problems.append(f"{mid}: dangling evidence_id {eid!r}")
+            continue
+        if camp and camp != index_ids[eid].get("campaign", ""):
+            problems.append(f"{mid}: campaign {camp!r} != evidence record "
+                            f"{index_ids[eid].get('campaign')!r}")
+        if camp == "SYNTHETIC-FIXTURE" or eid.startswith("SYNTH"):
+            problems.append(f"{mid}: synthetic data in the measured dataset "
+                            "(fixtures belong in bench/fixtures only)")
+        if vclass not in VERIFICATION_CLASSES:
+            problems.append(f"{mid}: unknown verification_class {vclass!r}")
+        if vlevel not in VERIFICATION_LEVELS:
+            problems.append(f"{mid}: unknown verification_level {vlevel!r}")
+        if unit not in UNIT_VOCAB:
+            problems.append(f"{mid}: unknown unit {unit!r}")
+        if vclass == "DERIVED" and not derivation:
+            problems.append(f"{mid}: DERIVED row without derivation arithmetic")
+
+        # value/range sanity
+        has_range = bool(vmin or vmax)
+        if has_range and value:
+            problems.append(f"{mid}: cannot carry both value and value_min/max")
+        if not value and not (vmin and vmax):
+            problems.append(f"{mid}: row carries neither value nor a "
+                            "complete value_min/value_max range")
+        for label, text in (("value", value), ("value_min", vmin),
+                            ("value_max", vmax)):
+            if not text:
+                continue
+            if unit in NONNUMERIC_UNITS:
+                continue
+            if not _is_number(text):
+                problems.append(f"{mid}: {label} {text!r} not numeric "
+                                f"(unit {unit!r})")
+        if has_range:
+            if vmin and vmax and _is_number(vmin) and _is_number(vmax):
+                if _num(vmin) > _num(vmax):
+                    problems.append(f"{mid}: value_min > value_max")
+            if not (vmin and vmax):
+                problems.append(f"{mid}: range needs both value_min and value_max")
+
+        # percent sanity (value or range endpoints)
+        if unit.startswith("%"):
+            metric_l = metric.lower()
+            for text in (value, vmin, vmax):
+                if not text or not _is_number(text):
+                    continue
+                v = _num(text)
+                if any(k in metric_l for k in ("delta", "change", "deficit",
+                                                 "loss", "gain", "regression",
+                                                 "improvement")):
+                    if v < -100:
+                        problems.append(f"{mid}: delta percent {v} below -100")
+                elif any(k in metric_l for k in ("pct", "share", "acceptance",
+                                               "reuse", "hit")):
+                    if not (0 <= v <= 100):
+                        problems.append(f"{mid}: share-like percent {v} outside 0..100")
+                elif not (-1000 < v < 100000):
+                    problems.append(f"{mid}: percent {v} implausible")
+
+        # incompatible-baseline guard (cross-campaign splicing)
+        baseline = (row.get("baseline") or "").strip()
+        row_camp_tok = camp.split("-")[0] if camp else ""
+        for tok in CAMPAIGN_TOKENS:
+            if tok in baseline.upper() and row_camp_tok and tok != row_camp_tok:
+                problems.append(f"{mid}: baseline references campaign {tok} "
+                                f"but row campaign is {camp!r} "
+                                "(incompatible baseline)")
+
+        # power/energy dimensional consistency + scope labeling
+        metric_l = metric.lower()
+        if ("power" in metric_l or metric_l.endswith("_w")) and unit != "W":
+            problems.append(f"{mid}: power metric with unit {unit!r} (must be W)")
+        if ("energy" in metric_l or "_wh" in metric_l or "j_per" in metric_l
+                or metric_l.endswith("_j")):
+            if any(k in metric_l for k in ("delta", "pct", "change")):
+                pass  # a percentage OF energy: unit % handled above
+            elif unit not in {"Wh", "J", "kJ", "kWh", "J/token"}:
+                problems.append(f"{mid}: energy metric with unit {unit!r}")
+        if unit in POWER_UNITS:
+            limits_l = limits.lower()
+            if not limits:
+                problems.append(f"{mid}: power/energy row without scope "
+                                "labeling (limitations empty)")
+            elif not any(tok in limits_l for tok in SCOPE_TOKENS):
+                problems.append(f"{mid}: power/energy row limitations lack a "
+                                "measurement-scope label")
+
+        # energy conversion arithmetic in derivations (3600 / 3.6e6 factors)
+        for m in re.finditer(r"([\d][\d.,]*)\s*J\s*=\s*([\d][\d.,]*)\s*kWh",
+                             derivation):
+            j_val, kwh_val = _num(m.group(1)), _num(m.group(2))
+            if j_val and kwh_val == 0:
+                problems.append(f"{mid}: J->kWh conversion divides by "
+                                f"zero: {derivation!r}")
+            elif j_val and abs(j_val / kwh_val - 3.6e6) > 1.0:
+                problems.append(f"{mid}: J->kWh conversion off: {derivation!r}")
+        for m in re.finditer(r"([\d][\d.,]*)\s*Wh\s*=\s*([\d][\d.,]*)\s*J",
+                             derivation):
+            wh_val, j_val = _num(m.group(1)), _num(m.group(2))
+            if wh_val and j_val == 0:
+                problems.append(f"{mid}: Wh->J conversion divides by "
+                                f"zero: {derivation!r}")
+            elif wh_val and abs(j_val / wh_val - 3600.0) > 0.5:
+                problems.append(f"{mid}: Wh->J conversion off: {derivation!r}")
+
+    if problems:
+        return fail("evidence-dataset", problems)
+    return emit("evidence-dataset", "PASS",
+                f"{len(index_ids)} evidence records, {len(meas_rows)} "
+                "measurements: schema/uniqueness/units/ranges/derivations ok")
+
+
+def check_claim_references(root):
+    """Every evidence/measurement ID cited in public docs must resolve;
+    V-row (private audit scheme) citations are rejected."""
+    problems = []
+    idx_path = os.path.join(root, "docs/performance/data/evidence-index.csv")
+    meas_path = os.path.join(root, "docs/performance/data/measurements.csv")
+    if not os.path.isfile(idx_path) or not os.path.isfile(meas_path):
+        return fail("claim-references",
+                    ["dataset files missing (run evidence-dataset for detail)"])
+    import csv as _csv
+    with open(idx_path, newline="", encoding="utf-8") as handle:
+        idx_ids = {r["evidence_id"] for r in _csv.DictReader(handle)}
+    with open(meas_path, newline="", encoding="utf-8") as handle:
+        meas_ids = {r["measurement_id"] for r in _csv.DictReader(handle)}
+    token_re = re.compile(r"\b(?:RC1-[RSV]\d{2,3}|CMP7-\d{3}|NGC-\d{3}|M\d{3,})\b")
+    checked = 0
+    targets = ["README.md", "bench/README.md", "docs/reproducing.md"]
+    for rel in repo_files(root, "docs/performance", (".md",)):
+        targets.append(rel)
+    for rel in targets:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            continue
+        text = strip_code_fences(read_text(path))
+        for match in token_re.finditer(text):
+            token = match.group(0)
+            checked += 1
+            if token.startswith("RC1-V"):
+                problems.append(f"{rel}: cites private-audit scheme {token}; "
+                                "cite shipped dataset IDs (RC1-R/RC1-S)")
+            elif token.startswith("M") and token[1:].isdigit():
+                if token not in meas_ids:
+                    problems.append(f"{rel}: dangling measurement ref {token}")
+            elif token.startswith(("RC1-", "CMP7-", "NGC-")):
+                if token not in idx_ids:
+                    problems.append(f"{rel}: dangling evidence ref {token}")
+    if problems:
+        return fail("claim-references", problems)
+    return emit("claim-references", "PASS",
+                f"{checked} evidence/measurement citation(s) resolve")
+
+
+def check_tp_claims(root):
+    """Tensor-parallelism mentions must be guarded (no/never/zero/rejected/
+    evaluated/absent/lack) within 300 chars - no unsupported TP claims."""
+    problems = []
+    guard_tokens = ("no ", "never", "not ", "zero", "reject", "evaluat",
+                    "absent", "lack", "without", "none")
+    targets = ["README.md"]
+    for rel in repo_files(root, "docs/performance", (".md",)):
+        targets.append(rel)
+    for rel in targets:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            continue
+        text = strip_code_fences(read_text(path))
+        for match in re.finditer(r"[Tt]ensor.?[Pp]arallel", text):
+            window = text[max(0, match.start() - 300):match.end() + 300].lower()
+            if not any(tok in window for tok in guard_tokens):
+                problems.append(f"{rel}: unguarded tensor-parallel mention "
+                                f"near {match.group(0)!r}")
+    if problems:
+        return fail("tp-claims", problems)
+    return emit("tp-claims", "PASS", "tensor-parallel mentions guarded")
+
+
+def check_chart_data(root):
+    """Chart-data CSVs parse, carry non-empty source references, and chart
+    SVGs are script-free with accessibility elements."""
+    problems = []
+    data_dir = os.path.join(root, "docs/performance/data/chart-data")
+    charts_dir = os.path.join(root, "docs/performance/charts")
+    if not os.path.isdir(data_dir):
+        return fail("chart-data", ["docs/performance/data/chart-data missing"])
+    csv_count = 0
+    for name in sorted(os.listdir(data_dir)):
+        if not name.endswith(".csv"):
+            continue
+        csv_count += 1
+        path = os.path.join(data_dir, name)
+        try:
+            with open(path, newline="", encoding="utf-8") as handle:
+                import csv as _csv
+                reader = _csv.DictReader(handle)
+                fields = reader.fieldnames or []
+                rows = list(reader)
+        except Exception as exc:
+            problems.append(f"{name}: parse error {exc!r}")
+            continue
+        src_col = next((c for c in fields if "source" in c.lower()), None)
+        if src_col is None:
+            problems.append(f"{name}: no source column")
+            continue
+        for i, row in enumerate(rows, 2):
+            if not (row.get(src_col) or "").strip():
+                problems.append(f"{name}:{i}: empty source reference")
+    if not os.path.isdir(charts_dir):
+        problems.append("docs/performance/charts missing")
+    else:
+        svg_count = 0
+        for name in sorted(os.listdir(charts_dir)):
+            if not name.endswith(".svg"):
+                continue
+            svg_count += 1
+            text = read_text(os.path.join(charts_dir, name))
+            if "<title" not in text or "<desc" not in text:
+                problems.append(f"charts/{name}: missing <title>/<desc> "
+                                "accessibility elements")
+            if re.search(r"<script|onload=|onerror=", text, re.IGNORECASE):
+                problems.append(f"charts/{name}: script content not allowed")
+        if svg_count == 0:
+            problems.append("charts/: no SVG charts present")
+        # registry enforcement: every committed chart SVG must appear in
+        # the generate.py CHARTS registry, and every registry entry must
+        # have a committed SVG; an orphan SVG would never be regenerated
+        # or byte-checked by the regeneration gate
+        gen_path = os.path.join(charts_dir, "generate.py")
+        if os.path.isfile(gen_path):
+            registry = set(re.findall(r'\("([A-Za-z0-9_.-]+\.svg)"',
+                                      read_text(gen_path)))
+            on_disk = {n for n in os.listdir(charts_dir) if n.endswith(".svg")}
+            orphans = sorted(on_disk - registry)
+            missing = sorted(registry - on_disk)
+            if orphans:
+                problems.append("chart SVGs absent from generate.py CHARTS "
+                                f"registry: {orphans}")
+            if missing:
+                problems.append("generate.py CHARTS entries without a "
+                                "committed SVG: " + str(missing))
+    if csv_count == 0:
+        problems.append("chart-data/: no CSV files present")
+    if problems:
+        return fail("chart-data", problems)
+    return emit("chart-data", "PASS",
+                f"{csv_count} chart-data CSV(s) sourced; chart SVGs "
+                "registry-consistent, script-free and accessible")
+
+
+def check_chart_regeneration(root):
+    """Deterministic regeneration: generate.py --check must pass."""
+    gen = os.path.join(root, "docs/performance/charts/generate.py")
+    if not os.path.isfile(gen):
+        return fail("chart-regeneration",
+                    ["docs/performance/charts/generate.py missing"])
+    try:
+        proc = subprocess.run(
+            [sys.executable, os.path.join("docs/performance/charts", "generate.py"),
+             "--check"],
+            cwd=root, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        return fail("chart-regeneration", ["generate.py --check timed out"])
+    if proc.returncode != 0:
+        tail = (proc.stdout + proc.stderr).strip().splitlines()[-15:]
+        return fail("chart-regeneration",
+                    ["generate.py --check exited "
+                     f"{proc.returncode}; stale or inconsistent charts:"] + tail)
+    return emit("chart-regeneration", "PASS",
+                "charts regenerate byte-identically from chart-data")
+
+
+def check_fixture_runner(root):
+    """CPU-only fixture runner: deterministic, exit-0, sample-output match,
+    synthetic labeling enforced on fixtures, and every shipped .json
+    document parses."""
+    runner = os.path.join(root, "bench/harness/fixture_runner.py")
+    if not os.path.isfile(runner):
+        return fail("fixture-runner", ["bench/harness/fixture_runner.py missing"])
+    problems = []
+    _source_subs = {"summarize", "report", "validate-records"}
+    for sub in FIXTURE_SUBCOMMANDS:
+        outs = []
+        for _ in range(2):
+            proc = subprocess.run(
+                [sys.executable, os.path.join("bench/harness", "fixture_runner.py"), sub],
+                cwd=root, capture_output=True, text=True, timeout=120)
+            if proc.returncode != 0:
+                problems.append(f"fixture_runner {sub}: exit "
+                                f"{proc.returncode}: {(proc.stderr or proc.stdout).strip().splitlines()[-1:]}")
+                break
+            outs.append(proc.stdout)
+        if len(outs) == 2 and outs[0] != outs[1]:
+            problems.append(f"fixture_runner {sub}: output not deterministic")
+        if outs:
+            # Emitted output is portable (forward-slash
+            # repo-relative paths, no backslash separators).
+            if "\\" in outs[0]:
+                problems.append(f"fixture_runner {sub}: output contains a "
+                                "backslash path separator (not portable)")
+            if sub in _source_subs and \
+                    "bench/fixtures/measurements.jsonl" not in outs[0]:
+                problems.append(f"fixture_runner {sub}: source path is not "
+                                "in portable forward-slash form")
+    # Regression coverage: the separator normalizer handles
+    # Windows-style and POSIX-style path representations on any host,
+    # independent of the development directory.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("fixture_runner_portable", runner)
+    _mod = _ilu.module_from_spec(_spec)
+    try:
+        _spec.loader.exec_module(_mod)
+        _bs = chr(92)  # backslash: the Windows path separator
+        _win = _mod.portable_path(
+            "bench" + _bs + "fixtures" + _bs + "measurements.jsonl",
+            sep=_bs, altsep="/")
+        if _win != "bench/fixtures/measurements.jsonl":
+            problems.append(
+                f"portable_path Windows-style normalization wrong: {_win!r}")
+        _pos = _mod.portable_path("bench/fixtures/measurements.jsonl",
+                                  sep="/", altsep=None)
+        if _pos != "bench/fixtures/measurements.jsonl":
+            problems.append(
+                f"portable_path POSIX-style normalization wrong: {_pos!r}")
+    except Exception as _exc:
+        problems.append(f"portable_path unit test error: {_exc!r}")
+
+    # sample-output match (files named <subcommand>.* in bench/sample-output)
+    sample_dir = os.path.join(root, "bench/sample-output")
+    compared = 0
+    if os.path.isdir(sample_dir):
+        for name in sorted(os.listdir(sample_dir)):
+            if name == "README.md":
+                continue
+            ext = name.rsplit(".", 1)[1] if "." in name else ""
+            stem = name.rsplit(".", 1)[0] if "." in name else name
+            if stem not in FIXTURE_SUBCOMMANDS:
+                continue
+            expected_path = os.path.join(sample_dir, name)
+            cmd = [sys.executable,
+                   os.path.join("bench/harness", "fixture_runner.py"), stem]
+            # The file extension selects the output form for format-capable
+            # subcommands (summarize): .json -> machine JSON, .txt -> human
+            # text. Extension-less captures run the subcommand's default.
+            fmt = {"json": "json", "txt": "text"}.get(ext)
+            if fmt:
+                cmd += ["--format", fmt]
+            proc = subprocess.run(cmd, cwd=root, capture_output=True,
+                                  text=True, timeout=120)
+            if proc.returncode != 0:
+                if fmt:
+                    problems.append(
+                        f"bench/sample-output/{name}: runner --format {fmt} "
+                        f"exited {proc.returncode}")
+                continue  # bare-subcommand failure already reported above
+            expected = read_text(expected_path)
+            actual = proc.stdout
+            if expected.strip() != actual.strip():
+                problems.append(f"bench/sample-output/{name}: runner output "
+                                "diverges from committed sample output")
+            compared += 1
+    # Every shipped .json document must parse: the
+    # machine-readable samples and config JSON are data documents, not
+    # free text; a .json that does not parse fails the gate.
+    import json as _json_doc
+    json_count = 0
+    for rel in repo_files(root, suffixes=(".json",)):
+        json_count += 1
+        try:
+            with open(os.path.join(root, rel), encoding="utf-8") as handle:
+                _json_doc.load(handle)
+        except Exception as exc:
+            problems.append(f"{rel}: shipped .json does not parse: {exc!r}")
+
+    # fixture synthetic labeling
+    fix_dir = os.path.join(root, "bench/fixtures")
+    labeled = 0
+    if os.path.isdir(fix_dir):
+        import json as _json
+        for name in sorted(os.listdir(fix_dir)):
+            if not name.endswith(".jsonl"):
+                continue
+            with open(os.path.join(fix_dir, name), encoding="utf-8") as handle:
+                for i, line in enumerate(handle, 1):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = _json.loads(line)
+                    except Exception as exc:
+                        problems.append(f"fixtures/{name}:{i}: bad JSON {exc!r}")
+                        continue
+                    camp = str(rec.get("campaign", ""))
+                    eid = str(rec.get("evidence_id", ""))
+                    if camp != "SYNTHETIC-FIXTURE" or not eid.startswith("SYNTH"):
+                        problems.append(f"fixtures/{name}:{i}: record lacks "
+                                        "synthetic labeling (campaign="
+                                        f"{camp!r}, evidence_id={eid!r})")
+                    if camp in CAMPAIGN_VOCAB:
+                        problems.append(f"fixtures/{name}:{i}: real campaign "
+                                        "label in synthetic fixture")
+                    labeled += 1
+        if labeled == 0:
+            problems.append("bench/fixtures: no .jsonl fixture records found")
+    if problems:
+        return fail("fixture-runner", problems)
+    return emit("fixture-runner", "PASS",
+                f"{len(FIXTURE_SUBCOMMANDS)} subcommands deterministic; "
+                f"{compared} sample-output match(es); {labeled} fixture "
+                f"record(s) synthetically labeled; {json_count} shipped "
+                ".json document(s) parse")
+
+
+def check_power_dimensions(root):
+    """Power chapter scope discipline: absence statements present, no
+    positive whole-system wall-power claims with numbers, cost tables
+    labeled illustrative."""
+    problems = []
+    power_doc = os.path.join(root, "docs/performance/power-and-efficiency.md")
+    if not os.path.isfile(power_doc):
+        return fail("power-dimensions",
+                    ["docs/performance/power-and-efficiency.md missing"])
+    text = read_text(power_doc)
+    required = ["wall", "GPU", "telemetry", "illustrative", "$0.10",
+                "configured"]
+    for token in required:
+        if token.lower() not in text.lower():
+            problems.append(f"power chapter missing required scope token: "
+                            f"{token!r}")
+    # positive whole-system wall-power claims with a numeric value are
+    # forbidden (the campaigns have no wall-meter data)
+    bad = re.compile(r"(?:wall power|system draw)[^.|\n]{0,30}?"
+                     r"(?:was|is|were|equals|of)\s+[\d]", re.IGNORECASE)
+    for rel in ["docs/performance/power-and-efficiency.md"] + \
+               [r for r in repo_files(root, "docs/performance", (".md",))]:
+        body = read_text(os.path.join(root, rel))
+        for match in bad.finditer(body):
+            problems.append(f"{rel}: positive wall-power/system-draw claim "
+                            f"with a number: {match.group(0)!r}")
+    if problems:
+        return fail("power-dimensions", problems)
+    return emit("power-dimensions", "PASS",
+                "power scope discipline: absence statements present; no "
+                "unsourced wall-power claims")
+
+
+def check_required_caveats(root):
+    """Every headline document carries its mandated caveat statements."""
+    problems = []
+
+    def _squash(text):
+        return re.sub(r"\s+", " ", text).lower()
+
+    def need(rel, needles):
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            problems.append(f"{rel}: missing")
+            return
+        body = _squash(read_text(path))
+        for needle in needles:
+            if _squash(needle) not in body:
+                problems.append(f"{rel}: required caveat missing: {needle!r}")
+
+    need("docs/performance/findings.md",
+         ["retrieval only", "not a clean GPU-count experiment",
+          "NOT continuous batching"])
+    need("docs/performance/limitations.md",
+         ["## 1.", "## 6.", "UNRESOLVED"])
+    need("docs/performance/negative-results.md",
+         ["undiagnosed", "does not attribute"])
+    need("docs/performance/corrections.md",
+         ["128.9", "percent-of-baseline"])
+    need("docs/performance/hardware-and-software.md",
+         ["owner-reported", "unified 64 GiB pool"])
+    need("docs/performance/README.md", ["cannot be claimed"])
+    for rel in CASE_STUDY_FILES:
+        need(rel, ["## Limitations", "## Decision"])
+    if problems:
+        return fail("required-caveats", problems)
+    return emit("required-caveats", "PASS",
+                "mandated caveat statements present in headline documents")
+
+
+def check_gate_reliability(root):
+    """Production-gate reliability math.
+
+    Validates the machine-readable gate record in
+    docs/performance/data/chart-data/production-gate.csv:
+      - fractions quoted in notes recompute to the recorded scores;
+      - gate rows assert value < threshold (they are failures);
+      - the 0.926 hold-band floor is a TOOL-CLASS criterion only: the
+        overall score (0.9333, 798/855) is compared solely against the
+        >=0.95 gate and must never be described as below the floor
+        (0.9333 > 0.926, so such a claim is arithmetically false too);
+      - a tool-class score below the hold-band floor records a decisive
+        FAIL disposition (not a HOLD).
+    """
+    problems = []
+    csv_path = os.path.join(root, "docs", "performance", "data",
+                            "chart-data", "production-gate.csv")
+    if not os.path.isfile(csv_path):
+        return fail("gate-reliability", ["production-gate.csv missing"])
+    HOLD_BAND_FLOOR = 0.926  # tool-class criterion (C in-window bench outlier)
+    try:
+        import csv as _csv
+        with open(csv_path, newline="", encoding="utf-8") as handle:
+            rows = list(_csv.DictReader(handle))
+    except Exception as exc:
+        return fail("gate-reliability", [f"parse error {exc!r}"])
+    gate_rows = {r.get("config"): r for r in rows if r.get("panel") == "gate"}
+    for cfg in ("C_tool", "C_overall"):
+        if cfg not in gate_rows:
+            problems.append(f"gate row {cfg} missing")
+
+    def _score(row):
+        try:
+            return float(row.get("value", "nan"))
+        except ValueError:
+            return float("nan")
+
+    # Rule A: a fraction quoted in a note must recompute to the value.
+    for cfg, row in gate_rows.items():
+        note = row.get("note", "") or ""
+        value = _score(row)
+        m = re.search(r"(\d+)\s*/\s*(\d+)", note)
+        if m and value == value:  # value not NaN
+            num, den = int(m.group(1)), int(m.group(2))
+            if den > 0:
+                derived = num / den
+                if abs(derived - value) > 0.001:
+                    problems.append(
+                        f"gate row {cfg}: fraction {num}/{den} = {derived:.4f} "
+                        f"does not match recorded value {value}")
+    # Rule B: gate scores are pass rates in (0, 1] and sit below the gate.
+    for cfg, row in gate_rows.items():
+        value = _score(row)
+        try:
+            threshold = float(row.get("threshold", "nan"))
+        except ValueError:
+            threshold = float("nan")
+        if not (0 < value <= 1):
+            problems.append(f"gate row {cfg}: value {value} not a pass rate in (0, 1]")
+        elif value == value and threshold == threshold and not value < threshold:
+            problems.append(
+                f"gate row {cfg}: value {value} not below threshold {threshold} "
+                "but the row asserts a gate failure")
+    # Rule C: the hold-band floor is tool-class only; never applied to overall.
+    overall = gate_rows.get("C_overall")
+    if overall:
+        note = overall.get("note", "") or ""
+        if re.search(r"below[^;]*hold-band", note, re.IGNORECASE):
+            problems.append(
+                "gate row C_overall: the overall score is described as below "
+                "the hold-band floor; the 0.926 floor is a tool-class "
+                "criterion and does not apply to the overall score "
+                "(0.9333 > 0.926)")
+    # Rule D: tool-class below the hold-band floor is a decisive FAIL.
+    tool = gate_rows.get("C_tool")
+    if tool:
+        tool_value = _score(tool)
+        note = (tool.get("note", "") or "")
+        if tool_value == tool_value and tool_value < HOLD_BAND_FLOOR \
+                and "FAIL" not in note.upper():
+            problems.append(
+                "gate row C_tool: tool-class below the hold-band floor must "
+                "record a decisive FAIL disposition (not HOLD)")
+    if problems:
+        return fail("gate-reliability", problems)
+    return emit("gate-reliability", "PASS",
+                "production-gate fractions, threshold comparisons, hold-band "
+                "scope, and candidate disposition validated")
+
+
+def check_arithmetic_notes(root):
+    """Recompute the explicit arithmetic identities behind the corrected
+    headline figures (C30-C32 class): every quoted ratio/energy identity
+    must recompute within tolerance, dataset invariants must hold, and the
+    excluded per-sample mechanism claim must not reappear as an
+    explanation. Catches tampered or stale arithmetic after edits."""
+    import csv as _csv
+    problems = []
+
+    def _read(rel):
+        p = os.path.join(root, rel)
+        if not os.path.isfile(p):
+            return None
+        with open(p, encoding="utf-8") as f:
+            return f.read()
+
+    # 1. FlashNext power/throughput ratio (power-comparisons.csv).
+    #    Expectations derive from the CSV rows themselves, so a tampered
+    #    value, identity, or rounded claim that is not consistently
+    #    updated fails the gate.
+    pc = _read("docs/performance/data/chart-data/power-comparisons.csv")
+    if pc is None:
+        problems.append("power-comparisons.csv missing")
+    else:
+        with open(os.path.join(
+                root, "docs", "performance", "data", "chart-data",
+                "power-comparisons.csv"), newline="", encoding="utf-8") as f:
+            pc_rows = {(r["family"], r["config"]): r
+                       for r in _csv.DictReader(f)}
+        try:
+            single = float(pc_rows[("flashnext", "single")]["value"])
+            dual = float(pc_rows[("flashnext", "dual")]["value"])
+        except (KeyError, ValueError, TypeError):
+            problems.append("power-comparisons.csv: FlashNext single/dual "
+                            "rows malformed")
+            single = dual = None
+        if single is not None:
+            ratio = dual / single
+            exp_round = f"{round(ratio, 2):.2f}"
+            if exp_round not in pc:
+                problems.append("power-comparisons.csv: rounded ratio "
+                                f"{exp_round} missing from note")
+            mr = re.search(r"rounds to\s+([\d.]+)", pc)
+            if not mr:
+                problems.append("power-comparisons.csv: 'rounds to' claim "
+                                "missing from note")
+            elif abs(float(mr.group(1)) - float(exp_round)) > 0.005:
+                problems.append("power-comparisons.csv: rounded claim "
+                                f"{mr.group(1)} != {exp_round}")
+            m = re.search(rf"{dual:.1f}/{single:.1f}\s*=\s*([\d.]+)", pc)
+            if not m:
+                problems.append(
+                    "power-comparisons.csv: ratio identity missing from "
+                    f"note (expected {dual:.1f}/{single:.1f} = "
+                    f"{ratio:.4f})")
+            elif abs(float(m.group(1)) - ratio) > 0.0005:
+                problems.append(
+                    "power-comparisons.csv: quoted ratio "
+                    f"{m.group(1)} != recomputed {ratio:.4f}")
+
+    # 2. spec-width deficits (chart10a note) vs CSV-computed deficits.
+    sw_path = os.path.join(root, "docs", "performance", "data",
+                           "chart-data", "chart10a_spec_width.csv")
+    if os.path.isfile(sw_path):
+        with open(sw_path, newline="", encoding="utf-8") as f:
+            sw = {r["width"]: r for r in _csv.DictReader(f)}
+        if "2" in sw and "8" in sw:
+            note = sw["2"].get("note", "") or ""
+            for wl, col in (("conv", "conv_tps"), ("struct", "struct_tps"),
+                            ("prose", "prose_tps")):
+                deficit = (float(sw["2"][col]) - float(sw["8"][col])) \
+                    / float(sw["8"][col]) * 100
+                mm = re.search(wl + r"\s*(-?\d+(?:\.\d+)?)%", note)
+                if not mm:
+                    problems.append(f"chart10a note: missing {wl} deficit")
+                elif abs(float(mm.group(1)) - deficit) > 0.51:
+                    problems.append(
+                        f"chart10a note: {wl} deficit {mm.group(1)}% != "
+                        f"computed {deficit:.1f}%")
+
+    # 3. power-chapter gross-energy identities + C31 mechanism guard.
+    power = _read("docs/performance/power-and-efficiency.md")
+    if power is None:
+        problems.append("power-and-efficiency.md missing")
+    else:
+        for pat, expected, tol, label in (
+            (r"567\.6\s*W\s*[×x]\s*45\.7/60\s*=\s*([\d.]+)\s*Wh",
+             567.6 * 45.7 / 60, 0.05, "FC1 A gross"),
+            (r"471\.4\s*W\s*[×x]\s*15\.6/60\s*=\s*([\d.]+)\s*Wh",
+             471.4 * 15.6 / 60, 0.05, "FC1 B gross"),
+            (r"432\.5\s*[−-]\s*417\.0\s*=\s*([\d.]+)\s*Wh",
+             432.5 - 417.0, 0.001, "A idle subtraction"),
+            (r"122\.7\s*[−-]\s*117\.6\s*=\s*([\d.]+)",
+             122.7 - 117.6, 0.001, "B idle subtraction"),
+        ):
+            m = re.search(pat, power)
+            if not m:
+                problems.append(f"power chapter: identity not found "
+                                f"(stale text?): {label}")
+            elif abs(float(m.group(1)) - expected) > tol:
+                problems.append(
+                    f"power chapter: {label} quoted {m.group(1)} != "
+                    f"recomputed {expected:.2f}")
+        if re.search(r"reflects the per-sample", power):
+            problems.append("power chapter: excluded per-sample mechanism "
+                            "attribution reintroduced")
+        if not re.search(r"excluded as an\s+explanation", power):
+            problems.append("power chapter: per-sample-hypothesis "
+                            "exclusion statement missing")
+
+    if problems:
+        return fail("arithmetic-notes", problems)
+    return emit("arithmetic-notes", "PASS",
+                "arithmetic identities recompute; dataset invariants hold; "
+                "C31 mechanism guard in place")
+
+
+CHECKS["evidence-dataset"] = check_evidence_dataset
+CHECKS["claim-references"] = check_claim_references
+CHECKS["tp-claims"] = check_tp_claims
+CHECKS["chart-data"] = check_chart_data
+CHECKS["chart-regeneration"] = check_chart_regeneration
+CHECKS["fixture-runner"] = check_fixture_runner
+CHECKS["power-dimensions"] = check_power_dimensions
+CHECKS["required-caveats"] = check_required_caveats
+CHECKS["gate-reliability"] = check_gate_reliability
+CHECKS["arithmetic-notes"] = check_arithmetic_notes
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("check", choices=sorted(CHECKS.keys()))
+    parser.add_argument("--root", default=".")
+    args = parser.parse_args()
+    root = os.path.abspath(args.root)
+    if not os.path.isdir(root):
+        print(f"RESULT {args.check} BLOCKED -- root not a directory: {root}")
+        return EXIT_BLOCK
+    try:
+        return CHECKS[args.check](root)
+    except Exception as exc:  # validator crash is BLOCKED, never a silent pass
+        print(f"RESULT {args.check} BLOCKED -- validator error: {exc!r}")
+        return EXIT_BLOCK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Publication disclosure audit.
+
+Usage: disclosure-audit [--root PATH] [--quiet]
+
+Scans git-tracked file contents, file names, and in-tree generated
+artifacts against pattern categories defined in
+scripts/disclosure-patterns.json (committed, generic) and, optionally,
+scripts/disclosure-audit.local.json (gitignored, owner-specific).
+
+Rules:
+- Findings never print credential values: credential-category matches are
+  fully redacted; identifier matches show a short prefix plus length.
+- Authorized public attributions (brand, org, repo URL, approved upstream
+  references) are suppressed only when the matched span is fully contained
+  in an allowlisted phrase.
+- A missing owner-local configuration is fine (generic patterns only; the
+  limitation is stated in the header). An EMPTY or MALFORMED pattern
+  configuration is a hard error (exit 2) - never a silent shrink of
+  coverage.
+- Exit codes: 0 clean; 1 findings; 2 configuration error.
+
+Scan scope: git-tracked plus untracked-not-ignored files when inside a
+git work tree (publication scope); otherwise all regular files minus documented exclusions (.git,
+__pycache__, *.local.json, common binary types). The owner-local config
+and the committed pattern files are still read for configuration; the
+local config is not itself scanned (it contains pattern source text by
+definition and is validated structurally instead).
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+EXIT_CLEAN, EXIT_FINDINGS, EXIT_CONFIG = 0, 1, 2
+
+REDACT_CATEGORIES = {"credentials"}
+SYSTEMD_UNIT_TYPES = {"service", "timer", "socket", "mount", "target",
+                      "slice", "path", "scope"}
+
+
+def is_unit_reference(match_text):
+    """True when an email-shaped match is really a systemd unit reference
+    (e.g. serving-lane@lane-a.service). Unit references end with the
+    unit-type segment; real emails end with a TLD, so the strict
+    last-segment rule suppresses unit references without creating a
+    blind spot for domains that merely contain a unit-type word (a domain
+    ending in a real TLD stays a finding)."""
+    if "@" not in match_text:
+        return False
+    domain = match_text.split("@", 1)[1]
+    segments = domain.split(".")
+    return bool(segments) and segments[-1] in SYSTEMD_UNIT_TYPES
+BINARY_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".zip", ".gz",
+                     ".bz2", ".xz", ".tar", ".7z", ".pdf", ".woff", ".woff2",
+                     ".ttf", ".so", ".bin", ".pyc", ".basalt", ".gguf",
+                     ".safetensors"}
+SCAN_EXCLUDE_NAMES = {".git"}
+SCAN_EXCLUDE_SUFFIXES = (".local.json",)
+
+REQUIRED_TOP_KEYS = {"version", "categories"}
+REQUIRED_CATEGORY_KEYS = {"description", "patterns"}
+
+
+def config_error(message):
+    print(f"disclosure-audit: CONFIGURATION ERROR: {message}", file=sys.stderr)
+    return EXIT_CONFIG
+
+
+def load_pattern_config(path, label, required):
+    """Load and structurally validate one pattern configuration file."""
+    if not os.path.isfile(path):
+        if required:
+            return None, f"{label} not found: {path}"
+        return None, None
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except json.JSONDecodeError as exc:
+        return None, f"{label} is not valid JSON ({path}): {exc}"
+    except OSError as exc:
+        return None, f"{label} cannot be read ({path}): {exc}"
+
+    if not isinstance(data, dict):
+        return None, f"{label} must be a JSON object ({path})"
+    missing = REQUIRED_TOP_KEYS - set(data)
+    if missing:
+        return None, f"{label} missing top-level keys {sorted(missing)} ({path})"
+    if data.get("version") != 1:
+        return None, f"{label} unsupported version {data.get('version')!r} (expected 1)"
+
+    categories = data.get("categories")
+    if not isinstance(categories, dict) or not categories:
+        return None, f"{label} categories must be a non-empty object ({path})"
+
+    compiled = {}
+    for name, category in categories.items():
+        if not isinstance(category, dict):
+            return None, f"{label} category {name!r} must be an object"
+        missing_keys = REQUIRED_CATEGORY_KEYS - set(category)
+        if missing_keys:
+            return None, f"{label} category {name!r} missing keys {sorted(missing_keys)}"
+        description = category["description"]
+        if not isinstance(description, str) or not description.strip():
+            return None, f"{label} category {name!r} has an empty description"
+        patterns = category["patterns"]
+        if not isinstance(patterns, list) or not patterns:
+            return None, f"{label} category {name!r} has an empty patterns list"
+        regexes = []
+        for pattern in patterns:
+            if not isinstance(pattern, str) or not pattern.strip():
+                return None, f"{label} category {name!r} contains an empty pattern"
+            try:
+                regexes.append(re.compile(pattern))
+            except re.error as exc:
+                return None, f"{label} category {name!r} pattern {pattern!r} is not a valid regex: {exc}"
+        compiled[name] = {"description": description, "regexes": regexes}
+
+    allowlist = []
+    raw_allow = data.get("allowlist")
+    if raw_allow is not None:
+        if not isinstance(raw_allow, dict):
+            return None, f"{label} allowlist must be an object with a patterns list"
+        entries = raw_allow.get("patterns")
+        if not isinstance(entries, list) or not entries:
+            return None, f"{label} allowlist patterns must be a non-empty list"
+        for entry in entries:
+            if not isinstance(entry, str) or not entry.strip():
+                return None, f"{label} allowlist contains an empty entry"
+        allowlist = list(entries)
+
+    return {"categories": compiled, "allowlist": allowlist}, None
+
+
+def tracked_or_all_files(root):
+    """Yield (relative_path, scope_label)."""
+    git_dir = os.path.join(root, ".git")
+    git_available = False
+    if os.path.isdir(git_dir):
+        try:
+            git_available = subprocess.run(
+                ["git", "--version"], capture_output=True).returncode == 0
+        except OSError:
+            git_available = False
+    if git_available:
+        proc = subprocess.run(["git", "-C", root, "ls-files", "-z",
+                               "--cached", "--others", "--exclude-standard"],
+                              capture_output=True)
+        if proc.returncode == 0:
+            names = [n for n in proc.stdout.decode().split("\0") if n]
+            for name in names:
+                yield name, "tracked"
+            return
+    # Non-git fallback: all regular files minus documented exclusions.
+    skip_dirs = {".git", "__pycache__", ".venv", "venv"}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in skip_dirs)
+        for name in sorted(filenames):
+            rel = os.path.relpath(os.path.join(dirpath, name), root)
+            if rel in SCAN_EXCLUDE_NAMES:
+                continue
+            if rel.endswith(SCAN_EXCLUDE_SUFFIXES):
+                continue
+            yield rel, "filesystem"
+
+
+def mask(match, category):
+    if category in REDACT_CATEGORIES:
+        return "[redacted]"
+    return f"{match[:3]}***(len={len(match)})"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--quiet", action="store_true",
+                        help="print only the summary and findings, not the header")
+    args = parser.parse_args()
+    root = os.path.abspath(args.root)
+
+    committed, err = load_pattern_config(
+        os.path.join(root, "scripts", "disclosure-patterns.json"),
+        "committed pattern file", required=True)
+    if err:
+        return config_error(err)
+
+    local_path = os.path.join(root, "scripts", "disclosure-audit.local.json")
+    local_present = os.path.isfile(local_path)
+    local = None
+    if local_present:
+        local, err = load_pattern_config(local_path, "owner-local pattern file",
+                                         required=True)
+        if err:
+            return config_error(err)
+
+    categories = dict(committed["categories"])
+    if local:
+        for name, category in local["categories"].items():
+            key = f"{name}.local"
+            if key in categories:
+                return config_error(f"owner-local category {name!r} collides with committed category")
+            categories[key] = category
+    allowlist = list(committed["allowlist"])
+    if local and local.get("allowlist"):
+        allowlist.extend(local["allowlist"])
+
+    files = list(tracked_or_all_files(root))
+    skipped_binary = 0
+    findings = []
+
+    for rel, scope in files:
+        full = os.path.join(root, rel)
+        try:
+            with open(full, "rb") as handle:
+                blob = handle.read()
+        except OSError:
+            continue
+        ext = os.path.splitext(rel)[1].lower()
+        if ext in BINARY_EXTENSIONS or b"\0" in blob[:8192]:
+            skipped_binary += 1
+            continue
+        text = blob.decode("utf-8", errors="replace")
+
+        # Filename inspection: scan the path string itself.
+        for category, spec in categories.items():
+            for regex in spec["regexes"]:
+                for match in regex.finditer(rel):
+                    if any(match.group(0) in phrase for phrase in allowlist):
+                        continue
+                    if category == "private-emails" and is_unit_reference(match.group(0)):
+                        continue
+                    findings.append((rel, 0, category, match.group(0)))
+
+        lines = text.splitlines()
+        for lineno, line in enumerate(lines, start=1):
+            for category, spec in categories.items():
+                for regex in spec["regexes"]:
+                    for match in regex.finditer(line):
+                        if any(match.group(0) in phrase for phrase in allowlist):
+                            continue
+                        if category == "private-emails" and is_unit_reference(match.group(0)):
+                            continue
+                        findings.append((rel, lineno, category, match.group(0)))
+
+    if not args.quiet:
+        print("disclosure-audit header")
+        print(f"  root: {root}")
+        print(f"  scope: {len(files)} file(s) "
+              f"({'git-tracked' if any(s == 'tracked' for _, s in files) else 'filesystem fallback'}), "
+              f"{skipped_binary} binary file(s) skipped")
+        print(f"  categories: {len(categories)} "
+              f"(committed generic: {len(committed['categories'])})")
+        if local_present:
+            print("  owner-local configuration: present and validated")
+        else:
+            print("  owner-local configuration: ABSENT - auditing committed generic patterns only "
+                  "(stated limitation; see SECURITY.md)")
+
+    if findings:
+        print(f"disclosure-audit: {len(findings)} finding(s):")
+        by_category = {}
+        for rel, lineno, category, match in sorted(findings):
+            by_category.setdefault(category, 0)
+            by_category[category] += 1
+            location = f"{rel}:{lineno}" if lineno else f"{rel} (filename)"
+            print(f"  [{category}] {location}: {mask(match, category)}")
+        print("  by category: " + ", ".join(f"{k}={v}" for k, v in sorted(by_category.items())))
+        print("disclosure-audit: FAIL (findings above)")
+        return EXIT_FINDINGS
+
+    if not args.quiet:
+        print("disclosure-audit: PASS (no findings)")
+    return EXIT_CLEAN
+
+
+if __name__ == "__main__":
+    sys.exit(main())

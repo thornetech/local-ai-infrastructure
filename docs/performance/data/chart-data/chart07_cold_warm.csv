@@ -1,0 +1,13 @@
+depth,state,prefill_seconds,reuse_pct,source
+32768,cold,1.783,0.0,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt single-int8 (direct-open)
+32768,warm1,0.167,97.54,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+32768,warm2,0.147,97.596,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+250000,cold,14.664,0.0,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+250000,warm1,0.162,99.675,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+250000,warm2,0.158,99.676,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+500000,cold,33.519,0.0,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+500000,warm1,0.182,99.837,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+500000,warm2,0.179,99.838,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+1000000,cold,87.744,0.0,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+1000000,warm1,0.226,99.919,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt
+1000000,warm2,0.223,99.919,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cache summary.txt

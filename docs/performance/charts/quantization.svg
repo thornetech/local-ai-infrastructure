@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="quantization-title quantization-desc">
+<title id="quantization-title">Calibration and quantization deltas — decode tok/s</title>
+<desc id="quantization-desc">Panel A shows recorded decode tok/s per workload for the two ABBA calibration arms (standard, provenance unrecorded, versus calibrated RadixArk scales), with acceptance annotations; calibration lifts conv/prose (542→608 and 488→500 tok/s) with struct roughly flat. Panel B shows signed percentage deltas versus the same baseline arms for DQ6→DQ8 dense requantization and KV int8→fp16: every recorded delta is negative; the two comparisons are drawn in group colors (orange = DQ6→DQ8, pink = KV int8→fp16), e.g. conv DQ6→DQ8 608→512 = −15.8%. Scope: single-GPU calibration-020752 and dq8/kv comparison runs.</desc>
+<rect width="960" height="540" fill="#FFFFFF"/>
+<text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Calibration and quantization deltas — decode tok/s</text>
+<text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">A: calibration ABBA arms · B: signed % deltas vs baseline</text>
+<text x="70" y="76" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">A — decode tok/s: standard vs calibrated arms</text>
+<rect x="301.4" y="83.8" width="10" height="10" fill="#6b7280"/>
+<text x="315.4" y="92" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">standard</text>
+<rect x="385" y="83.8" width="10" height="10" fill="#009E73"/>
+<text x="399" y="92" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">calibrated</text>
+<line x1="106" y1="430" x2="466" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="100" y="433.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">0</text>
+<line x1="106" y1="364" x2="466" y2="364" stroke="#e5e7eb" stroke-width="1"/>
+<text x="100" y="367.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">250</text>
+<line x1="106" y1="298" x2="466" y2="298" stroke="#e5e7eb" stroke-width="1"/>
+<text x="100" y="301.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">500</text>
+<line x1="106" y1="232" x2="466" y2="232" stroke="#e5e7eb" stroke-width="1"/>
+<text x="100" y="235.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">750</text>
+<line x1="106" y1="166" x2="466" y2="166" stroke="#e5e7eb" stroke-width="1"/>
+<text x="100" y="169.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">1000</text>
+<line x1="106" y1="100" x2="466" y2="100" stroke="#e5e7eb" stroke-width="1"/>
+<text x="100" y="103.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">1250</text>
+<line x1="106" y1="430" x2="466" y2="430" stroke="#374151" stroke-width="1.2"/>
+<rect x="127" y="286.912" width="36" height="143.088" fill="#6b7280"/>
+<text x="145" y="281.912" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">542</text>
+<text x="145" y="269.912" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8" fill="#475569" text-anchor="middle">69.9%</text>
+<rect x="169" y="269.488" width="36" height="160.512" fill="#009E73"/>
+<text x="187" y="264.488" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">608</text>
+<text x="187" y="252.488" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8" fill="#475569" text-anchor="middle">75.6%</text>
+<text x="166" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">conv</text>
+<rect x="247" y="122.44" width="36" height="307.56" fill="#6b7280"/>
+<text x="265" y="117.44" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">1165</text>
+<text x="265" y="105.44" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8" fill="#475569" text-anchor="middle">95.2%</text>
+<rect x="289" y="119.8" width="36" height="310.2" fill="#009E73"/>
+<text x="307" y="114.8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">1175</text>
+<text x="307" y="102.8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8" fill="#475569" text-anchor="middle">96.0%</text>
+<text x="286" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">struct</text>
+<rect x="367" y="301.168" width="36" height="128.832" fill="#6b7280"/>
+<text x="385" y="296.168" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">488</text>
+<text x="385" y="284.168" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8" fill="#475569" text-anchor="middle">64.6%</text>
+<rect x="409" y="298" width="36" height="132" fill="#009E73"/>
+<text x="427" y="293" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">500</text>
+<text x="427" y="281" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8" fill="#475569" text-anchor="middle">67.3%</text>
+<text x="406" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">prose</text>
+<text x="286" y="462" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">workload — ABBA-ordered runs (2 per arm)</text>
+<text x="520" y="76" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">B — decode tok/s change vs baseline (%)</text>
+<rect x="745.7" y="83.8" width="10" height="10" fill="#E69F00"/>
+<text x="759.7" y="92" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">DQ6→DQ8</text>
+<rect x="823.6" y="83.8" width="10" height="10" fill="#CC79A7"/>
+<text x="837.6" y="92" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">KV int8→fp16</text>
+<line x1="560" y1="430" x2="916" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554" y="433.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">-20</text>
+<line x1="560" y1="355" x2="916" y2="355" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554" y="358.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">-15</text>
+<line x1="560" y1="280" x2="916" y2="280" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554" y="283.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">-10</text>
+<line x1="560" y1="205" x2="916" y2="205" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554" y="208.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">-5</text>
+<line x1="560" y1="130" x2="916" y2="130" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554" y="133.325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">0</text>
+<line x1="560" y1="130" x2="916" y2="130" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="579.333" y="130" width="36" height="236.842" fill="#E69F00"/>
+<text x="597.333" y="377.842" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">-15.8%</text>
+<rect x="623.333" y="130" width="36" height="140.625" fill="#CC79A7"/>
+<text x="641.333" y="281.625" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">-9.4%</text>
+<text x="619.333" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">conv</text>
+<rect x="698" y="130" width="36" height="56.17" fill="#E69F00"/>
+<text x="716" y="197.17" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">-3.7%</text>
+<rect x="742" y="130" width="36" height="118.825" fill="#CC79A7"/>
+<text x="760" y="259.825" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">-7.9%</text>
+<text x="738" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">struct</text>
+<rect x="816.667" y="130" width="36" height="228" fill="#E69F00"/>
+<text x="834.667" y="369" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">-15.2%</text>
+<rect x="860.667" y="130" width="36" height="147" fill="#CC79A7"/>
+<text x="878.667" y="288" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151" text-anchor="middle">-9.8%</text>
+<text x="856.667" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">prose</text>
+<text x="738" y="462" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">workload</text>
+<text x="40" y="478" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">deltas: (variant − baseline)/baseline × 100 — e.g. conv DQ6→DQ8: (512−608)/608 = −15.8%; all recorded deltas negative</text>
+<text x="40" y="505" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">Thorne Tech — local-ai-infrastructure · benchmark evidence track · evidence era: December 2026</text>
+<text x="40" y="521" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">source: data/chart-data/chart05_calibration.csv + chart06_quant_deltas.csv · evidence: RC1-R25/R26/R27 · regenerated by docs/performance/charts/generate.py</text>
+</svg>

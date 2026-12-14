@@ -1,0 +1,13 @@
+# fixture_runner compare - percentage change vs baseline config
+# WARNING: synthetic records only (campaign=SYNTHETIC-FIXTURE).
+# baseline config: synth-a
+# metric: decode_tps
+# baseline mean: 1000.00 tok/s (n=3; scopes: gpu-telemetry, system-wall)
+# rule: (candidate_mean - baseline_mean) / abs(baseline_mean) * 100
+#       (dataset derivation rule 1; the baseline must be present and positive)
+
+config synth-b: +45.00% (mean 1450.00 tok/s vs baseline 1000.00 tok/s, n=3)
+config synth-c: +15.00% (mean 1150.00 tok/s vs baseline 1000.00 tok/s, n=3)
+config synth-d: -11.00% (mean 890.00 tok/s vs baseline 1000.00 tok/s, n=2)
+
+synth-a is the baseline reference and is excluded from comparison.

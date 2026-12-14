@@ -1,0 +1,2 @@
+This file must NOT appear in the inventory output: the extension filter
+demonstrates that non-pack files in a model directory are skipped.

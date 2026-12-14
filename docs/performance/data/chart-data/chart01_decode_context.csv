@@ -1,0 +1,16 @@
+depth,config,conv_tps,struct_tps,prose_tps,source
+short,single-int8,606,1174,499,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+short,dual-int8,464,1001,389,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+short,dual-fp16,425,941,357,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+32768,single-int8,522,1111,426,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+32768,dual-int8,351,943,334,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+32768,dual-fp16,367,898,337,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+250000,single-int8,420,970,323,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+250000,dual-int8,362,846,288,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+250000,dual-fp16,347,791,271,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+500000,single-int8,372,841,295,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+500000,dual-int8,299,735,257,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+500000,dual-fp16,297,707,232,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+1000000,single-int8,241,543,215,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt (reproduced 241/545/215 by long-decode decode-1000000)
+1000000,dual-int8,242,601,212,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt
+1000000,dual-fp16,224,578,203,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt (re-run; earlier dual-fp16 dir recorded 152/188/158 with expert-cache hit collapse 47.7-68.5%)

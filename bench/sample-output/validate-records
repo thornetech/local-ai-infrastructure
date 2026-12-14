@@ -1,0 +1,14 @@
+# fixture_runner validate-records - standalone record validation
+# source: bench/fixtures/measurements.jsonl
+# WARNING: the fixture file intentionally contains invalid records
+# (negative controls); they are listed below with reasons.
+# total records: 25  valid: 20  invalid: 5
+
+INVALID RECORDS (excluded from all other subcommands):
+  line 21: SYNTH-M101 - missing required field: unit
+  line 22: SYNTH-M102 - duration_s must be a positive number: 0
+  line 23: SYNTH-M103 - pct_change out of range [-100.0, 1000.0]: 1500.0
+  line 24: SYNTH-M104 - value is not a finite number: 'fast'
+  line 25: SYNTH-M001 - duplicate record_id: SYNTH-M001 (first seen at line 1)
+
+RESULT: 20 valid record(s) available for the other subcommands.

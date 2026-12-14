@@ -1,0 +1,6 @@
+experiment,measured_effect,note,source
+CCD pinning/grouping scheduler patch,~0% (all within +/-1%),patch verified ACTIVE in engine.log; env gates never merged,DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / ccd-pinning + ccd-grouping
+P2P head transport (engine A/B),~0% (~1% noise),2x microbench win did not survive end-to-end; greedy identity PASS,DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / p2p-head-performance + p2p-identity-latest.txt
+CPU governor powersave -> performance,no measurable difference,,DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / performance-comparison
+Expert-pool workers 8 -> 31 (DEC5),~0% (0.16% spread),prefill 17127.1-17154.0 tok/s; decode 224.3-224.4 tok/s,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / cpu-workers summary.txt
+Affinity: single-CCD masks,-2..-5% struct,interleaved 16-CPU mask ~= full machine,DEC4-FlashNext / Qwen3.8-FN-NVFP4-DQ6_K / basalt 0.6.0 @ dc1b6cf34d / affinity-comparison

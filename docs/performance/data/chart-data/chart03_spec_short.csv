@@ -1,0 +1,10 @@
+drafter,workload,decode_tps,sd,accept_pct,draft_len,source
+plain (no spec),conv,337,10,,,DEC5 / qwen4-single-20261205-013702/plain/results.txt (direct-open)
+plain (no spec),struct,338,2,,,DEC5 / single-013702/plain/results.txt
+plain (no spec),prose,336,11,,,DEC5 / single-013702/plain/results.txt
+MTP (built-in),conv,508,19,68.2,1.42,DEC5 / single-013702/mtp/results.txt
+MTP (built-in),struct,684,4,75.3,2.89,DEC5 / single-013702/mtp/results.txt
+MTP (built-in),prose,477,19,63.4,1.27,DEC5 / single-013702/mtp/results.txt
+DFlash2 spec-8,conv,524,27,69.3,1.97,DEC5 / single-013702/dflash2/results.txt
+DFlash2 spec-8,struct,1155,14,95.4,6.44,DEC5 / single-013702/dflash2/results.txt
+DFlash2 spec-8,prose,474,20,64.6,1.63,DEC5 / single-013702/dflash2/results.txt

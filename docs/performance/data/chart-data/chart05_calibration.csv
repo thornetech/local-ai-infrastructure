@@ -1,0 +1,7 @@
+arm,workload,decode_tps,accept_pct,draft_len,source
+standard (provenance unrecorded),conv,542,69.9,1.96,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / calibration-020752 run-1/run-4 (sha256 40f7b2c0... recomputed by audit)
+standard (provenance unrecorded),struct,1165,95.2,6.45,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / calibration-020752 run-1/run-4
+standard (provenance unrecorded),prose,488,64.6,1.63,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / calibration-020752 run-1/run-4
+calibrated (RadixArk scales),conv,608,75.6,2.28,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / calibration-020752 run-2/run-3 (sha256 d8766aa8... recomputed: MATCH)
+calibrated (RadixArk scales),struct,1175,96.0,6.45,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / calibration-020752 run-2/run-3
+calibrated (RadixArk scales),prose,500,67.3,1.64,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / calibration-020752 run-2/run-3

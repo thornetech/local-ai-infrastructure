@@ -1,0 +1,8 @@
+panel,config,metric,value,threshold,note,source
+useful_per_hour,A,useful_tasks_per_hour,2810.0,,"production baseline (v0.7.1 + RadixArk NVFP4)",NGC-008 (21 §1/§8)
+useful_per_hour,B,useful_tasks_per_hour,2363.0,,"engine-only delta (v0.7.3 + RadixArk)",NGC-008
+useful_per_hour,C,useful_tasks_per_hour,3089.2,,"FASTEST (+10% vs A; +31% vs B) — but REJECTED at the production gate",NGC-008
+useful_per_hour,D,useful_tasks_per_hour,1983.4,,MXFP8 (rejected at bench: performance + identity + capacity),NGC-008
+useful_per_hour,CAND,useful_tasks_per_hour,2183.4,,"updated RadixArk conversion (rejected, stream 4th-of-5)",NGC-008
+gate,C_tool,tool_reliability_score,0.833,0.95,"190/228 tool tasks — FAILED (below the 0.95 gate and below the 0.926 tool-class hold-band floor: decisive FAIL, not HOLD); deterministic refusals (templates tool01+tool12); not latency (failure median 473.3 s vs pass 477.2 s)",NGC-009
+gate,C_overall,overall_reliability_score,0.9333,0.95,"798/855 — below the 0.95 task-accuracy gate; the 0.926 hold-band floor is a tool-class criterion and does not apply to the overall score (0.9333 > 0.926)",NGC-009

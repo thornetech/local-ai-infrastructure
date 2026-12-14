@@ -1,0 +1,41 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+
+# --- Virtual environments ---
+.venv/
+venv/
+
+# --- Editors / OS artifacts ---
+*~
+.DS_Store
+Thumbs.db
+
+# --- Local environment files (never commit real values) ---
+# Matches a file named exactly ".env" at any level (for example
+# examples/docker/.env, which readers create from the shipped .env.example).
+# Shipped example files (common.env, lane-a.env, .env.example) are NOT matched
+# and are tracked deliberately.
+.env
+
+# --- Owner-local disclosure-audit configuration (pattern source text; never committed) ---
+scripts/disclosure-audit.local.json
+
+# --- Model weights and large binaries (defense in depth).
+# This repository ships NO model files. The only files with these
+# extensions are the synthetic, clearly-labeled fixtures under
+# examples/scripts/fixtures/ (kilobytes of filler text), re-included
+# below so a fresh clone reproduces the quality gate.
+*.basalt
+*.gguf
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+!examples/scripts/fixtures/**/*.basalt
+!examples/scripts/fixtures/**/*.gguf
+
+# --- Runtime / transient artifacts ---
+*.tmp
+*.bak
+*.retry

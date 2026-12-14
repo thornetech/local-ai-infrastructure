@@ -1,0 +1,282 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project aims to follow [semantic versioning](https://semver.org/spec/v2.0.0.html)
+once a public release line is established. This repository is a pre-publication
+candidate: no tags or releases are published yet.
+
+## [Unreleased]
+
+Post-0.1.0 candidate refinements from the independent release-candidate
+audit: operational worked example, monitoring integration contract,
+schema and README clarity fixes, and doc-drift regression controls.
+
+### Added
+
+- Operations worked example (`docs/operations/worked-example.md`): an
+  eleven-step operator walkthrough (architecture → GPU allocation →
+  capacity math → configuration review → CPU-only validation → fixture
+  runner → benchmark interpretation → unreliable-candidate rejection →
+  deployment decision → backup/rollback readiness → monitoring
+  requirements) with real captured CPU-only fixture output; local paths
+  shown in portable form; explicitly not a production-deployment
+  transcript. Linked from the README navigation table.
+- Monitoring integration contract
+  (`docs/operations/monitoring-integration.md`): metric catalog covering
+  GPU/host/service/request measurements with verified-historical,
+  pattern-shipped, and requires-instrumentation status; six integration
+  disciplines (read-only+atomic, label hygiene, scope labels, loopback
+  default, alerts mapped to the troubleshooting catalog, honest gaps);
+  one labeled synthetic metric-line example. No monitoring stack is
+  shipped (boundary preserved); cross-linked from `architecture.md`.
+- Owner-local disclosure-audit configuration in use
+  (`scripts/disclosure-audit.local.json`, gitignored), populated from
+  the approved owner-pattern set recorded in the private assessment;
+  resolves the prior phase's "owner-local config absent" limitation.
+- Three positive regression controls: the worked example's quoted
+  fixture-runner and example-script outputs are checked against live
+  runs, and the gate entrypoints' executable bits are checked
+  (controls 82 → 85).
+- `.gitattributes`: LF pinning for the text artifact classes that
+  participate in byte-comparison or gate parsing (chart SVGs, sample
+  outputs, CSVs, scripts, docs), so Windows checkouts with
+  `core.autocrlf=true` cannot produce false byte-mismatch findings.
+
+### Changed
+
+- README: the sixty-seconds table names the engine and model class once
+  (third-party attribution referenced); the opening paragraph is split
+  into two sentences; the campaign-label parenthetical now states the
+  hierarchy (five campaigns DEC1/DEC4/DEC5/DEC7/DEC8; FC1/FC2 and q4opt
+  are DEC8 sub-streams); a no-clone reviewer note was added to the
+  quickstart.
+- `docs/performance/data/schema.md`: the `context_length` column
+  description now enumerates what the column actually carries (decimal
+  prompt-token counts, engine-configured binary contexts, ranges,
+  workload-window descriptors) and points at the FINDINGS distinction.
+- `docs/architecture.md`: the monitoring-boundary section cross-links
+  the new integration contract.
+- Release-review hardening: `REQUIRED_FILES` now includes the two new
+  operations docs; `chart-data` enforces that every committed chart SVG
+  is in the `generate.py` CHARTS registry (orphan SVGs would never be
+  regenerated); `markdown-links` resolves cross-file `#anchor` links
+  against the target's heading slugs.
+- `bench/harness/fixture_runner.py`: an unreadable fixture file now
+  exits 2 (usage/environment class) with a readable message instead of
+  escaping as a traceback with exit 1.
+- `scripts/check`: the summary now names BLOCKED checks (parity with
+  failed/skipped lists).
+- `.github/workflows/ci.yml`: tool-version recording moved before the
+  gate so a failing gate still leaves a runtime record.
+- `SECURITY.md` and the `disclosure-audit` docstring: audit-scope
+  wording aligned with implemented behavior (tracked plus
+  untracked-not-ignored files in git mode); the unit-reference email
+  suppression residual risk is now stated explicitly.
+- Documentation clarifications from the independent methodology
+  review: `charts/README.md` struct-gap annotation now carries all four
+  depths and the non-monotonic label; `negative-results.md` §10.5
+  reconciles the 13.4 GiB planning floor with the instantaneous guard
+  readings; the production-gate case study distinguishes the 0.926
+  in-window score provenance from the gate population and links the
+  hold-band definition.
+- Client-review hardening of the operations examples:
+  `model-inventory.sh` rejects an empty extension-predicate list with a
+  usage error instead of a broken `find` invocation;
+  `backup-plan.sh` batches file sizing through `xargs`/`stat` so real
+  source trees cannot exceed ARG_MAX (output bytes unchanged — apparent
+  size semantics preserved).
+- `monitoring-integration.md`: a "what an engagement would add on top
+  of this contract" subsection (healthcheck pattern, companion-stack
+  artifacts, ownership decisions) closes the client-facing gap without
+  crossing the no-monitoring-stack boundary.
+- Documentation-review clarifications: the README `decode-context`
+  alt text now matches case study 1 (dual-GPU trails below 1M; at 1M the
+  families are near parity and struct favors dual); the sixty-seconds
+  cell lists both model families (Qwen4 track plus the FlashNext family);
+  `docs/performance/README.md` says every number *cites an evidence ID
+  resolvable in the dataset* rather than "links to its dataset row".
+- Chart description corrections (via `generate.py`, then regeneration —
+  the two affected SVGs changed, the other thirteen stayed
+  byte-identical): `spec-decode-short` scope line no longer contradicts
+  its own 2-pass whiskers; `vram-peak` desc names all four run classes
+  (including the dual-long single 1M decode peak) and points at the
+  chart-data CSV for per-point provenance.
+- Sysadmin-review hardening of the operations examples and the Docker
+  example: `power-monitor.sh` / `shutdown-decision.sh` now reject
+  malformed numeric telemetry (multiple dots, lone dots) with the
+  documented "treated as unknown" warning instead of letting it reach
+  `awk`, and validate threshold/strike flags at parse time (exit 2 on
+  misuse); `model-inventory.sh` normalizes a trailing slash in
+  `--model-dir` so manifest names stay `sha256sum -c`-compatible;
+  `restore-rehearsal.sh` announces the kept scratch target on the
+  checksum-failure path.
+- `examples/docker/README.md`: the endpoint section now notes that
+  upstream documents both `OPENAI_API_BASE_URL` (singular) and
+  `OPENAI_API_BASE_URLS` (plural, semicolon-separated, defaulting to the
+  singular) and that the pinned tag's docs govern; the static-validation
+  list no longer claims "no embedded credentials" as a compose-validator
+  rule — credential detection is credited to the disclosure audit with
+  its pattern-scope caveat.
+- `examples/scripts/README.md`: documents the text-format SHA256SUMS
+  limitation of the restore-rehearsal manifest parser.
+- Technical-review corrections (independent AI-infrastructure pass):
+  findings F1 now states each run's prompt length (RC1-R21 used a
+  996,223-token prompt; RC1-R05 the exact 10⁶ prompt) instead of
+  bundling them; F2 carries a scope note for the depth-resolved drafter
+  comparison (the long-decode DFlash2 series and the final-scaling
+  single-int8 ladder — drafter unrecorded — disagree 10–23% at 250K/500K
+  single-GPU (int8) decode (recomputed from the shipped rows);
+  limitations §3 item 16 now records the divergence and the no-splicing
+  rule); the KV decomposition no longer claims the architecture
+  constants close the fit exactly (naive arithmetic 10,240 vs measured
+  9,920 B/token quantized K/V, −3.1%; engine KV layout unrecorded;
+  per-token vs per-sequence invariant state clarified in findings and
+  hardware-reference); prefill ratio ranges state 1.5–1.82× so the
+  1.82× 1M data point is no longer hidden behind "1.8×" (findings, DR002,
+  hardware-reference, architecture); DR003's prefill bullet states
+  per-run prompt lengths; DR004's width sweep is described as 2–8 (no
+  width beyond 8 exists in any artifact), "plain" is no longer called a
+  drafter family, and the reproduction claim is scoped to the 1M struct
+  arm; DR001/DR006 evidence labels map onto the canonical five classes;
+  architecture.md's "32 GB card" corrected to 32 GiB per the units
+  convention; bench/harness README states the shipped fixtures exercise
+  five of the implemented validation rules; bench README qualifies the
+  accuracy-reproducibility row (suite generator in shell history only;
+  some suite hashes unrecorded); M070's warm-path note aligns with
+  findings' DEC5/DEC1 metric-family separation.
+- Sysadmin-review follow-ups (second-pass findings):
+  `restore-rehearsal.sh --snapshot` now matches the snapshot id as an
+  exact TSV field instead of a grep regex prefix; `backup-plan.sh`
+  warns (and exits 1) on an empty glob field or a failing `find`
+  instead of silently reporting a zero-file tier;
+  `examples/scripts/README.md` documents that `shutdown-decision.sh`
+  maintains a strike-state file outside the repository tree, so the
+  "read-only operations" bullet no longer overstates.
+- External-review and advisory corrections: `negative-results.md` §10.5
+  now cites the NGC-019 row (W1 guard abort) for the 13.8–14.0 GiB
+  readings — the NGC-018 row carries the E-phase 13.6/12.7 deferral
+  readings; the inter-ladder divergence statistics are recomputed from
+  the shipped chart01/chart04 rows (single-GPU int8 10–23% at 250K/500K;
+  dual configurations diverge further where recorded; the ≤1.7% at 32K
+  and ≤0.4% at 1M agreement clauses verified by recomputation) across
+  findings, limitations, and this file; the warm-path 4.9k–5.5k bounds
+  are documented as definition-dependent (a fresh-tokens/warm-time
+  recomputation from the shipped chart07 series spans ≈3.6k–5.4k);
+  the `bench/README.md` accuracy-reproducibility row now cites
+  limitations §4 items 3–4 for the shell-history/suite-hash caveats
+  (the statement lives there, not in methodology §4); the README
+  sixty-seconds cell attributes the FlashNext family to the DEC1
+  historical record (attribution inferred), DEC4, and the DEC8 FC
+  windows, and the "fastest measured configuration" wording is
+  reconciled to "the fastest configuration to reach the reliability
+  gate (candidate C)" with candidate D's separate bench-stage
+  disposition recorded in decision record 005; decision records 001/006
+  keep their scoped historical labels and the architecture glossary now
+  acknowledges them as scoped variants (methodological-historical labels
+  a recorded methodology artifact, not a measurement).
+- `shutdown-decision.sh`: with malformed/unknown telemetry the operator
+  action now states that the comparison was unavailable ("investigate
+  rather than assume headroom") instead of claiming thresholds were
+  compared. New positive control pins misuse/malformed failure behavior
+  (bad flags exit 2; unknown telemetry warns and never escalates; an
+  unknown snapshot id fails loudly); `backup-plan.sh` is pinned by the
+  doc-drift control (controls 85 → 86).
+
+## [0.1.0] - 2026-12-14
+
+Pre-publication reference-implementation candidate. Not published;
+no release tag. Scope: deployable reference architecture, generic examples,
+operations documentation, decision records, the integrated sanitized
+benchmark evidence track, and the repository quality gate.
+
+### Added
+
+- Reference architecture documentation (`docs/architecture.md`) with an original
+  SVG diagram and three supported operating modes: CPU-only validation,
+  single-GPU serving pattern, and multi-GPU independent-lane pattern.
+- Hardware reference and capacity-planning guide (`docs/hardware-reference.md`)
+  built around a sanitized dual-GPU workstation worked example, with measured,
+  theoretically derived, and illustrative figures explicitly distinguished.
+- Reproduction boundary documentation (`docs/reproducing.md`), including the
+  verbatim honesty statements of the source benchmark study.
+- Six engineering decision records (`docs/decision-records/001`–`006`):
+  independent GPU serving lanes; expert placement versus tensor parallelism;
+  KV-cache precision and long-context capacity; speculative decoding selection;
+  production reliability versus peak throughput; system-memory coexistence.
+- Operations documentation (`docs/operations/`): service management, GPU
+  allocation, backup and power, troubleshooting.
+- Generic systemd serving-lane example (`examples/systemd/`): hardened template
+  unit, shared and per-lane environment examples, adaptation and rollback
+  procedures.
+- Minimal UI-layer Docker Compose example (`examples/docker/`): versioned image,
+  environment-file configuration, named persistent volume, documented network
+  model.
+- Conservative operations example scripts (`examples/scripts/`): backup
+  planning, model inventory and checksums, backup verification, restore
+  rehearsal, power-state monitoring, shutdown decision logic. All run in
+  dry-run/simulation mode by default against synthetic fixtures; none performs
+  destructive actions.
+- Benchmark-track boundary documentation (`bench/README.md`) and the
+  integrated sanitized benchmark research track (`docs/performance/`):
+  findings, methodology, hardware/software provenance, power and
+  operating economics (GPU-telemetry scope, stated explicitly),
+  limitations, negative results, corrections history, four engineering
+  case studies, a machine-readable evidence dataset
+  (`docs/performance/data/`: evidence index + measurements with stable
+  evidence IDs, verification classes, derivations), and regenerated
+  deterministic SVG charts (`docs/performance/charts/`).
+- CPU-only fixture-mode runner (`bench/harness/fixture_runner.py`) with
+  KB-scale synthetic fixtures (`bench/fixtures/`) and committed sample
+  output (`bench/sample-output/`). New repository functionality — not a
+  port of any historical harness; synthetic output is strictly separated
+  from measured evidence.
+- One-command quality gate (`scripts/check`) with structural validators,
+  example dry-run checks, and negative-control tests; disclosure audit
+  (`scripts/disclosure-audit`) with committed generic patterns and an optional
+  gitignored owner-local pattern file.
+- CPU-only GitHub Actions workflow (`.github/workflows/ci.yml`) mirroring the
+  local quality gate.
+- Repository foundation: README, MIT LICENSE, CHANGELOG, CONTRIBUTING,
+  SECURITY, .gitignore.
+
+### Notes
+
+- Third-party inference engines referenced in documentation are the work of
+  their upstream authors; this repository documents deployment, measurement,
+  and operations practice only. See the attribution section of README.md.
+- No model files, engine source code, credentials, or private infrastructure
+  identifiers are included. See SECURITY.md for the disclosure-audit scope and
+  its limitations.
+- External research-review reconciliation (pre-publication):
+  corrected the production-gate reliability attribution (the
+  0.926 hold-band floor is a tool-class criterion and is not applied to the
+  overall 0.9333 score), reconciled the FC1 energy figures to the recorded
+  45.7 / 15.6-minute integration windows, made `summarize.json` a valid
+  standalone JSON document, normalized fixture-runner output paths and line
+  endings for cross-platform determinism, classified the evidence records
+  that carry no measurement row, and added a grouped GPU-wattage comparison
+  chart (`power-comparisons.svg`). The quality gate, validators, and
+  negative controls were extended to cover these corrections.
+- External-review re-verification (pre-publication):
+  re-verified the DEC8 power integrations against the shipped
+  1-Hz telemetry — FC1 averages/maxima/gross reproduce within rounding,
+  while the recorded net-energy residuals are flagged UNRESOLVED (the
+  per-sample idle-floor hypothesis is excluded: it is bounded by the flat
+  20 W model, opposite direction); corrected the FlashNext power-ratio
+  presentation (published averages round to 1.78×; the campaign record's
+  1.77× quote is preserved with attribution and the truncation noted);
+  replaced bare spec-width "−40%" shorthand with the exact per-workload
+  deficits (study headline attributed). Recorded as C30–C32 in the
+  corrections history.
+- Pre-publication presentation and review cycle: redesigned the README as
+  the project entry point (60-second orientation, the featured
+  reliability-gate decision, watts-first power section, navigation,
+  hardware context); applied independent reviewer findings (script safety
+  guards for non-numeric UPS telemetry and manifest path containment;
+  chart alt-text/annotation accuracy; dataset citation and precision
+  fixes; campaign-vocabulary definitions; new troubleshooting entries);
+  added an arithmetic-notes validator (regression coverage for the
+  C30–C32 correction class) and additional negative controls. The
+  quality gate and negative-control suite were extended accordingly.

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "TEMPLATE for owner-specific disclosure patterns. Copy to scripts/disclosure-audit.local.json (gitignored) and fill in YOUR private identifiers: private hostname variants, personal filesystem paths, private infrastructure addresses, account handles, internal project/benchmark codenames, private device names. Patterns are Python-compatible regular expressions. Empty or malformed content is a hard error (exit 2), never a silent shrink of coverage. A clone without this file audits the committed generic patterns only - a stated limitation.",
+  "categories": {
+    "private-host-identifiers": {
+      "description": "EXAMPLE SHAPE - replace with your own private hostnames and variants (case-insensitive matching via (?i) prefix where useful)",
+      "patterns": [
+        "(?i)EXAMPLE-PRIVATE-HOSTNAME\\b",
+        "(?i)EXAMPLE_HOSTNAME_VARIANT\\d+"
+      ]
+    },
+    "internal-codenames": {
+      "description": "EXAMPLE SHAPE - internal project or benchmark codenames that must not appear in public artifacts (including generated strings and filenames)",
+      "patterns": [
+        "(?i)\\bEXAMPLE-CODENAME-[A-Z0-9]+\\b"
+      ]
+    }
+  }
+}

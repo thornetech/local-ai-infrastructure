@@ -1,0 +1,3 @@
+Synthetic regenerable-bulk fixture. In a real deployment this tier would
+hold rebuildable caches or derived artifacts; nightly plans may exclude
+it with a documented reason. No real data here.

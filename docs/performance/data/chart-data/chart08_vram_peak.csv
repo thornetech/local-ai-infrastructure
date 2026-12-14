@@ -1,0 +1,11 @@
+context,peak_vram_mib,run_type,source
+262144,24490,pp-only,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / million-context context-262144/peak-gpu.txt
+524288,27446,pp-only,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / million-context context-524288/peak-gpu.txt
+1048576,31376,pp-only,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / million-context context-1048576/peak-gpu.txt
+32768,22058,decode,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-32768/peak-gpu.txt
+250000,24558,decode,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-250000/peak-gpu.txt
+500000,27470,decode,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-500000/peak-gpu.txt
+1000000,31402,decode,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-1000000/peak-gpu.txt
+1048576,31358,serve sample,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / final-scaling summary.txt (1M single-int8)
+1000000,31418,decode (dual-long single),DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 1000000-single/peak-gpu.txt
+capacity,32607,recorded capacity,nvidia-smi memory.total (read-only observation at audit time; see hardware-and-software.md)

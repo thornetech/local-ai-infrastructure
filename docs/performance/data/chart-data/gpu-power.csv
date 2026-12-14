@@ -1,0 +1,4 @@
+quantity,value_min,value_max,unit,scope_note,source
+sampled GPU power during single-GPU 1M decode runs,535,572,W,"GPU telemetry only (~1 s gpu-monitor.csv sampling: util/mem/temp/power) - NOT whole-system wall power; no wall-meter measurement exists for the campaign era","campaign gpu-monitor.csv; RC1-S07"
+configured GPU power limit,600,600,W,"configured cap printed in every bench footer (nvidia-smi power limit) - a LIMIT, never measured consumption","campaign artifacts; RC1-S07"
+peak GPU temperature (dual 1M runs),62,62,C,"peak sampled temperature; no clock/voltage fields exist in campaign telemetry (documented gap)","campaign peak-gpu.txt; RC1-S07"

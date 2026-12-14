@@ -1,0 +1,340 @@
+{
+  "campaign": "SYNTHETIC-FIXTURE",
+  "compare": {
+    "baseline": "synth-a",
+    "baseline_mean_tps": 1000.0,
+    "baseline_n": 3,
+    "baseline_scopes": [
+      "gpu-telemetry",
+      "system-wall"
+    ],
+    "changes": {
+      "synth-b": {
+        "mean_tps": 1450.0,
+        "n": 3,
+        "pct_change": 45.0
+      },
+      "synth-c": {
+        "mean_tps": 1150.0,
+        "n": 3,
+        "pct_change": 15.0
+      },
+      "synth-d": {
+        "mean_tps": 890.0,
+        "n": 2,
+        "pct_change": -11.0
+      }
+    },
+    "formula": "(candidate_mean - baseline_mean) / abs(baseline_mean) * 100",
+    "metric": "decode_tps"
+  },
+  "determinism": "sorted output; no timestamps; no randomness; two consecutive runs are byte-identical",
+  "efficiency": {
+    "energy_per_token_formula": "mean_power_w / mean_throughput_tps (J/token)",
+    "entries": [
+      {
+        "config": "synth-a",
+        "energy_per_token_j": 0.2632,
+        "mean_power_w": 500.0,
+        "mean_throughput_tps": 1900.0,
+        "metric": "aggregate_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 3.8,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-a",
+        "energy_per_token_j": 0.2463,
+        "mean_power_w": 252.5,
+        "mean_throughput_tps": 1025.0,
+        "metric": "decode_tps",
+        "n": 2,
+        "n_powered": 2,
+        "performance_per_watt": 4.0594,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-a",
+        "energy_per_token_j": 0.06,
+        "mean_power_w": 300.0,
+        "mean_throughput_tps": 5000.0,
+        "metric": "prefill_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 16.6667,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-a",
+        "energy_per_token_j": 0.3368,
+        "mean_power_w": 320.0,
+        "mean_throughput_tps": 950.0,
+        "metric": "decode_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 2.9688,
+        "scope": "system-wall"
+      },
+      {
+        "config": "synth-b",
+        "energy_per_token_j": 0.2746,
+        "mean_power_w": 405.0,
+        "mean_throughput_tps": 1475.0,
+        "metric": "decode_tps",
+        "n": 2,
+        "n_powered": 2,
+        "performance_per_watt": 3.642,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-b",
+        "energy_per_token_j": 0.06,
+        "mean_power_w": 450.0,
+        "mean_throughput_tps": 7500.0,
+        "metric": "prefill_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 16.6667,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-b",
+        "energy_per_token_j": 0.3714,
+        "mean_power_w": 520.0,
+        "mean_throughput_tps": 1400.0,
+        "metric": "decode_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 2.6923,
+        "scope": "system-wall"
+      },
+      {
+        "config": "synth-c",
+        "energy_per_token_j": 0.2574,
+        "mean_power_w": 302.5,
+        "mean_throughput_tps": 1175.0,
+        "metric": "decode_tps",
+        "n": 2,
+        "n_powered": 2,
+        "performance_per_watt": 3.8843,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-c",
+        "energy_per_token_j": 0.0583,
+        "mean_power_w": 350.0,
+        "mean_throughput_tps": 6000.0,
+        "metric": "prefill_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 17.1429,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-c",
+        "energy_per_token_j": 0.3818,
+        "mean_power_w": 420.0,
+        "mean_throughput_tps": 1100.0,
+        "metric": "decode_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 2.619,
+        "scope": "system-wall"
+      },
+      {
+        "config": "synth-d",
+        "energy_per_token_j": 0.2275,
+        "mean_power_w": 202.5,
+        "mean_throughput_tps": 890.0,
+        "metric": "decode_tps",
+        "n": 2,
+        "n_powered": 2,
+        "performance_per_watt": 4.3951,
+        "scope": "gpu-telemetry"
+      },
+      {
+        "config": "synth-d",
+        "energy_per_token_j": 0.055,
+        "mean_power_w": 220.0,
+        "mean_throughput_tps": 4000.0,
+        "metric": "prefill_tps",
+        "n": 1,
+        "n_powered": 1,
+        "performance_per_watt": 18.1818,
+        "scope": "gpu-telemetry"
+      }
+    ],
+    "note": "synthetic power+throughput records only; scope labels are echoed from the records; NOT measured results",
+    "performance_per_watt_formula": "mean_throughput_tps / mean_power_w (tok/s per W)"
+  },
+  "gate": {
+    "candidates": [
+      {
+        "config": "synth-b",
+        "mean_tps": 1450.0,
+        "n": 3,
+        "reason": "reliability 0.800 < threshold 0.950",
+        "reliability": 0.8,
+        "status": "REJECTED"
+      },
+      {
+        "config": "synth-c",
+        "mean_tps": 1150.0,
+        "n": 3,
+        "reason": "",
+        "reliability": 0.96,
+        "status": "PASS"
+      },
+      {
+        "config": "synth-a",
+        "mean_tps": 1000.0,
+        "n": 3,
+        "reason": "",
+        "reliability": 0.98,
+        "status": "PASS"
+      },
+      {
+        "config": "synth-d",
+        "mean_tps": 890.0,
+        "n": 2,
+        "reason": "",
+        "reliability": 0.99,
+        "status": "PASS"
+      }
+    ],
+    "metric": "decode_tps",
+    "rejected_despite_faster": {
+      "config": "synth-b",
+      "mean_tps": 1450.0,
+      "n": 3,
+      "reason": "reliability 0.800 < threshold 0.950",
+      "reliability": 0.8,
+      "status": "REJECTED"
+    },
+    "selected": {
+      "config": "synth-c",
+      "mean_tps": 1150.0,
+      "n": 3,
+      "reason": "",
+      "reliability": 0.96,
+      "status": "PASS"
+    },
+    "threshold": 0.95
+  },
+  "records": {
+    "invalid": 5,
+    "total": 25,
+    "valid": 20
+  },
+  "source": "bench/fixtures/measurements.jsonl",
+  "summarize": {
+    "campaign": "SYNTHETIC-FIXTURE",
+    "configs": {
+      "synth-a": {
+        "aggregate_tps": {
+          "gpu-telemetry": {
+            "max_tps": 1900.0,
+            "mean_tps": 1900.0,
+            "min_tps": 1900.0,
+            "n": 1
+          }
+        },
+        "decode_tps": {
+          "gpu-telemetry": {
+            "max_tps": 1050.0,
+            "mean_tps": 1025.0,
+            "min_tps": 1000.0,
+            "n": 2
+          },
+          "system-wall": {
+            "max_tps": 950.0,
+            "mean_tps": 950.0,
+            "min_tps": 950.0,
+            "n": 1
+          }
+        },
+        "prefill_tps": {
+          "gpu-telemetry": {
+            "max_tps": 5000.0,
+            "mean_tps": 5000.0,
+            "min_tps": 5000.0,
+            "n": 1
+          }
+        }
+      },
+      "synth-b": {
+        "decode_tps": {
+          "gpu-telemetry": {
+            "max_tps": 1500.0,
+            "mean_tps": 1475.0,
+            "min_tps": 1450.0,
+            "n": 2
+          },
+          "system-wall": {
+            "max_tps": 1400.0,
+            "mean_tps": 1400.0,
+            "min_tps": 1400.0,
+            "n": 1
+          }
+        },
+        "prefill_tps": {
+          "gpu-telemetry": {
+            "max_tps": 7500.0,
+            "mean_tps": 7500.0,
+            "min_tps": 7500.0,
+            "n": 1
+          }
+        }
+      },
+      "synth-c": {
+        "decode_tps": {
+          "gpu-telemetry": {
+            "max_tps": 1200.0,
+            "mean_tps": 1175.0,
+            "min_tps": 1150.0,
+            "n": 2
+          },
+          "system-wall": {
+            "max_tps": 1100.0,
+            "mean_tps": 1100.0,
+            "min_tps": 1100.0,
+            "n": 1
+          }
+        },
+        "prefill_tps": {
+          "gpu-telemetry": {
+            "max_tps": 6000.0,
+            "mean_tps": 6000.0,
+            "min_tps": 6000.0,
+            "n": 1
+          }
+        }
+      },
+      "synth-d": {
+        "decode_tps": {
+          "gpu-telemetry": {
+            "max_tps": 900.0,
+            "mean_tps": 890.0,
+            "min_tps": 880.0,
+            "n": 2
+          }
+        },
+        "prefill_tps": {
+          "gpu-telemetry": {
+            "max_tps": 4000.0,
+            "mean_tps": 4000.0,
+            "min_tps": 4000.0,
+            "n": 1
+          }
+        }
+      }
+    },
+    "invalid_records": 5,
+    "note": "synthetic fixture throughput summary; contains no measured results",
+    "records_valid": 20,
+    "source": "bench/fixtures/measurements.jsonl",
+    "unit": "tok/s"
+  },
+  "synthetic_note": "all inputs are synthetic fixture records (campaign=SYNTHETIC-FIXTURE); this report contains no measured results"
+}

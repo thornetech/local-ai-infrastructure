@@ -1,0 +1,25 @@
+context,drafter,workload,decode_tps,accept_pct,source
+32768,dflash2,conv,531,74.7,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-32768/results.txt
+32768,dflash2,struct,1124,94.0,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-32768/results.txt
+32768,dflash2,prose,432,63.1,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-32768/results.txt
+250000,dflash2,conv,486,71.3,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-250000/results.txt
+250000,dflash2,struct,1080,95.2,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-250000/results.txt
+250000,dflash2,prose,376,57.8,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-250000/results.txt
+500000,dflash2,conv,477,75.2,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-500000/results.txt
+500000,dflash2,struct,1016,94.4,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-500000/results.txt
+500000,dflash2,prose,382,62.4,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-500000/results.txt
+1000000,dflash2,conv,241,67.2,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-1000000/results.txt (direct-open)
+1000000,dflash2,struct,545,94.6,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-1000000/results.txt (direct-open)
+1000000,dflash2,prose,215,65.2,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / long-decode decode-1000000/results.txt (direct-open)
+32768,mtp,conv,495,70.3,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 32768-single/results.txt
+32768,mtp,struct,694,70.9,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 32768-single/results.txt
+32768,mtp,prose,437,58.1,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 32768-single/results.txt
+250000,mtp,conv,452,65.5,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 250000-single/results.txt
+250000,mtp,struct,647,78.1,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 250000-single/results.txt
+250000,mtp,prose,392,56.6,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 250000-single/results.txt
+500000,mtp,conv,430,63.1,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 500000-single/results.txt
+500000,mtp,struct,617,75.5,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 500000-single/results.txt
+500000,mtp,prose,376,57.9,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 500000-single/results.txt
+1000000,mtp,conv,214,69.0,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 1000000-single/results.txt
+1000000,mtp,struct,315,78.1,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 1000000-single/results.txt
+1000000,mtp,prose,190,55.3,DEC5-Qwen4 / Qwen4-35B-A3B-RadixArk-NVFP4 (sha256 d8766aa8...) / basalt 0.6.2 @ 0b31983148 / dual-long 1000000-single/results.txt

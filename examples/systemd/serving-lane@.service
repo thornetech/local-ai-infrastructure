@@ -1,0 +1,118 @@
+# Generic serving-lane reference unit (systemd template).
+#
+# One instance per serving lane:
+#   sudo systemctl start serving-lane@lane-a.service
+# The instance name must match a lane definition file:
+#   /etc/local-ai/serving-lanes/<instance>.env
+#
+# REFERENCE CONFIGURATION. Placeholder paths, a placeholder service user,
+# and engine-specific arguments are documented and must be adapted before
+# real use. See examples/systemd/README.md for directive-by-directive
+# explanations, adaptation, and rollback procedures.
+
+[Unit]
+Description=Local AI serving lane (%i)
+# Documentation URL is the intended public repository URL (placeholder
+# until the owner's publication decision; the repository is privately
+# maintained — see CONTRIBUTING.md, "Publication status").
+Documentation=https://github.com/thornetech/local-ai-infrastructure/blob/main/examples/systemd/README.md
+
+# The model storage root must be mounted before this lane starts. Keep this
+# path in sync with MODEL_STORAGE_DIR in common.env and with the mount guard
+# below (scripts/check enforces the synchronization).
+RequiresMountsFor=/srv/local-ai/models
+
+# Bounded restart behavior: at most 3 starts (the initial start plus up to
+# 2 restarts) within 600 seconds; the burst limit counts all kinds of
+# start. After the limit the unit stays failed and waits for operator
+# intervention instead of crash-looping.
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+# The engine process stays in the foreground.
+Type=exec
+
+# Dedicated unprivileged service user (README section "Service user").
+User=local-ai
+Group=local-ai
+
+# Shared configuration first, then the per-lane definition (%i expands to
+# the instance name: lane-a, lane-b, ...). Both files are REQUIRED: no "-"
+# prefix on either, so a missing configuration fails the unit start loudly
+# instead of exec-ing an engine with empty lane variables.
+EnvironmentFile=/etc/local-ai/serving-lanes/common.env
+EnvironmentFile=/etc/local-ai/serving-lanes/%i.env
+
+# Sandboxing baseline. Review against your engine's write requirements:
+# engines that cache to disk or write logs outside the journal may need
+# ReadWritePaths= or relaxed directives (README section "Sandboxing review").
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+# Files created by the engine are owner-only by default.
+UMask=0077
+
+# Security baseline: the service process tree cannot gain privileges.
+NoNewPrivileges=true
+
+# Guard 1 (mountpoint + model directory): refuse to start unless the
+# dedicated storage mount point is ACTUALLY MOUNTED (mountpoint -q) and
+# the model directory exists at or beneath it. A plain directory-
+# existence test would pass against a root-filesystem directory when the
+# storage mount is absent, which is exactly the silent wrong-storage
+# failure mode this guard exists to prevent. MODEL_MOUNT_POINT must equal
+# the RequiresMountsFor= path (scripts/check enforces the synchronization);
+# MODEL_STORAGE_DIR may be the mount point itself or a subdirectory
+# beneath it (the historical reference deployment mounted storage at a
+# parent directory and kept the model packs in a subdirectory).
+# PERCENT RULE: this directive contains NO literal percent signs.
+# systemd expands % specifiers in Exec* lines (systemd.unit(5)
+# SPECIFIERS; systemd.service(5) "The command line accepts '%'
+# specifiers"), so a literal percent must be written %% and %m would be
+# replaced by the machine ID before the shell runs. An earlier revision
+# of this guard used `stat -c %m` and was wrong for exactly that reason;
+# scripts/check rejects any stray percent in Exec*/Description lines.
+ExecStartPre=/bin/sh -c 'mountpoint -q "$MODEL_MOUNT_POINT" || { echo "serving-lane@%i: model mount point $MODEL_MOUNT_POINT is missing or is not a mount point - is dedicated storage mounted? refusing to start the lane" >&2; exit 1; }; test -d "$MODEL_STORAGE_DIR" || { echo "serving-lane@%i: model directory $MODEL_STORAGE_DIR is missing beneath the mount point - refusing to start the lane" >&2; exit 1; }'
+
+# Guard 2 (mutex pattern): refuse to start while a known competing unit is
+# active. Replace "serving-legacy.service" with the name of any previous-
+# generation or mutually exclusive server in YOUR deployment, or remove this
+# guard if none exists. The historical reference deployment used this pattern
+# to prevent an old dual-GPU server from starting alongside new per-GPU
+# lanes that claim the same GPUs.
+ExecStartPre=/bin/sh -c 'if systemctl is-active --quiet serving-legacy.service; then echo "serving-lane@%i: serving-legacy.service is active - stop the competing unit before starting this lane" >&2; exit 1; fi'
+
+# Engine invocation. IMPORTANT: systemd does not allow a variable in the
+# program-path position ("the first argument (i.e. the program to execute)
+# may not be a variable" - systemd.service(5), "Command lines"), so the
+# engine binary path is a literal placeholder here; edit it for your
+# deployment. Argument positions MAY use variables, but the two forms
+# differ (systemd.service(5), "Command lines"): "${FOO}" (or any braced
+# form) is replaced by the exact value "always resulting in exactly a
+# single argument", while "$FOO" as a separate word "will be replaced by
+# the value of the environment variable split at whitespace, resulting in
+# zero or more arguments". Therefore every scalar is quoted/braced (one
+# argument each) and the multi-flag LANE_ENGINE_EXTRA_ARGS uses the
+# UNBRACED separate-word form so its flags split into separate arguments.
+# The command shape (subcommand + positional model path + flags) follows
+# the reference engine's documented serve invocation; adapt it to your
+# engine.
+ExecStart=/opt/local-ai/engine/bin/serving-engine serve "${LANE_MODEL_PATH}" --host "${LANE_HOST}" --port "${LANE_PORT}" --gpu "${LANE_GPU}" --max-running "${LANE_MAX_RUNNING}" $LANE_ENGINE_EXTRA_ARGS
+
+# Restart behavior: restart on non-zero exit or fatal signal, with a 15 s
+# pause between attempts (bounded by StartLimitBurst above). Note:
+# systemd's on-failure does NOT restart on SIGHUP, SIGINT, SIGTERM, or
+# SIGPIPE deaths - those count as clean exits by design.
+Restart=on-failure
+RestartSec=15
+
+# Graceful shutdown: engines that handle SIGTERM get 60 s to drain before
+# systemd escalates. KillMode=control-group guarantees the whole unit cgroup
+# (including any helper processes) is signalled and killed together.
+TimeoutStopSec=60
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

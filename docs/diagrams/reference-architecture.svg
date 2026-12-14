@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="diag-title diag-desc">
+<title id="diag-title">Reference architecture: independent GPU serving lanes on a single Linux workstation</title>
+<desc id="diag-desc">A host boundary contains a UI layer box that talks over loopback to two systemd serving lanes. Lane A is pinned to GPU 0 with a loopback endpoint on port 8081; lane B is pinned to GPU 1 with a loopback endpoint on port 8082. Below the lanes: GPU 0 VRAM, system RAM used for expert tiering, GPU 1 VRAM, and a dedicated NVMe model storage box. A dashed monitoring box marks a separate project boundary. Notes state loopback-only discipline, one lane per GPU, independent failure domains, and that tensor parallelism was evaluated but not used.</desc>
+<rect width="960" height="600" fill="#FFFFFF"/>
+<text x="480" y="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="21" fill="#111827" font-weight="bold" text-anchor="middle">Reference architecture — independent GPU serving lanes</text>
+<text x="480" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#374151" font-weight="normal" text-anchor="middle">Single Linux workstation · one systemd serving lane per GPU · loopback-only endpoints</text>
+<rect x="24" y="68" width="912" height="470" rx="10" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5"/>
+<text x="40" y="90" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold" text-anchor="start">Linux host — single workstation</text>
+<rect x="330" y="104" width="300" height="64" rx="8" fill="#E0E7FF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="480" y="128" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#111827" font-weight="bold" text-anchor="middle">UI layer (optional container)</text>
+<text x="480" y="150" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" text-anchor="middle">or host process · loopback-only API calls</text>
+<rect x="680" y="104" width="240" height="64" rx="8" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="800" y="126" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#111827" font-weight="bold" text-anchor="middle">Monitoring / metrics</text>
+<text x="800" y="144" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#374151" font-weight="normal" text-anchor="middle">separate project boundary —</text>
+<text x="800" y="160" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#374151" font-weight="normal" text-anchor="middle">cross-reference only</text>
+<rect x="48" y="200" width="408" height="120" rx="8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="252" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" fill="#111827" font-weight="bold" text-anchor="middle">Serving lane A — systemd unit</text>
+<text x="252" y="246" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">dedicated service user · sandboxed unit</text>
+<text x="252" y="264" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">GPU 0 · endpoint 127.0.0.1:8081 (loopback-only)</text>
+<text x="252" y="282" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">per-lane concurrency budget · bounded restarts</text>
+<text x="252" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">model pack + KV budget sized to this GPU</text>
+<rect x="504" y="200" width="408" height="120" rx="8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="708" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" fill="#111827" font-weight="bold" text-anchor="middle">Serving lane B — systemd unit</text>
+<text x="708" y="246" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">dedicated service user · sandboxed unit</text>
+<text x="708" y="264" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">GPU 1 · endpoint 127.0.0.1:8082 (loopback-only)</text>
+<text x="708" y="282" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">independent restart and failure domain</text>
+<text x="708" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#111827" font-weight="normal" text-anchor="middle">may serve a different model pack than lane A</text>
+<line x1="400" y1="168" x2="288.8" y2="194.0" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="280.0,196.0 287.8,190.0 289.7,197.9" fill="#6B7280"/>
+<line x1="560" y1="168" x2="671.2" y2="194.0" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="680.0,196.0 670.3,197.9 672.2,190.0" fill="#6B7280"/>
+<text x="480" y="188" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#374151" font-weight="normal" text-anchor="middle">OpenAI-compatible API over 127.0.0.1</text>
+<rect x="48" y="368" width="180" height="84" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="138" y="392" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#111827" font-weight="bold" text-anchor="middle">GPU 0</text>
+<text x="138" y="412" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#111827" font-weight="normal" text-anchor="middle">VRAM: weights + KV + runtime</text>
+<text x="138" y="430" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#111827" font-weight="normal" text-anchor="middle">headroom stays per-GPU</text>
+<rect x="252" y="368" width="180" height="84" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="342" y="392" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#111827" font-weight="bold" text-anchor="middle">System RAM</text>
+<text x="342" y="412" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#111827" font-weight="normal" text-anchor="middle">expert tiering + reserve</text>
+<text x="342" y="430" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#111827" font-weight="normal" text-anchor="middle">capacity gates coexistence</text>
+<rect x="628" y="368" width="180" height="84" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="718" y="392" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#111827" font-weight="bold" text-anchor="middle">GPU 1</text>
+<text x="718" y="412" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#111827" font-weight="normal" text-anchor="middle">VRAM: weights + KV + runtime</text>
+<text x="718" y="430" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#111827" font-weight="normal" text-anchor="middle">no NVLink: not one pool</text>
+<rect x="48" y="464" width="864" height="52" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+<text x="480" y="486" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#111827" font-weight="bold" text-anchor="middle">Model storage — dedicated NVMe, separate from the OS disk</text>
+<text x="480" y="506" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">packs are read at lane start; the I/O path matters for cold-load times</text>
+<line x1="170" y1="320" x2="145.1" y2="356.6" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="140.0,364.0 141.7,354.3 148.4,358.8" fill="#6B7280"/>
+<line x1="718" y1="320" x2="718.0" y2="355.0" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="718.0,364.0 714.0,355.0 722.0,355.0" fill="#6B7280"/>
+<line x1="300" y1="320" x2="328.5" y2="356.9" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="334.0,364.0 325.3,359.4 331.7,354.4" fill="#6B7280"/>
+<line x1="560" y1="320" x2="398.7" y2="361.7" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="390.0,364.0 397.7,357.8 399.7,365.7" fill="#6B7280"/>
+<line x1="240" y1="464" x2="240.0" y2="335.0" stroke="#6B7280" stroke-width="1.5"/>
+<polygon points="240.0,326.0 244.1,335.0 235.9,335.0" fill="#6B7280"/>
+<text x="480" y="556" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#374151" font-weight="normal" text-anchor="middle">Serving endpoints bind 127.0.0.1 only · one lane per GPU · lanes fail, restart, and are upgraded independently</text>
+<text x="480" y="578" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#374151" font-weight="normal" text-anchor="middle">No tensor parallelism: multi-GPU expert placement was evaluated against measured platform constraints — see decision records 001–002</text>
+</svg>

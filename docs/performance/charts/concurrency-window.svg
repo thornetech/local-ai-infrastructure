@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="concurrency-window-title concurrency-window-desc">
+<title id="concurrency-window-title">Concurrency window — 54 completions over 94.0 s (journal-verified)</title>
+<desc id="concurrency-window-desc">A Gantt-style timeline of the journal-verified 94-second window: one bar per completion (54 total), bar length is decode duration, x is done_offset_s, and color marks instance-a versus instance-b across two request slots each. The stats panel records 58,487 generated tokens, aggregate 615.7 tok/s over the owner-reported 95 s denominator (622.2 over the journal span), 88.51% weighted cache reuse, median TTFT 0.20 s and 83 overlapping request pairs. Scope: observed concurrency is not configured capacity.</desc>
+<rect width="960" height="540" fill="#FFFFFF"/>
+<text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Concurrency window — 54 completions over 94.0 s (journal-verified)</text>
+<text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">one bar per completion: bar = decode duration · x = done_offset_s · color = instance</text>
+<rect x="738" y="43.8" width="10" height="10" fill="#0072B2"/>
+<text x="752" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">instance-a</text>
+<rect x="836" y="43.8" width="10" height="10" fill="#E69F00"/>
+<text x="850" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">instance-b</text>
+<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">provenance: counts/tokens/reuse/TTFT = journal-verified · aggregates/overlap = derived · 95 s denominator = owner-reported</text>
+<text x="40" y="84" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">observed concurrency ≠ configured capacity (4 slots = ceiling; no scaling curve)</text>
+<line x1="195" y1="100" x2="195" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="195" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">0</text>
+<line x1="233.421" y1="100" x2="233.421" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="233.421" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">10</text>
+<line x1="271.842" y1="100" x2="271.842" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="271.842" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">20</text>
+<line x1="310.263" y1="100" x2="310.263" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="310.263" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">30</text>
+<line x1="348.684" y1="100" x2="348.684" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="348.684" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">40</text>
+<line x1="387.105" y1="100" x2="387.105" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="387.105" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">50</text>
+<line x1="425.526" y1="100" x2="425.526" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="425.526" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">60</text>
+<line x1="463.947" y1="100" x2="463.947" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="463.947" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">70</text>
+<line x1="502.368" y1="100" x2="502.368" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="502.368" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">80</text>
+<line x1="540.789" y1="100" x2="540.789" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="540.789" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="middle">90</text>
+<line x1="195" y1="430" x2="560" y2="430" stroke="#374151" stroke-width="1.2"/>
+<text x="377.5" y="462" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">done_offset_s (s from window start) · bars &lt;0.8 s at 3 px</text>
+<text x="70" y="144.75" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">instance-a · slot 1</text>
+<text x="70" y="227.25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">instance-a · slot 2</text>
+<line x1="195" y1="182.5" x2="560" y2="182.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="309.75" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">instance-b · slot 1</text>
+<line x1="195" y1="265" x2="560" y2="265" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="392.25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">instance-b · slot 2</text>
+<line x1="195" y1="347.5" x2="560" y2="347.5" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="195" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="195.842" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="195" y="293.25" width="3.842" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="195.842" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="199.684" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="200.917" y="128.25" width="82.452" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="280.368" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="284.211" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="288.053" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="286.212" y="293.25" width="4.841" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="291.895" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="294.242" y="128.25" width="23.706" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="314.947" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="314.947" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="314.947" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="314.947" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="318.789" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="318.789" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="318.789" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="329.397" y="210.75" width="15.445" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="345.684" y="210.75" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="345.684" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="345.684" y="375.75" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="349.261" y="210.75" width="3.266" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="349.526" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="353.368" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="320.983" y="128.25" width="39.228" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="361.053" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="364.895" y="128.25" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="357.521" y="210.75" width="10.374" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="367.165" y="293.25" width="4.572" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="368.048" y="210.75" width="7.531" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="375.464" y="210.75" width="3.957" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="372.159" y="375.75" width="7.262" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="380.263" y="210.75" width="3" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="379.844" y="375.75" width="7.262" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="388.488" y="375.75" width="6.301" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="372.851" y="293.25" width="29.623" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="403.473" y="293.25" width="6.685" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="420.993" y="293.25" width="4.534" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="371.237" y="128.25" width="104.236" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="474.859" y="128.25" width="4.457" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="478.97" y="293.25" width="4.188" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="481.506" y="293.25" width="5.494" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="384.301" y="210.75" width="133.436" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="481.698" y="128.25" width="39.881" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="522.693" y="375.75" width="6.57" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="525.421" y="293.25" width="7.684" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="519.927" y="210.75" width="20.863" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="541.632" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="541.404" y="210.75" width="7.069" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="548.896" y="210.75" width="3.419" height="26" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="549.316" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<rect x="553.158" y="293.25" width="3" height="26" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.5"/>
+<text x="585" y="92" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">window statistics</text>
+<text x="585" y="120" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">54 completions — journal-verified</text>
+<text x="585" y="141" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">58,487 generated tokens — journal-verified</text>
+<text x="585" y="162" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">615.7 tok/s aggregate — owner-reported 95 s</text>
+<text x="585" y="183" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">622.2 tok/s aggregate — journal span (derived)</text>
+<text x="585" y="204" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">88.51% cache reuse — derived (1,551,214/1,752,680)</text>
+<text x="585" y="225" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">median TTFT 0.20 s (n=54) — journal</text>
+<text x="585" y="246" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="start">83 overlapping request pairs — derived</text>
+<text x="585" y="279" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#475569" text-anchor="start">journal-verified: counts, tokens, reuse, TTFT, slots</text>
+<text x="585" y="295" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#475569" text-anchor="start">derived: aggregates, overlap counts, fresh tokens</text>
+<text x="585" y="311" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#475569" text-anchor="start">owner-reported: client-side 95 s denominator</text>
+<text x="585" y="339" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#475569" text-anchor="start">scope: completion aggregates ≠ sustained decode throughput</text>
+<text x="40" y="505" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">Thorne Tech — local-ai-infrastructure · benchmark evidence track · evidence era: December 2026</text>
+<text x="40" y="521" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">source: data/chart-data/chart12_realworld_requests.csv + chart13_realworld_stats.csv · evidence: F10 · regenerated by docs/performance/charts/generate.py</text>
+</svg>

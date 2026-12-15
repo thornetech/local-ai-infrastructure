@@ -90,11 +90,11 @@ quantization claims.
 ### Three ABBA comparisons (DEC5)
 
 **Three ABBA quantization/KV comparisons**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| — | decode_tps_conv | conv decode, DQ8 (Q8_0 dense) | 262144 | — | NVFP4 experts + Q8_0 dense; KV int8 (signature) | — | 512.5 |  | tok/s |
-| — | decode_tps_conv | conv decode, KV fp16 | 262144 | — | NVFP4 experts + Q6_K dense; KV fp16 | — | 551 |  | tok/s |
-| — | decode_tps_conv | conv decode, calibrated NVFP4 pack | 262144 | — | NVFP4 experts + Q6_K dense; KV int8 (signature) | — | 608 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_conv | conv decode, DQ8 (Q8_0 dense) | 262144 | — | NVFP4 experts + Q8_0 dense; KV int8 (signature) | basalt 0.6.2 @ 0b31983148 | — | 512.5 |  | tok/s |
+| — | decode_tps_conv | conv decode, KV fp16 | 262144 | — | NVFP4 experts + Q6_K dense; KV fp16 | basalt 0.6.2 @ 0b31983148 | — | 551 |  | tok/s |
+| — | decode_tps_conv | conv decode, calibrated NVFP4 pack | 262144 | — | NVFP4 experts + Q6_K dense; KV int8 (signature) | basalt 0.6.2 @ 0b31983148 | — | 608 |  | tok/s |
 
 Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-fp16 — ABBA ×2. Acceptance shifts are distribution-change signals, not quality scores (this is not a quantization accuracy study). Rows are the curated comparison averages; per-pass ABBA detail remains in the published case-study narrative.
 
@@ -115,95 +115,56 @@ Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-fp16 — ABBA 
 | mxfp8_q4opt_short_delta_pct | -25.7 | % | q4opt W2 MXFP8 (D) vs NVFP4 (C) short conv decode | 21-q4opt-final-report.md section 1 |
 | mxfp8_vram_utilization_pct | 98.1 | % | FC1 B-stream (MXFP8) GPU1 VRAM: 31.35 avg / 31.39 max GiB | 18 section 8 |
 | mxfp8_worst_cell_delta_pct | -50.1 | % | FC1 worst cell: 250k/conv | 18-fc1-results-comparison.md section 2 |
-| peak_vram_mib |  | MiB | peak VRAM across 1M runs | DEC5/qwen4-million-context-20261205-023656/*/peak-gpu.txt + qwen4-long-decode-20261205-024753/decode-1000000/peak-gpu.txt |
-| vram_bandwidth_gpu0 |  | GB/s | GPU0 VRAM bandwidth probe | DEC4/p2p-baseline + p2p-head-performance results.txt |
-| vram_peak_mib | 21728 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 7950 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14616 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 8014 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14616 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 22082 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 8308 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 8694 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 24582 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 10808 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 13250 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 27482 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 13708 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 18516 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 31358 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 19464 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 29002 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
-| vram_peak_mib | 31402 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-1000000/peak-gpu.txt |
-| vram_peak_mib | 24558 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-250000/peak-gpu.txt |
-| vram_peak_mib | 22058 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-32768/peak-gpu.txt |
-| vram_peak_mib | 27470 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-500000/peak-gpu.txt |
-| vram_peak_mib | 31376 | MiB | peak-gpu.txt | DEC5/qwen4-million-context-20261205-023656/context-1048576/peak-gpu.txt |
-| vram_peak_mib | 24490 | MiB | peak-gpu.txt | DEC5/qwen4-million-context-20261205-023656/context-262144/peak-gpu.txt |
-| vram_peak_mib | 27446 | MiB | peak-gpu.txt | DEC5/qwen4-million-context-20261205-023656/context-524288/peak-gpu.txt |
 
-Mean-decode −24.1% (FC1 context) AND −71.6% (q4opt context) are DIFFERENT comparisons — NEVER combined. Identity failures at sizes 2/4/8; VRAM 98.1%; coexistence-infeasible at 128 GiB (114.6 GiB demand vs 13.4 GiB floor).
+Mean-decode −24.1% (FC1 context) AND −71.6% (q4opt context) are DIFFERENT comparisons — NEVER combined. Identity failures at sizes 2/4/8; VRAM 98.1%; coexistence-infeasible at 128 GiB (114.6 GiB campaign-record demand vs the 13.4 GiB floor; the shipped coexistence row carries a separate ESTIMATED figure — decision record 006 reconciles the two).
 
 ### Official-pack deltas and pack revisions
 
 **DEC7-D official engine-author pack (FP8 HC / IQ4_NL) — decode + prefill**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DEC7-TPM-GRID | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 689.5 | 2.234 | tok/s |
-| DEC7-TPM-GRID | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 472.8 | 1.05 | tok/s |
-| DEC7-TPM-GRID | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 608.1 | 7.044 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 747.5 | 30.042 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38114.0 | 90.666 | tok/s |
-| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 504.2 | 12.371 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38306.0 | 133.095 | tok/s |
-| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1085.4 | 95.784 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38248.0 | 77.022 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 591.5 | 11.6 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 33335.0 | 98.504 | tok/s |
-| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 444.6 | 16.042 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27117.0 | 732.373 | tok/s |
-| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.8 | 1.9 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 32545.0 | 2399.224 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 495.1 | 17.251 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 26813.0 | 947.26 | tok/s |
-| DEC7-TPM-GRID | decode_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 368.4 | 6.56 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27157.0 | 125.742 | tok/s |
-| DEC7-TPM-GRID | decode_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 555.1 | 62.125 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27186.0 | 138.699 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 309.5 | 44.789 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19412.0 | 23.516 | tok/s |
-| DEC7-TPM-GRID | decode_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 231.1 | 8.711 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19439.0 | 27.062 | tok/s |
-| DEC7-TPM-GRID | decode_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 261.3 | 5.164 | tok/s |
-| DEC7-TPM-GRID | prefill_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19449.0 | 21.008 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 473.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 596.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 749.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38234.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 537.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38419.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1218.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38333.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 582.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 33525.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 437.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 28298.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 690.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 28364.0 | 0.0 | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-TPM-GRID | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 689.5 | 2.234 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 472.8 | 1.05 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 608.1 | 7.044 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 747.5 | 30.042 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 38114.0 | 90.666 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 504.2 | 12.371 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 38306.0 | 133.095 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 1085.4 | 95.784 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 38248.0 | 77.022 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 591.5 | 11.6 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 33335.0 | 98.504 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 444.6 | 16.042 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 27117.0 | 732.373 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 685.8 | 1.9 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 32545.0 | 2399.224 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 495.1 | 17.251 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 26813.0 | 947.26 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 368.4 | 6.56 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 27157.0 | 125.742 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 555.1 | 62.125 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 27186.0 | 138.699 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 309.5 | 44.789 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 19412.0 | 23.516 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 231.1 | 8.711 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 19439.0 | 27.062 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 261.3 | 5.164 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 19449.0 | 21.008 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 473.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 596.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 749.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 38234.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 537.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 38419.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 1218.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 38333.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 582.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 33525.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 437.1 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 28298.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 690.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 28364.0 | 0.0 | tok/s |
 
 Official-pack rows are identified by the recorded pack composition (FP8 HC experts / int8 dense / IQ4_NL n-gram), GPU0 bench arm. Revision trap (C26): DEC7 config D (rev 8d5b2768, sha256 82d6bdee) vs DEC8 q4opt config C (rev 4fb875b2, sha256 09bc931b) — same byte size, different snapshots, never merged (hardware-and-software.md). DEC8 official-pack evaluation: the MXFP8 rejection bundle is t06_mxfp8; DEC8 pack rows are not separable by a data field here.
 

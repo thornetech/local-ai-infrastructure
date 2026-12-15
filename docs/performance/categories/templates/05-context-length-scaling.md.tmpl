@@ -90,6 +90,10 @@ in [methodology.md](../methodology.md) §1.
 
 {{TABLE:t05_depth_matrix}}
 
+Rows span disjoint campaigns: era-labeled context-scaling references, not
+controlled comparisons (cross-campaign throughput comparison is invalid;
+limitations.md §1.4).
+
 Charts: [decode-context.svg](../charts/decode-context.svg) (decode tok/s by
 context depth × GPU config, three workload panels);
 [cold-prefill.svg](../charts/cold-prefill.svg) (cold-prefill seconds by
@@ -113,9 +117,12 @@ cache-artifact rule on the chart face).
 - Prefill rate decays with depth (DEC5 single-int8 serve lines): ≈16.8–17.9k
   tok/s at 32,768 down to ≈11.54–11.56k at 1,000,000; dual 1M prefill
   20,860–20,938 tok/s (1.81–1.82× single). Decode behaves differently by
-  workload class: struct decode does NOT degrade with depth on this
-  hybrid-attention architecture (GDN linear-attention layers) — the DFlash2
-  struct series runs 338 (short) → 545 (1M); conv 241 / prose 215 at 1M.
+workload class: decode degrades with depth on the published ladders like
+every workload class — struct holds the widest absolute margin (final-
+scaling single-int8 1174 → 543–545 tok/s short → 1M) and the DFlash2-vs-
+MTP struct gap widens with depth (+73% at 1M, 545 vs 315 — plotted
+long-decode series, derived; findings.md F2); conv 241 / prose 215 at
+1M.
 - Peak VRAM at 1M: **31,358–31,418 MiB of 32,607 MiB** recorded capacity;
   headroom 1,189–1,249 MiB (3.6–3.8%) — "fits" is measured, not guaranteed;
   any additional resident allocation could overflow (C1; RC1-R23/R24).

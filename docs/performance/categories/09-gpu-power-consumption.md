@@ -158,24 +158,24 @@ never ranked against one another).
 ### Recovered per-window / per-card telemetry summaries
 
 **Recovered telemetry windows (per-card power / temp / VRAM / clocks)**
-| campaign | window | gpu | samples | interval s | avg W | max W | min W | temp max C | VRAM max MiB |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DEC7-ENGINE-PACK | config A GPU1 (controller-idle) | 1 | 1144 | 1.825 | 31.8 |  |  |  |  |
-| DEC7-ENGINE-PACK | config A telemetry window | 0 | 1144 | 1.825 | 519.3 | 592.03 |  | 56.09 | 31394.0 |
-| DEC7-ENGINE-PACK | config A8 GPU1 (controller-idle) | 1 | 330 | 1.825 | 61.1 |  |  |  |  |
-| DEC7-ENGINE-PACK | config A8 telemetry window | 0 | 330 | 1.825 | 456.2 | 608.83 |  | 55.91 | 28894.0 |
-| DEC7-ENGINE-PACK | config B GPU1 (controller-idle) | 1 | 282 | 1.825 | 21.8 |  |  |  |  |
-| DEC7-ENGINE-PACK | config B telemetry window | 0 | 282 | 1.825 | 532.9 | 602.99 |  | 56.64 | 28228.0 |
-| DEC7-ENGINE-PACK | config C GPU1 (controller-idle) | 1 | 676 | 1.825 | 35.4 |  |  |  |  |
-| DEC7-ENGINE-PACK | config C telemetry window | 0 | 676 | 1.825 | 527.2 | 603.04 |  | 56.09 | 31366.0 |
-| DEC7-ENGINE-PACK | config C8 GPU1 (controller-idle) | 1 | 133 | 1.825 | 21.4 |  |  |  |  |
-| DEC7-ENGINE-PACK | config C8 telemetry window | 0 | 133 | 1.825 | 528.5 | 602.68 |  | 55.56 | 30554.0 |
-| DEC7-ENGINE-PACK | config D GPU1 (controller-idle) | 1 | 647 | 1.825 | 26.8 |  |  |  |  |
-| DEC7-ENGINE-PACK | config D telemetry window | 0 | 647 | 1.825 | 507.8 | 609.3 |  | 56.03 | 31704.0 |
-| DEC7-ENGINE-PACK | config D8 GPU1 (controller-idle) | 1 | 92 | 1.825 | 21.0 |  |  |  |  |
-| DEC7-ENGINE-PACK | config D8 telemetry window | 0 | 92 | 1.825 | 500.3 | 605.54 |  | 54.04 | 30432.0 |
+| campaign | window | gpu | samples | interval s | avg W | max W | temp max C | VRAM max MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-ENGINE-PACK | config A GPU1 (controller-idle) | 1 | 1144 | 1.825 | 31.8 |  |  |  |
+| DEC7-ENGINE-PACK | config A telemetry window | 0 | 1144 | 1.825 | 519.3 | 592.03 | 56.09 | 31394.0 |
+| DEC7-ENGINE-PACK | config A8 GPU1 (controller-idle) | 1 | 330 | 1.825 | 61.1 |  |  |  |
+| DEC7-ENGINE-PACK | config A8 telemetry window | 0 | 330 | 1.825 | 456.2 | 608.83 | 55.91 | 28894.0 |
+| DEC7-ENGINE-PACK | config B GPU1 (controller-idle) | 1 | 282 | 1.825 | 21.8 |  |  |  |
+| DEC7-ENGINE-PACK | config B telemetry window | 0 | 282 | 1.825 | 532.9 | 602.99 | 56.64 | 28228.0 |
+| DEC7-ENGINE-PACK | config C GPU1 (controller-idle) | 1 | 676 | 1.825 | 35.4 |  |  |  |
+| DEC7-ENGINE-PACK | config C telemetry window | 0 | 676 | 1.825 | 527.2 | 603.04 | 56.09 | 31366.0 |
+| DEC7-ENGINE-PACK | config C8 GPU1 (controller-idle) | 1 | 133 | 1.825 | 21.4 |  |  |  |
+| DEC7-ENGINE-PACK | config C8 telemetry window | 0 | 133 | 1.825 | 528.5 | 602.68 | 55.56 | 30554.0 |
+| DEC7-ENGINE-PACK | config D GPU1 (controller-idle) | 1 | 647 | 1.825 | 26.8 |  |  |  |
+| DEC7-ENGINE-PACK | config D telemetry window | 0 | 647 | 1.825 | 507.8 | 609.3 | 56.03 | 31704.0 |
+| DEC7-ENGINE-PACK | config D8 GPU1 (controller-idle) | 1 | 92 | 1.825 | 21.0 |  |  |  |
+| DEC7-ENGINE-PACK | config D8 telemetry window | 0 | 92 | 1.825 | 500.3 | 605.54 | 54.04 | 30432.0 |
 
-Re-derived from retained sampler files; GPU scope on every row. Era-verified sampling intervals: DEC5 ~1.001 s/GPU, DEC7 1.825 s OBSERVED (the campaign's "1 Hz" was the CONFIGURED interval — C33), DEC8 1.000 s. DEC5 telemetry has no clock fields.
+Re-derived from retained sampler files; GPU scope on every row. Era-verified sampling intervals: DEC5 ~1.001 s/GPU, DEC7 1.825 s OBSERVED (the campaign's "1 Hz" was the CONFIGURED interval — C33), DEC8 1.000 s. DEC5 telemetry has no clock fields. The min-W column is omitted from the render: no retained window populated `min_w`.
 
 Per-card dual-run splits are recoverable from the retained DEC5 telemetry
 (GPU0 bench vs GPU1 idle roles); the derived window averages above are
@@ -185,15 +185,15 @@ labeled DERIVED and answer a different question than the sampled band
 ### Idle references and floor treatments
 
 **Idle references and floor treatments**
-| campaign | window | gpu | avg W | min W | interval s |
-|---|---:|---:|---:|---:|---:|
-| DEC7-ENGINE-PACK | config A GPU1 (controller-idle) | 1 | 31.8 |  | 1.825 |
-| DEC7-ENGINE-PACK | config A8 GPU1 (controller-idle) | 1 | 61.1 |  | 1.825 |
-| DEC7-ENGINE-PACK | config B GPU1 (controller-idle) | 1 | 21.8 |  | 1.825 |
-| DEC7-ENGINE-PACK | config C GPU1 (controller-idle) | 1 | 35.4 |  | 1.825 |
-| DEC7-ENGINE-PACK | config C8 GPU1 (controller-idle) | 1 | 21.4 |  | 1.825 |
-| DEC7-ENGINE-PACK | config D GPU1 (controller-idle) | 1 | 26.8 |  | 1.825 |
-| DEC7-ENGINE-PACK | config D8 GPU1 (controller-idle) | 1 | 21.0 |  | 1.825 |
+| campaign | window | gpu | avg W | interval s |
+|---|---:|---:|---:|---:|
+| DEC7-ENGINE-PACK | config A GPU1 (controller-idle) | 1 | 31.8 | 1.825 |
+| DEC7-ENGINE-PACK | config A8 GPU1 (controller-idle) | 1 | 61.1 | 1.825 |
+| DEC7-ENGINE-PACK | config B GPU1 (controller-idle) | 1 | 21.8 | 1.825 |
+| DEC7-ENGINE-PACK | config C GPU1 (controller-idle) | 1 | 35.4 | 1.825 |
+| DEC7-ENGINE-PACK | config C8 GPU1 (controller-idle) | 1 | 21.4 | 1.825 |
+| DEC7-ENGINE-PACK | config D GPU1 (controller-idle) | 1 | 26.8 | 1.825 |
+| DEC7-ENGINE-PACK | config D8 GPU1 (controller-idle) | 1 | 21.0 | 1.825 |
 
 DEC5 derived idle windows (GPU1 ~16–27 W) are a historically grounded idle reference for the same cards; the DEC8 net-energy 20 W floor is a labeled estimate from W1 observations (17.1–25.3 W), not an in-window bare-idle protocol.
 
@@ -280,10 +280,11 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
   for PSU sizing, circuit loading, or UPS capacity.
 - The 600 W figure is a configured limit, never measured consumption;
   combined GPU limits are never presented as measured system draw.
-- FC1 sampled maxima (603.9 / 605.6 W) sit a few watts above the nominal
-  600 W limit — flagged, not reconciled (instantaneous 1-Hz sampling
-  against a configured limit is a plausible reading, but that is
-  inference, not a recorded explanation).
+- Recorded above-cap samples are flagged, not reconciled: the FC1 sampled
+  maxima (603.9 / 605.6 W) and six DEC7 telemetry-window maxima
+  (602.68–609.3 W, t09_windows) sit a few watts above the nominal 600 W
+  limit (instantaneous sampling against a configured limit is a plausible
+  reading, but that is inference, not a recorded explanation).
 - FC2 single-arm 364 W: campaign-record figure; telemetry LOST (never
   presented as re-verified like the dual arm).
 - C31: DEC8 net-energy residuals are labelled **UNRESOLVED**, not

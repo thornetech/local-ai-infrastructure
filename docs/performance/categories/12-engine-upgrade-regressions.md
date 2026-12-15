@@ -140,8 +140,11 @@ retained unpublished; the anomaly stays labeled open.
 
 1M-context structured decode collapsed on every v0.7.3 config in the
 q4opt ladder (B 23.2 / C 21.7 / D 21.7 tok/s vs A 137.6 — ladder probes
-n=1, variance-flagged); the production confirmation recorded a 24.1 tok/s
-median over 3 reps. This was the second Phase-1 disqualifier for candidate
+n=1, variance-flagged; C/D/A render from the table above — B's 1M figure
+is a retained campaign-record citation (q4opt-q1 b-ladder-1m, n=1), not
+a published measurement row); the production confirmation recorded a
+24.1 tok/s median over 3 reps. This was the second Phase-1 disqualifier
+for candidate
 C (after the tool-reliability gate — see
 [category 11](11-quality-and-reliability.md)). Documented acceptance
 ranges: B 61–68% vs A 69–82% as recorded; C28-tightened CSV medians span

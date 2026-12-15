@@ -85,7 +85,7 @@ cause of the repeat is unexplained.
 |---|---:|---:|---:|---:|
 | DEC5-QWEN4 | prefill_tps | 17127.1–17154.0 | tok/s | NULL RESULT: zero scaling 8->31 (spread 0.16%); decode 224.3-224.4 tok/s all configs; pipeline is GPU/prefill-bound |
 
-Null results are first-class evidence. The recorded CPU expert-pool workers null (row below): zero scaling 8→31 (spread 0.16%), decode 224.3–224.4 tok/s across configs — the pipeline is GPU/prefill-bound. The CCD pinning/grouping null (~0%, ±1%; activation verified in engine logs) and the DEC4 governor comparison null are published negative-results narrative (negative-results.md; findings.md; limitations.md). The DEC4 worker duplicate dirs are ONE experiment (D-6I-4); their configuration-comparison decode rows render in the category 02/07 DEC4 probe tables.
+Null results are first-class evidence. The recorded CPU expert-pool workers null (row above): zero scaling 8→31 (spread 0.16%), decode 224.3–224.4 tok/s across configs — the pipeline is GPU/prefill-bound. The CCD pinning/grouping null (~0%, ±1%; activation verified in engine logs) and the DEC4 governor comparison null are published negative-results narrative (negative-results.md; findings.md; limitations.md). The DEC4 worker duplicate dirs are ONE experiment (D-6I-4); their configuration-comparison decode rows render in the category 02/07 DEC4 probe tables.
 
 The worker-count sweep is the cleanest scaling null: 8→15→23→31 workers
 at 1M dual produced zero scaling (prefill spread 17,127.1–17,154.0 tok/s
@@ -126,7 +126,7 @@ the unexplained repeat, D-6I-4).
 | DEC4-AFFINITY-ADV | struct | decode_tps_struct | D1 | 505.9 | tok/s |
 | DEC4-AFFINITY-ADV | struct | decode_tps_struct | D2 | 511.3 | tok/s |
 
-Masks A=0-31 / B=0-7,16-23 / C=8-15,24-31 / D=interleaved-16 (config column = arm labels, two passes each); single-CCD −2…−5% struct, interleaved ≈ full machine. The per-arm RAM bandwidth detail (67–74 GB/s) for the affinity-advanced 8-arm repeat is retained campaign detail, not part of the published measurement set.
+Masks A=0-31 / B=0-7,16-23 / C=8-15,24-31 / D=interleaved-16 (config column = arm labels, two passes each); the published aggregate conclusion: single-CCD −2…−5% struct, interleaved ≈ full machine — the E-01 repeat's arm-to-arm variance is wider (C-arm struct ≈ flat vs A). The per-arm RAM bandwidth detail (67–74 GB/s) for the affinity-advanced 8-arm repeat is retained campaign detail, not part of the published measurement set.
 
 Published conclusion: single-CCD masks cost −2…−5% on struct; the
 interleaved 16-CPU mask ≈ the full machine. The affinity-advanced 8-arm
@@ -140,20 +140,21 @@ alongside it (A1 395.5/510.3/331.0 …).
 ### RAM bandwidth per arm and probes
 
 **Per-arm RAM bandwidth and host memory probes**
-| experiment | metric | value | unit | workload |
-|---|---:|---:|---:|---:|
-|  | ram_bandwidth_read_probe | 74.7–74.8 | GB/s | engine all-core read probe (best-of-8) |
-|  | ram_bandwidth_nt_triad | 81.9–85.9 | GB/s | membench-nt 4-thread non-temporal triad |
-|  | ram_bandwidth_under_load | 66–70 | GB/s | engine probe under load |
-|  | pcie_h2d_bandwidth | 27.3–28.4 | GB/s | PCIe host-to-device (engine probe, pcie_frac 0.55) |
-|  | peer_copy_bandwidth | 24.8–25.1 | GB/s | GPU-to-GPU staged copy (2.76 MB blobs) |
-|  | vram_bandwidth_gpu0 | 1579–1585 | GB/s | GPU0 VRAM bandwidth probe |
+| metric | value | unit | workload |
+|---|---:|---:|---:|
+| pcie_h2d_bandwidth | 27.3–28.4 | GB/s | PCIe host-to-device (engine probe, pcie_frac 0.55) |
+| peer_copy_bandwidth | 24.8–25.1 | GB/s | GPU-to-GPU staged copy (2.76 MB blobs) |
+| ram_bandwidth_nt_triad | 81.9–85.9 | GB/s | membench-nt 4-thread non-temporal triad |
+| ram_bandwidth_read_probe | 74.7–74.8 | GB/s | engine all-core read probe (best-of-8) |
+| ram_bandwidth_under_load | 66–70 | GB/s | engine probe under load |
+| vram_bandwidth_gpu0 | 1579–1585 | GB/s | GPU0 VRAM bandwidth probe |
 
 Host non-temporal bandwidth 81.9–85.9 GB/s across 93 guard files (checksum 11.00); under-load 66–70 GB/s. Three RAM methodologies coexist — never compare across them. GPU1 VRAM bandwidth never measured.
 
 Per-arm RAM bandwidth lines from the advanced sweep (C1 67 GB/s, D1
 74 GB/s; band 67–74 GB/s) sit alongside the platform probes: non-
-temporal 81.91–83.13 GB/s (checksum 11.00), under-load 66–70 GB/s
+temporal 81.9–85.9 GB/s across 93 guard files (checksum 11.00), under-load
+66–70 GB/s
 (M096), GPU VRAM 1,579–1,585 GB/s (M099), peer staged-copy 24.8–25.1
 GB/s (M098). See
 [category 10](10-vram-and-system-memory.md) for the full bandwidth
@@ -162,9 +163,9 @@ inventory.
 ### Per-core FMA detail
 
 **Per-core FMA sanity (500M-iteration AVX2 loop)**
-| experiment | metric | value | unit | sample_count |
-|---|---:|---:|---:|---:|
-|  | fma_500m_ms | 442.0–445.0 | ms | cores 0-15 uniform |
+| metric | value | unit | sample_count |
+|---|---:|---:|---:|
+| fma_500m_ms | 442.0–445.0 | ms | cores 0-15 uniform |
 
 The summary row records 442.0–445.0 ms across cores 0–15 (uniform; published summary figure 442.0, RC1-S10). The 48 per-core rows (3 rounds × cores 0–15, 442.0–443.1 ms) are retained campaign detail, not part of the published measurement set. No AVX-512 (the engine warned AVX-2 every run).
 

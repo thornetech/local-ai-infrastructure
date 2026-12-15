@@ -94,10 +94,10 @@ F2).
 ### Speculative width sweep (DEC4 probes)
 
 **DEC4 spec-width sweep (2 / 4 / 6 / 8)**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| — | decode_tps_conv | cold 400-token probe decode, spec width 2 | 262144 | — | NVFP4 + DQ6_K dense | — | 245.7 |  | tok/s |
-| — | decode_tps_conv | cold probe decode, spec width 8 (comparison anchor) | 262144 | — | NVFP4 + DQ6_K dense | — | 398 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_conv | cold 400-token probe decode, spec width 2 | 262144 | — | NVFP4 + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | — | 245.7 |  | tok/s |
+| — | decode_tps_conv | cold probe decode, spec width 8 (comparison anchor) | 262144 | — | NVFP4 + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | — | 398 |  | tok/s |
 
 Width is NOT monotonic: width-2 collapsed (conv −38.1 / struct −53.4 / prose −31.4, mean −41.0 — C32 exact deficits, corrections.md) into an engine auto-tuner trap (mechanism recorded verbatim). Recorded rows: the width-2 collapse probe and the width-8 comparison anchor (conv); the per-workload deficits are the C32 correction record.
 
@@ -108,37 +108,37 @@ GDN-split trap).
 ### MTP depth, window, and suffix sweeps (DEC4)
 
 **DEC4 MTP depth / window / suffix sweeps**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 393.5 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 406.8 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 388.4 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 392.7 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 407.5 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 393.3 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 328.0 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 328.0 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 336.6 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 336.6 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 329.2 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 326.8 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 509.6 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 462.0 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 479.7 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 479.9 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 459.6 |  | tok/s |
-| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 509.9 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-1-mtp-8 | 393.5 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-2-mtp-4 | 406.8 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-3-mtp-6 | 388.4 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-4-mtp-6 | 392.7 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-5-mtp-4 | 407.5 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-6-mtp-8 | 393.3 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-1-mtp-8 | 328.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-2-mtp-4 | 328.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-3-mtp-6 | 336.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-4-mtp-6 | 336.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-5-mtp-4 | 329.2 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-6-mtp-8 | 326.8 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-1-mtp-8 | 509.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-2-mtp-4 | 462.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-3-mtp-6 | 479.7 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-4-mtp-6 | 479.9 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-5-mtp-4 | 459.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-6-mtp-8 | 509.9 |  | tok/s |
 
 MTP depth 4/6/8; window 8192/32768/65536; suffix 0/3/5 at 131K. Per-run flags for the last two sweeps were recorded as directory names only (exact values are inference from naming).
 
 ### Drafter arms and depth-resolved comparison (DEC5)
 
 **DEC5 drafter arms (plain / MTP / DFlash2 / peer-dflash2 0.50-0.50)**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| — | decode_tps_struct | struct fixture short-context decode, DFlash2 spec-8 | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | — | 1155 |  | tok/s |
-| — | decode_tps_struct | struct fixture short-context decode, plain (no spec) | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | — | 338 |  | tok/s |
-| — | decode_tps_struct | struct decode at 1M, single MTP | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 315 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_struct | struct fixture short-context decode, DFlash2 spec-8 | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | — | 1155 |  | tok/s |
+| — | decode_tps_struct | struct fixture short-context decode, plain (no spec) | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | — | 338 |  | tok/s |
+| — | decode_tps_struct | struct decode at 1M, single MTP | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | basalt 0.6.2 @ 0b31983148 | — | 315 |  | tok/s |
 
 DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance (engine-reported, not externally validated). Struct fixtures are highly draftable — a workload-conditional ceiling, not a general decode rate. The peer-dflash2 0.50/0.50 third peer-share layout is identified in the campaign records but its sweep is not part of the published measurement set. DMTP is structurally unsupported (never measured).
 
@@ -287,7 +287,7 @@ above the spec bars; struct 3.42× derived).
 | DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | short | 58 | drafter=dflash2;spec=8 |
 
-Acceptance is engine-reported, NOT externally validated (standing caveat). DFlash2 struct 94.0–95.4% vs MTP 70.9–78.1% (DEC5); CAND supersession 69.5%→75.0% stream-phase (C24 correction recorded).
+Acceptance is engine-reported, NOT externally validated (standing caveat). Rendered DEC5 struct cells span 94.0–96.1% across ladder scopes; findings.md F2 quotes 94.0–95.2% for the long-decode single series vs MTP 70.9–78.1% (evidence RC1-R05..R09/R12/R14 — MTP acceptance rows are not retained in the published set). CAND supersession 69.5%→75.0% stream-phase (C24 correction recorded; campaign-record narrative).
 
 ## Interpretation
 

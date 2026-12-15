@@ -13,7 +13,9 @@ live in [`../../bench/README.md`](../../bench/README.md).
 
 ## Research summary
 
-Five campaign generations between 2026-12-01 and 2026-12-13 asked practical
+Five campaign generations between 2026-12-01 and 2026-12-13 (plus the
+pre-basalt NInfer era — six eras carry retained measurements in total;
+inventory.md §2) asked practical
 questions about running ~35B-class mixture-of-experts models on consumer-class
 dual-GPU hardware (2× RTX 5090, PCIe Gen4 x16, no NVLink). The work was
 audited into a machine-readable dataset: **126 evidence records carrying
@@ -391,7 +393,8 @@ for every claim in this track.
 ## Corrections and research transparency
 
 The source study's self-corrections (C1–C21) and this integration's
-reconciliation notes (C22–C32) ship in full, including corrections that changed
+reconciliation notes (C22–C34, incl. the Phase 6J recovery corrections
+C33–C34) ship in full, including corrections that changed
 published numbers and discrepancies that were flagged rather than force-
 reconciled: [corrections.md](corrections.md).
 
@@ -416,7 +419,7 @@ Four decision-focused case studies:
 | [power-and-efficiency.md](power-and-efficiency.md) | Power in watts (GPU-telemetry scope), energy figures with metric definitions, illustrative operating costs. |
 | [limitations.md](limitations.md) | Scope, measurement, comparability, attribution, and statistical limits. |
 | [negative-results.md](negative-results.md) | Preserved failures, nulls, and the undiagnosed platform fault. |
-| [corrections.md](corrections.md) | The study's self-correction history (C1–C21) and integration reconciliation (C22–C32). |
+| [corrections.md](corrections.md) | The study's self-correction history (C1–C21) and integration reconciliation (C22–C34, incl. Phase 6J recovery corrections C33–C34). |
 | [case-studies/](case-studies/) | Four engineering case studies. |
 | [data/](data/) | Machine-readable sanitized dataset. |
 | [charts/](charts/) | Regenerated visualizations + generator. |

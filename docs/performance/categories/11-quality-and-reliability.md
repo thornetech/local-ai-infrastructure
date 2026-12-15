@@ -153,7 +153,7 @@ the tool-calling record (228 tasks at the gate).
 |---|---:|---:|---:|---:|---:|
 | DEC8-NEXTGEN |  | mxfp8_identity_sizes_failed | 3 | sizes | output non-reproducibility recorded alongside the long-context decode collapse; the v0.7.1+RadixArk production config separately failed identity size-8 (unused in production; fixed on v0.7.3) |
 
-DEC8 MXFP8 FAILED identity at sizes 2/4/8 (row below). The DEC7 BATCH IDENTICAL A/B/C/D results at slots 2/4/8, the FC2 strict batch-identity failures (never a pass — NGC-016), and the v0.7.1+RadixArk production size-8 identity failure are published correctness-battery narrative (negative-results.md; CMP7). Per-slot KV byte accounting is in t05_kv.
+DEC8 MXFP8 FAILED identity at sizes 2/4/8 (row above). The DEC7 BATCH IDENTICAL A/B/C/D results at slots 2/4/8, the FC2 strict batch-identity failures (never a pass — NGC-016), and the v0.7.1+RadixArk production size-8 identity failure are published correctness-battery narrative (negative-results.md; CMP7). Per-slot KV byte accounting is in t05_kv.
 
 DEC7: BATCH IDENTICAL for A/B/C/D at slots 2/4/8; 8-slot aggregate
 together-runs A 921.9 / B 945.4 / C 934.4 / D 1468.3 tok/s (retained).
@@ -167,32 +167,32 @@ explicitly **NOT a correctness pass** and NOT production approval
 ### DEC8 gates and production acceptance
 
 **Production gates, tool-check, and retrieval-at-depth**
-| campaign | experiment | metric | value | unit |
-|---|---:|---:|---:|---:|
-| DEC5-QWEN4 |  | retrieval_codes_correct | 3 | codes (of 3) |
-| DEC8-NEXTGEN |  | tool_reliability_score | 0.833 | score |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 92.6 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 660 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 99.0 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 204 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 97.2 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 72 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 98.3 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 120 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 100.0 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 204 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 100.0 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 168 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 92.6 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 216 | tasks |
-| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 97.9 | % |
-| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 144 | tasks |
-| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | 100.0 | % |
-| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | 588 | tasks |
-| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | 91.7 | % |
-| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | 900 | tasks |
+| campaign | experiment | metric | model | value | unit |
+|---|---:|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | retrieval_codes_correct | Qwen4-35B-A3B-RadixArk-NVFP4 | 3 | codes (of 3) |
+| DEC8-NEXTGEN |  | tool_reliability_score | official NVFP4 pack | 0.833 | score |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 92.6 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 660 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | official MXFP8 (70435cde) | 99.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | official MXFP8 (70435cde) | 204 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | Qwen3.8 Flash Next (177f9b70) | 97.2 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | Qwen3.8 Flash Next (177f9b70) | 72 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | Qwen3.8 Flash Next (177f9b70) | 98.3 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | Qwen3.8 Flash Next (177f9b70) | 120 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 204 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 168 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | official NVFP4 (09bc931b) | 92.6 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | official NVFP4 (09bc931b) | 216 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | official MXFP8 (70435cde) | 97.9 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | official MXFP8 (70435cde) | 144 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | 588 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | official pack (2-slot) | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | official pack (2-slot) | 900 | tasks |
 
-The production gate: candidate C +10% useful/h REJECTED (tool-class 0.833 < 0.95; hold-band floor 0.926 is a TOOL-CLASS criterion → decisive FAIL, not HOLD; overall 0.9333 < 0.95 separately). Retrieval at depth is the ONLY 1M quality evidence (retrieval-only).
+The production gate: candidate C +10% useful/h REJECTED (tool-class 0.833 < 0.95; hold-band floor 0.926 is a TOOL-CLASS criterion → decisive FAIL, not HOLD; overall 0.9333 < 0.95 separately) — the 190/228 and window-level figures are campaign-record narrative (case study 2; NGC-008/009). Retrieval at depth is the ONLY 1M quality evidence (retrieval-only). The model column labels each stream-window row's pack.
 
 Chart: [production-gate.svg](../charts/production-gate.svg) (gate
 outcome visual; the defining reliability decision of the track).

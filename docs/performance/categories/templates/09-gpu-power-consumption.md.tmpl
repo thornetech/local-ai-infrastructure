@@ -189,10 +189,11 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
   for PSU sizing, circuit loading, or UPS capacity.
 - The 600 W figure is a configured limit, never measured consumption;
   combined GPU limits are never presented as measured system draw.
-- FC1 sampled maxima (603.9 / 605.6 W) sit a few watts above the nominal
-  600 W limit — flagged, not reconciled (instantaneous 1-Hz sampling
-  against a configured limit is a plausible reading, but that is
-  inference, not a recorded explanation).
+- Recorded above-cap samples are flagged, not reconciled: the FC1 sampled
+  maxima (603.9 / 605.6 W) and six DEC7 telemetry-window maxima
+  (602.68–609.3 W, t09_windows) sit a few watts above the nominal 600 W
+  limit (instantaneous sampling against a configured limit is a plausible
+  reading, but that is inference, not a recorded explanation).
 - FC2 single-arm 364 W: campaign-record figure; telemetry LOST (never
   presented as re-verified like the dual arm).
 - C31: DEC8 net-energy residuals are labelled **UNRESOLVED**, not

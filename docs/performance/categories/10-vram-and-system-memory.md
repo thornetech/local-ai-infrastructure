@@ -174,7 +174,7 @@ allocation could overflow.
 | DEC5-PEAKS | vram_peak_mib | 24490 | MiB | gpu0 |
 | DEC5-PEAKS | vram_peak_mib | 27446 | MiB | gpu0 |
 
-DEC7 8-slot peaks 28,894/30,554/30,432 MiB (C27 exact values); DEC8 FC1 VRAM 98.1% utilization (MXFP8 saturation). DEC7-D GPU0 peak 31,704 MiB.
+DEC7 8-slot peaks 28,894/30,554/30,432 MiB (C27 exact values) and the DEC7-D GPU0 peak 31,704 MiB live in the recovered telemetry windows (category 09, t09_windows) — not in this table; the DEC8 FC1 VRAM 98.1% utilization (MXFP8 saturation) row renders below.
 
 The DEC7 8-slot documented "28.5–30.6 GiB" peak carries MiB-value decimal
 looseness; the telemetry CSV exact peaks are 28,894 / 30,554 / 30,432
@@ -190,7 +190,7 @@ telemetry-summary record.
 |---|---:|---:|---:|---:|
 | mxfp8_coexistence_peak_demand_gib | 147 | GiB | DEC8-NEXTGEN | E-phase full-load coexistence UNMEASURED (deferred at guard WARN); verdict rests on partial-load operation (conservative lower bound) |
 
-ple-io-ram swap storm at 128 GiB (NOT viable; ple-io direct viable) is published negative-results narrative — the ple-io family rows are not part of the published measurement set. MXFP8 114.6 GiB peak demand vs the 13.4 GiB MemAvailable floor (recorded campaign observation) → coexistence infeasible. Two cards are two independent 32 GiB budgets.
+ple-io-ram swap storm at 128 GiB (NOT viable; ple-io direct viable) is published negative-results narrative — the ple-io family rows are not part of the published measurement set. MXFP8 114.6 GiB peak demand (campaign record) vs the 13.4 GiB MemAvailable floor → coexistence infeasible; the shipped coexistence row carries a separate ESTIMATED figure — decision record 006 reconciles the two. Two cards are two independent 32 GiB budgets.
 
 The DEC8 ple-io-ram swap storm is the decisive RAM verdict: FlashNext
 with `--ple-io ram` on the 128 GiB host produced si/so 1.6 GB/s, SwapFree
@@ -216,8 +216,8 @@ conservative **partial-load** lower bound.
 
 RAM non-temporal 81.9–85.9 GB/s across 93 guard files (checksum 11.00); under-load 66–70 GB/s; VRAM 1,579–1,585 GB/s; PCIe 27.3–28.4 GB/s; peer staged 24.8–25.1 GB/s. Band rows render as the recorded min–max range. Three RAM methodologies measure different access patterns — never compare across them.
 
-RAM non-temporal probes 81.91–83.13 GB/s (95 probe blocks retained,
-checksum 11.00); the under-load RAM band is 66–70 GB/s (M096); GPU VRAM
+RAM non-temporal probes 81.9–85.9 GB/s across 93 guard files (checksum
+11.00); the under-load RAM band is 66–70 GB/s (M096); GPU VRAM
 bandwidth 1,579–1,585 GB/s (M099, engine probe); PCIe probe 27.3–28.4
 GB/s; peer staged-copy 24.8–25.1 GB/s (M098).
 

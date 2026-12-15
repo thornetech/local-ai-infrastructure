@@ -97,7 +97,7 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 
 {{TABLE:t02_dec7_grid}}
 
-### DEC8 per-config ladders — decode medians, short..250K
+### DEC8 per-config ladders — decode medians, short..250K per config (1M probes variance-flagged)
 
 {{TABLE:t02_dec8_ladders}}
 
@@ -109,9 +109,13 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 
 - At 1M on a single GPU (DEC5, DFlash2 spec-8): **241 / 543–545 / 215 tok/s**
   (conv / struct / prose), struct draft acceptance 94.5–94.6% (RC1-R05/R06;
-  [findings.md](../findings.md) F1/F2). Struct decode does NOT degrade with
-  depth on this hybrid-attention architecture (GDN linear-attention layers):
-  the DFlash2 struct series runs 338 (short) → 545 (1M).
+  [findings.md](../findings.md) F1/F2). Struct decode degrades with depth
+  like every published workload (final-scaling single-int8 struct: 1174
+  short → 543–545 1M tok/s), but it holds the widest absolute decode
+  margin at every depth and the DFlash2-vs-MTP struct gap widens with
+  depth (+73% at 1M, 545 vs 315 — plotted long-decode series, derived;
+  findings.md F2). The short-context DFlash2 struct cell is 1155 (3.42×
+  plain 338); ladders are never spliced (findings.md F2 scope note).
 - Dual vs single decode is topology-conditional, not a free speedup: single
   ≥ dual at every matched depth except 1M on the shipped ladder; dual loses
   up to 32.8% at 32K–500K (10.8–32.8% across the plotted configs; the
@@ -124,10 +128,13 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
   284.6 tok/s, sd 35.229. The grid values, not just the TTFT chain, are the
   evidence.
 - DEC8 ladders expose the v0.7.3-era 1M-struct regression surface: A 137.6
-  tok/s baseline vs B 23.2 / C 21.7 / D 21.7 (n=1 probes, variance-flagged);
-  the production confirmation recorded a 24.1 tok/s median over 3 reps. Keep
-  the n=1-probe and n=3-confirmation scopes attached when quoting either
-  (D-6I-3; [negative-results.md](../negative-results.md) §10.1).
+  tok/s baseline vs B 23.2 / C 21.7 / D 21.7 (n=1 probes, variance-flagged;
+  A/C/D render from the dataset — B's 1M figure is a retained
+  campaign-record citation (q4opt-q1 b-ladder-1m, n=1), not a published
+  measurement row); the production confirmation recorded a 24.1 tok/s
+  median over 3 reps. Keep the n=1-probe and n=3-confirmation scopes
+  attached when quoting either (D-6I-3;
+  [negative-results.md](../negative-results.md) §10.1).
 - DEC4 probe deltas in the depth/window/suffix families are small (±5%) and
   are not steady-state throughput; the width-2 arm is the recorded exception
   (engine auto-tuner collapse —

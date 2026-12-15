@@ -88,7 +88,7 @@ vocabulary.
 | `comparison_class` | The comparability taxonomy (equivalent-workload / controlled-single-variable / context-scaling / hardware-scaling / different-workload / different-campaign / historical-reference / absolute) so guarded comparisons use the recorded class instead of re-deriving it. Empty for non-comparison rows. |
 | `telemetry_ref` | Sanitized campaign-relative pointer to the retained telemetry window a value derives from (telemetry rows). |
 | `sampling_interval_s` | OBSERVED telemetry sampling interval in seconds for telemetry-derived rows. Era-verified 2026-12-15 from raw timestamps: DEC5 ≈1.001 (per GPU), DEC7 1.825 (the campaign's "1 Hz" label was the CONFIGURED interval; correction C33), DEC8 1.000. A bare "1 Hz" claim near DEC7 energy content is rejected by the `telemetry-discipline` validator. |
-| `experiment_id` | Stable experiment-family slug (e.g. `DEC7-TPM-GRID`, `DEC5-FINAL-SCALING`, `DEC8-CONC-GRIDS`) grouping the rows of one recovered experiment family; the join key between measurement, repetition, and telemetry rows and the private recovery ledger. Baseline-era rows (pre-6J curation) predate this vocabulary and carry an empty `experiment_id`; generated grid tables render those cells as "—" and suppress a baseline row wherever a labeled recovered twin of the same measurement exists (same campaign/metric/value/context/source_ref), so one measurement is never published twice under two labels. |
+| `experiment_id` | Stable experiment-family slug (e.g. `DEC7-TPM-GRID`, `DEC5-FINAL-SCALING`, `DEC8-CONC-GRIDS`) grouping the rows of one recovered experiment family; the join key between measurement, repetition, and telemetry rows and the private recovery ledger. Baseline-era rows (pre-6J curation) predate this vocabulary and carry an empty `experiment_id`; generated grid tables render those cells as "—" (other generated tables leave them blank — the same convention) and suppress a baseline row wherever a labeled recovered twin of the same measurement exists (same campaign/metric/value/context/source_ref), so one measurement is never published twice under two labels. |
 
 ### Phase 6J related tables
 
@@ -217,12 +217,13 @@ The data layers answer different questions; not every evidence record
 carries a measurement row, and that is by design:
 
 - `evidence-index.csv` is the **complete sanitized inventory** — one row per
-  source evidence record (95 at this integration: `RC1-Rnn`/`RC1-Snn` study
+  source evidence record (126 at this integration: `RC1-Rnn`/`RC1-Snn` study
   rows, `CMP7-nnn` engine/pack comparison, `NGC-nnn` next-gen comparison).
   It is the traceability key for every claim, quantitative or not.
 - `measurements.csv` is the **quantitative subset** — one row per individual
-  measured or derived value (156 rows). Each row references an `evidence_id`;
-  those 156 rows reference 57 distinct evidence records. The other 38
+  measured or derived value (2,584 rows — the 156 preserved baseline rows
+  plus 2,428 recovered rows). Each row references an `evidence_id`; the
+  2,584 rows reference 78 distinct evidence records. The other 48
   inventory records deliberately carry no measurement row. Their role is
   one of: qualitative findings; negative results; methodology/provenance
   records (identity hashes, build stamps, acceptance and re-derivation
@@ -240,7 +241,7 @@ carries a measurement row, and that is by design:
   where the series is background ladder or micro-sweep data.
 
 Net relationship: every chart value and every quantitative claim traces to
-an `evidence_id`; a subset of those records (57 of 95 at this integration)
+an `evidence_id`; a subset of those records (78 of 126 at this integration)
 also carry explicit `measurements.csv` rows; the remainder are qualitative,
 negative, provenance, or historical-context records — or quantitative
 records reflected in prose/charts — that anchor the documentation without

@@ -114,11 +114,12 @@ campaign-record figure.
 Net energy subtracts a **20 W idle floor** (a labeled estimate from
 W1-observed idle 17.1–25.3 W on the same GPU; no in-window bare-idle
 reference exists). The configured 600 W cap is never presented as
-consumption. Note: the FC1 sampled maxima (603.9 / 605.6 W) sit a few
-watts above the nominal 600 W limit; the campaign records do not explain
-the small excess (instantaneous 1-Hz sampling against a configured limit
-is the plausible reading, but that is inference, not a recorded
-explanation). It is flagged, not reconciled.
+consumption. Note: recorded above-cap samples are flagged, not reconciled
+— the DEC8 FC1 sampled maxima (603.9 / 605.6 W) and six DEC7
+telemetry-window maxima (602.68–609.3 W, t09_windows) sit a few watts
+above the nominal 600 W limit; the campaign records do not explain the
+small excess (instantaneous sampling against a configured limit is the
+plausible reading, but that is inference, not a recorded explanation).
 
 **Window reconciliation and independent re-run.** The "45 min" / "15
 min" window labels are rounded; the recorded integration windows are

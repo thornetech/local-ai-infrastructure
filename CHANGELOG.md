@@ -266,6 +266,28 @@ schema and README clarity fixes, and doc-drift regression controls.
   documented; templates 09–13/15 carry the platform/P2P non-stock
   disclosure that 01–08/14 already carried.
 
+- Re-review correction pass (post-21e9132, from the three-perspective
+  PubReview re-run): grid tables gained an engine (engine_version)
+  column; DEC7 config-letter mapping + arm-provenance notes (t01_dec7_
+  chain, t02_dec4_probes, t02_dec8_ladders); band rendering extended to
+  t14_layers/t06_mxfp8 (+ scope tightened: generic vram rows out of the
+  MXFP8 bundle); stale counts corrected (schema evidence-coverage
+  126/78/48; explorer README 2,584/126; corrections range C22–C34);
+  above-cap sample flags extended to the six DEC7 telemetry-window
+  maxima (hardware-reference, limitations, power chapter, templates
+  09/15); DEC1 multi-rate config rows annotated (t15_historical); dead
+  columns dropped (t13_bandwidth/t13_fma experiment, t09 min-W);
+  t05_cache now renders the DEC5 cold/warm ladder rows its note quotes;
+  narrative figures labeled as campaign-record citations (q4opt B-arm
+  1M: negative-results §10.1, case study 2, categories 02/12); the
+  struct depth claim corrected against the rendered ladders
+  (findings.md F2 values) in categories 02/05; acceptance-range note
+  aligned with findings.md F2; cross-era caveat added under the depth
+  matrix (category 05); t08 tables gained workload/engine/model
+  labeling columns; DR006 reconciliation pointers added (114.6 vs
+  147 GiB coexistence figures); "(row below)" note directions fixed;
+  charts README wall-power wording tightened.
+
 - Example UPS telemetry handling, remediated from the first GitHub
   Actions run (shellcheck-optional failure) and independent review:
   - `power-monitor.sh` / `shutdown-decision.sh`: the overlapping

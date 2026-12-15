@@ -86,343 +86,343 @@ everywhere; no synthetic-fixture-runner output appears in this category
 ### DEC7 offered/active grids (n = 1…8, 2-slot and 8-slot variants)
 
 **DEC7 concurrency grid (offered vs active, n=1..8, 2/8-slot)**
-| experiment | concurrency | semantics | metric | value | unit |
-|---|---:|---:|---:|---:|---:|
-|  |  |  | concurrent_decode_aggregate_tps | 1305.75 | tok/s |
-| DEC7-CACHE |  | n-a | aggregate_tps | 21.4 | tok/s |
-| DEC7-CACHE |  | n-a | aggregate_tps | 31.3 | tok/s |
-| DEC7-CACHE |  | n-a | aggregate_tps | 26.1 | tok/s |
-| DEC7-CACHE |  | n-a | aggregate_tps | 61.1 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 116.25 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 116.38 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 65.7 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 65.75 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 382.2 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 382.4 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 130.45 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 130.61 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 73.65 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 73.71 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 409.65 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 410.26 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 148.9 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 149.04 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 80.5 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 80.52 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 359.35 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 359.95 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 146.75 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 146.96 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 80.35 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 80.43 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 343.2 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 343.73 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 215.25 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 215.68 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 116.4 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 116.55 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 380.25 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 380.64 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 214.95 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 215.32 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 118.95 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 119.07 | tok/s |
-| DEC7-CONC | 1 | offered-slots | aggregate_tps | 383.0 | tok/s |
-| DEC7-CONC | 1 | offered-slots | per_request_tps | 383.04 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 117.7 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 59.09 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 65.85 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 33.15 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 475.7 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 255.01 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 140.05 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 70.92 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 75.9 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 38.08 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 582.55 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 294.64 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 153.55 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 77.35 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 81.55 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 40.89 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 555.1 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 295.23 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 152.8 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 76.77 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 80.65 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 40.62 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 519.4 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 275.76 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 233.7 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 117.62 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 121.05 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 61.17 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 668.45 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 338.24 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 235.5 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 118.19 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 121.55 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 61.41 | tok/s |
-| DEC7-CONC | 2 | offered-slots | aggregate_tps | 634.65 | tok/s |
-| DEC7-CONC | 2 | offered-slots | per_request_tps | 320.92 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 63.35 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 18.51 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 34.45 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 9.27 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 426.55 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 121.54 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 74.5 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 20.99 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 40.8 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 11.47 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 458.5 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 134.84 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 83.3 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 23.37 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 42.95 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 11.56 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 475.7 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 137.88 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 156.15 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 39.66 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 78.2 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 19.7 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 699.5 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 193.07 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 126.3 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 36.71 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 65.15 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 17.61 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 533.9 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 152.85 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 243.2 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 61.97 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 113.55 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 28.59 | tok/s |
-| DEC7-CONC | 4 | offered-slots | aggregate_tps | 938.2 | tok/s |
-| DEC7-CONC | 4 | offered-slots | per_request_tps | 255.52 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 63.25 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 9.62 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 34.5 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 5.25 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 416.7 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 64.37 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 76.35 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 11.31 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 40.65 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 6.06 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 442.65 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 67.03 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 82.45 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 12.29 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 42.7 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 6.48 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 467.9 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 73.56 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 154.1 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 19.37 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 76.65 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 9.69 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 848.95 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 110.82 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 125.9 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 18.73 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 64.8 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 9.83 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 558.2 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 89.97 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 235.15 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 30.01 | tok/s |
-| DEC7-CONC | 8 | offered-slots | aggregate_tps | 110.05 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 13.87 | tok/s |
-| DEC7-CONC | 8 | offered-slots | per_request_tps | 174.12 | tok/s |
+| experiment | concurrency | workload | engine | semantics | metric | value | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|
+|  |  | D8 8-slot active concurrency, short prompts, n=8 | basalt v0.7.1 @ 7f065b409ba3 |  | concurrent_decode_aggregate_tps | 1305.75 | tok/s |
+| DEC7-CACHE |  | concurrent_cached | basalt 0.6.2-dev @ 0b31983148e9 | n-a | aggregate_tps | 21.4 | tok/s |
+| DEC7-CACHE |  | concurrent_cached | basalt v0.7.0 @ bf55f01d0fca | n-a | aggregate_tps | 31.3 | tok/s |
+| DEC7-CACHE |  | concurrent_cached | basalt v0.7.1 @ 7f065b409ba3 | n-a | aggregate_tps | 26.1 | tok/s |
+| DEC7-CACHE |  | concurrent_cached | basalt v0.7.1 @ 7f065b409ba3 | n-a | aggregate_tps | 61.1 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 116.25 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 116.38 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 65.7 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 65.75 | tok/s |
+| DEC7-CONC | 1 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 382.2 | tok/s |
+| DEC7-CONC | 1 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 382.4 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 130.45 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 130.61 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 73.65 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 73.71 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 409.65 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 410.26 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 148.9 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 149.04 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 80.5 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 80.52 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 359.35 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 359.95 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 146.75 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 146.96 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 80.35 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 80.43 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 343.2 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 343.73 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 215.25 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 215.68 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 116.4 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 116.55 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 380.25 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 380.64 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 214.95 | tok/s |
+| DEC7-CONC | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 215.32 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 118.95 | tok/s |
+| DEC7-CONC | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 119.07 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 383.0 | tok/s |
+| DEC7-CONC | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 383.04 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 117.7 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 59.09 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 65.85 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 33.15 | tok/s |
+| DEC7-CONC | 2 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 475.7 | tok/s |
+| DEC7-CONC | 2 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 255.01 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 140.05 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 70.92 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 75.9 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 38.08 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 582.55 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 294.64 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 153.55 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 77.35 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 81.55 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 40.89 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 555.1 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 295.23 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 152.8 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 76.77 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 80.65 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 40.62 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 519.4 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 275.76 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 233.7 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 117.62 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 121.05 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 61.17 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 668.45 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 338.24 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 235.5 | tok/s |
+| DEC7-CONC | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 118.19 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 121.55 | tok/s |
+| DEC7-CONC | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 61.41 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 634.65 | tok/s |
+| DEC7-CONC | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 320.92 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 63.35 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 18.51 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 34.45 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 9.27 | tok/s |
+| DEC7-CONC | 4 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 426.55 | tok/s |
+| DEC7-CONC | 4 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 121.54 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 74.5 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 20.99 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 40.8 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 11.47 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 458.5 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 134.84 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 83.3 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 23.37 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 42.95 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 11.56 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 475.7 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 137.88 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 156.15 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 39.66 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 78.2 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 19.7 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 699.5 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 193.07 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 126.3 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 36.71 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 65.15 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 17.61 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 533.9 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 152.85 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 243.2 | tok/s |
+| DEC7-CONC | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 61.97 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 113.55 | tok/s |
+| DEC7-CONC | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 28.59 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 938.2 | tok/s |
+| DEC7-CONC | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 255.52 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 63.25 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 9.62 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 34.5 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 5.25 | tok/s |
+| DEC7-CONC | 8 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | aggregate_tps | 416.7 | tok/s |
+| DEC7-CONC | 8 | short | basalt 0.6.2-dev @ 0b31983148e9 | offered-slots | per_request_tps | 64.37 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 76.35 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 11.31 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 40.65 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 6.06 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | aggregate_tps | 442.65 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.0 @ bf55f01d0fca | offered-slots | per_request_tps | 67.03 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 82.45 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 12.29 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 42.7 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 6.48 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 467.9 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 73.56 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 154.1 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 19.37 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 76.65 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 9.69 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 848.95 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 110.82 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 125.9 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 18.73 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 64.8 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 9.83 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 558.2 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 89.97 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 235.15 | tok/s |
+| DEC7-CONC | 8 | 32k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 30.01 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | aggregate_tps | 110.05 | tok/s |
+| DEC7-CONC | 8 | 64k | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 13.87 | tok/s |
+| DEC7-CONC | 8 | short | basalt v0.7.1 @ 7f065b409ba3 | offered-slots | per_request_tps | 174.12 | tok/s |
 
 Offered-vs-ACTIVE semantics are distinct (CMP7-008). A8 had a 21/24-incomplete history and a 966.5-stale vs 933-valid correction (C23). Sustained multi-slot long-form curves and >8 slots were never measured.
 
 ### DEC8 concurrency grids — including the n=8 dip
 
 **DEC8 concurrency grids (the n=8 dip is visible only in retained data)**
-| experiment | concurrency | aggregate tok/s | unit | semantics |
-|---|---:|---:|---:|---:|
-| DEC8-CONC-GRIDS | 1 | 535.4 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 225.95 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 303.3 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 131.75 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 101.2 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 60.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 231.45 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 74.75 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 459.75 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 144.2 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 326.4 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 150.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 326.55 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 221.8 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 348.15 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 136.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 341.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 143.65 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 382.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 1 | 204.9 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 693.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 230.5 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 439.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 131.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 154.85 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 57.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 304.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 78.05 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 550.05 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 150.1 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 567.45 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 152.3 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 682.0 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 231.75 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 446.8 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 132.5 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 531.9 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 148.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 665.0 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 2 | 226.4 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 3 | 863.45 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 3 | 235.5 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 3 | 633.4 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 3 | 151.95 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 3 | 577.1 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 3 | 137.5 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 985.3 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 234.65 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 420.2 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 70.3 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 215.55 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 51.75 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 328.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 79.7 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 716.05 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 154.75 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 772.9 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 151.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 1032.6 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 236.7 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 654.45 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 130.55 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 720.65 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 154.1 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 523.45 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 4 | 126.05 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 749.95 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 236.05 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 144.65 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 36.45 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 231.55 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 42.2 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 563.0 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 82.65 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 559.25 | tok/s | offered-slots |
-| DEC8-CONC-GRIDS | 8 | 125.15 | tok/s | offered-slots |
+| experiment | concurrency | workload | engine | aggregate tok/s | unit | semantics |
+|---|---:|---:|---:|---:|---:|---:|
+| DEC8-CONC-GRIDS | 1 | short | basalt 0.7.2 | 535.4 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt 0.7.2 | 225.95 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt 0.7.2 | 303.3 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt 0.7.2 | 131.75 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt 0.7.3 | 101.2 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt 0.7.3 | 60.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt 0.7.3 | 231.45 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt 0.7.3 | 74.75 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt v0.7.1 | 459.75 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt v0.7.1 | 144.2 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt v0.7.3 | 326.4 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt v0.7.3 | 150.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt v0.7.3 | 326.55 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt v0.7.3 | 221.8 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt v0.7.3 | 348.15 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt v0.7.3 | 136.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt v0.7.1 | 341.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt v0.7.1 | 143.65 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | short | basalt v0.7.1 | 382.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 1 | 32k | basalt v0.7.1 | 204.9 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt 0.7.2 | 693.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt 0.7.2 | 230.5 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt 0.7.2 | 439.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt 0.7.2 | 131.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt 0.7.3 | 154.85 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt 0.7.3 | 57.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt 0.7.3 | 304.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt 0.7.3 | 78.05 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt v0.7.1 | 550.05 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt v0.7.1 | 150.1 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt v0.7.3 | 567.45 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt v0.7.3 | 152.3 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt v0.7.3 | 682.0 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt v0.7.3 | 231.75 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt v0.7.3 | 446.8 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt v0.7.3 | 132.5 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt v0.7.1 | 531.9 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt v0.7.1 | 148.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | short | basalt v0.7.1 | 665.0 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 2 | 32k | basalt v0.7.1 | 226.4 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 3 | short | basalt 0.7.2 | 863.45 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 3 | 32k | basalt 0.7.2 | 235.5 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 3 | short | basalt v0.7.1 | 633.4 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 3 | 32k | basalt v0.7.1 | 151.95 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 3 | short | basalt v0.7.1 | 577.1 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 3 | 32k | basalt v0.7.1 | 137.5 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt 0.7.2 | 985.3 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt 0.7.2 | 234.65 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt 0.7.2 | 420.2 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt 0.7.2 | 70.3 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt 0.7.3 | 215.55 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt 0.7.3 | 51.75 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt 0.7.3 | 328.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt 0.7.3 | 79.7 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt v0.7.1 | 716.05 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt v0.7.1 | 154.75 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt v0.7.3 | 772.9 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt v0.7.3 | 151.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt v0.7.3 | 1032.6 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt v0.7.3 | 236.7 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt v0.7.3 | 654.45 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt v0.7.3 | 130.55 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt v0.7.1 | 720.65 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt v0.7.1 | 154.1 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | short | basalt v0.7.1 | 523.45 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 4 | 32k | basalt v0.7.1 | 126.05 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | short | basalt 0.7.2 | 749.95 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | 32k | basalt 0.7.2 | 236.05 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | short | basalt 0.7.3 | 144.65 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | 32k | basalt 0.7.3 | 36.45 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | short | basalt 0.7.3 | 231.55 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | 32k | basalt 0.7.3 | 42.2 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | short | basalt v0.7.1 | 563.0 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | 32k | basalt v0.7.1 | 82.65 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | short | basalt v0.7.1 | 559.25 | tok/s | offered-slots |
+| DEC8-CONC-GRIDS | 8 | 32k | basalt v0.7.1 | 125.15 | tok/s | offered-slots |
 
 FC1 A short n1..n8 = 535.4/693.25/863.45/985.3/749.95 tok/s — the n=8 dip (749.95 vs 985.3 at n=4) is retained-only detail. Stream windows are conc 4; not continuous batching where stated.
 
 ### Stream absolutes, pass rates, and latency percentiles
 
 **DEC8 stream absolutes (useful/h, pass rate, latency percentiles)**
-| experiment | metric | value | unit | workload |
-|---|---:|---:|---:|---:|
-|  | flashnext_dual_latency_p50_s | 465.5 | s | FC2 FlashNext dual latency p50 |
-|  | flashnext_dual_useful_per_hour | 1707.7 | useful/h | FC2 FlashNext dual useful tasks/hour |
-|  | mxfp8_energy_per_useful_task_wh | 0.1576 | Wh | MXFP8 arm net Wh per useful task (its only measured win: -10.4% vs NVFP4 arm 0.1759) |
-|  | useful_tasks_per_hour_stream | 3089.2 | useful/h | q4opt W2 900 s stream, candidate C (v0.7.3 + official NVFP4) |
-|  | w1_energy_per_useful_task_delta_pct | -29.2 | % | q4opt W1 (v0.7.1 window) energy per useful task, B vs A |
-| DEC8-STREAMS | latency_p50_s | 1444.24 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 472.38 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 470.66 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 465.5 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 493.18 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 482.08 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 458.02 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p50_s | 479.02 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 2617.79 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 885.59 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 997.27 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 869.76 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 900.03 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 914.41 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 867.93 | s | mixed-tool stream |
-| DEC8-STREAMS | latency_p95_s | 932.44 | s | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 95.8 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 97.52 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 97.04 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 97.33 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 97.78 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 97.78 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 95.8 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate | 97.22 | % | mixed-tool stream |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-STREAMS | pass_rate_tool | 92.6 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 99.0 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 97.2 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 98.3 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 100.0 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 100.0 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 92.6 | % | stream class tool |
-| DEC8-STREAMS | pass_rate_tool | 97.9 | % | stream class tool |
-| DEC8-STREAMS | raw_tasks_per_hour | 3248.4 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 2938.3 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 967.5 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 1754.5 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 2873.9 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 2416.7 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 3224.6 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | raw_tasks_per_hour | 2040.1 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 3111.9 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 2865.3 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 938.9 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 1707.7 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 2810.0 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 2363.0 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 3089.2 | useful/h | mixed-tool stream |
-| DEC8-STREAMS | useful_tasks_per_hour | 1983.4 | useful/h | mixed-tool stream |
-| DEC8-W1-STREAM | latency_p50_s | 1263.36 | s | mixed-tool stream |
-| DEC8-W1-STREAM | latency_p50_s | 1333.58 | s | mixed-tool stream |
-| DEC8-W1-STREAM | latency_p95_s | 2528.33 | s | mixed-tool stream |
-| DEC8-W1-STREAM | latency_p95_s | 2585.87 | s | mixed-tool stream |
-| DEC8-W1-STREAM | pass_rate | 97.78 | % | mixed-tool stream |
-| DEC8-W1-STREAM | pass_rate | 95.56 | % | mixed-tool stream |
-| DEC8-W1-STREAM | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-W1-STREAM | pass_rate_code | 91.7 | % | stream class code |
-| DEC8-W1-STREAM | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-W1-STREAM | pass_rate_long | 100.0 | % | stream class long |
-| DEC8-W1-STREAM | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-W1-STREAM | pass_rate_obj | 100.0 | % | stream class obj |
-| DEC8-W1-STREAM | pass_rate_tool | 100.0 | % | stream class tool |
-| DEC8-W1-STREAM | pass_rate_tool | 91.7 | % | stream class tool |
-| DEC8-W1-STREAM | raw_tasks_per_hour | 2954.7 | useful/h | mixed-tool stream |
-| DEC8-W1-STREAM | raw_tasks_per_hour | 4470.8 | useful/h | mixed-tool stream |
-| DEC8-W1-STREAM | useful_tasks_per_hour | 2889.1 | useful/h | mixed-tool stream |
-| DEC8-W1-STREAM | useful_tasks_per_hour | 4272.1 | useful/h | mixed-tool stream |
+| experiment | metric | model | gpu | value | unit | workload |
+|---|---:|---:|---:|---:|---:|---:|
+|  | flashnext_dual_latency_p50_s | FlashNext pack |  | 465.5 | s | FC2 FlashNext dual latency p50 |
+|  | flashnext_dual_useful_per_hour | FlashNext pack |  | 1707.7 | useful/h | FC2 FlashNext dual useful tasks/hour |
+|  | mxfp8_energy_per_useful_task_wh | official MXFP8 pack |  | 0.1576 | Wh | MXFP8 arm net Wh per useful task (its only measured win: -10.4% vs NVFP4 arm 0.1759) |
+|  | useful_tasks_per_hour_stream | official NVFP4 pack (09bc931b...) |  | 3089.2 | useful/h | q4opt W2 900 s stream, candidate C (v0.7.3 + official NVFP4) |
+|  | w1_energy_per_useful_task_delta_pct | RadixArk NVFP4 pack |  | -29.2 | % | q4opt W1 (v0.7.1 window) energy per useful task, B vs A |
+| DEC8-STREAMS | latency_p50_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 1444.24 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | official MXFP8 (70435cde) | single | 472.38 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | Qwen3.8 Flash Next (177f9b70) | single | 470.66 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | Qwen3.8 Flash Next (177f9b70) | dual-peer | 465.5 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 493.18 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 482.08 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | official NVFP4 (09bc931b) | single | 458.02 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | official MXFP8 (70435cde) | single | 479.02 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2617.79 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | official MXFP8 (70435cde) | single | 885.59 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | Qwen3.8 Flash Next (177f9b70) | single | 997.27 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | Qwen3.8 Flash Next (177f9b70) | dual-peer | 869.76 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 900.03 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 914.41 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | official NVFP4 (09bc931b) | single | 867.93 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | official MXFP8 (70435cde) | single | 932.44 | s | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 95.8 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | official MXFP8 (70435cde) | single | 97.52 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | Qwen3.8 Flash Next (177f9b70) | single | 97.04 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | Qwen3.8 Flash Next (177f9b70) | dual-peer | 97.33 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 97.78 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 97.78 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | official NVFP4 (09bc931b) | single | 95.8 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate | official MXFP8 (70435cde) | single | 97.22 | % | mixed-tool stream |
+| DEC8-STREAMS | pass_rate_code | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | official MXFP8 (70435cde) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | Qwen3.8 Flash Next (177f9b70) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | Qwen3.8 Flash Next (177f9b70) | dual-peer | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | official NVFP4 (09bc931b) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_code | official MXFP8 (70435cde) | single | 91.7 | % | stream class code |
+| DEC8-STREAMS | pass_rate_long | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | official MXFP8 (70435cde) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | Qwen3.8 Flash Next (177f9b70) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | Qwen3.8 Flash Next (177f9b70) | dual-peer | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | official NVFP4 (09bc931b) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_long | official MXFP8 (70435cde) | single | 100.0 | % | stream class long |
+| DEC8-STREAMS | pass_rate_obj | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | official MXFP8 (70435cde) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | Qwen3.8 Flash Next (177f9b70) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | Qwen3.8 Flash Next (177f9b70) | dual-peer | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | official NVFP4 (09bc931b) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_obj | official MXFP8 (70435cde) | single | 100.0 | % | stream class obj |
+| DEC8-STREAMS | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 92.6 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | official MXFP8 (70435cde) | single | 99.0 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | Qwen3.8 Flash Next (177f9b70) | single | 97.2 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | Qwen3.8 Flash Next (177f9b70) | dual-peer | 98.3 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | official NVFP4 (09bc931b) | single | 92.6 | % | stream class tool |
+| DEC8-STREAMS | pass_rate_tool | official MXFP8 (70435cde) | single | 97.9 | % | stream class tool |
+| DEC8-STREAMS | raw_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 3248.4 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | official MXFP8 (70435cde) | single | 2938.3 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | Qwen3.8 Flash Next (177f9b70) | single | 967.5 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | Qwen3.8 Flash Next (177f9b70) | dual-peer | 1754.5 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2873.9 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2416.7 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | official NVFP4 (09bc931b) | single | 3224.6 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | raw_tasks_per_hour | official MXFP8 (70435cde) | single | 2040.1 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 3111.9 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | official MXFP8 (70435cde) | single | 2865.3 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | Qwen3.8 Flash Next (177f9b70) | single | 938.9 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | Qwen3.8 Flash Next (177f9b70) | dual-peer | 1707.7 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2810.0 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2363.0 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | official NVFP4 (09bc931b) | single | 3089.2 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | official MXFP8 (70435cde) | single | 1983.4 | useful/h | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p50_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 1263.36 | s | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p50_s | official pack (2-slot) | single | 1333.58 | s | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p95_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2528.33 | s | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p95_s | official pack (2-slot) | single | 2585.87 | s | mixed-tool stream |
+| DEC8-W1-STREAM | pass_rate | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 97.78 | % | mixed-tool stream |
+| DEC8-W1-STREAM | pass_rate | official pack (2-slot) | single | 95.56 | % | mixed-tool stream |
+| DEC8-W1-STREAM | pass_rate_code | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 91.7 | % | stream class code |
+| DEC8-W1-STREAM | pass_rate_code | official pack (2-slot) | single | 91.7 | % | stream class code |
+| DEC8-W1-STREAM | pass_rate_long | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class long |
+| DEC8-W1-STREAM | pass_rate_long | official pack (2-slot) | single | 100.0 | % | stream class long |
+| DEC8-W1-STREAM | pass_rate_obj | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class obj |
+| DEC8-W1-STREAM | pass_rate_obj | official pack (2-slot) | single | 100.0 | % | stream class obj |
+| DEC8-W1-STREAM | pass_rate_tool | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 100.0 | % | stream class tool |
+| DEC8-W1-STREAM | pass_rate_tool | official pack (2-slot) | single | 91.7 | % | stream class tool |
+| DEC8-W1-STREAM | raw_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2954.7 | useful/h | mixed-tool stream |
+| DEC8-W1-STREAM | raw_tasks_per_hour | official pack (2-slot) | single | 4470.8 | useful/h | mixed-tool stream |
+| DEC8-W1-STREAM | useful_tasks_per_hour | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 2889.1 | useful/h | mixed-tool stream |
+| DEC8-W1-STREAM | useful_tasks_per_hour | official pack (2-slot) | single | 4272.1 | useful/h | mixed-tool stream |
 
 Useful-work vs raw-token distinction is central (the fastest candidate was rejected on reliability, not speed). Latency percentiles are stream-window aggregates; W1-A latency fields are stream-relative positions (runner metric-semantics caveat).
 
@@ -452,7 +452,8 @@ _The two-independent-instances records (1.93× aggregate decode, short-output 12
   repository uses 933 (C23; CMP7-015).
 - **DEC8 FC1 A short-prompt grid** n=1/2/3/4/8 = 535.4 / 693.25 / 863.45 /
   985.3 / 749.95 tok/s — the **n=8 dip** is visible only in the retained
-  (recovered) data; q4opt C short n=4 recorded 1032.6 tok/s (+44% vs A).
+  (recovered) data; q4opt C short n=4 recorded 1032.6 tok/s (+44% vs the
+  q4opt A n=4 baseline 716.05 — not vs the FC1 A grid above).
   Before this recovery the published record carried one 8-slot point (D8
   1,305.75) and no scaling curve.
 - **Stream absolutes complete the useful/h picture:** published

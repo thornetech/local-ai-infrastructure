@@ -231,7 +231,10 @@ q4opt ladder (B 23.2 / C 21.7 / D 21.7 tok/s vs A 137.6, n=1
 variance-flagged); production confirmation recorded a 24.1 tok/s median
 over 3 reps. This was the second Phase-1 disqualifier for candidate C
 (after the tool-reliability gate). 1M structural workloads are a known
-v0.7.3-era regression surface. Evidence: NGC-010.
+v0.7.3-era regression surface. Evidence: NGC-010 (production
+confirmation); ladder-probe figures are retained campaign records
+(q4opt-q1/q2 *-ladder-1m summaries — the B-arm 1M figure is a
+campaign-record citation, not a published measurement row).
 
 ### 10.2 MXFP8 identity failures
 

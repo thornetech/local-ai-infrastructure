@@ -250,7 +250,11 @@ The defining platform constraint on the reference workstation was the
 ### 8. Cooling and sustained power
 
 - Historical caps: 600 W per card; idle temperatures 32–37 °C; sampled
-  campaign runs stayed ≤62 °C and below the power cap (measured-historical).
+  campaign runs stayed ≤62 °C (measured-historical). DEC5-era sampled
+  power stayed below the cap; the DEC8 FC1 maxima (603.9/605.6 W) and six
+  DEC7 telemetry-window maxima (602.68–609.3 W) sit a few watts above the
+  nominal cap — flagged, not reconciled (power-and-efficiency.md §2;
+  limitations.md §2).
 - Sustained inference is a *continuous* load class: size cooling and PSU
   headroom for hours-at-load, not burst. Two 600 W-capped cards plus a
   16-core workstation CPU means a PSU and chassis chosen for sustained

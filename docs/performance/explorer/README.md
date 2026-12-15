@@ -12,9 +12,11 @@ hand-maintained here, and no measurement is added, removed, or altered.
 - A single static `index.html` (HTML + CSS + vanilla JavaScript, data embedded
   inline). **No backend, no accounts, no tracking, no analytics, no remote
   scripts, no runtime external dependencies.**
-- Covers the **historical measured research** only: 156 measurement rows
-  across the five campaign generations (DEC1, DEC4, DEC5, DEC7, DEC8), joined
-  to their 95 evidence records. Synthetic fixture-runner output
+- Covers the **historical measured research** only: 2,584 measurement rows
+  across the five campaign generations (DEC1, DEC4, DEC5, DEC7, DEC8),
+  joined to their 126 evidence records. The pre-basalt NInfer-era rows
+  live in historical-references.csv and are not embedded here. Synthetic
+  fixture-runner output
   ([`bench/`](../../../bench/README.md)) is strictly separate and is **not**
   shown here.
 

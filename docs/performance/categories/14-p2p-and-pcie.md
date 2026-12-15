@@ -96,9 +96,9 @@ benchmark results are not incorporated** into the empirical dataset.
 | campaign | experiment | metric | value | unit |
 |---|---:|---:|---:|---:|
 | DEC4-FLASHNEXT |  | decode_delta_p2p_ab | 1 | % |
-| DEC4-FLASHNEXT |  | pcie_h2d_bandwidth |  | GB/s |
-| DEC4-FLASHNEXT |  | peer_copy_bandwidth |  | GB/s |
-| DEC5-QWEN4 |  | expert_reads_over_pcie_pct |  | % |
+| DEC4-FLASHNEXT |  | pcie_h2d_bandwidth | 27.3–28.4 | GB/s |
+| DEC4-FLASHNEXT |  | peer_copy_bandwidth | 24.8–25.1 | GB/s |
+| DEC5-QWEN4 |  | expert_reads_over_pcie_pct | 12.6–74.7 | % |
 
 The cleanest micro-vs-application story: peer staged-copy 24.8–25.1 GB/s (microbenchmark); head-transport ~2× faster peer copy (T=1 23.969 vs 51.381 µs; T=8 134.414 vs 265.140; parity PASS; greedy identity SHA256-identical); engine-level ZERO end-to-end gain (~1% noise). NO P2P inference-speedup claim exists. Non-stock: upstream third-party patch (credited); installed-build provenance under verification.
 
@@ -125,9 +125,9 @@ early T=0 n=2839, mean 3476.989 µs, median 3447.264, p90 5361.824.
 ### Peer stress results
 
 **Peer-transport stress (bitwise parity, no-hang)**
-_The raw per-window µs rows are not part of the published measurement set (a documented recovery-scope boundary, not a data gap): the published stress summary — no hang, 0 aborted, bitwise parity held on both transports — is negative-results.md §2, and the duplicate-directory fact is item 11. This table carries no rows by design._
+_The raw per-window µs rows are not part of the published measurement set (a documented recovery-scope boundary, not a data gap): the published stress summary — no hang, 0 aborted, bitwise parity held on both transports — is negative-results.md §2; the duplicate-directory fact is §7 item 11. This table carries no rows by design._
 
-Peer-transport stress evidence: no hang, 0 aborted, bitwise equal (mapped-host vs direct-vram) across the recorded window modes; the duplicate-dir fact is published (negative-results.md item 11). Correctness evidence beyond the published summary.
+Peer-transport stress evidence: no hang, 0 aborted, bitwise equal (mapped-host vs direct-vram) across the recorded window modes; the duplicate-dir fact is published (negative-results.md §7 item 11). Correctness evidence beyond the published summary.
 
 Retained stress detail beyond the published summary: 500/2000-window
 runs, 0 aborted, bitwise-equal results on both transports (mapped-host

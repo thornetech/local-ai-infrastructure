@@ -71,11 +71,14 @@ figure without its limitation counterpart does not ship.
    rests on directory names + kv-slot byte signatures.
 3. Server-mode runs record no engine build stamp (accuracy evals,
    validation); identical-checkout attribution is inference.
-4. No GPU clock/throttle telemetry. DEC5-era sampled power stayed below
-   the 600 W cap and temps ≤62 °C; the DEC8 FC1 sampled maxima (603.9 /
-   605.6 W) sit a few watts above the nominal cap (flagged in
-   power-and-efficiency.md §2, not reconciled); clock drops can be neither
-   confirmed nor refuted.
+4. No GPU throttle telemetry; clock fields are era-limited (DEC5 sampled
+   telemetry retains no clock/voltage fields; DEC7/DEC8 telemetry
+   summaries retain SM-clock min/avg/max aggregates). DEC5-era sampled
+   power stayed below the 600 W cap and temps ≤62 °C; recorded above-cap
+   samples — the DEC8 FC1 maxima (603.9 / 605.6 W) and six DEC7
+   telemetry-window maxima (602.68–609.3 W) — sit a few watts above the
+   nominal cap (flagged in power-and-efficiency.md §2, not reconciled);
+   clock drops can be neither confirmed nor refuted.
 5. No CPU governor/thread-pin record for any DEC5 run (DEC4 recorded
    powersave+EPP-performance; one governor comparison — null).
 6. Generated-token counts vary across configs and runs (922–7230; DQ8 conv

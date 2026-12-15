@@ -238,7 +238,10 @@ Gain decomposition (conv decode): the engine-only delta (B vs A) was
 depth-dependent — 128k +28.4%, 64k +12.5%, 8k +7.2%, short +1.6%,
 32k −1.5%, 250k +2.1% — while the pack delta (C vs B) carried the
 long-context gains (32k +25.3%, 250k +22.2%, 8k +18.7%, 128k +13.2%,
-short +12.8%). Neither component alone reproduces C's full profile.
+short +12.8%). Percentages are campaign-record figures; recomputation
+from the staged median rows can differ in the last digit (the A-arm 32k
+denominator 549.2 tok/s is a campaign-record value, cf. M125's recorded
+baseline). Neither component alone reproduces C's full profile.
 
 Known recorded tradeoff: C regressed short-prompt TTFT (+0.55 s:
 0.67→1.23 s), which dropped the short/n1 concurrency aggregate −29%
@@ -276,7 +279,9 @@ latency/timeout artifact: failure latency median 473.3 s ≈ pass
 A second disqualifier: the **1M-struct collapse on v0.7.3** — production
 confirmation 24.1 tok/s median over 3 reps vs 137.6 for the v0.7.1
 baseline; the campaign ladder (n=1, variance-flagged) showed it across
-all v0.7.3 configs (B 23.2 / C 21.7 / D 21.7 vs A 137.6) — a known
+all v0.7.3 configs (B 23.2 / C 21.7 / D 21.7 vs A 137.6 — ladder-probe
+figures are retained campaign records; the B-arm 1M value is a
+campaign-record citation, not a published measurement row) — a known
 v0.7.3-era regression surface for structural workloads at 1M context.
 
 Candidate D (MXFP8) was rejected at the bench stage on performance +
@@ -341,7 +346,8 @@ figures; comparison-context labels travel with each number).
 - *"B was an engine-only change — why not just upgrade the engine?"*
   The engine-only delta was depth-dependent (128k +28.4% but 32k −1.5%,
   250k +2.1%), and every v0.7.3 config carried the 1M-struct collapse
-  (B 23.2 / C 21.7 / D 21.7 vs A 137.6, campaign n=1; production
+  (B 23.2 / C 21.7 / D 21.7 vs A 137.6, campaign n=1 — B is a retained
+  campaign-record citation; production
   confirmation 24.1 median). The v0.7.3 era was disqualified for
   production independently of the pack question.
 

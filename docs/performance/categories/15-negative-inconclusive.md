@@ -120,8 +120,10 @@ The open register, each item labeled with its status: (1) the DEC4 7×
 platform fault — cause UNDIAGNOSED, never reproduced, no causal claim;
 (2) the v0.7.1 post-1M TTFT tail (+5.5 s) — reproducible, mechanism
 probed, no fix claim, OPEN; (3) the DEC8 net-energy residuals —
-labelled UNRESOLVED (C31), integration script lost; (4) the FC1 sampled
-maxima above the 600 W cap — flagged, not reconciled; (5) the DEC7
+labelled UNRESOLVED (C31), integration script lost; (4) recorded
+above-cap samples — the FC1 maxima (603.9/605.6 W) and six DEC7
+telemetry-window maxima (602.68–609.3 W) — flagged, not reconciled;
+(5) the DEC7
 sampling-label discrepancy — resolved as correction C33 (configured
 1.0 s; observed median 1.825 s; the J/token formula used measured wall
 times so the label never entered the arithmetic; recorded chain
@@ -587,7 +589,7 @@ separate investigation** (see the Configuration disclosure).
 | NINFER (2026-07→2026-09) | Qwen3.8-27B | ttft_ms | 21055.7 | ms | no |
 | NINFER (2026-07→2026-09) | Qwen3.8-27B | ttft_ms | 64910.0 | ms | no |
 
-NInfer-era and DEC1 historical values are kept in historical-references.csv with attribution + re-verifiability caveats — NOT controlled comparisons against the campaigns. DEC1 engine/model attribution is UNRESOLVED (C34).
+NInfer-era and DEC1 historical values are kept in historical-references.csv with attribution + re-verifiability caveats — NOT controlled comparisons against the campaigns. DEC1 engine/model attribution is UNRESOLVED (C34). Empty value cells are DEC1 multi-rate configuration rows (e.g. the prefill rows: 3× fresh ~19.1k-token prefills at 8143/8294/8300 tok/s recorded in the dataset's config text) — rates are preserved verbatim, not re-aggregated.
 
 Pre-basalt and early-era rows live in a separate table with attribution
 and re-verifiability caveats: the NInfer-era document tables (raw report

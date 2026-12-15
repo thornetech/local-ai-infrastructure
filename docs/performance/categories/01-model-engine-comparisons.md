@@ -77,113 +77,113 @@ independent-transcription crosscheck (private recovery ledger).
 
 ### DEC7 engine × pack chain (within-era, 2026-12-07)
 
-**DEC7 engine × pack chain (A→C→D, 1M and 32K, within-era)**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 723.5 | 34.013 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 509.6 | 39.907 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 712.8 | 26.202 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 747.5 | 30.042 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 538.8 | 39.76 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 445.4 | 19.903 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 574.8 | 31.383 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 591.5 | 11.6 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 447.4 | 24.484 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 439.2 | 31.662 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 495.1 | 17.251 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 284.6 | 35.229 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 271.0 | 27.317 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 309.5 | 44.789 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 608.0 | 113.925 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 546.9 | 2.05 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 588.9 | 0.557 | tok/s |
-| DEC7-TPM-GRID | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 689.5 | 2.234 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 688.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 628.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 765.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 749.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 535.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 436.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 501.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 582.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 606.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 546.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 591.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
+**DEC7 engine × pack chain (A→C→D, all contexts, within-era)**
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 723.5 | 34.013 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 509.6 | 39.907 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 712.8 | 26.202 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 747.5 | 30.042 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 538.8 | 39.76 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 445.4 | 19.903 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 574.8 | 31.383 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 591.5 | 11.6 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 447.4 | 24.484 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 439.2 | 31.662 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 495.1 | 17.251 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 284.6 | 35.229 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 271.0 | 27.317 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 309.5 | 44.789 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 608.0 | 113.925 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 546.9 | 2.05 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 588.9 | 0.557 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 689.5 | 2.234 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 688.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 628.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 765.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 749.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 535.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 436.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 501.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 582.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 606.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 546.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 591.6 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
 
-Baseline-conditional: DEC7-A is a 0.6.2-DEV build (+618 commits over tagged v0.6.2 — CMP7-013). DEC7-B omitted 500K/1M by design and carried the v0.7.0 tail-loss defect. Official-pack revisions are byte-size-equal across eras with different hashes — never merged (C26).
+Baseline-conditional: DEC7-A is a 0.6.2-DEV build (+618 commits over tagged v0.6.2 — CMP7-013). DEC7-B omitted 500K/1M by design and carried the v0.7.0 tail-loss defect. Official-pack revisions are byte-size-equal across eras with different hashes — never merged (C26). Campaign-local config letters map to recorded fields: A = 0.6.2-dev @ 0b31983148e9; B = v0.7.0 @ bf55f01d0fca; C = v0.7.1 @ 7f065b409ba3 + RadixArk NVFP4 (d8766aa8); D = v0.7.1 + official engine-author pack (82d6bdee, FP8 HC / IQ4_NL) — the engine/quant columns carry them; letters are campaign-local, never spliced.
 
 ### DEC8 configuration matrix (within-era, 2026-12-08→13)
 
 **DEC8 configuration matrix (stream + short/250K decode, within-era)**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | — | 134.0 |  | tok/s |
-| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | as recorded | — | 277.3 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 692.35 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 565.9 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 690.9 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 540.25 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 646.35 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 322.2 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | — | 429.9 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 1000000 | single | MXFP8 experts | — | 275.0 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 692.2 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 641.35 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 637.6 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 522.75 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 449.75 |  | tok/s |
-| DEC8-FC1-LADDER | decode_tps | conv | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 464.4 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 186.65 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 354.7 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 232.0 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 383.25 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 215.15 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 366.1 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 226.3 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 217.25 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 206.05 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 415.3 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 376.85 |  | tok/s |
-| DEC8-FC2-LADDER | decode_tps | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 426.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 622.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 632.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 | drafter=dflash2;spec=8 | 713.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 529.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 549.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 541.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 | drafter=dflash2;spec=8 | 677.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 540.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 463.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 473.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 | drafter=dflash2;spec=8 | 578.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 164.3 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | — | 250.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 | — | 511.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | MXFP8 experts | — | 291.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 561.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 587.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 451.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 601.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 660.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 579.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 | drafter=dflash2;spec=8 | 714.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 | drafter=dflash2;spec=8 | 662.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 | drafter=dflash2;spec=8 | 656.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 559.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 515.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 445.05 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | — | 134.0 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | as recorded | basalt v0.7.1 | — | 277.3 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 692.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | short | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 565.9 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 690.9 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 32768 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 540.25 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 646.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 250000 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 322.2 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | — | 429.9 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 1000000 | single | MXFP8 experts | basalt 0.7.2 | — | 275.0 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 692.2 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 641.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 637.6 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 8192 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 522.75 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 65536 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 449.75 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 131072 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 464.4 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 186.65 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | short | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 354.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 232.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 383.25 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 215.15 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 366.1 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 226.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 217.25 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 206.05 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 415.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 376.85 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 426.15 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 622.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 632.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 713.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 529.95 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 549.15 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 541.25 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 677.9 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 540.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 463.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 473.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 578.0 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 164.3 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | — | 250.0 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 | basalt v0.7.3 | — | 511.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | MXFP8 experts | basalt v0.7.3 | — | 291.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 561.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 587.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 451.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 601.65 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 660.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 579.55 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 714.15 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 662.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 656.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 559.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 515.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 445.05 |  | tok/s |
 
 FC1 A-vs-B arms differ in slot count, expert placement, and window length (limitations §2.22) — not a clean single-variable comparison. FC2 FlashNext arms failed strict batch identity (NGC-016; exploratory). n=1 probes are variance-flagged.
 
 ### DEC5 pack comparisons (ABBA-designed, within-era, 2026-12-05)
 
 **DEC5 pack comparisons (ABBA-designed, within-era)**
-| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| — | decode_tps_conv | conv decode, DQ8 (Q8_0 dense) | 262144 | — | NVFP4 experts + Q8_0 dense; KV int8 (signature) | — | 512.5 |  | tok/s |
-| — | decode_tps_conv | conv decode, KV fp16 | 262144 | — | NVFP4 experts + Q6_K dense; KV fp16 | — | 551 |  | tok/s |
-| — | decode_tps_conv | conv decode, calibrated NVFP4 pack | 262144 | — | NVFP4 experts + Q6_K dense; KV int8 (signature) | — | 608 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_conv | conv decode, DQ8 (Q8_0 dense) | 262144 | — | NVFP4 experts + Q8_0 dense; KV int8 (signature) | basalt 0.6.2 @ 0b31983148 | — | 512.5 |  | tok/s |
+| — | decode_tps_conv | conv decode, KV fp16 | 262144 | — | NVFP4 experts + Q6_K dense; KV fp16 | basalt 0.6.2 @ 0b31983148 | — | 551 |  | tok/s |
+| — | decode_tps_conv | conv decode, calibrated NVFP4 pack | 262144 | — | NVFP4 experts + Q6_K dense; KV int8 (signature) | basalt 0.6.2 @ 0b31983148 | — | 608 |  | tok/s |
 
 ABBA ×2 passes interleaved across the recorded model-file boundary. The flash-next accuracy cell is triple-confounded (engine build + topology + drafter) — invalid for quantization claims. n=1 accuracy cells are exploratory. Rows are the curated comparison averages; per-pass ABBA detail remains in the published case-study narrative (quantization-and-efficiency.md).
 

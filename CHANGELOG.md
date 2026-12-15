@@ -15,6 +15,14 @@ schema and README clarity fixes, and doc-drift regression controls.
 
 ### Added
 
+- Phase 6J.1 explorer-integrity contracts: new `explorer-semantics`
+  quality-gate check (GPU-classification precedence — measurement
+  `gpu_config` authoritative with the conservative evidence fallback;
+  dataset-wide evidence/measurement placement consistency; comparison-
+  typing token contract) + 4 negative controls (precedence removal, two
+  misleading-evidence regressions, comparison-typing removal) and a
+  positive control on the real tree.
+
 - Phase 6J benchmark recovery and publication: 15 research categories
   (`docs/performance/categories/`) generated from the canonical dataset —
   `measurements.csv` grown from the 156-row baseline to 2,584 measurements
@@ -243,6 +251,20 @@ schema and README clarity fixes, and doc-drift regression controls.
   doc-drift control (controls 85 → 86).
 
 ### Fixed
+
+- Phase 6J.1 (external-review remediation): explorer GPU classification
+  now prefers the measurement's own `gpu_config` (authoritative) with the
+  conservative evidence-text fallback — fixing 261 dual-peer rows that
+  single-text evidence records had bucketed as single (F-1); nine
+  multi-configuration `gpu_placement` evidence descriptions corrected
+  (REC5-001, REC8-003/005/007, RC1-R01..R05 — gpu_placement field only);
+  comparison typing extended with the offered-concurrency axis and five
+  material-condition classes — M1070-vs-M1088 (conc 1 vs 8) now labels
+  "Concurrency-scaling comparison — a LOAD-CHANGE comparison, never an
+  equivalent-workload pair" with every material difference listed before
+  any delta (F-2); `gpu_classification` column added to the filtered CSV
+  export; schema documents the precedence + multi-configuration
+  convention.
 
 - Phase 6J category-table corrections: generation-pipeline metric/
   workload regex semantics fixed (`q()` performed exact equality on

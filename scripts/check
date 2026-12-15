@@ -86,7 +86,7 @@ for id in shell-syntax python-syntax required-files markdown-links \
           svg-diagram dry-run-behavior endpoint-conflicts gpu-assignments \
           required-settings safety-invariants \
           evidence-dataset claim-references tp-claims chart-data \
-          chart-regeneration explorer-fidelity fixture-runner power-dimensions required-caveats \
+          chart-regeneration explorer-fidelity explorer-semantics fixture-runner power-dimensions required-caveats \
           gate-reliability arithmetic-notes \
           recovery-tables research-counts category-navigation telemetry-discipline \
           table-content \

@@ -952,6 +952,77 @@ def main():
             skip_control("negative: stale generated explorer output rejected")
             skip_control("positive: explorer fidelity passes on the real tree")
 
+        # 6J.1 explorer-semantics contracts: classification precedence,
+        # evidence/measurement placement consistency, comparison typing
+        # (negative: tampered generator/evidence must be rejected;
+        # positive: the real tree passes).
+        gen_real = os.path.join(real_root, "docs/performance/explorer",
+                                "generate_explorer.py")
+        ev_real = os.path.join(real_root, "docs/performance/data",
+                               "evidence-index.csv")
+        if os.path.isfile(gen_real) and os.path.isfile(ev_real):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/explorer",
+                             "generate_explorer.py"),
+                'var m=String(r.gpu_config==null?"":r.gpu_config)'
+                '.trim().toLowerCase();',
+                'var m=""; // TAMPER: measurement precedence removed')
+            controls.expect_validate_rejects(
+                tmp, "explorer-semantics",
+                "negative: explorer GPU-classification precedence "
+                "regression rejected")
+            shutil.rmtree(tmp)
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/data",
+                             "evidence-index.csv"),
+                '"multi-configuration: single GPU 0 (single-int8 arm) + '
+                'dual peer (dual-int8, dual-fp16 arms) — per-row gpu_config '
+                'authoritative"',
+                "single GPU 0")
+            controls.expect_validate_rejects(
+                tmp, "explorer-semantics",
+                "negative: misleading single-only evidence description "
+                "rejected")
+            shutil.rmtree(tmp)
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/explorer",
+                             "generate_explorer.py"),
+                "Concurrency-scaling comparison", "Legacy-comparison label")
+            controls.expect_validate_rejects(
+                tmp, "explorer-semantics",
+                "negative: explorer comparison-typing regression rejected")
+            shutil.rmtree(tmp)
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/data",
+                             "evidence-index.csv"),
+                "multi-configuration: single GPU 0 (single-int8 arm) + "
+                "dual peer (dual-int8 / dual-fp16 arms) — per-row workload "
+                "text authoritative,short-context decode",
+                "single GPU 0,short-context decode")
+            controls.expect_validate_rejects(
+                tmp, "explorer-semantics",
+                "negative: misleading single-only evidence description "
+                "(blank-config rows) rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "explorer-semantics",
+                "positive: explorer semantics contracts pass on the real tree")
+        else:
+            skip_control("negative: explorer GPU-classification precedence "
+                         "regression rejected")
+            skip_control("negative: misleading single-only evidence "
+                         "description rejected")
+            skip_control("negative: misleading single-only evidence "
+                         "description (blank-config rows) rejected")
+            skip_control("negative: explorer comparison-typing regression "
+                         "rejected")
+            skip_control("positive: explorer semantics contracts pass on "
+                         "the real tree")
+
         # positive: all six charted power averages are discoverable in the
         # canonical dataset and in the generated explorer (EXT-H1 regression).
         pcsv = os.path.join(real_root, "docs/performance/data/chart-data/power-comparisons.csv")

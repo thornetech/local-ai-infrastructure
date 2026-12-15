@@ -198,6 +198,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
 .cmp-kind-a{color:#0072B2;border-color:#0072B2}
 .cmp-kind-b{color:#0F766E;border-color:#0F766E}
 .cmp-kind-c{color:#9A3412;border-color:#9A3412}
+.cmp-kind-d{color:#6D28D9;border-color:#6D28D9}
+.cmp-kind-e{color:#B91C1C;border-color:#B91C1C}
 .difflist{margin:.2rem 0 .5rem;padding-left:1.2rem;font-size:.82rem}
 .difflist li{margin:.1rem 0;white-space:normal}
 @media (max-width:600px){
@@ -259,7 +261,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <div class="field"><label for="f-context">Context (coarse)</label>
     <select id="f-context"><option value="">All contexts</option></select></div>
   <div class="field"><label for="f-gpu">GPU configuration</label>
-    <select id="f-gpu" title="Derived conservatively from the evidence record's gpu_placement free-text. per-record / n-a / ambiguous records are 'unspecified'; the workload text may describe a configuration more precisely (see the detail pane).">
+    <select id="f-gpu" title="Authoritative bucket: the measurement's own gpu_config where recorded (single / dual-peer / independent), else a conservative bucket from the evidence record's gpu_placement free-text. per-record / n-a / empty / ambiguous records are 'unspecified'; multi-configuration evidence does not over-claim; the workload text may describe a configuration more precisely (see the detail pane).">
       <option value="">All configurations</option>
       <option value="single">single</option>
       <option value="dual">dual</option>
@@ -324,11 +326,18 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <p class="note"><strong>Comparison guard.</strong> Two rows can be compared
   only when they share the same metric, unit, and campaign; cross-campaign or
   cross-metric head-to-heads are refused with a reason. Valid pairs are typed
-  before any percentage is shown: equivalent-workload configuration
-  comparisons, context-scaling comparisons (context differs), or
-  different-workload comparisons (not controlled) — with every material
-  condition that differs listed first. Percentage deltas are computed only for
-  simple scalar values; range, compound, and non-numeric values are shown raw.
+  before any percentage is shown: controlled configuration comparisons
+  (configuration variables differ; every other checked condition matches),
+  context-scaling comparisons (context differs), concurrency-scaling
+  comparisons (offered concurrency differs — never an equivalent-workload
+  pair), different-workload comparisons (not controlled), and confounded
+  comparisons (multiple material conditions differ, or an essential condition
+  is missing on one row) — with every material difference (context, offered
+  concurrency, concurrency semantics, cache state, stat summary, sampling
+  interval, GPU scope, GPU config, spec config, baseline, experiment,
+  engine, campaign, quantization, model, hardware, samples, workload)
+  listed before any delta. Percentage deltas are computed only for simple
+  scalar values; range, compound, and non-numeric values are shown raw.
   This mirrors the dataset rule that campaign letters and eras must never be
   spliced.</p>
   <p class="note"><strong>Scope.</strong> Power/energy rows are GPU telemetry
@@ -424,10 +433,23 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
       String(r.value_min==null?"":r.value_min).trim()===""&&
       String(r.value_max==null?"":r.value_max).trim()==="";
   }
-  // --- GPU-configuration bucket (conservative; from gpu_placement text) ---
-  // per-record / n-a / empty / ambiguous records bucket as "unspecified";
-  // a record mentioning both single and dual/peer does not over-claim.
+  // --- GPU-configuration bucket (authoritative measurement-level config,
+  // conservative evidence-level fallback) ----------------------------------
+  // 6J.1 reconciliation: the measurement's own gpu_config is authoritative
+  // wherever it is recorded (the 261 dual-peer rows sitting under
+  // single-text evidence records were verified against the retained
+  // sources; the four evidence descriptions were corrected to
+  // multi-configuration text). Records without a measurement-level config
+  // (baseline era) fall back to the evidence gpu_placement text, per the
+  // schema convention. per-record / n-a / empty / ambiguous text buckets as
+  // "unspecified"; text mentioning both single and dual/peer does not
+  // over-claim.
   function gpuConfig(r){
+    var m=String(r.gpu_config==null?"":r.gpu_config).trim().toLowerCase();
+    if(m==="dual-peer"||m==="dual")return "dual";
+    if(m.indexOf("layer-split")!==-1)return "dual"; // dual-GPU family; the raw recorded value keeps the split distinction
+    if(m==="single")return "single";
+    if(m.indexOf("independent")!==-1)return "independent-instances";
     var g=String(r.gpu_placement==null?"":r.gpu_placement).trim();
     var gl=g.toLowerCase();
     if(gl===""||gl==="n/a"||gl==="per-record"||
@@ -439,6 +461,11 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     if(hasDual)return "dual";
     if(hasSingle)return "single";
     return "unspecified";
+  }
+  function gpuConfigSource(r){
+    var m=String(r.gpu_config==null?"":r.gpu_config).trim();
+    if(m===""||m.toLowerCase()==="n-a")return "evidence gpu_placement fallback";
+    return "measurement gpu_config";
   }
   // --- workload family for comparison typing ------------------------------
   // Conservative normalization: strips parenthetical configuration suffixes,
@@ -510,8 +537,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         // Search also matches measurement_id and evidence_id (plus context).
         var hay=(r.measurement_id+" "+r.evidence_id+" "+r.metric+" "+r.workload+" "+
           r.model+" "+r.quantization+" "+r.engine_version+" "+r.baseline+" "+
-          r.source_ref+" "+r.gpu_placement+" "+r.evidence_purpose+" "+r.campaign+" "+
-          r.unit+" "+r.context_length).toLowerCase();
+          r.source_ref+" "+r.gpu_config+" "+r.gpu_placement+" "+gpuConfig(r)+" "+
+          r.evidence_purpose+" "+r.campaign+" "+r.unit+" "+r.context_length).toLowerCase();
         if(hay.indexOf(q)===-1)return false;
       }
       return true;
@@ -554,7 +581,9 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
       ["Value",fmtValueUnit(r)],
       ["Unit",r.unit],["Context",r.context_length],["Workload",r.workload],
       ["Model",r.model],["Quantization",r.quantization],
-      ["Engine",r.engine_version],["GPU placement",r.gpu_placement],
+      ["Engine",r.engine_version],
+      ["GPU classification",gpuConfig(r)+" — "+gpuConfigSource(r)],
+      ["GPU placement",r.gpu_placement],
       ["Baseline",r.baseline],["Samples",r.sample_count],
       ["Verification",r.verification_class+" / "+r.verification_level],
       ["Evidence class",r.evidence_vclass],["Evidence purpose",r.evidence_purpose],
@@ -608,42 +637,84 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     if(a.unit!==b.unit)return refuse("different units ("+a.unit+" vs "+b.unit+").");
     if(a.campaign!==b.campaign)return refuse("different campaigns ("+a.campaign+" vs "+b.campaign+") — cross-campaign comparisons are invalid.");
     if(a.metric!==b.metric)return refuse("different metrics ("+a.metric+" vs "+b.metric+").");
-    // Types A/B/C: label the comparison kind BEFORE any percentage delta.
+    // --- Material conditions (6J.1 F-2): normalized, classified BEFORE any
+    // percentage delta. Semantic fields treat empty and n-a alike; every
+    // other field compares verbatim — an empty-vs-recorded difference IS a
+    // difference (a missing essential condition never implies controlled
+    // equivalence).
+    function cval(r,f,sem){
+      var v=String(r[f]==null?"":r[f]).trim();
+      if(sem&&(v===""||v.toLowerCase()==="n/a"))return "n-a";
+      return v;
+    }
+    var axes=[["Context","context_length",false],
+      ["Offered concurrency","concurrency",false]];
+    var essential=[["Concurrency semantics","concurrency_semantics",true],
+      ["Cache state","cache_state",true],["Stat summary","stat_summary",false],
+      ["Sampling interval (s)","sampling_interval_s",false],
+      ["GPU scope","gpu_scope",true]];
+    var configVars=[["GPU config","gpu_config",false],
+      ["Spec config","spec_config",false],["Baseline","baseline",false],
+      ["Experiment","experiment_id",false],["Engine","engine_version",false],
+      ["Quantization","quantization",false],["Model","model",false],
+      ["Hardware","hardware",false],["Samples","sample_count",false]];
+    function diffsFor(list){
+      var out=[];
+      list.forEach(function(f){
+        var x=cval(a,f[1],f[2]),y=cval(b,f[1],f[2]);
+        if(x!==y)out.push([f[0],x,y]);
+      });
+      return out;
+    }
+    var axisDiffs=diffsFor(axes);
+    var essDiffs=diffsFor(essential);
+    var cfgDiffs=diffsFor(configVars);
     var famSame=workloadFamily(a.workload)===workloadFamily(b.workload);
-    var ctxDiffers=a.context_length!==b.context_length;
+    var ctxDiffers=axisDiffs.some(function(d){return d[0]==="Context";});
+    var concDiffers=axisDiffs.some(function(d){return d[0]==="Offered concurrency";});
     var kindLabel,kindCls,kindNote;
-    if(famSame&&!ctxDiffers){
-      kindLabel="Equivalent-workload configuration comparison (configuration is the intended variable)";
-      kindCls="cmp-kind cmp-kind-a";
-      kindNote="Same metric, unit, campaign, context, and workload family. Conditions that still differ between the two rows are listed below before any delta.";
-    }else if(famSame&&ctxDiffers){
-      kindLabel="Context-scaling comparison — context differs";
-      kindCls="cmp-kind cmp-kind-b";
-      kindNote="Same metric, unit, campaign, and workload family at different context depths — a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+".";
-    }else{
+    if(!famSame){
       kindLabel="Different-workload comparison — NOT a controlled comparison";
       kindCls="cmp-kind cmp-kind-c";
-      kindNote="The workload descriptions differ (both shown below); read any delta as indicative only, not as a controlled comparison.";
+      kindNote="The workload descriptions differ (both shown below); read any delta as indicative only, not as a controlled comparison."+(ctxDiffers||concDiffers?" Context/concurrency also differ — see the conditions list.":"");
+    }else if(essDiffs.length>0||(ctxDiffers&&concDiffers)){
+      kindLabel="Confounded comparison — multiple material conditions differ";
+      kindCls="cmp-kind cmp-kind-e";
+      kindNote="More than one material condition differs (or an essential condition is missing on one row) — no single variable is isolated; read the delta as indicative only, not as a controlled comparison.";
+    }else if(concDiffers){
+      kindLabel="Concurrency-scaling comparison — offered concurrency differs";
+      kindCls="cmp-kind cmp-kind-d";
+      kindNote="Same metric, unit, campaign, context, and workload family at different offered concurrency ("+(String(a.concurrency==null?"":a.concurrency).trim()||"(unspecified)")+" vs "+(String(b.concurrency==null?"":b.concurrency).trim()||"(unspecified)")+") — a LOAD-CHANGE comparison, never an equivalent-workload pair. Concurrency semantics: \""+(cval(a,"concurrency_semantics",true))+"\" vs \""+(cval(b,"concurrency_semantics",true))+"\".";
+    }else if(ctxDiffers){
+      kindLabel="Context-scaling comparison — context differs";
+      kindCls="cmp-kind cmp-kind-b";
+      kindNote="Same metric, unit, campaign, and workload family at different context depths — a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+". Offered concurrency matches on both rows.";
+    }else{
+      kindLabel="Controlled configuration comparison — configuration is the intended variable";
+      kindCls="cmp-kind cmp-kind-a";
+      kindNote="Same metric, unit, campaign, context, offered concurrency, workload family, and every essential condition (semantics, cache state, stat summary, sampling interval, GPU scope). Differences listed below are configuration variables — the intended comparison variable.";
+      if(cfgDiffs.length===0){
+        kindNote+=" No checked condition differs — verify the two rows are distinct measurements before reading a delta.";
+      }
     }
-    // Material conditions that differ — listed BEFORE any percentage delta,
-    // so a controlled comparison is never implied when variables changed.
-    var condFields=[["Context",a.context_length,b.context_length],
-      ["Workload",a.workload,b.workload],
-      ["Samples",a.sample_count,b.sample_count],
-      ["Engine",a.engine_version,b.engine_version],
-      ["Campaign",a.campaign,b.campaign],
-      ["Quantization",a.quantization,b.quantization],
-      ["Model",a.model,b.model],
-      ["Hardware",a.hardware,b.hardware]];
+    // Material conditions that differ — listed BEFORE any percentage delta:
+    // axes first, then essential conditions, then configuration variables,
+    // then the raw workload strings.
     var diffs=[];
-    condFields.forEach(function(f){
-      var x=String(f[1]==null?"":f[1]),y=String(f[2]==null?"":f[2]);
-      if(x!==y){
-        diffs.push("<li>"+esc(f[0])+': "'+esc(x===""?"(empty)":x)+'" vs "'+esc(y===""?"(empty)":y)+'"</li>');}
-    });
+    function pushDiffs(list){
+      list.forEach(function(d){
+        diffs.push("<li>"+esc(d[0])+': "'+esc(d[1]===""?"(unspecified)":d[1])+
+          '" vs "'+esc(d[2]===""?"(unspecified)":d[2])+'"</li>');});
+    }
+    pushDiffs(axisDiffs);
+    pushDiffs(essDiffs);
+    pushDiffs(cfgDiffs);
+    if(String(a.workload==null?"":a.workload)!==String(b.workload==null?"":b.workload)){
+      diffs.push("<li>Workload: \""+esc(a.workload)+"\" vs \""+esc(b.workload)+"\"</li>");
+    }
     var diffHtml=diffs.length?
-      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> (transparency: for a type-A configuration pair the configuration is the intended variable; for context-scaling / different-workload pairs these differences mean the comparison is not single-variable):</p><ul class="difflist">'+diffs.join("")+"</ul>":
-      '<p class="vmeta">None of the checked conditions (context, workload, samples, engine, campaign, quantization, model, hardware) differ.</p>';
+      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> (every material difference, listed before any delta — axes, essential conditions, then configuration variables; for a controlled configuration pair the configuration variables are the intended comparison, for scaling pairs the axis is the intended variable, and for confounded / different-workload pairs the comparison is NOT single-variable):</p><ul class="difflist">'+diffs.join("")+"</ul>":
+      '<p class="vmeta">None of the checked conditions (context, offered concurrency, concurrency semantics, cache state, stat summary, sampling interval, GPU scope, GPU config, spec config, baseline, experiment, engine, quantization, model, hardware, samples, workload) differ.</p>';
     // Delta only for simple scalar values; range/compound/non-numeric → raw.
     function rawLine(r){
       return esc(r.measurement_id)+": "+esc(fmtValueUnit(r))+(isRangeRow(r)?" (min–max range)":"")+
@@ -832,8 +903,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var evIds=uniq(rows.map(function(r){return r.evidence_id;}));
     var srcs=uniq(rows.map(function(r){return r.source_ref;}));
     return '<div class="vgroup"><h3>'+esc(g.title)+"</h3>"+
-      '<p class="vmeta"><strong>GPU configurations</strong> (conservative bucket from evidence gpu_placement text): '+esc(cfgLine)+
-      (byBucket.unspecified?";  \"unspecified\" = per-record / n-a / ambiguous placement text":"")+
+      '<p class="vmeta"><strong>GPU configurations</strong> (authoritative bucket: measurement gpu_config where recorded, else the conservative evidence gpu_placement text): '+esc(cfgLine)+
+      (byBucket.unspecified?";  \"unspecified\" = no measurement-level config and per-record / n-a / ambiguous / multi-configuration placement text":"")+
       " · <strong>placement text</strong>: "+esc(placements.join(" · "))+"</p>"+
       '<p class="vmeta"><strong>Hardware / software context</strong> (exact record strings): '+esc(triples.join("  |  "))+"</p>"+
       '<p class="vmeta"><strong>Evidence</strong>: '+esc(evIds.join(", "))+" · <strong>sources</strong>: "+esc(srcs.join(" · "))+"</p>"+
@@ -909,11 +980,12 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   });
   document.getElementById("f-csv").addEventListener("click",function(){
     var rows=filtered();
-    var cols=Object.keys(ROWS[0]).concat(["value_display"]);
+    var cols=Object.keys(ROWS[0]).concat(["gpu_classification","value_display"]);
     var lines=[cols.join(",")];
     rows.forEach(function(r){
       lines.push(cols.map(function(c){
-        var v=(c==="value_display")?fmtValueUnit(r):String(r[c]==null?"":r[c]);
+        var v=(c==="gpu_classification")?gpuConfig(r):
+          (c==="value_display")?fmtValueUnit(r):String(r[c]==null?"":r[c]);
         return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));
     });
     var blob=new Blob([lines.join("\n")+"\n"],{type:"text/csv"});

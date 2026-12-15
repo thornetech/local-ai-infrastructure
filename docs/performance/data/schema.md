@@ -29,7 +29,7 @@ Files:
 | `engine_version` | Engine + build stamp for the record's era. |
 | `model` | Model family + pack identifier at category level. |
 | `quantization` | Expert/dense/KV precision as recorded. |
-| `gpu_placement` | Single GPU / dual peer / dual layer-split / two independent instances, with expert placement where recorded. |
+| `gpu_placement` | Single GPU / dual peer / dual layer-split / two independent instances, with expert placement where recorded. Multi-configuration evidence records (experiments covering several topologies) describe ALL configurations and defer to the per-row `gpu_config`; the explorer's conservative text bucket never over-claims from such records. |
 | `workload` | Fixture or task class (opaque fixture names are workload-conditional labels). |
 | `context_length` | Configured/exercised context where recorded. |
 | `sample_count` | Repetitions recorded (e.g. `2-pass ABBA`, `single-pass`, `1 per cell`). Never invented. |
@@ -77,7 +77,7 @@ vocabulary.
 | Column | Meaning |
 |---|---|
 | `data_class` | Data-layer separation (never mix within a table): `empirical` (result-table measurement value), `repetition` (per-repetition rows live in `repetitions.csv`; this value marks summary rows they belong to), `telemetry-summary` (aggregates of retained telemetry windows; details in `telemetry-summaries.csv`), `historical-reference` (pre-basalt era; details in `historical-references.csv`), `synthetic` (never used in this directory — synthetic demonstration data lives in `bench/fixtures/` only, and the validator rejects it here). |
-| `gpu_config` | Structured GPU topology: `single`, `dual-peer`, `dual-layer-split`, `independent-instances`, `n-a`, or empty where the original record did not classify (the free-text `gpu_placement`/`hardware` fields remain authoritative for pre-6J rows). |
+| `gpu_config` | Structured GPU topology: `single`, `dual-peer`, `dual-layer-split`, `independent-instances`, `n-a`, or empty where the original record did not classify (the free-text `gpu_placement`/`hardware` fields remain authoritative for pre-6J rows). The explorer's GPU classification uses the recorded `gpu_config` where present (authoritative) and falls back to the evidence `gpu_placement` text otherwise; single GPU / dual-peer expert placement / independent instances / unknown remain distinct buckets, and the bucket travels with the filtered CSV export. |
 | `gpu_scope` | Power/telemetry scope per card: `gpu0`, `gpu1`, `gpu0+1`, `n-a`. GPU telemetry scope is never wall power. |
 | `concurrency` | Numeric slots / streams / instances where the record states one. |
 | `concurrency_semantics` | What the concurrency count means: `offered-slots` (offered load), `active-slots` (measured active), `stream-window` (fixed-concurrency time window), `instances` (independent servers), `n-a`. DEC7 offered-vs-active semantics are distinct (CMP7-008); the label travels with the row. |

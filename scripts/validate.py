@@ -1476,6 +1476,156 @@ def check_explorer_fidelity(root):
                 "measurements.csv")
 
 
+def check_explorer_semantics(root):
+    """6J.1 explorer-integrity contracts: GPU-classification precedence
+    (measurement gpu_config authoritative; conservative evidence fallback),
+    dataset-wide evidence/measurement placement consistency, bucket
+    retention (single / dual / independent-instances / unknown), and the
+    comparison-typing contract (material conditions incl. offered
+    concurrency classified before any delta)."""
+    problems = []
+    gen = os.path.join(root, "docs/performance/explorer",
+                       "generate_explorer.py")
+    if not os.path.isfile(gen):
+        return fail("explorer-semantics", ["generate_explorer.py missing"])
+    src = read_text(gen)
+
+    # 1. Classification precedence: gpuConfig() must read the measurement
+    # gpu_config before falling back to the evidence gpu_placement text.
+    m = re.search(r"function gpuConfig\(r\)\{(.*?)\n  \}", src, re.S)
+    if not m:
+        problems.append("gpuConfig() not found in generate_explorer.py")
+    else:
+        body = m.group(1)
+        i_cfg, i_place = body.find("r.gpu_config"), body.find("r.gpu_placement")
+        if i_cfg < 0:
+            problems.append("gpuConfig() no longer reads the measurement "
+                            "gpu_config (classification precedence lost)")
+        elif i_place >= 0 and i_cfg > i_place:
+            problems.append("gpuConfig() reads gpu_placement before the "
+                            "measurement gpu_config (precedence inverted)")
+
+    # 2. Comparison-typing + classification + export contracts.
+    need = ["Offered concurrency", "concurrency_semantics", "cache_state",
+            "stat_summary", "sampling_interval_s", "gpu_scope", "gpu_config",
+            "spec_config", "baseline", "experiment_id",
+            "Controlled configuration comparison",
+            "Context-scaling comparison",
+            "Concurrency-scaling comparison",
+            "Different-workload comparison",
+            "Confounded comparison",
+            "Comparison refused",
+            'value="independent-instances"',
+            'value="unspecified"',
+            '"gpu_classification"']
+    for token in need:
+        if token not in src:
+            problems.append(f"explorer semantics contract token missing: "
+                            f"{token!r}")
+
+    # 3. Dataset-wide: gpu_config vocabulary, evidence-vs-measurement
+    # placement consistency, and bucket retention (mirror of the explorer
+    # rules — the Python twin of gpuConfig()).
+    import csv as _csvx
+
+    def _bucket_from_text(text):
+        gl = text.lower()
+        if gl == "" or gl == "n/a" or gl == "per-record" or \
+                "not recorded" in gl or "unknown" in gl:
+            return "unspecified"
+        if "independent" in gl:
+            return "independent-instances"
+        has_dual = re.search(r"\bdual\b|\bpeer\b", gl)
+        has_single = re.search(r"\bsingle\b", gl)
+        if has_dual and has_single:
+            return "unspecified"
+        if has_dual:
+            return "dual"
+        if has_single:
+            return "single"
+        return "unspecified"
+
+    def _authoritative(row, placement):
+        cfg = (row.get("gpu_config") or "").strip().lower()
+        if cfg in ("dual-peer", "dual") or "layer-split" in cfg:
+            return "dual"
+        if cfg == "single":
+            return "single"
+        if "independent" in cfg:
+            return "independent-instances"
+        return _bucket_from_text(placement)
+
+    meas_path = os.path.join(root, "docs/performance/data",
+                             "measurements.csv")
+    evi_path = os.path.join(root, "docs/performance/data",
+                            "evidence-index.csv")
+    with open(meas_path, encoding="utf-8", newline="") as fh:
+        meas = list(_csvx.DictReader(fh))
+    with open(evi_path, encoding="utf-8", newline="") as fh:
+        evi = {r["evidence_id"]: r for r in _csvx.DictReader(fh)}
+    vocab = {"", "single", "dual-peer", "dual-layer-split",
+             "independent-instances", "n-a"}
+    joined = {}
+    indep = 0
+    for r in meas:
+        mid = (r.get("measurement_id") or "").strip()
+        cfg = (r.get("gpu_config") or "").strip()
+        if cfg and cfg not in vocab:
+            problems.append(f"{mid}: gpu_config {cfg!r} outside the documented "
+                            "vocabulary")
+        eid = (r.get("evidence_id") or "").strip()
+        placement = (evi.get(eid, {}).get("gpu_placement") or "").strip()
+        bucket = _authoritative(r, placement)
+        if bucket == "independent-instances":
+            indep += 1
+        info = joined.setdefault(eid, {"cfgs": set(), "text": placement,
+                                       "blank_wls": set()})
+        info["cfgs"].add(cfg)
+        if not cfg:
+            info["blank_wls"].add((r.get("workload") or "").strip())
+    for eid, info in sorted(joined.items()):
+        gl = info["text"].lower()
+        cfgs = info["cfgs"] - {""}
+        if "dual-peer" in cfgs and re.search(r"\bsingle\b", gl) and \
+                not re.search(r"\bdual\b|\bpeer\b", gl):
+            problems.append(f"{eid}: single-only gpu_placement text under "
+                            f"dual-peer rows ({info['text'][:60]!r}) — "
+                            "misleading evidence-level description")
+        if "single" in cfgs and re.search(r"\bdual\b|\bpeer\b", gl) and \
+                not re.search(r"\bsingle\b", gl):
+            problems.append(f"{eid}: dual-only gpu_placement text under "
+                            f"single rows ({info['text'][:60]!r}) — "
+                            "misleading evidence-level description")
+        single_only = bool(re.search(r"\bsingle\b", gl)) and \
+            not re.search(r"\bdual\b|\bpeer\b", gl)
+        dual_only = bool(re.search(r"\bdual\b|\bpeer\b", gl)) and \
+            not re.search(r"\bsingle\b", gl)
+        if single_only and any(
+                re.search(r"\bdual\b|\bpeer\b|instance0|instance1|independent",
+                          w, re.I) for w in info["blank_wls"]):
+            problems.append(f"{eid}: single-only gpu_placement text under "
+                            "blank-config rows whose workload describes a "
+                            f"dual/peer/independent topology "
+                            f"({info['text'][:60]!r}) — misleading "
+                            "evidence-level description")
+        if dual_only and any(re.search(r"\bsingle\b", w, re.I)
+                             for w in info["blank_wls"]):
+            problems.append(f"{eid}: dual-only gpu_placement text under "
+                            "blank-config rows whose workload describes a "
+                            f"single topology ({info['text'][:60]!r}) — "
+                            "misleading evidence-level description")
+    if indep == 0:
+        problems.append("no rows bucket to independent-instances — the "
+                        "distinction would be lost")
+    if problems:
+        return fail("explorer-semantics", problems)
+    return emit("explorer-semantics", "PASS",
+                "explorer classification precedence + evidence/measurement "
+                "placement consistency + comparison-typing contracts intact "
+                f"({len(meas)} measurements, {len(joined)} evidence joins, "
+                f"{indep} independent-instance rows)")
+
+
 def check_fixture_runner(root):
     """CPU-only fixture runner: deterministic, exit-0, sample-output match,
     synthetic labeling enforced on fixtures, and every shipped .json
@@ -2316,6 +2466,7 @@ CHECKS["tp-claims"] = check_tp_claims
 CHECKS["chart-data"] = check_chart_data
 CHECKS["chart-regeneration"] = check_chart_regeneration
 CHECKS["explorer-fidelity"] = check_explorer_fidelity
+CHECKS["explorer-semantics"] = check_explorer_semantics
 CHECKS["fixture-runner"] = check_fixture_runner
 CHECKS["power-dimensions"] = check_power_dimensions
 CHECKS["required-caveats"] = check_required_caveats

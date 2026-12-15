@@ -662,9 +662,9 @@ cache-artifact rule on the chart face).
 
 - Prefill rate decays with depth (DEC5 single-int8 serve lines): ≈16.8–17.9k
   tok/s at 32,768 down to ≈11.54–11.56k at 1,000,000; dual 1M prefill
-  20,860–20,938 tok/s (1.81–1.82× single). Decode behaves differently by
-workload class: decode degrades with depth on the published ladders like
-every workload class — struct holds the widest absolute margin (final-
+  20,860–20,938 tok/s (1.81–1.82× single). Decode by workload class: every
+class degrades with depth on the published ladders, differing in absolute
+margin — struct holds the widest (final-
 scaling single-int8 1174 → 543–545 tok/s short → 1M) and the DFlash2-vs-
 MTP struct gap widens with depth (+73% at 1M, 545 vs 315 — plotted
 long-decode series, derived; findings.md F2); conv 241 / prose 215 at

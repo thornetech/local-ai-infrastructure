@@ -48,6 +48,44 @@ is_number() {
   return 0
 }
 
+# Token-aware UPS status classification. The status is split into
+# whitespace-separated NUT tokens; ANY token outside the supported set
+# makes the whole status UNKNOWN - an unknown or malformed status never
+# silently becomes a healthy online state. Conservative priority:
+# battery/discharge conditions (OB, DISCHRG) outrank bypass, which
+# outranks online (OL, ON_LINE); CHRG is a charging indicator and never
+# a state by itself. Supported tokens: OL ON_LINE OB DISCHRG CHRG
+# BYPASS. Identical logic in power-monitor.sh and shutdown-decision.sh;
+# the regression-control matrix pins both copies.
+classify_ups_status() {
+  local status="$1" token
+  local saw_online=0 saw_battery=0 saw_bypass=0 saw_token=0
+  local -a tokens=()
+  local i
+  read -r -a tokens <<< "$status"
+  for ((i = 0; i < ${#tokens[@]}; i++)); do
+    token="${tokens[i]}"
+    saw_token=1
+    case "$token" in
+      OL|ON_LINE) saw_online=1 ;;
+      OB|DISCHRG) saw_battery=1 ;;
+      BYPASS) saw_bypass=1 ;;
+      CHRG) ;;
+      *) printf 'UNKNOWN'; return ;;
+    esac
+  done
+  [ "$saw_token" -eq 1 ] || { printf 'UNKNOWN'; return; }
+  if [ "$saw_battery" -eq 1 ]; then
+    printf 'ON_BATTERY'
+  elif [ "$saw_bypass" -eq 1 ]; then
+    printf 'BYPASS'
+  elif [ "$saw_online" -eq 1 ]; then
+    printf 'ON_LINE'
+  else
+    printf 'UNKNOWN'
+  fi
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --status-file) STATUS_FILE="${2:?--status-file requires a value}"; shift 2 ;;
@@ -95,13 +133,10 @@ if [ -z "$status" ]; then
   exit 1
 fi
 
-# Classify (order matters: OB DISCHRG contains both tokens).
-case "$status" in
-  *DISCHRG*|*" OB "*|OB|OB\ *) state="ON_BATTERY" ;;
-  *BYPASS*) state="BYPASS" ;;
-  *OL*|ON_LINE|*" OL "*) state="ON_LINE" ;;
-  *) state="UNKNOWN" ;;
-esac
+# Token-aware classification with conservative priority (see
+# classify_ups_status; identical logic in shutdown-decision.sh, pinned by
+# the regression-control matrix).
+state="$(classify_ups_status "$status")"
 
 recommendation="NO_ACTION"
 warn=""

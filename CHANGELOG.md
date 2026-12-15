@@ -184,6 +184,43 @@ schema and README clarity fixes, and doc-drift regression controls.
   unknown snapshot id fails loudly); `backup-plan.sh` is pinned by the
   doc-drift control (controls 85 → 86).
 
+### Fixed
+
+- Example UPS telemetry handling, remediated from the first GitHub
+  Actions run (shellcheck-optional failure) and independent review:
+  - `power-monitor.sh` / `shutdown-decision.sh`: the overlapping
+    substring case patterns (SC2221/SC2222 — `*OL*` swallowed
+    `*" OL "*` and classified any status containing "OL" anywhere,
+    including conflicting `OL OB`, as online, while multi-token
+    `ON_LINE CHRG` fell through to UNKNOWN) are replaced by one shared
+    token-aware classifier: whitespace-separated NUT tokens; any
+    unsupported token forces UNKNOWN (an unknown or malformed status
+    never silently becomes a healthy online state); conservative
+    priority OB/DISCHRG > BYPASS > OL/ON_LINE (CHRG alone is not a
+    state). A 28-status synthetic matrix control pins both copies to
+    identical, conservative results.
+  - `shutdown-decision.sh`: `mkdir -p -m 700` (SC2174 — `-m` applied
+    only to the deepest created directory) is replaced by a
+    `(umask 077; mkdir -p ...)` subshell: every directory the script
+    creates comes up private (700) and existing directories are never
+    chmod'ed. The explicit `--state-file` no-side-effect rule and the
+    symlinked-state refusal are unchanged; new controls pin 700-on-
+    creation, untouched existing modes, and the symlink refusal.
+  - `shutdown-decision.sh`: the strike counter no longer pre-converts
+    state with `tr -dc '0-9'` (which let malformed state such as
+    `error1` become a valid strike count and escalate toward a
+    shutdown recommendation). The original contents are now validated
+    first: canonical `0` or a leading-nonzero digit run of at most
+    9 digits is honored; mixed text, signs, whitespace, multiple
+    lines, leading zeros, and oversized values are rejected with the
+    existing warning and never contribute (strikes stay 0). The
+    documented two-strike confirmation policy is preserved; a
+    13-case control pins canonical acceptance and malformed rejection.
+  - ShellCheck at CI severity (`-S warning`) is clean across all six
+    example scripts; a parity control runs the same check whenever the
+    tool is present (honest skip otherwise — never a converted pass).
+    New regression controls bring the suite to 95 (86 → 95).
+
 ## [0.1.0] - 2026-12-14
 
 Pre-publication reference-implementation candidate. Not published;

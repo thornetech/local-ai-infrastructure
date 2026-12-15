@@ -977,6 +977,280 @@ def main():
         else:
             skip_control("positive: chart data passes on the real tree")
 
+        # --- 6G.2 regressions: UPS classification, strike validation, state dirs --
+        # The first GitHub Actions run (2026-12-14) failed shellcheck-optional
+        # (SC2221/SC2222 overlapping case patterns in the example UPS
+        # classifiers, SC2174 mkdir -p -m); independent review confirmed the
+        # strike counter pre-conversion defect (tr -dc '0-9' let malformed
+        # state such as "error1" decide). These controls pin the corrected
+        # behavior: token-aware classification with conservative priority,
+        # canonical-only strike state, private state-directory creation.
+        pm_script = os.path.join(scripts_dir, "power-monitor.sh")
+        sd_script = os.path.join(scripts_dir, "shutdown-decision.sh")
+        critical_fixture = os.path.join(scripts_dir, "fixtures",
+                                        "ups-status-critical.txt")
+        ups_dir = os.path.join(base, "ups-6g2")
+        os.makedirs(ups_dir, exist_ok=True)
+
+        def parse_line(stdout, prefix):
+            for line in stdout.splitlines():
+                if line.startswith(prefix):
+                    return line[len(prefix):].split(" ")[0]
+            return ""
+
+        # classification matrix: both scripts must agree on every synthetic
+        # status; synthetic fixtures only (no UPS interaction).
+        matrix = [
+            ("OL", "ON_LINE"),
+            ("ON_LINE", "ON_LINE"),
+            ("OL CHRG", "ON_LINE"),
+            ("ON_LINE CHRG", "ON_LINE"),
+            ("CHRG OL", "ON_LINE"),
+            ("CHRG OB", "ON_BATTERY"),
+            ("OB CHRG", "ON_BATTERY"),
+            ("CHRG DISCHRG", "ON_BATTERY"),
+            ("OB", "ON_BATTERY"),
+            ("OB DISCHRG", "ON_BATTERY"),
+            ("DISCHRG", "ON_BATTERY"),
+            ("DISCHRG OL", "ON_BATTERY"),
+            ("OL DISCHRG", "ON_BATTERY"),
+            ("BYPASS", "BYPASS"),
+            ("OL BYPASS", "BYPASS"),
+            ("BYPASS OL", "BYPASS"),
+            ("OB BYPASS", "ON_BATTERY"),
+            ("OL OB", "ON_BATTERY"),
+            ("OB OL", "ON_BATTERY"),
+            ("OL CHRG OB DISCHRG BYPASS", "ON_BATTERY"),
+            ("OL  CHRG", "ON_LINE"),
+            ("CONTROL", "UNKNOWN"),
+            ("COOLING", "UNKNOWN"),
+            ("OLX", "UNKNOWN"),
+            ("ONLINE", "UNKNOWN"),
+            ("FOO", "UNKNOWN"),
+            ("CHRG", "UNKNOWN"),
+            ("OL FOO", "UNKNOWN"),
+        ]
+        matrix_ok = True
+        matrix_detail = []
+        for idx, (status, expected) in enumerate(matrix):
+            sfile = os.path.join(ups_dir, f"matrix-{idx}.txt")
+            write(sfile, f"ups.status: {status}\n"
+                         "battery.charge: 50\nbattery.runtime: 600\n")
+            st = os.path.join(ups_dir, f"matrix-state-{idx}")
+            pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                capture_output=True, text=True, timeout=60)
+            sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                 "--state-file", st],
+                                capture_output=True, text=True, timeout=60)
+            pm_state = parse_line(pm.stdout, "POWER-STATE: ")
+            sd_state = parse_line(sd.stdout, "power-state: ")
+            if (pm.returncode != 0 or sd.returncode != 0
+                    or pm_state != expected or sd_state != expected):
+                matrix_ok = False
+                matrix_detail.append(
+                    f"{status!r}: expected {expected}, pm={pm_state!r} "
+                    f"(rc {pm.returncode}), sd={sd_state!r} (rc {sd.returncode})")
+        controls.expect(
+            "positive: UPS classification matrix agrees across both scripts "
+            f"({len(matrix)} synthetic statuses)",
+            matrix_ok, "; ".join(matrix_detail[:3]))
+
+        # conflicting battery+online telemetry never classifies healthy
+        conflict = os.path.join(ups_dir, "conflict.txt")
+        write(conflict, "ups.status: OL OB\nbattery.charge: 5\n"
+                        "battery.runtime: 60\n")
+        sd_c = subprocess.run(
+            ["bash", sd_script, "--status-file", conflict,
+             "--state-file", os.path.join(ups_dir, "conflict-state")],
+            capture_output=True, text=True, timeout=60)
+        pm_c = subprocess.run(["bash", pm_script, "--status-file", conflict],
+                              capture_output=True, text=True, timeout=60)
+        sd_dec = parse_line(sd_c.stdout, "DECISION: ")
+        pm_rec = parse_line(pm_c.stdout, "recommendation: ")
+        controls.expect(
+            "negative: conflicting battery+online status never classifies healthy",
+            sd_c.returncode == 0 and pm_c.returncode == 0
+            and sd_dec in ("MONITOR_BATTERY", "WAIT_AND_RECHECK",
+                           "SHUTDOWN_NOW_RECOMMENDED")
+            and pm_rec in ("MONITOR_BATTERY", "PREPARE_SHUTDOWN"),
+            f"(sd={sd_dec!r} pm={pm_rec!r})")
+
+        # unknown status never acts; pre-seeded strikes are reset, not used
+        unk = os.path.join(ups_dir, "unknown.txt")
+        write(unk, "ups.status: CONTROL_MODE\nbattery.charge: 5\n"
+                   "battery.runtime: 60\n")
+        unk_state = os.path.join(ups_dir, "unknown-state")
+        write(unk_state, "2\n")
+        sd_u = subprocess.run(
+            ["bash", sd_script, "--status-file", unk, "--state-file", unk_state],
+            capture_output=True, text=True, timeout=60)
+        pm_u = subprocess.run(["bash", pm_script, "--status-file", unk],
+                              capture_output=True, text=True, timeout=60)
+        with open(unk_state, encoding="utf-8") as fh:
+            unk_after = fh.read()
+        controls.expect(
+            "negative: unknown status never acts and resets pre-seeded strikes",
+            sd_u.returncode == 0 and pm_u.returncode == 0
+            and "DECISION: NO_ACTION_ON_UNKNOWN" in sd_u.stdout
+            and "NO_ACTION_ON_UNKNOWN" in pm_u.stdout
+            and unk_after == "0\n",
+            f"(state={unk_after!r})")
+
+        # missing ups.status fails loudly; a malformed token never goes healthy
+        nostatus = os.path.join(ups_dir, "nostatus.txt")
+        write(nostatus, "battery.charge: 50\n")
+        pm_n = subprocess.run(["bash", pm_script, "--status-file", nostatus],
+                              capture_output=True, text=True, timeout=60)
+        sd_n = subprocess.run(
+            ["bash", sd_script, "--status-file", nostatus,
+             "--state-file", os.path.join(ups_dir, "n-state")],
+            capture_output=True, text=True, timeout=60)
+        mal = os.path.join(ups_dir, "malformed.txt")
+        write(mal, "ups.status: OL?\nbattery.charge: 50\n")
+        pm_m = subprocess.run(["bash", pm_script, "--status-file", mal],
+                              capture_output=True, text=True, timeout=60)
+        sd_m = subprocess.run(
+            ["bash", sd_script, "--status-file", mal,
+             "--state-file", os.path.join(ups_dir, "m-state")],
+            capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: missing status fails loudly; malformed status never healthy",
+            pm_n.returncode == 1 and sd_n.returncode == 1
+            and pm_m.returncode == 0 and sd_m.returncode == 0
+            and "UNKNOWN" in pm_m.stdout
+            and "NO_ACTION_ON_UNKNOWN" in sd_m.stdout,
+            f"(pm_n={pm_n.returncode} sd_n={sd_n.returncode} "
+            f"pm_m={pm_m.returncode} sd_m={sd_m.returncode})")
+
+        # strike-counter validation: canonical counters honored (the
+        # documented two-strike policy), everything else rejected and never
+        # contributing toward a shutdown recommendation.
+        strike_cases = [
+            # (seeded content, expected decision, expected strikes line,
+            #  expected rejection warning)
+            ("1\n", "SHUTDOWN_NOW_RECOMMENDED",
+             "confirmation-strikes: 2/2", False),
+            ("0\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", False),
+            ("12\n", "SHUTDOWN_NOW_RECOMMENDED",
+             "confirmation-strikes: 13/2", False),
+            ("999999999\n", "SHUTDOWN_NOW_RECOMMENDED",
+             "confirmation-strikes: 1000000000/2", False),
+            ("error1\n", "WAIT_AND_RECHECK",
+             "confirmation-strikes: 1/2", True),
+            ("abc\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+            ("-1\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+            (" 1\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+            ("1 \n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+            ("1\n2\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+            ("01\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+            ("99999999999999999999\n", "WAIT_AND_RECHECK",
+             "confirmation-strikes: 1/2", True),
+            ("1.5\n", "WAIT_AND_RECHECK", "confirmation-strikes: 1/2", True),
+        ]
+        strike_ok = True
+        strike_detail = []
+        for idx, (seeded, exp_decision, exp_strikes, exp_warn) in enumerate(strike_cases):
+            stfile = os.path.join(ups_dir, f"strike-state-{idx}")
+            write(stfile, seeded)
+            proc = subprocess.run(
+                ["bash", sd_script, "--status-file", critical_fixture,
+                 "--state-file", stfile],
+                capture_output=True, text=True, timeout=60)
+            with open(stfile, encoding="utf-8") as fh:
+                after = fh.read()
+            if exp_decision == "SHUTDOWN_NOW_RECOMMENDED":
+                exp_after = f"{int(seeded) + 1}\n"
+            else:
+                exp_after = "1\n"
+            if not (proc.returncode == 0
+                    and f"DECISION: {exp_decision}" in proc.stdout
+                    and exp_strikes in proc.stdout
+                    and after == exp_after
+                    and (("ignoring non-canonical" in proc.stderr) == exp_warn)):
+                strike_ok = False
+                strike_detail.append(
+                    f"{seeded!r}: rc={proc.returncode} after={after!r} "
+                    f"warn={( 'ignoring non-canonical' in proc.stderr)}")
+        controls.expect(
+            "positive: strike counters validated (canonical honored; "
+            f"malformed rejected; {len(strike_cases)} cases)",
+            strike_ok, "; ".join(strike_detail[:2]))
+
+        # state-directory permissions: private on creation, untouched when
+        # pre-existing; symlinked state file refusal intact.
+        fake_home = os.path.join(base, "fakehome-6g2")
+        os.makedirs(fake_home)
+        env = dict(os.environ)
+        env["HOME"] = fake_home
+        env.pop("XDG_STATE_HOME", None)
+        default_dir = os.path.join(fake_home, ".local", "state", "local-ai")
+        proc = subprocess.run(["bash", sd_script], capture_output=True,
+                              env=env, cwd=base, timeout=60)
+        mode_new = (os.stat(default_dir).st_mode & 0o7777
+                    if os.path.isdir(default_dir) else None)
+        controls.expect(
+            "positive: default state directory created with 700 (umask strategy)",
+            proc.returncode == 0 and mode_new == 0o700,
+            f"(mode={oct(mode_new) if mode_new is not None else 'absent'})")
+
+        pre_home = os.path.join(base, "fakehome-pre-6g2")
+        pre_dir = os.path.join(pre_home, ".local", "state", "local-ai")
+        os.makedirs(pre_dir)
+        os.chmod(pre_dir, 0o755)
+        write(os.path.join(pre_dir, "shutdown-decision.state"), "1\n")
+        env2 = dict(os.environ)
+        env2["HOME"] = pre_home
+        env2.pop("XDG_STATE_HOME", None)
+        proc2 = subprocess.run(
+            ["bash", sd_script, "--status-file", critical_fixture],
+            capture_output=True, text=True, env=env2, cwd=base, timeout=60)
+        with open(os.path.join(pre_dir, "shutdown-decision.state"),
+                  encoding="utf-8") as fh:
+            pre_after = fh.read()
+        controls.expect(
+            "positive: existing state directory permissions untouched; state honored",
+            proc2.returncode == 0
+            and (os.stat(pre_dir).st_mode & 0o7777) == 0o755
+            and pre_after == "2\n"
+            and "SHUTDOWN_NOW_RECOMMENDED" in proc2.stdout,
+            f"(mode={oct(os.stat(pre_dir).st_mode & 0o7777)} state={pre_after!r})")
+
+        link_dir = os.path.join(base, "symlink-6g2")
+        os.makedirs(link_dir)
+        link_target = os.path.join(link_dir, "real.state")
+        write(link_target, "0\n")
+        link = os.path.join(link_dir, "link.state")
+        os.symlink(link_target, link)
+        proc3 = subprocess.run(["bash", sd_script, "--state-file", link],
+                               capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: symlinked state file refused (behavior intact)",
+            proc3.returncode == 1
+            and "refusing to use a symlinked state file" in proc3.stderr,
+            f"(rc={proc3.returncode})")
+
+        # shellcheck parity with CI: same tool, same severity, same script
+        # scope as the gate's shellcheck-optional check. Honest skip when the
+        # tool is absent - never converted into a pass.
+        sh_bin = shutil.which("shellcheck")
+        if sh_bin:
+            sh_files = sorted(os.path.join(scripts_dir, n)
+                              for n in os.listdir(scripts_dir)
+                              if n.endswith(".sh"))
+            sh_proc = subprocess.run([sh_bin, "-S", "warning", *sh_files],
+                                     capture_output=True, text=True,
+                                     timeout=120)
+            controls.expect(
+                "positive: shellcheck clean at CI severity "
+                f"({len(sh_files)} scripts)",
+                sh_proc.returncode == 0, sh_proc.stdout[:400])
+        else:
+            controls.total += 1
+            controls.skipped += 1
+            print("  [SKIP] positive: shellcheck clean at CI severity "
+                  "(shellcheck not installed; the gate's shellcheck-optional "
+                  "check reports the same honest skip)")
+
     controls.expect(
         "accounting: every registered control is passed/failed/skipped",
         controls.passed + controls.failed + controls.skipped == controls.total,

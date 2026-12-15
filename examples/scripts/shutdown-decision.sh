@@ -72,6 +72,44 @@ is_number() {
 }
 norm_num() { if is_number "${1:-}"; then printf '%s' "$1"; else printf 'unknown'; fi; }
 
+# Token-aware UPS status classification. The status is split into
+# whitespace-separated NUT tokens; ANY token outside the supported set
+# makes the whole status UNKNOWN - an unknown or malformed status never
+# silently becomes a healthy online state. Conservative priority:
+# battery/discharge conditions (OB, DISCHRG) outrank bypass, which
+# outranks online (OL, ON_LINE); CHRG is a charging indicator and never
+# a state by itself. Supported tokens: OL ON_LINE OB DISCHRG CHRG
+# BYPASS. Identical logic in power-monitor.sh and shutdown-decision.sh;
+# the regression-control matrix pins both copies.
+classify_ups_status() {
+  local status="$1" token
+  local saw_online=0 saw_battery=0 saw_bypass=0 saw_token=0
+  local -a tokens=()
+  local i
+  read -r -a tokens <<< "$status"
+  for ((i = 0; i < ${#tokens[@]}; i++)); do
+    token="${tokens[i]}"
+    saw_token=1
+    case "$token" in
+      OL|ON_LINE) saw_online=1 ;;
+      OB|DISCHRG) saw_battery=1 ;;
+      BYPASS) saw_bypass=1 ;;
+      CHRG) ;;
+      *) printf 'UNKNOWN'; return ;;
+    esac
+  done
+  [ "$saw_token" -eq 1 ] || { printf 'UNKNOWN'; return; }
+  if [ "$saw_battery" -eq 1 ]; then
+    printf 'ON_BATTERY'
+  elif [ "$saw_bypass" -eq 1 ]; then
+    printf 'BYPASS'
+  elif [ "$saw_online" -eq 1 ]; then
+    printf 'ON_LINE'
+  else
+    printf 'UNKNOWN'
+  fi
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --status-file) STATUS_FILE="${2:?--status-file requires a value}"; shift 2 ;;
@@ -124,14 +162,34 @@ fi
 # override must stay side-effect-free: its parent directory must already
 # exist, and creating an unrelated default directory would be a surprise.
 if [ "$STATE_FILE" = "$STATE_DIR/shutdown-decision.state" ]; then
-  mkdir -p -m 700 "$STATE_DIR"
+  # umask 077 inside a subshell: every directory mkdir -p CREATES (the
+  # leaf and any missing intermediates) comes up private (700), while
+  # existing directories are never chmod'ed (SC2174: mkdir -p -m applies
+  # the mode only to the deepest directory, and only when it creates it).
+  (umask 077; mkdir -p "$STATE_DIR")
 fi
 strikes=0
 if [ -f "$STATE_FILE" ]; then
-  candidate="$(tr -dc '0-9' < "$STATE_FILE")"
+  # Validate the ORIGINAL contents before any numeric use: pre-stripping
+  # invalid characters (the old tr -dc '0-9') let malformed state such as
+  # "error1" become a valid strike count. Canonical form: "0" or a
+  # leading-nonzero run of digits, at most 9 digits so the increment
+  # below can never overflow; empty content means no state recorded.
+  # Mixed text, signs, whitespace, multiple lines, leading zeros and
+  # oversized values are rejected and never contribute toward a shutdown
+  # recommendation (strikes stays 0). Trailing newlines are the format
+  # save_strikes writes; command substitution strips them.
+  candidate="$(cat "$STATE_FILE")"
   case "$candidate" in
-    ""|0|[1-9]*) strikes="$candidate" ;;
-    *) echo "shutdown-decision: ignoring non-canonical strike state in $STATE_FILE" >&2 ;;
+    ''|0) strikes=0 ;;
+    *[!0-9]*|0*)
+      echo "shutdown-decision: ignoring non-canonical strike state in $STATE_FILE" >&2 ;;
+    [1-9]*)
+      if [ "${#candidate}" -le 9 ]; then
+        strikes="$candidate"
+      else
+        echo "shutdown-decision: ignoring non-canonical strike state in $STATE_FILE" >&2
+      fi ;;
   esac
 fi
 
@@ -140,12 +198,10 @@ save_strikes() {
 }
 
 # --- classify ---------------------------------------------------------------
-case "$status" in
-  *DISCHRG*|*" OB "*|OB|OB\ *) state="ON_BATTERY" ;;
-  *BYPASS*) state="BYPASS" ;;
-  *OL*|ON_LINE|*" OL "*) state="ON_LINE" ;;
-  *) state="UNKNOWN" ;;
-esac
+# Token-aware classification with conservative priority (see
+# classify_ups_status; identical logic in power-monitor.sh, pinned by the
+# regression-control matrix).
+state="$(classify_ups_status "$status")"
 
 decision=""
 action=""

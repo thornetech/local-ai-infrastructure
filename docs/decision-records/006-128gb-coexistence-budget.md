@@ -6,9 +6,9 @@ host, engine-specific.
 
 ## Context
 
-The reference workstation has 128 GiB DDR4 (123 GiB online; DIMM
-population four 32 GiB modules — owner-reported, not independently
-verified). The two-lane architecture tiers MoE experts into system RAM
+The reference workstation has 128 GB DDR4 ECC (123 GiB online; quad-channel,
+4 × 32 GB DIMMs — owner-confirmed installed configuration). The two-lane
+architecture tiers MoE experts into system RAM
 (engine-dependent), so system RAM is a serving resource, not just OS
 headroom. The next-generation campaign wanted two large candidate packs
 co-resident on the host.

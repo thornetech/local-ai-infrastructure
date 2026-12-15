@@ -24,7 +24,7 @@ not engine development (see [Attribution](#attribution)).
 
 | Aspect | Detail |
 |---|---|
-| **Hardware tested** | 2× NVIDIA RTX 5090 (32 GiB each, PCIe Gen4 x16 negotiated, **no NVLink**); AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512); 128 GiB DDR4 (four 32 GiB modules — owner-reported, not independently verified); Supermicro M12SWA-TF; dedicated NVMe model storage |
+| **Hardware tested** | 2× NVIDIA RTX 5090 (32 GiB each, PCIe Gen4 x16 negotiated per GPU, **no NVLink**, patched/enabled PCIe peer-to-peer between the cards — non-stock); AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512); 128 GB DDR4 ECC, quad-channel (4 × 32 GB DIMMs, owner-confirmed); Supermicro M12SWA-TF; dedicated NVMe model storage |
 | **Software evaluated** | basalt inference engine across the v0.6.0 → v0.7.3 eras (third-party; production pin v0.7.1); Qwen4-35B-A3B NVFP4 model packs (calibrated RadixArk, standard, DQ8) and a FlashNext model family; Ubuntu 26.04.1, kernel 7.0.0-44-generic, NVIDIA driver 620.70.06, CUDA runtime 13.4 / driver API 13.5 |
 | **What was measured** | decode & prefill throughput vs context depth (short → 1M tokens), single vs dual GPU, independent-instance scaling, speculative decoding, quantization & KV-cache precision, GPU power in watts, energy per task, and production task reliability |
 | **Scale of the evidence** | 5 campaign generations · 95 evidence records · 156 measurements · 15 charts · 4 case studies · 6 decision records |
@@ -55,12 +55,15 @@ assessment / theoretical / illustrative / owner-reported).
 - **CPU / board:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, no AVX-512 —
   the engine warned "expert kernels run on AVX-2" in every run); Supermicro
   M12SWA-TF.
-- **Memory:** 128 GiB DDR4 (four 32 GiB modules; DIMM population is
-  owner-reported, not independently verified).
+- **Memory:** 128 GB DDR4 ECC, quad-channel (4 × 32 GB DIMMs) — owner-confirmed
+  installed configuration; the processor's supported channel count is not the
+  installed configuration. Memory frequency is not stated in the retained
+  evidence and is therefore not claimed.
 - **GPUs:** 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each; PCIe Gen4
   x16 negotiated per GPU; **no NVLink** (GPU0↔GPU1 share a NUMA node via PCIe
-  host bridges). Two cards are **two independent 32 GiB budgets**, not a
-  unified 64 GiB pool.
+  host bridges); **patched/enabled PCIe peer-to-peer between the two cards**
+  (owner-confirmed, non-stock — see the hardware reference and methodology).
+  Two cards are **two independent 32 GiB budgets**, not a unified 64 GiB pool.
 - **Host software (campaign era):** Ubuntu 26.04.1, kernel 7.0.0-44-generic;
   NVIDIA driver 620.70.06 (all recorded benchmark runs post-date the
   615.71.09 → 620.70.06 migration; the DEC1 historical runs have unrecorded
@@ -274,10 +277,11 @@ historical GPU experiments**; those required the reference-era stack
 - No multi-day replication exists; no whole-system wall-power measurement
   exists for the campaign era, and none is estimated.
 - One historical platform fault remains undiagnosed and is recorded as such.
-- The reference platform's DIMM configuration is owner-reported, not
-  independently verified.
-- This repository is privately maintained; public publication is a separate
-  owner decision.
+- The reference platform's DIMM configuration (quad-channel, 4 × 32 GB DDR4
+  ECC) is owner-confirmed; memory frequency is not claimed (not in retained
+  evidence). The patched/enabled PCIe peer-to-peer configuration is
+  owner-confirmed and non-stock; results may differ on an unmodified
+  installation.
 
 ## Attribution
 

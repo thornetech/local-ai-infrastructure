@@ -17,6 +17,12 @@ own (including hardware much cheaper than the reference).
 | **illustrative** | Planning arithmetic with chosen assumptions; not a measurement of anything |
 | **owner-reported** | Reported by the platform owner; not independently verifiable from the available evidence |
 
+`owner-confirmed` is a scoped glossary-level variant of **owner-reported**,
+not a sixth class: the platform owner has confirmed the installed
+configuration (memory population / ECC / channels; the P2P patch
+configuration), but it is still not independently verifiable from the
+retained artifacts.
+
 Figures never travel without their class. Where a number is historical, the
 campaign-era and single-host caveats from `bench/README.md` apply.
 
@@ -48,10 +54,10 @@ Conversions used repeatedly below (compute your own before trusting mine):
 |---|---|---|
 | CPU | AMD Threadripper PRO 5955WX — 16 cores / 32 threads, Zen 3, single NUMA node | verified-at-assessment |
 | CPU ISA note | no AVX-512 (AVX-2 path); engine builds emitted an AVX-2 warning every run | measured-historical |
-| System memory | 128 GiB DDR4 (123 GiB online at assessment; firmware/kernel reservations) | verified-at-assessment |
-| DIMM population | four 32 GiB modules | **owner-reported** (privileged memory-config inspection was unavailable during assessment; capacity verified, slot/rank/ECC detail was not) |
+| System memory | 128 GB DDR4 ECC (123 GiB online at assessment; firmware/kernel reservations), quad-channel | verified-at-assessment (capacity) + owner-confirmed (population / ECC / channels) |
+| DIMM population | 4 × 32 GB DDR4 ECC, quad-channel | owner-confirmed installed configuration (the processor's supported channel count is not the installed configuration) |
 | GPU 0 / GPU 1 | 2× NVIDIA GeForce RTX 5090 (GB202), 32,607 MiB (31.84 GiB) VRAM each | verified-at-assessment |
-| GPU interconnect | none — no NVLink; GPU0↔GPU1 topology = same NUMA node via PCIe host bridges | verified-at-assessment |
+| GPU interconnect | none — no NVLink; GPU0↔GPU1 topology = same NUMA node via PCIe host bridges; patched/enabled PCIe peer-to-peer between the cards (owner-confirmed, non-stock) | verified-at-assessment (topology / no NVLink) + owner-confirmed (P2P patch configuration) |
 | PCIe link | Gen4 x16 negotiated per GPU (16.0 GT/s × 16). Cards are Gen5-capable; the workstation platform ceiling is Gen4 | verified-at-assessment |
 | GPU power cap | 600 W per card (limit = maximum) | verified-at-assessment |
 | Model storage | dedicated 1 TB NVMe, ext4 `noatime`, separate from the LVM root disk | verified-at-assessment |
@@ -307,8 +313,10 @@ The architecture is useful without dual flagship GPUs:
 
 - Every measured figure is single-host, campaign-era (2026), and
   engine-specific; none is a universal hardware claim.
-- The reference platform's DIMM configuration is owner-reported; slot/rank/
-  ECC details were not independently verified.
+- The reference platform's DIMM configuration (quad-channel, 4 × 32 GB DDR4
+  ECC) is owner-confirmed; memory frequency is not stated in the retained
+  evidence and is not claimed. The patched/enabled PCIe peer-to-peer
+  configuration is owner-confirmed and non-stock.
 - Theoretical and illustrative figures state their assumptions inline;
   recompute them for your hardware before planning around them.
 - Gaps are recorded, not papered over: GPU 1 VRAM bandwidth was never

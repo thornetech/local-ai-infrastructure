@@ -4,8 +4,8 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [semantic versioning](https://semver.org/spec/v2.0.0.html)
-once a public release line is established. This repository is a pre-publication
-candidate: no tags or releases are published yet.
+once a public release line is established. The repository is public; no tags
+or releases are published yet.
 
 ## [Unreleased]
 
@@ -54,6 +54,16 @@ schema and README clarity fixes, and doc-drift regression controls.
   before any delta. Regression controls 96 → 99.
 
 ### Changed
+- Phase 6H.3 hardware-documentation corrections: tested-memory configuration
+  stated as owner-confirmed 128 GB DDR4 ECC quad-channel (4 × 32 GB DIMMs),
+  removing the owner-reported / not-independent-verification caveat for the
+  installed configuration (memory frequency is not claimed — not in retained
+  evidence); patched/enabled PCIe peer-to-peer between the two RTX 5090s
+  documented (owner-confirmed, non-stock) with the platform-connectivity /
+  enabled-P2P / engine-utilization distinction and the preserved DEC4 P2P
+  negative results (RC1-R36 zero end-to-end gain; no P2P inference speedup
+  claim); stale "privately maintained / public publication pending" statements
+  removed (the repository is public).
 - Root README and benchmark landing page redesigned benchmark-first (hardware,
   software, measured scope, and reproduction on the first screen; watts-first
   power; priority research questions with named gaps); measurement-count

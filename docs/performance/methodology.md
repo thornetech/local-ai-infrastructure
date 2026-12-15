@@ -90,6 +90,17 @@ geometry).
 
 ## 5. Memory/PCIe/P2P micro-measurements (DEC4 campaign)
 
+- Platform P2P configuration (owner-confirmed; non-stock): patched/enabled
+  PCIe peer-to-peer between the two RTX 5090 cards. Distinguish platform
+  connectivity (PCIe Gen4 x16 per GPU, no NVLink, same NUMA via host bridges)
+  from enabled P2P (direct GPU-to-GPU PCIe transfers, microbenchmark-verified)
+  from engine-level utilization (DEC4 A/B: zero end-to-end decode gain; no
+  P2P inference speedup claim; no deployment claim depends on P2P). P2P was
+  exercised in DEC4 via an env-gated experimental build with host-staged vs
+  direct-pitched and mapped-host vs direct-vram controlled arms (the
+  host-staged / mapped-host arms explicitly not P2P); later campaigns'
+  dual-GPU work is not
+  P2P-dependent. Full note: hardware-and-software.md.
 - Three RAM-bandwidth methodologies coexist (all-core read probe
   74.7–74.8; 4-thread NT triad 81.9–85.9; under-load probe 66–70 GB/s).
   They measure different access patterns and thread counts — never compare

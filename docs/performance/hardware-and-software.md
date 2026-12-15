@@ -11,15 +11,37 @@ not repeat it — it binds each campaign to its software environment.
 
 AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512 —
 the engine warned "expert kernels run on AVX-2" in every run); Supermicro
-M12SWA-TF; 128 GiB DDR4 (four 32 GiB modules — **owner-reported**, not
-independently verified); 2× NVIDIA RTX 5090 (32,607 MiB recorded capacity
-each); PCIe Gen4 x16 negotiated per GPU; **no NVLink** (GPU0↔GPU1 = same
-NUMA node via PCIe host bridges); dedicated NVMe model storage; 600 W
+M12SWA-TF; 128 GB DDR4 ECC, quad-channel (4 × 32 GB DIMMs — owner-confirmed);
+2× NVIDIA RTX 5090 (32,607 MiB recorded capacity each); PCIe Gen4 x16
+negotiated per GPU; **no NVLink** (GPU0↔GPU1 = same NUMA node via PCIe host
+bridges); **patched/enabled PCIe peer-to-peer between the two cards
+(owner-confirmed; non-stock)**; dedicated NVMe model storage; 600 W
 per-card power cap (configured limit, not measured consumption).
 
 Two cards at 32 GiB are **two independent 32 GiB budgets**. They are not a
 unified 64 GiB pool; using both for one model requires explicit engine-side
 splitting with the measured PCIe costs in case study 1.
+
+### Patched / enabled PCIe peer-to-peer (owner-confirmed; non-stock)
+
+The platform runs patched/enabled PCIe P2P support between the two RTX 5090
+cards; results may differ on an unmodified installation. Keep three layers
+distinct: (1) platform connectivity — PCIe Gen4 x16 per GPU, no NVLink, both
+cards on the same NUMA node via PCIe host bridges; (2) enabled P2P — direct
+GPU-to-GPU PCIe transfers, verified at microbenchmark level (peer staged-copy
+bandwidth RC1-S05; pitched P2P head-transport A/B RC1-R36: ~2× faster peer
+copy, T=1 23.969 vs 51.381 µs and T=8 134.414 vs 265.140 µs, parity PASS,
+greedy identity SHA256-identical); (3) engine-level utilization — the DEC4 A/B
+showed **zero end-to-end decode gain** (~1% noise), so **no P2P inference
+speedup claim exists** and no deployment claim depends on P2P. P2P was
+exercised in DEC4 micro-measurements via an env-gated experimental build
+(host-staged vs direct-pitched arms; controlled mapped-host vs direct-vram
+peer-transport stress with bitwise parity); the host-staged / mapped-host arms
+explicitly did not use P2P. Later campaigns' dual-GPU work used engine-side
+expert placement over PCIe and is not P2P-dependent; per-campaign driver-P2P
+enablement beyond DEC4 is not documented in the retained artifacts (recorded
+driver 620.70.06; the patch provenance is owner-reported and is not
+independently documented in the retained artifacts).
 
 ## Campaign-to-environment map
 

@@ -132,9 +132,9 @@ measurement; named so readers do not assume coverage):
 |---|---|---|
 | CPU | AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512) | measured-historical |
 | Board | Supermicro M12SWA-TF | measured-historical |
-| Memory | 128 GiB DDR4 (four 32 GiB modules) | **owner-reported**, not independently verified |
+| Memory | 128 GB DDR4 ECC, quad-channel (4 × 32 GB) | owner-confirmed installed configuration |
 | GPUs | 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each | measured-historical |
-| Interconnect | PCIe Gen4 x16 negotiated per GPU; **no NVLink** (shared NUMA node via PCIe host bridges) | measured-historical |
+| Interconnect | PCIe Gen4 x16 negotiated per GPU; **no NVLink** (shared NUMA node via PCIe host bridges); patched/enabled PCIe P2P (owner-confirmed, non-stock) | measured-historical (topology / no NVLink; DEC4 P2P microbenchmarks) + owner-confirmed (P2P patch configuration) |
 | Storage | dedicated NVMe model storage (ext4, `noatime`) | measured-historical |
 | OS / kernel | Ubuntu 26.04.1, kernel 7.0.0-44-generic | measured-historical |
 | NVIDIA driver | 620.70.06 (all recorded benchmark runs post-date the 615.71.09 → 620.70.06 migration; DEC1 historical driver state unrecorded) | measured-historical |

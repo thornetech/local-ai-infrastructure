@@ -1709,7 +1709,8 @@ def check_pages_workflow(root):
     top-level permissions are contents: read with the deploy job adding
     only pages: write + id-token: write; no pull_request trigger; a
     non-cancelling concurrency guard; deploy needs validate; the artifact
-    is a single copied explorer file inspected (file count + cmp) before
+    is a two-file allowlisted artifact (dashboard at the site root, the
+    explorer under /explorer/) inspected (file count + per-file cmp) before
     upload."""
     problems = []
     wf = os.path.join(root, ".github", "workflows", "pages.yml")
@@ -1740,19 +1741,133 @@ def check_pages_workflow(root):
         problems.append("deploy job must need the validate job")
     if re.search(r"cp\s+-r", src):
         problems.append("artifact assembly must not copy recursively")
-    if 'test "$(find _site -type f | wc -l)" -eq 1' not in src:
-        problems.append("artifact single-file count assertion missing")
+    if 'test "$(find _site -type f | wc -l)" -eq 2' not in src:
+        problems.append("artifact two-file count assertion missing")
     if "./scripts/check" not in src:
         problems.append("validate job does not run ./scripts/check")
-    if "_site/index.html" not in src or "cmp _site/index.html" not in src:
-        problems.append("single-file artifact inspection (count + cmp) "
+    if ("cmp _site/index.html docs/performance/dashboard/index.html" not in src
+            or "cmp _site/explorer/index.html "
+            "docs/performance/explorer/index.html" not in src):
+        problems.append("two-file artifact inspection (count + per-file cmp) "
                         "missing")
     if problems:
         return fail("pages-workflow", problems)
     return emit("pages-workflow", "PASS",
                 "Pages workflow: SHA-pinned actions, least privilege, "
-                "main-only, validation-gated, race-safe, single-file "
+                "main-only, validation-gated, race-safe, two-file "
                 "allowlisted artifact with pre-publish inspection")
+
+
+def _color_keys(chart):
+    """Yield every color_key referenced by a chart spec."""
+    for s in chart.get("series", []):
+        if s.get("color_key"):
+            yield s["color_key"]
+    for it in chart.get("items", []):
+        if it.get("color_key"):
+            yield it["color_key"]
+        for seg in it.get("segments", []):
+            if seg.get("color_key"):
+                yield seg["color_key"]
+    for p in chart.get("points", []):
+        if p.get("color_key"):
+            yield p["color_key"]
+    for c in chart.get("cells", []):
+        if c.get("color_key"):
+            yield c["color_key"]
+
+
+def check_dashboard_fidelity(root):
+    """Phase 6M dashboard contract: the generated single-file dashboard must
+    be byte-identical to a fresh deterministic regeneration, and its
+    embedded payload must carry the canonical measurement count and
+    contract-conforming chart specs (unique ids and fig numbers, valid
+    sections and chart types, non-empty caveats/sources/underlying tables,
+    known semantic color keys, vbar series aligned to ticks)."""
+    import csv as _csv
+    import json as _json
+    dash = os.path.join(root, "docs", "performance", "dashboard")
+    out = os.path.join(dash, "index.html")
+    if not os.path.isfile(out):
+        return fail("dashboard-fidelity", ["dashboard index.html missing"])
+    proc = subprocess.run(
+        [sys.executable, os.path.join(dash, "generate_dashboard.py"),
+         "--check"], capture_output=True, text=True, cwd=root,
+        timeout=120)
+    problems = []
+    if proc.returncode != 0:
+        problems.append((proc.stdout or proc.stderr).strip()[:300]
+                        or "dashboard regeneration mismatch")
+    text = read_text(out)
+    match = re.search(
+        r'<script id="payload" type="application/json">(.*?)</script>',
+        text, re.S)
+    if not match:
+        problems.append("payload script tag missing")
+    else:
+        payload = _json.loads(match.group(1).replace("<\\/", "</"))
+        with open(os.path.join(root, "docs", "performance", "data",
+                               "measurements.csv"), encoding="utf-8",
+                  newline="") as fh:
+            n_meas = sum(1 for _ in _csv.DictReader(fh))
+        if payload.get("meta", {}).get("measurement_count") != n_meas:
+            problems.append("payload measurement_count drifts from "
+                            "measurements.csv")
+        sections = {"overview", "gpu-scaling", "context-scaling",
+                    "concurrency", "engine-packs", "quantization",
+                    "spec-decoding", "power", "reliability", "hardware",
+                    "negative-results", "methodology", "limitations"}
+        types = {"line", "hbar", "vbar", "scatter", "heat", "table"}
+        colors = {"conv", "struct", "prose", "fn", "fc1", "q4opt", "kv8",
+                  "kv16", "dflash", "mtp", "plain", "gpu0", "gpu1", "base",
+                  "cand", "neutral", "limit", "single", "dual"}
+        ids, figs = set(), set()
+        for c in payload.get("charts", []):
+            cid = c.get("id", "")
+            if cid in ids:
+                problems.append(f"duplicate chart id: {cid}")
+            ids.add(cid)
+            if c.get("fig") in figs:
+                problems.append(f"duplicate fig number: {c.get('fig')}")
+            figs.add(c.get("fig"))
+            if c.get("section") not in sections:
+                problems.append(f"{cid}: unknown section")
+            if c.get("type") not in types:
+                problems.append(f"{cid}: unknown chart type")
+            if not c.get("caveats"):
+                problems.append(f"{cid}: missing caveats")
+            if not c.get("sources"):
+                problems.append(f"{cid}: missing sources")
+            if not c.get("table") or not c["table"].get("rows"):
+                problems.append(f"{cid}: missing underlying table")
+            for key in _color_keys(c):
+                if key not in colors:
+                    problems.append(f"{cid}: unknown color key {key}")
+            if c.get("type") == "vbar":
+                n_ticks = len(c.get("x", {}).get("ticks", []))
+                for s in c.get("series", []):
+                    if len(s.get("values", [])) != n_ticks:
+                        problems.append(
+                            f"{cid}: series values length != tick count")
+        def _walk_strings(obj):
+            if isinstance(obj, str):
+                yield obj
+            elif isinstance(obj, list):
+                for x in obj:
+                    yield from _walk_strings(x)
+            elif isinstance(obj, dict):
+                for x in obj.values():
+                    yield from _walk_strings(x)
+        bad = [s for s in _walk_strings(payload.get("charts", []))
+               if "<" in s]
+        if bad:
+            problems.append("chart spec strings contain '<' (unescaped "
+                            f"static surface): {bad[0][:60]}")
+    if problems:
+        return fail("dashboard-fidelity", problems)
+    return emit("dashboard-fidelity", "PASS",
+                f"dashboard regeneration byte-identical; {len(figs)} chart "
+                "specs conform to the contract")
 
 
 
@@ -2605,6 +2720,7 @@ CHECKS["power-dimensions"] = check_power_dimensions
 CHECKS["required-caveats"] = check_required_caveats
 CHECKS["gate-reliability"] = check_gate_reliability
 CHECKS["arithmetic-notes"] = check_arithmetic_notes
+CHECKS["dashboard-fidelity"] = check_dashboard_fidelity
 
 
 def main():

@@ -1,4 +1,5 @@
-# GitHub Pages deployment for the public benchmark explorer (Phase 6L).
+# GitHub Pages deployment for the public benchmark dashboard and explorer
+# (Phase 6L; two-file allowlisted artifact from Phase 6M).
 #
 # Action pin verification (2026-12-15, verified against the upstream
 # repository API — full commit SHAs, re-verify whenever a major version
@@ -18,11 +19,16 @@
 #     approach; no system package installation).
 #   - Race prevention: one concurrency group per ref, cancel-in-progress:
 #     false (a running deployment is never cancelled mid-flight).
-#   - Allowlisted artifact: ONLY docs/performance/explorer/index.html is
-#     copied into _site; the exact artifact is inspected before publishing
-#     (file count == 1; byte-compare against the committed generated file).
-#     The rest of the repository, private evidence, assessment reports,
-#     build tooling, and runtime files are never published.
+#   - Allowlisted artifact: EXACTLY TWO files are copied into _site —
+#     the generated dashboard at the site root and the generated explorer
+#     under /explorer/ (Phase 6M). The exact artifact set is inspected
+#     before publishing (file count == 2; byte-compare of each file
+#     against its committed generated source). The rest of the repository,
+#     private evidence, assessment reports, build tooling, and runtime
+#     files are never published. Reason for two files: the dashboard and
+#     the explorer are independently generated, independently
+#     byte-fidelity-gated artifacts; merging them would duplicate the
+#     embedded dataset and couple two gate contracts.
 #   - The existing CI workflow (.github/workflows/ci.yml) is untouched.
 
 name: Pages
@@ -85,16 +91,20 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Assemble allowlisted artifact and inspect it
-        # Allowlist: the generated explorer page, nothing else. Inspection
-        # runs BEFORE upload: exactly one file, byte-identical to the
-        # committed generated artifact.
+        # Allowlist: the generated dashboard (site root) and the generated
+        # explorer (/explorer/), nothing else. Inspection runs BEFORE
+        # upload: exactly two files, each byte-identical to its committed
+        # generated source.
         run: |
-          mkdir -p _site
-          cp docs/performance/explorer/index.html _site/index.html
+          mkdir -p _site/explorer
+          cp docs/performance/dashboard/index.html _site/index.html
+          cp docs/performance/explorer/index.html _site/explorer/index.html
           find _site -type f | sort
-          test "$(find _site -type f | wc -l)" -eq 1
-          sha256sum _site/index.html docs/performance/explorer/index.html
-          cmp _site/index.html docs/performance/explorer/index.html
+          test "$(find _site -type f | wc -l)" -eq 2
+          sha256sum _site/index.html docs/performance/dashboard/index.html
+          sha256sum _site/explorer/index.html docs/performance/explorer/index.html
+          cmp _site/index.html docs/performance/dashboard/index.html
+          cmp _site/explorer/index.html docs/performance/explorer/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

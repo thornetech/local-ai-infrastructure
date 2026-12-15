@@ -952,6 +952,53 @@ def main():
             skip_control("negative: stale generated explorer output rejected")
             skip_control("positive: explorer fidelity passes on the real tree")
 
+        # 6M dashboard fidelity: tampered/stale generated dashboard output,
+        # drifted chart copy, and Pages allowlist inspection removal
+        # (negative: each must be rejected; positive: real tree passes).
+        dash_real = os.path.join(real_root, "docs/performance/dashboard")
+        if os.path.isfile(os.path.join(dash_real, "generate_dashboard.py")) \
+                and os.path.isfile(os.path.join(dash_real, "index.html")):
+            tmp = make_temp_copy(real_root, base)
+            append(os.path.join(tmp, "docs/performance/dashboard",
+                                "index.html"), "\n<!-- tampered -->\n")
+            controls.expect_validate_rejects(
+                tmp, "dashboard-fidelity",
+                "negative: stale generated dashboard output rejected")
+            shutil.rmtree(tmp)
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/dashboard",
+                             "charts_core.py"),
+                "What does splitting one model across both GPUs cost at "
+                "matched depths?",
+                "What does splitting a model across both GPUs cost at "
+                "matched depths, roughly?")
+            controls.expect_validate_rejects(
+                tmp, "dashboard-fidelity",
+                "negative: drifted chart copy rejected by byte fidelity")
+            shutil.rmtree(tmp)
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, ".github/workflows", "pages.yml"),
+                "cmp _site/explorer/index.html "
+                "docs/performance/explorer/index.html",
+                "# explorer cmp removed")
+            controls.expect_validate_rejects(
+                tmp, "pages-workflow",
+                "negative: Pages allowlist inspection removal rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "dashboard-fidelity",
+                "positive: dashboard fidelity passes on the real tree")
+        else:
+            skip_control("negative: stale generated dashboard output rejected")
+            skip_control("negative: drifted chart copy rejected by byte "
+                         "fidelity")
+            skip_control("negative: Pages allowlist inspection removal "
+                         "rejected")
+            skip_control("positive: dashboard fidelity passes on the real "
+                         "tree")
+
         # 6J.1 explorer-semantics contracts: classification precedence,
         # evidence/measurement placement consistency, comparison typing
         # (negative: tampered generator/evidence must be rejected;

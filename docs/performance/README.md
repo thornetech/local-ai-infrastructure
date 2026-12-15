@@ -12,6 +12,12 @@ counterpart, its evidence ID, and its verification level; the boundary rules
 live in [`../../bench/README.md`](../../bench/README.md).
 
 
+
+**Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
+the chart-first view of this research (28 interactive charts + 7 table
+cards over the same dataset; offline copy in
+[`dashboard/`](dashboard/README.md)).
+
 **Interactive explorer:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
 the filterable, comparable, downloadable view of this dataset (2,584
 measurements · 126 evidence records); a single static page, also usable

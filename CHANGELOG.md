@@ -14,6 +14,28 @@ audit: operational worked example, monitoring integration contract,
 schema and README clarity fixes, and doc-drift regression controls.
 
 ### Added
+- Phase 6M interactive benchmark dashboard
+  (`docs/performance/dashboard/`): a chart-first, static, single-file
+  dashboard generated deterministically from the canonical CSVs — 35
+  visualization specs (28 interactive native-SVG charts + 7 table cards)
+  covering single vs dual GPU scaling, context scaling to 1M tokens,
+  concurrent serving grids, engine/model-pack comparisons, quantization,
+  speculative decoding, watts-first power and efficiency, the production
+  reliability gate, hardware topology, and negative results. Every chart
+  carries its question, caveats, evidence sources, underlying table, and
+  CSV/SVG/PNG export; per-chart shareable links, hash-routed navigation,
+  dark/light themes, and a mobile layout are included. New
+  `dashboard-fidelity` gate check (byte-identical regeneration + embedded
+  payload contract: unique ids/figs, valid sections/types, non-empty
+  caveats/sources/tables, known color keys) + 3 negative controls and
+  1 positive control (registered controls 121 → 125).
+- Phase 6M Pages deployment shape: the allowlisted artifact becomes
+  exactly two inspected files — the generated dashboard at the site root
+  and the generated explorer under `/explorer/` — with per-file
+  byte-comparison before upload; the `pages-workflow` check and its
+  controls were extended to the two-file contract (reason recorded in
+  the workflow header: independently generated, independently
+  byte-fidelity-gated artifacts).
 
 - Phase 6J.1 explorer-integrity contracts: new `explorer-semantics`
   quality-gate check (GPU-classification precedence — measurement

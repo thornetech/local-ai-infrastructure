@@ -1278,8 +1278,8 @@ def chart_gpu_power():
         "recorded during single-GPU 1M decode runs (~1 s GPU-telemetry "
         "sampling), against a dashed line for the configured 600 W power "
         "limit, which is a limit and never measured consumption. Peak sampled "
-        "GPU temperature was 62 C in dual 1M runs. Scope: GPU telemetry only"
-        "— not whole-system wall power; separately recovered electrical telemetry"
+        "GPU temperature was 62 C in dual 1M runs. Scope: GPU telemetry only "
+        "— not whole-system wall power; separately recovered electrical telemetry "
         "is pending benchmark correlation and validation.",
     )
     add_header(ch, "sampled GPU power band vs configured power limit \u2014 "

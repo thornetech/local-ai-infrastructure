@@ -238,6 +238,12 @@ metric families, campaigns, and scopes — both GPU-scope):
   completion_tokens, 1M-context cells, 1 Hz telemetry" — denominator =
   generated tokens, window = the full prefill-dominated 1M request. No
   whole-system wall power exists for the campaign era.
+  (C33: the "1 Hz" in that definition is the sampler's *configured*
+  interval; the *observed* median gap in the retained DEC7 telemetry is
+  1.825 s. The formula uses client-measured wall time, so the label never
+  entered the arithmetic — but recomputing window energy from sample
+  counts must use 1.825 s, not 1 s/sample. See
+  [`../corrections.md`](../corrections.md) C33.)
 
 **Why the DEC7 chain is large, and its caveat.** An order-of-magnitude
 check initially flagged 79.6–126.6 against naive readings (~0.88–2.66

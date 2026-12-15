@@ -90,17 +90,42 @@ geometry).
 
 ## 5. Memory/PCIe/P2P micro-measurements (DEC4 campaign)
 
-- Platform P2P configuration (owner-confirmed; non-stock): patched/enabled
-  PCIe peer-to-peer between the two RTX 5090 cards. Distinguish platform
-  connectivity (PCIe Gen4 x16 per GPU, no NVLink, same NUMA via host bridges)
-  from enabled P2P (direct GPU-to-GPU PCIe transfers, microbenchmark-verified)
-  from engine-level utilization (DEC4 A/B: zero end-to-end decode gain; no
-  P2P inference speedup claim; no deployment claim depends on P2P). P2P was
-  exercised in DEC4 via an env-gated experimental build with host-staged vs
-  direct-pitched and mapped-host vs direct-vram controlled arms (the
-  host-staged / mapped-host arms explicitly not P2P); later campaigns'
-  dual-GPU work is not
+- **Non-stock platform P2P (documented prominently).** The PCIe
+  peer-to-peer between the two RTX 5090 cards is non-stock. The
+  campaign-era NVIDIA open kernel module (620.70.06, DEC4/DEC5/DEC7/DEC8 —
+  all post-date the 2026-12-04 migration) is the upstream
+  **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford, derived from the
+  tinygrad P2P work), commit
+  `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, branch `main`,
+  clean tree); the retained compiled `nvidia.ko` and the installed one are
+  SHA-256-identical (the full module hash is retained in the private
+  provenance record), so installed-module provenance is **strongly
+  established**. The historical 615.71.09 driver (DEC1/Nov-30 era) used a
+  separate `EKI-INDRADI/open-gpu-kernel-module-ai-patch` checkout with local
+  CXL changes — **do not attribute QuixiAI 620.70.06 to campaigns that
+  predate its installation.** The owner did not author the kernel module
+  (contribution = deployment/configuration/measurement/integration/
+  operations); the upstream projects are credited. Current bidirectional P2P
+  read/write is independently confirmed by system inspection
+  (`nvidia-smi topo -p2p r`/`w` OK both directions); the owner confirms P2P
+  was enabled consistently throughout benchmarking. **No stock-versus-patched
+  comparison is claimed** (no retained local stock-vs-patched measurement
+  exists), and upstream benchmark results are not incorporated into the
+  empirical dataset. Distinguish platform connectivity (PCIe Gen4 x16 per
+  GPU, no NVLink, same NUMA via host bridges) from enabled P2P (direct
+  GPU-to-GPU PCIe transfers, microbenchmark-verified) from engine-level
+  utilization (DEC4 A/B: zero end-to-end decode gain; no P2P inference
+  speedup claim; no deployment claim depends on P2P). P2P was exercised in
+  DEC4 via an env-gated experimental build with host-staged vs direct-pitched
+  and mapped-host vs direct-vram controlled arms (the host-staged /
+  mapped-host arms explicitly not P2P); later campaigns' dual-GPU work is not
   P2P-dependent. Full note: hardware-and-software.md.
+- **Non-stock GPU tuning (disclosed).** Both cards run owner-configured LACT
+  VRAM overclocking + custom fan curves; campaign-era temperature/power/VRAM
+  figures reflect the platform as configured, not stock behavior, and
+  historical per-campaign tuning applicability is under separate
+  investigation. Current memory-clock readings are inspection spot readings,
+  not sustained benchmark clocks. See hardware-and-software.md.
 - Three RAM-bandwidth methodologies coexist (all-core read probe
   74.7–74.8; 4-thread NT triad 81.9–85.9; under-load probe 66–70 GB/s).
   They measure different access patterns and thread counts — never compare
@@ -199,7 +224,10 @@ geometry).
   `source_ref` values), `scout-cited+spot` (scout-cited plus a direct
   spot-check of the same artifact), `recomputed` (audit recomputation,
   e.g. pack hashes), `derived-arithmetic` (computed from recorded
-  values).
+  values), and `script-verified` (Phase 6J: a deterministic parser
+  extracted the value programmatically from the retained source artifact,
+  with an independent-transcription crosscheck recorded in the private
+  recovery ledger; see §12).
 - Verification classes (seven, mutually exclusive): MEASURED,
   INDEPENDENTLY RE-DERIVED, HISTORICALLY DOCUMENTED, DERIVED, ESTIMATED,
   UNVERIFIED, EXCLUDED — definitions in
@@ -207,3 +235,145 @@ geometry).
 - Independent re-derivation performed on the later campaigns: validator
   re-derivation of evaluator outputs (counts recorded with the campaign
   evidence rows) — see the case studies for what each count covered.
+
+## 12. Phase 6J research-recovery methodology
+
+The 2026-12-15 recovery pass expanded the dataset from the curated headline
+subset toward the full retained research base. Its method, and the
+methodology items it consolidates, are recorded here so every recovered
+number carries its provenance, scope, and limits.
+
+### 12.1 Recovery pipeline (deterministic, read-only, gated)
+
+1. **Inventory.** A private assessment (Phase 6I) inventoried the retained
+   campaign artifacts into 561 candidate measurement groups across the
+   campaign generations (DEC1, DEC4, DEC5, DEC7, DEC8), the pre-basalt NInfer
+   era, and side tracks, each with source-file provenance, units, repetition
+   counts, and caveats. That inventory is the private staging record; it is
+   not published.
+2. **Parse from source, not from transcription.** Each recovered value is
+   extracted programmatically by a deterministic, stdlib-only parser that
+   opens the retained source artifact (DEC7 analysis CSVs/JSONL, DEC8
+   evidence JSON summaries, DEC5 results/summary/performance text, DEC4
+   per-arm results, telemetry sampler files). The source artifact is
+   authoritative; the parser never estimates, never fills a missing cell,
+   and never invents a range midpoint.
+3. **Independent crosscheck.** Every parsed value is crosschecked against
+   the Phase 6I independent transcription. Agreement is recorded per value;
+   any mismatch is resolved in favor of the source artifact and logged. This
+   two-source agreement is what licenses the `script-verified` level (§11).
+4. **Sanitization + disclosure gate.** Recovered text passes the same
+   disclosure audit as the rest of the repository (no private hostnames,
+   user paths, GPU UUIDs, serial numbers, credentials, raw model outputs, or
+   conversation content). Campaign-relative `source_ref` only; the private
+   source-path mapping never enters this repository.
+5. **Deduplication.** Values already published as machine-readable rows or
+   chart series are not re-ingested; the overlap is logged. Aggregate-only
+   publications (P4) are the reason per-cell detail is recovered: the detail
+   is ingested, the published aggregate is left intact.
+6. **Verification gate.** The full quality gate (`./scripts/check`) must be
+   green, including the new Phase 6J validators (recovery-tables,
+   research-counts, category-navigation, telemetry-discipline) and their
+   negative controls.
+
+### 12.2 Data-class separation (five layers, never mixed)
+
+The dataset separates five data classes (the `data_class` column; see
+[`data/schema.md`](data/schema.md)):
+
+- **empirical** — result-table measurement values (`measurements.csv`).
+- **repetition** — per-repetition detail behind a summary value
+  (`repetitions.csv`), keyed to its summary `measurement_id`.
+- **telemetry-summary** — per-window GPU telemetry aggregates re-derived
+  from retained sampler files (`telemetry-summaries.csv`); GPU scope only.
+- **historical-reference** — pre-basalt / historical-era values kept in a
+  separate table (`historical-references.csv`) with attribution and
+  re-verifiability caveats; NOT controlled comparisons against campaigns.
+- **synthetic** — the CPU-only fixture runner (`bench/`); validator-enforced
+  separation; never appears in the measured dataset.
+
+Per-request token-level data (e.g. the DEC8 task records) is deliberately
+NOT ingested row-per-request; it is summarized (token totals, pass rates,
+latency percentiles) rather than force-fitted into the measurement schema.
+
+### 12.3 Power measurement intervals (era-verified; correction C33)
+
+Sampling intervals were re-verified from the raw retained timestamps
+(2026-12-15), not taken from campaign labels:
+
+- **DEC5** gpu-monitor.csv: true ~1 Hz per GPU (median per-GPU gap 1.0010 s).
+  No clock/voltage fields (documented gap RC1-S07).
+- **DEC7** telemetry JSONL: the campaign labeled it "1 Hz", but that is the
+  sampler's *configured* interval; the *observed* median gap is **1.825 s**
+  (≈0.548 Hz) because the sampler pays ~0.82 s of per-iteration subprocess
+  overhead on top of its 1.0 s sleep. Correction **C33** records this. The
+  J/token arithmetic used client-measured wall times, so the label never
+  entered the formula; but anyone recomputing window energy from sample
+  counts must use 1.825 s, not 1 s/sample.
+- **DEC8** metrics JSONL: true 1.000 s (median gap 1.0000 s across all 11
+  files); clock fields retained.
+
+Every recovered telemetry row carries its era-verified `sampling_interval_s`
+and a GPU-scope label. Power is **GPU telemetry, never wall power**; the
+600 W per-card figure is a configured **limit**, never consumption.
+Sampled peaks, window averages, and configured limits are distinct and are
+never interchanged. Benchmark energy figures are GPU-scoped; separately recovered
+whole-system electrical telemetry is **pending benchmark correlation and
+validation** (no preliminary wall-power findings published) — see
+[`power-and-efficiency.md`](power-and-efficiency.md) §1.
+
+### 12.4 Concurrency semantics (offered vs active vs window vs instances)
+
+"Concurrency" means different things per campaign and is labeled per row
+(`concurrency_semantics`):
+
+- **offered-slots** — the load offered to the server (DEC7 grid `n`).
+- **active-slots** — the measured active concurrency (DEC7 ACTIVE; distinct
+  from offered — CMP7-008; the A8 21/24-incomplete and 966.5-stale-vs-933-valid
+  history travels with these rows).
+- **stream-window** — a fixed-concurrency timed window (DEC8 streams, conc 4).
+- **instances** — independent full-model servers, one per GPU (DEC5
+  two-instance; NOT continuous batching).
+
+The DEC7 offered-vs-active distinction is load-bearing: a row's `n` is the
+offered count unless the record states active. Sustained multi-slot
+long-form curves and >8 slots were never measured.
+
+### 12.5 Statistical summaries, variability, and acceptance criteria
+
+- **Repetition structure** differs by campaign and is recorded per row
+  (`sample_count`, `stat_summary`): DEC5 mostly single-pass with ABBA ×2 in
+  the calibration/DQ8/KV/ple families and best-of-3 prefill; DEC7 3 reps/cell
+  (median + recorded sd) plus median-of-2 concurrency; DEC8 2 reps/cell
+  ladders (medians), n=1 probes (variance-flagged), 3-rep production
+  confirmation; DEC4 2 runs/arm plus 200-rep microbench points.
+- **Variability** is reported only where the source retained it
+  (`variability_sd`); it is never computed post hoc, and no confidence
+  intervals are invented from insufficient sampling.
+- **Acceptance criteria**: the production gate is a tool-class reliability
+  threshold (0.95) with a 0.926 hold-band floor that is a TOOL-CLASS
+  criterion only; the overall task-accuracy score (0.9333) is compared
+  solely against the 0.95 gate and must never be described as below the
+  floor. A tool-class score below the floor records a decisive FAIL (not a
+  HOLD). The gate is a production gate, not proof of general reliability.
+- **Known bias sources** (preserved, not polished away): only successful
+  directories reached headlines (selection effect); n=1 accuracy cells are
+  exploratory (1 task ≈ 5.6/8.3 pp); acceptance is engine-reported, not
+  externally validated; fixture workloads are synthetic and opaque
+  (workload-conditional labels); generated-output lengths vary run-to-run,
+  so cross-config per-test comparisons are per-token-rate comparisons over
+  different output sets; warm-path "t/s over total prompt" is a cache
+  artifact, never throughput.
+
+### 12.6 Reproduction limits (stated, not implied away)
+
+Exact re-run is NOT possible where artifacts are incomplete: launch args
+are unrecorded in most DEC5 directories (reconstructable from engine-log
+lines); the bench/probe harnesses are engine-repo binaries; the DEC8
+net-energy integration script and exact window bounds were lost (C31);
+NInfer-era raw report directories are absent (doc tables only, not
+independently re-verifiable); DEC1 logs are header-free (attribution
+unresolved, C34). Each evidence record carries a `reproduction_limitation`
+field; the CPU-only fixture runner demonstrates the result-processing
+pipeline on synthetic data and does NOT reproduce the historical GPU
+experiments.

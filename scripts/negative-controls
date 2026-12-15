@@ -107,6 +107,16 @@ def run_guard(guard_script, mount_point, storage_dir):
     return proc.returncode
 
 
+
+def _readme_has_marker(path):
+    """True when the README carries the canonical 'Dataset:' statistics
+    marker (used to guard the research-counts controls)."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return "Dataset: **" in handle.read()
+    except OSError:
+        return False
+
 def load_validate_module(root):
     """Load scripts/validate.py as a module for pure-function unit tests."""
     import importlib.util
@@ -1025,6 +1035,157 @@ def main():
                 "positive: chart data passes on the real tree")
         else:
             skip_control("positive: chart data passes on the real tree")
+
+        # --- Phase 6J controls: recovery tables, research counts, category
+        # navigation, telemetry discipline (guarded on their base artifacts;
+        # an absent base artifact is an honest SKIP, never a silent pass) ---
+        data_rel = "docs/performance/data"
+        tel_rel = os.path.join(data_rel, "telemetry-summaries.csv")
+        his_rel = os.path.join(data_rel, "historical-references.csv")
+        rep_rel = os.path.join(data_rel, "repetitions.csv")
+        cats_dir = os.path.join(real_root, "docs/performance/categories")
+        readme_rel = "README.md"
+
+        for check_id, label, present in (
+            ("recovery-tables",
+             "positive: recovery tables pass on the real tree",
+             os.path.isfile(os.path.join(real_root, tel_rel)) or
+             os.path.isfile(os.path.join(real_root, his_rel)) or
+             os.path.isfile(os.path.join(real_root, rep_rel))),
+            ("research-counts",
+             "positive: research counts pass on the real tree",
+             os.path.isfile(os.path.join(real_root, readme_rel)) and
+             _readme_has_marker(os.path.join(real_root, readme_rel))),
+            ("category-navigation",
+             "positive: category navigation passes on the real tree",
+             os.path.isdir(cats_dir)),
+            ("telemetry-discipline",
+             "positive: telemetry discipline passes on the real tree",
+             True),
+        ):
+            if present:
+                controls.expect_validate_ok_or_skip(real_root, check_id, label)
+            else:
+                skip_control(label)
+
+        # negative: DEC1 historical row without UNRESOLVED attribution (C34)
+        if os.path.isfile(os.path.join(real_root, his_rel)):
+            tmp = make_temp_copy(real_root, base)
+            hp = os.path.join(tmp, his_rel)
+            with open(hp, newline="", encoding="utf-8") as handle:
+                hrows = list(_csv.DictReader(handle))
+                hfields = handle.fieldnames if hasattr(handle, "fieldnames") \
+                    else list(hrows[0].keys())
+            if hrows:
+                bad = dict(hrows[0])
+                bad["history_key"] = "CTRL-DEC1"
+                bad["era"] = "DEC1 (2026-12-01)"
+                bad["engine_attribution"] = "basalt (confirmed)"
+                bad["independently_reverifiable"] = "no"
+                bad["limitations"] = "control injection"
+                with open(hp, "a", newline="", encoding="utf-8") as handle:
+                    _csv.DictWriter(handle, fieldnames=list(bad.keys()),
+                                    extrasaction="ignore").writerow(bad)
+                controls.expect_validate_rejects(
+                    tmp, "recovery-tables",
+                    "negative: DEC1 historical row without UNRESOLVED "
+                    "attribution rejected (C34)")
+            else:
+                skip_control("negative: DEC1 historical row without "
+                             "UNRESOLVED attribution rejected (C34)")
+            shutil.rmtree(tmp)
+
+            # negative: NInfer row claiming independent re-verifiability
+            tmp = make_temp_copy(real_root, base)
+            hp = os.path.join(tmp, his_rel)
+            with open(hp, newline="", encoding="utf-8") as handle:
+                r = list(_csv.DictReader(handle))
+            if r:
+                bad = dict(r[0])
+                bad["history_key"] = "CTRL-NINFER"
+                bad["era"] = "NINFER (2026-07→2026-09)"
+                bad["engine_attribution"] = "NInfer project"
+                bad["independently_reverifiable"] = "yes"
+                bad["limitations"] = "control injection"
+                with open(hp, "a", newline="", encoding="utf-8") as handle:
+                    _csv.DictWriter(handle, fieldnames=list(bad.keys()),
+                                    extrasaction="ignore").writerow(bad)
+                controls.expect_validate_rejects(
+                    tmp, "recovery-tables",
+                    "negative: NInfer row claiming re-verifiability rejected")
+            else:
+                skip_control("negative: NInfer row claiming re-verifiability "
+                             "rejected")
+            shutil.rmtree(tmp)
+
+        # negative: DEC7 telemetry row carrying the configured 1 Hz label
+        if os.path.isfile(os.path.join(real_root, tel_rel)):
+            tmp = make_temp_copy(real_root, base)
+            tp = os.path.join(tmp, tel_rel)
+            with open(tp, newline="", encoding="utf-8") as handle:
+                trows = list(_csv.DictReader(handle))
+            if trows:
+                bad = dict(trows[0])
+                bad["telemetry_id"] = "CTRL-TEL"
+                bad["campaign"] = "DEC7-ENGINE-PACK"
+                bad["sampling_interval_s"] = "1.0"
+                bad["limitations"] = "GPU telemetry scope control injection"
+                with open(tp, "a", newline="", encoding="utf-8") as handle:
+                    _csv.DictWriter(handle, fieldnames=list(bad.keys()),
+                                    extrasaction="ignore").writerow(bad)
+                controls.expect_validate_rejects(
+                    tmp, "recovery-tables",
+                    "negative: DEC7 telemetry row with configured-1 Hz "
+                    "interval rejected (C33 era-sampling guard)")
+            else:
+                skip_control("negative: DEC7 telemetry row with "
+                             "configured-1 Hz interval rejected (C33)")
+            shutil.rmtree(tmp)
+
+        # negative: research-counts marker drift
+        if os.path.isfile(os.path.join(real_root, readme_rel)):
+            tmp = make_temp_copy(real_root, base)
+            rp = os.path.join(tmp, readme_rel)
+            with open(rp, encoding="utf-8") as handle:
+                body = handle.read()
+            import re as _re
+            if _re.search(r"Dataset: \*\*\d+ measurements\*\*", body):
+                tampered = _re.sub(r"(Dataset: \*\*)\d+( measurements\*\*)",
+                                   r"\g<1>999999\g<2>", body, count=1)
+                with open(rp, "w", encoding="utf-8") as handle:
+                    handle.write(tampered)
+                controls.expect_validate_rejects(
+                    tmp, "research-counts",
+                    "negative: research-counts marker drift rejected")
+            else:
+                skip_control("negative: research-counts marker drift rejected")
+            shutil.rmtree(tmp)
+
+        # negative: category document removed but still linked
+        if os.path.isdir(cats_dir):
+            tmp = make_temp_copy(real_root, base)
+            tcat = os.path.join(tmp, "docs/performance/categories")
+            victims = sorted(n for n in os.listdir(tcat)
+                             if n.endswith(".md"))
+            if victims:
+                os.remove(os.path.join(tcat, victims[0]))
+                controls.expect_validate_rejects(
+                    tmp, "category-navigation",
+                    "negative: removed category document rejected")
+            else:
+                skip_control("negative: removed category document rejected")
+            shutil.rmtree(tmp)
+
+        # negative: DEC7 energy content with a bare 1 Hz claim, no C33
+        tmp = make_temp_copy(real_root, base)
+        write(os.path.join(tmp, "docs/performance/injection.md"),
+              "The DEC7 energy-per-token chain used 1 Hz telemetry sampling "
+              "for its J/token figures.\n")
+        controls.expect_validate_rejects(
+            tmp, "telemetry-discipline",
+            "negative: DEC7 energy content with bare 1 Hz claim (no C33) "
+            "rejected")
+        shutil.rmtree(tmp)
 
         # --- 6G.2 regressions: UPS classification, strike validation, state dirs --
         # The first GitHub Actions run (2026-12-14) failed shellcheck-optional

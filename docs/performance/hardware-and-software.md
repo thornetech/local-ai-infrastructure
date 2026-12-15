@@ -9,23 +9,76 @@ not repeat it — it binds each campaign to its software environment.
 
 ## Reference platform summary
 
-AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512 —
-the engine warned "expert kernels run on AVX-2" in every run); Supermicro
-M12SWA-TF; 128 GB DDR4 ECC, quad-channel (4 × 32 GB DIMMs — owner-confirmed);
-2× NVIDIA RTX 5090 (32,607 MiB recorded capacity each); PCIe Gen4 x16
-negotiated per GPU; **no NVLink** (GPU0↔GPU1 = same NUMA node via PCIe host
-bridges); **patched/enabled PCIe peer-to-peer between the two cards
-(owner-confirmed; non-stock)**; dedicated NVMe model storage; 600 W
-per-card power cap (configured limit, not measured consumption).
+AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, single NUMA node,
+logical CPUs 0–31, no AVX-512 — the engine warned "expert kernels run on
+AVX-2" in every run); Supermicro M12SWA-TF; American Megatrends Inc. BIOS
+2.4a (2025-07-17); 128 GB DDR4 ECC RDIMM, quad-channel (4 × 32 GB —
+Kingston Server Premier, retail SKU KSM32RD8/32MFR owner-confirmed; SMBIOS
+part number 9965754-053.C00G; CL22, dual-rank 2Rx8, 1.2 V; populated slots
+DIMMC1/DIMMD1/DIMG1/DIMMH1); 2× NVIDIA RTX 5090 (32,607 MiB recorded
+capacity each — GPU0 is an MSI board (VBIOS 98.02.2E.40.A0), GPU1 is a PNY
+board (VBIOS 98.02.2E.40.0D)); PCIe Gen4 x16 negotiated per GPU; **no NVLink**
+(GPU0↔GPU1 = same NUMA node via PCIe host bridges); **patched/enabled PCIe
+peer-to-peer between the two cards (non-stock)**; dedicated NVMe model
+storage; 600 W per-card configured power limit (a LIMIT, not measured
+consumption); NVIDIA open kernel module 620.70.06 (locally compiled
+2026-12-04); Linux kernel 7.0.0-44-generic.
+
+> **Configuration provenance discipline.** Three evidence classes are kept
+> distinct throughout this repository and are NOT collapsed:
+> (1) **current system inspection** (owner-supplied direct output,
+> 2026-12-15); (2) **owner-confirmed historical configuration** (the owner's
+> statements about the benchmark era); (3) **independently retained
+> campaign-specific configuration** (what the campaign artifacts themselves
+> recorded). A fact verified by current inspection is not automatically a
+> campaign-era recorded fact; where the owner confirms continuity across the
+> benchmark era, that confirmation is labeled as owner-reported.
+
+> **Memory speed (current system inspection).** All four DIMMs are
+> configured at **3200 MT/s** (verified by direct system inspection,
+> 2026-12-15). The owner confirms no physical hardware changes occurred
+> between benchmark configurations. The campaign-era artifacts themselves do
+> not log memory operating speed; DDR4-3200 is also the module's rated
+> specification (owner-confirmed retail SKU KSM32RD8/32MFR).
+
+> **Non-stock GPU tuning (system-verified + owner-confirmed; disclosed
+> prominently).** Both RTX 5090 cards run non-stock tuning configured
+> through LACT: owner-configured VRAM overclocking plus increased custom fan
+> curves for reduced operating temperatures (board models now known: one MSI
+> board, one PNY board; the board-to-GPU-index mapping is not specified in
+> the inspection output). Current inspection reports a 14501 MHz memory
+> clock (14701 MHz maximum) on both cards — these are **spot readings during
+> inspection, NOT sustained benchmark clocks**, and exact overclock offsets
+> must **not** be inferred from them. Exact offsets and historical
+> per-campaign tuning applicability remain **under separate investigation
+> and are not retained in the benchmark artifacts**. No stock-performance
+> claim is made; every temperature/power/VRAM figure below reflects the
+> platform **as configured at measurement time**. Campaign-era clock
+> behavior, where retained, is in the DEC7/DEC8 telemetry (DEC5 telemetry
+> has no clock fields). See `../limitations.md`.
 
 Two cards at 32 GiB are **two independent 32 GiB budgets**. They are not a
 unified 64 GiB pool; using both for one model requires explicit engine-side
 splitting with the measured PCIe costs in case study 1.
 
-### Patched / enabled PCIe peer-to-peer (owner-confirmed; non-stock)
+**Platform invariance and current P2P verification (2026-12-15).** No
+physical hardware changes occurred between the benchmark configurations
+(owner-confirmed), and current system inspection independently confirms
+bidirectional PCIe P2P read/write capability between the two cards
+(`nvidia-smi topo -p2p r` and `-p2p w`: GPU0→GPU1 OK, GPU1→GPU0 OK). Era
+differences across the campaigns are therefore software/model/driver, not
+hardware. The engine attribution for all Qwen4 and FlashNext campaigns is
+basalt (owner-confirmed; build stamps retained); the separate December 1
+historical record remains **unresolved** (correction C34). The documented
+historical driver change (615.71.09 → 620.70.06 migration, 2026-12-04) is
+preserved.
+
+### Patched / enabled PCIe peer-to-peer (system-verified; non-stock)
 
 The platform runs patched/enabled PCIe P2P support between the two RTX 5090
-cards; results may differ on an unmodified installation. Keep three layers
+cards; results may differ on an unmodified installation. Current system
+inspection independently confirms bidirectional P2P read/write (topology
+`NODE`; `nvidia-smi topo -p2p r`/`w` both directions OK). Keep three layers
 distinct: (1) platform connectivity — PCIe Gen4 x16 per GPU, no NVLink, both
 cards on the same NUMA node via PCIe host bridges; (2) enabled P2P — direct
 GPU-to-GPU PCIe transfers, verified at microbenchmark level (peer staged-copy
@@ -38,16 +91,59 @@ exercised in DEC4 micro-measurements via an env-gated experimental build
 (host-staged vs direct-pitched arms; controlled mapped-host vs direct-vram
 peer-transport stress with bitwise parity); the host-staged / mapped-host arms
 explicitly did not use P2P. Later campaigns' dual-GPU work used engine-side
-expert placement over PCIe and is not P2P-dependent; per-campaign driver-P2P
-enablement beyond DEC4 is not documented in the retained artifacts (recorded
-driver 620.70.06; the patch provenance is owner-reported and is not
-independently documented in the retained artifacts).
+expert placement over PCIe and is not P2P-dependent.
+
+**Platform-level P2P availability vs engine-level transport.** Platform-level
+GPU P2P was enabled **consistently throughout benchmarking** (owner-confirmed)
+and is **independently confirmed present now** by system inspection
+(bidirectional read/write OK); it was not toggled between campaigns.
+
+**Driver / P2P provenance (credited; campaign-era).** The campaign-era
+(DEC4/DEC5/DEC7/DEC8 — all post-date the 2026-12-04 driver migration)
+NVIDIA open kernel module is **620.70.06**, locally compiled 2026-12-04
+from the upstream **QuixiAI/open-gpu-kernel-modules** checkout — Eric
+Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
+tinygrad P2P work — source commit
+`40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, branch `main`,
+clean working tree, no tracked modifications). The retained compiled
+`nvidia.ko` and the installed `nvidia.ko` share an identical SHA-256 (the
+full module hash is retained in the private provenance record), so the
+**installed-module provenance is strongly established**. The owner confirms
+P2P was enabled throughout benchmarking; current bidirectional P2P
+read/write is independently confirmed via `nvidia-smi topo -p2p r`/`w`
+(both directions OK).
+
+**Historical driver distinction.** The earlier **615.71.09** driver (the
+Nov-30 snapshot era; the DEC1 historical runs pre-date the 2026-12-04
+migration and have unrecorded driver state) originated from a separate
+`EKI-INDRADI/open-gpu-kernel-module-ai-patch` checkout containing local CXL
+compatibility changes. **Do not attribute the QuixiAI 620.70.06 driver to
+campaigns that predate its installation.** NInfer-era runs (2026-07→09)
+used still-earlier drivers (610.74 / 617.14); their P2P provenance is not
+claimed here.
+
+The upstream projects are credited — QuixiAI / Eric Hartford (campaign-era
+620.70.06, derived from the tinygrad P2P work) and EKI-INDRADI (historical
+615.71.09 checkout): this is third-party work, and the contribution
+documented here is deployment, configuration, measurement, integration,
+administration, and operations — not authoring the kernel module. **No
+stock-versus-patched comparison is claimed** (no retained local
+stock-vs-patched measurement exists; the DEC4 A/B toggled engine-level P2P
+data paths on a patched platform). **Upstream benchmark results are not
+incorporated into the empirical dataset.**
+
+Keep platform availability distinct from the engine-level transport
+experiments: the DEC4 A/B explicitly enabled/disabled particular P2P data
+paths per arm (the host-staged / mapped-host arms did not use P2P) — an
+engine-configuration choice, not a change in platform P2P availability. The
+recorded campaign driver is 620.70.06. No inference speedup is claimed from
+P2P at any layer (see the zero-end-to-end-gain result above).
 
 ## Campaign-to-environment map
 
 | Campaign | Dates | Engine | Model / pack | Drafter | Topologies exercised |
 |---|---|---|---|---|---|
-| DEC1-HISTORICAL | 2026-12-01 | basalt (service era; **attribution inferred** — logs have no headers) | Qwen3.8 Flash Next (attribution inferred; ~68.4 GiB-class pack, no sha256 recorded) | n/a (serving logs) | dual peer (per service snapshot) |
+| DEC1-HISTORICAL | 2026-12-01 | **UNRESOLVED** (basalt-or-vLLM era; C34 — logs have no headers) | **UNRESOLVED** (study inferred Qwen3.8 Flash Next; owner clarification refers to Qwen3.8-27B; C34) | n/a (serving logs) | dual peer (per service snapshot) |
 | DEC4-FLASHNEXT | 2026-12-04 | basalt 0.6.0, stamp `dc1b6cf34d` (binary sha `e1abbb58…`); experimental build `de2c27d1…` (NO stamp) | `Qwen3.8-FN-NVFP4-DQ6_K.basalt` (arch `qwen4exp`, 48 layers, 24,576 experts, 68.4 GiB load; no sha256 recorded) | internal MTP; suffix drafts in sweeps | dual peer (`--peer-exclusive`); expert split GPU0 9512 + GPU1 11727 + RAM |
 | DEC5-QWEN4 | 2026-12-05 | basalt 0.6.2, HEAD `0b31983148e9fa6ace6f8c057ea33d54fa1a871b` (build stamp in every bench footer; binaries built 2026-12-05, Release, CUDA arch sm_120, GCC 15.2.0, CUDA 13.4) | Qwen4-35B-A3B packs (below) | DFlash2 (external 395M draft); built-in MTP for control arms | single GPU 0; dual peer (gpu-share 1;1 and 0.60/0.40 variants); dual layer-split (K=19 and layers 20–39); two independent instances (one per GPU) |
 | DEC7-ENGINE-PACK | 2026-12-07 | basalt 0.6.2-dev @ `0b31983148e9` (config A), v0.7.0 @ `bf55f01d0fca` (B), v0.7.1 @ `7f065b409ba3` (C, D; production engine) | A/B/C: RadixArk NVFP4 (`d8766aa8`); D: official engine-author pack (`82d6bdee`, rev `8d5b2768`, FP8 HC / int8 dense / IQ4_NL n-gram, 34.38 GB) | DFlash2 spec-8 | single-GPU lanes (2 slots; A8/C8/D8 at 8 slots); dual retest **skipped** |
@@ -110,10 +206,20 @@ the two "official pack" references are not the same artifact.
 ## Host software (campaign era)
 
 - OS: Ubuntu 26.04.1; kernel 7.0.0-44-generic (`amd_iommu=on iommu=pt`).
-- NVIDIA driver: **620.70.06** (open kernel module, built 2026-12-04
-  06:52:55 UTC; 615.71.09 packages removed 06:58 UTC same day). **All
-  recorded benchmark runs post-date this migration**; DEC1 historical runs
-  have unrecorded driver state (Nov-30 snapshot: 615.71.09). Migration
+- NVIDIA driver: **620.70.06** open kernel module (built 2026-12-04
+  06:52:55 UTC; 615.71.09 packages removed 06:58 UTC same day). Source:
+  upstream **QuixiAI/open-gpu-kernel-modules** (Eric Hartford's fork of the
+  NVIDIA open GPU kernel modules, derived from the tinygrad P2P work),
+  commit `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, branch
+  `main`, clean tree); the retained compiled `nvidia.ko` and the installed
+  `nvidia.ko` are SHA-256-identical (full module hash in the private
+  provenance record), so installed-module provenance is strongly
+  established — see the P2P provenance section above. **All recorded
+  campaign benchmark runs (DEC4/DEC5/DEC7/DEC8) post-date this migration**;
+  DEC1 historical runs pre-date it and have unrecorded driver state (the
+  Nov-30 snapshot shows 615.71.09, whose source checkout was the separate
+  EKI-INDRADI/open-gpu-kernel-module-ai-patch with local CXL changes). Do
+  not attribute QuixiAI 620.70.06 to pre-installation campaigns. Migration
   rationale undocumented.
 - CUDA: driver API 13.5 / runtime 13.4 (engine-reported); toolkit
   cuda-13.4 present.

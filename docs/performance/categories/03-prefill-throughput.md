@@ -1,0 +1,463 @@
+# 03. Prefill throughput
+
+[Benchmark research index](../README.md) · [Dataset schema](../data/schema.md) ·
+[Explorer](../explorer/README.md) · [Methodology](../methodology.md) ·
+[Limitations](../limitations.md)
+
+Every number in this category is generated from the canonical dataset
+([`../data/measurements.csv`](../data/measurements.csv),
+[`../data/evidence-index.csv`](../data/evidence-index.csv)) by
+`generate_categories.py`; float artifacts display rounded to at most 4
+decimals (the dataset keeps recorded literals).
+
+## Question
+
+How does cold prompt processing (prefill) scale with prompt length, GPU
+topology, and engine/pack era — and what measurement discipline separates
+genuine prefill throughput from cache-hit artifacts?
+
+## Configuration
+
+- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
+  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
+  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
+  configured at **3200 MT/s** per current system inspection; campaign
+  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
+  independent budgets — GPU0 MSI, GPU1 PNY); PCIe Gen4 x16 per GPU, **no
+  NVLink**. Full detail:
+  [hardware-and-software.md](../hardware-and-software.md).
+- **Non-stock GPU tuning (disclosed):** both RTX 5090 cards run
+  owner-configured LACT VRAM overclocking + custom fan curves for reduced
+  operating temperatures. Current memory-clock readings are inspection spot
+  readings, NOT sustained benchmark clocks; exact overclock offsets must not
+  be inferred from them, and historical per-campaign tuning applicability is
+  under separate investigation and not retained in artifacts. No
+  stock-performance claim is made: every temperature/power/VRAM figure
+  reflects the platform **as configured at measurement time**.
+- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
+  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
+  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
+  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
+  tinygrad P2P work (source commit
+  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
+  and the installed module are SHA-256-identical, so installed-module
+  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
+  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
+  620.70.06 driver must NOT be attributed to campaigns that predate its
+  installation. Third-party work is credited upstream; **no stock-versus-
+  patched comparison is claimed** and **upstream benchmark results are not
+  incorporated**. Current bidirectional P2P read/write is system-verified;
+  the owner confirms P2P was enabled throughout benchmarking.
+- **Configuration provenance discipline:** current system inspection,
+  owner-confirmed historical configuration, and campaign-retained
+  configuration are three distinct evidence classes and are NOT collapsed.
+  No physical hardware changes occurred between benchmark configurations
+  (owner-confirmed). All Qwen4 and FlashNext campaigns used the basalt
+  engine (owner-confirmed; build stamps retained); the separate December 1
+  historical record remains unresolved (C34).
+- **Campaigns in this category:** DEC5 (Qwen4-35B-A3B, basalt 0.6.2 —
+  prefill ladder with best-of-3 serve lines per cell), DEC7 (engine×pack
+  grid prefill medians + the 1M TTFT chain), DEC8 (ladders short..250K; 1M
+  TTFT campaign record).
+- **Prompt-depth vocabulary:** exact token counts are preserved per row and
+  approximately equivalent labels are never merged. DEC5 tested 32,768 /
+  250,000 / 500,000 / 1,000,000 (exact 10⁶-token fixtures) plus a
+  996,223-token reproduction prompt — distinct from the exact 10⁶ prompt.
+  DEC7 cells record actual prompt tokens per cell (e.g. 249,839 @250K,
+  999,862 @1M); DEC7-B omitted 500K/1M by design. DEC8 ladders run
+  short..250K with n=1 1M probes (variance-flagged); FlashNext native
+  context is 262,144 — no 1M cells for that family by design.
+- **Inputs:** synthetic fixtures (opaque token-ID fixtures / generated
+  filler records), not natural text.
+
+## Methodology
+
+Two published measurement classes apply ([methodology.md](../methodology.md)
+§1): **peak throughput** (highest instantaneous rate recorded in a run —
+the DEC5 prefill convention is best-of-3, with per-pass values retained)
+and **sustained throughput** (engine-reported rate over a full request —
+serve lines). Cold status is proven per row (serve lines log `0 reused`;
+validation logs `cached_tokens: 0`). TTFT is time-to-first-token; DEC7
+chain values are CSV medians of 3-rep cells.
+
+**The cache-artifact rule:** warm-path "t/s over total prompt" is NEVER
+published as throughput. Warm rows computed over total prompt length
+including reused tokens yield 4.9k–5.5k "tok/s" on the DEC5 ladder — cache-
+hit artifacts; the recorded bounds are definition-dependent and must be
+cited with their recorded definition, not recomputed from chart geometry.
+Publish TTFT reduction + reuse ratio instead (methodology §1;
+[negative-results.md](../negative-results.md) §6).
+
+## Results
+
+### DEC5 prefill ladder — best-of-3 serve lines per cell
+
+**DEC5 prefill ladder (best-of-3, per cell)**
+| experiment | workload | context | value | sd | unit |
+|---|---:|---:|---:|---:|---:|
+|  | 1M cold prefill (serve lines) | 1000000 | 11556.6 |  | tok/s |
+|  | 1M cold prefill dual peer int8 | 1000000 | 20937.8 |  | tok/s |
+|  | 1M peer prompt-split int8 expert-cache 5120+5120 (FAILED split) | 1000000 |  |  | tok/s |
+|  | 1M-token retrieval prefill (cold) | 1000000 | 11483.7 |  | tok/s |
+|  | CPU expert-pool workers 8/15/23/31 (1M prompt, dual) | 1000000 |  |  | tok/s |
+|  | 131K prefill layer-split dual + MTP | 262144 | 27437 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | short | 700.7 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | short | 761.9 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | short | 650.5 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 32768 | 17949.1 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 32768 | 21805.3 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 32768 | 19379.8 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 250000 | 17238.7 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 250000 | 29208.6 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 250000 | 24077.0 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 500000 | 15112.1 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 500000 | 26351.9 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 500000 | 21670.5 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 1000000 | 11556.6 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 1000000 | 20937.8 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 1000000 | 17171.1 |  | tok/s |
+
+Best-of-3 convention; warm-path t/s-over-total-prompt is a cache artifact and is NEVER published as throughput. The 996,223-vs-10⁶ prompt distinction is preserved where relevant.
+
+Chart: [cold-prefill.svg](../charts/cold-prefill.svg) (cold-prefill seconds
+by context depth × config, bars from zero; annotates 32K dual
+first-request effects).
+
+### DEC7 grid prefill medians
+
+**DEC7 grid prefill medians**
+| experiment | workload | context | value | sd | unit |
+|---|---:|---:|---:|---:|---:|
+| DEC7-TPM-GRID | conv | 32768 | 17860.0 | 7.572 | tok/s |
+| DEC7-TPM-GRID | conv | 32768 | 23710.0 | 128.877 | tok/s |
+| DEC7-TPM-GRID | conv | 32768 | 24259.0 | 64.081 | tok/s |
+| DEC7-TPM-GRID | conv | 32768 | 38114.0 | 90.666 | tok/s |
+| DEC7-TPM-GRID | prose | 32768 | 17854.0 | 11.24 | tok/s |
+| DEC7-TPM-GRID | prose | 32768 | 23638.0 | 65.256 | tok/s |
+| DEC7-TPM-GRID | prose | 32768 | 24179.0 | 79.008 | tok/s |
+| DEC7-TPM-GRID | prose | 32768 | 38306.0 | 133.095 | tok/s |
+| DEC7-TPM-GRID | struct | 32768 | 17858.0 | 8.718 | tok/s |
+| DEC7-TPM-GRID | struct | 32768 | 23754.0 | 72.597 | tok/s |
+| DEC7-TPM-GRID | struct | 32768 | 24196.0 | 51.176 | tok/s |
+| DEC7-TPM-GRID | struct | 32768 | 38248.0 | 77.022 | tok/s |
+| DEC7-TPM-GRID | conv | 250000 | 17247.0 | 5.859 | tok/s |
+| DEC7-TPM-GRID | conv | 250000 | 21509.0 | 72.597 | tok/s |
+| DEC7-TPM-GRID | conv | 250000 | 22078.0 | 57.274 | tok/s |
+| DEC7-TPM-GRID | conv | 250000 | 33335.0 | 98.504 | tok/s |
+| DEC7-TPM-GRID | prose | 250000 | 17240.0 | 5.508 | tok/s |
+| DEC7-TPM-GRID | prose | 250000 | 20983.0 | 1039.585 | tok/s |
+| DEC7-TPM-GRID | prose | 250000 | 18651.0 | 685.551 | tok/s |
+| DEC7-TPM-GRID | prose | 250000 | 27117.0 | 732.373 | tok/s |
+| DEC7-TPM-GRID | struct | 250000 | 17239.0 | 8.083 | tok/s |
+| DEC7-TPM-GRID | struct | 250000 | 19260.0 | 1060.729 | tok/s |
+| DEC7-TPM-GRID | struct | 250000 | 19723.0 | 48.336 | tok/s |
+| DEC7-TPM-GRID | struct | 250000 | 32545.0 | 2399.224 | tok/s |
+| DEC7-TPM-GRID | conv | 500000 | 15066.0 | 13.892 | tok/s |
+| DEC7-TPM-GRID | conv | 500000 | 18310.0 | 560.171 | tok/s |
+| DEC7-TPM-GRID | conv | 500000 | 26813.0 | 947.26 | tok/s |
+| DEC7-TPM-GRID | prose | 500000 | 15066.0 | 13.229 | tok/s |
+| DEC7-TPM-GRID | prose | 500000 | 19217.0 | 33.975 | tok/s |
+| DEC7-TPM-GRID | prose | 500000 | 27157.0 | 125.742 | tok/s |
+| DEC7-TPM-GRID | struct | 500000 | 15071.0 | 13.229 | tok/s |
+| DEC7-TPM-GRID | struct | 500000 | 19228.0 | 37.041 | tok/s |
+| DEC7-TPM-GRID | struct | 500000 | 27186.0 | 138.699 | tok/s |
+| DEC7-TPM-GRID | conv | 1000000 | 11469.0 | 50.846 | tok/s |
+| DEC7-TPM-GRID | conv | 1000000 | 14923.0 | 22.279 | tok/s |
+| DEC7-TPM-GRID | conv | 1000000 | 19412.0 | 23.516 | tok/s |
+| DEC7-TPM-GRID | prose | 1000000 | 11485.0 | 77.371 | tok/s |
+| DEC7-TPM-GRID | prose | 1000000 | 14945.0 | 19.604 | tok/s |
+| DEC7-TPM-GRID | prose | 1000000 | 19439.0 | 27.062 | tok/s |
+| DEC7-TPM-GRID | struct | 1000000 | 11444.0 | 58.412 | tok/s |
+| DEC7-TPM-GRID | struct | 1000000 | 14929.0 | 32.254 | tok/s |
+| DEC7-TPM-GRID | struct | 1000000 | 19449.0 | 21.008 | tok/s |
+| DEC7-TPM-P2 | conv | 32768 | 17168.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 32768 | 23764.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 32768 | 24326.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 32768 | 38234.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 32768 | 17884.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 32768 | 23730.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 32768 | 24228.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 32768 | 38419.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 32768 | 17900.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 32768 | 23761.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 32768 | 24236.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 32768 | 38333.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 250000 | 17290.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 250000 | 21541.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 250000 | 22155.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | conv | 250000 | 33525.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 250000 | 17256.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 250000 | 19276.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 250000 | 19790.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prose | 250000 | 28298.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 250000 | 17261.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 250000 | 19254.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 250000 | 19813.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | struct | 250000 | 28364.0 | 0.0 | tok/s |
+
+3 reps/cell median; prefill-dominated at 1M (the J/token chain is prefill-dominated, not decode efficiency — C33/power §4).
+
+### TTFT chains and recovered probe rounds
+
+**TTFT chains and post-1M tail probe rounds**
+| experiment | workload | context | value | sd | unit |
+|---|---:|---:|---:|---:|---:|
+|  | 1M TTFT, config A (0.6.2-dev + RadixArk NVFP4) | 1000000 | 88.237 |  | s |
+|  | 1M TTFT, config C (v0.7.1 + RadixArk NVFP4) | 1000000 | 69.22 |  | s |
+|  | 1M TTFT, config D (v0.7.1 + official pack) | 1000000 | 53.468 |  | s |
+|  | post-1M-context TTFT tail on the NEXT request (v0.7.1, C/D) | 1000000 | 5.55 |  | s |
+| DEC7-CACHE | concurrent_cached |  | 13.4753 |  | s |
+| DEC7-CACHE | concurrent_cached |  | 9.795 |  | s |
+| DEC7-CACHE | concurrent_cached |  | 8.0031 |  | s |
+| DEC7-CACHE | concurrent_cached |  | 4.406 |  | s |
+| DEC7-CACHE | session |  | 95.1 |  | % |
+| DEC7-CACHE | session |  | 89.4 |  | % |
+| DEC7-CACHE | session |  | 98.5 |  | % |
+| DEC7-CACHE | session |  | 98.2 |  | % |
+| DEC7-CONC | short | short | 0.3 |  | s |
+| DEC7-CONC | short | short | 0.5 |  | s |
+| DEC7-CONC | short | short | 1.3 |  | s |
+| DEC7-CONC | short | short | 2.81 |  | s |
+| DEC7-CONC | short | short | 0.3 |  | s |
+| DEC7-CONC | short | short | 0.38 |  | s |
+| DEC7-CONC | short | short | 1.32 |  | s |
+| DEC7-CONC | short | short | 2.77 |  | s |
+| DEC7-CONC | short | short | 0.49 |  | s |
+| DEC7-CONC | short | short | 0.43 |  | s |
+| DEC7-CONC | short | short | 1.09 |  | s |
+| DEC7-CONC | short | short | 2.62 |  | s |
+| DEC7-CONC | short | short | 0.51 |  | s |
+| DEC7-CONC | short | short | 0.46 |  | s |
+| DEC7-CONC | short | short | 0.7 |  | s |
+| DEC7-CONC | short | short | 1.3 |  | s |
+| DEC7-CONC | short | short | 0.42 |  | s |
+| DEC7-CONC | short | short | 0.28 |  | s |
+| DEC7-CONC | short | short | 0.92 |  | s |
+| DEC7-CONC | short | short | 2.16 |  | s |
+| DEC7-CONC | short | short | 0.4 |  | s |
+| DEC7-CONC | short | short | 0.28 |  | s |
+| DEC7-CONC | short | short | 0.54 |  | s |
+| DEC7-CONC | short | short | 0.84 |  | s |
+| DEC7-CONC | 32k | 32768 | 2.05 |  | s |
+| DEC7-CONC | 32k | 32768 | 4.07 |  | s |
+| DEC7-CONC | 32k | 32768 | 13.39 |  | s |
+| DEC7-CONC | 32k | 32768 | 25.51 |  | s |
+| DEC7-CONC | 32k | 32768 | 1.71 |  | s |
+| DEC7-CONC | 32k | 32768 | 3.32 |  | s |
+| DEC7-CONC | 32k | 32768 | 10.38 |  | s |
+| DEC7-CONC | 32k | 32768 | 20.47 |  | s |
+| DEC7-CONC | 32k | 32768 | 1.55 |  | s |
+| DEC7-CONC | 32k | 32768 | 3.11 |  | s |
+| DEC7-CONC | 32k | 32768 | 9.83 |  | s |
+| DEC7-CONC | 32k | 32768 | 19.19 |  | s |
+| DEC7-CONC | 32k | 32768 | 1.62 |  | s |
+| DEC7-CONC | 32k | 32768 | 3.12 |  | s |
+| DEC7-CONC | 32k | 32768 | 6.15 |  | s |
+| DEC7-CONC | 32k | 32768 | 12.77 |  | s |
+| DEC7-CONC | 32k | 32768 | 1.07 |  | s |
+| DEC7-CONC | 32k | 32768 | 2.03 |  | s |
+| DEC7-CONC | 32k | 32768 | 6.41 |  | s |
+| DEC7-CONC | 32k | 32768 | 12.79 |  | s |
+| DEC7-CONC | 32k | 32768 | 1.08 |  | s |
+| DEC7-CONC | 32k | 32768 | 2.02 |  | s |
+| DEC7-CONC | 32k | 32768 | 3.92 |  | s |
+| DEC7-CONC | 32k | 32768 | 8.28 |  | s |
+| DEC7-CONC | 64k | 64k | 3.76 |  | s |
+| DEC7-CONC | 64k | 64k | 7.43 |  | s |
+| DEC7-CONC | 64k | 64k | 23.83 |  | s |
+| DEC7-CONC | 64k | 64k | 46.92 |  | s |
+| DEC7-CONC | 64k | 64k | 3.21 |  | s |
+| DEC7-CONC | 64k | 64k | 6.28 |  | s |
+| DEC7-CONC | 64k | 64k | 20.73 |  | s |
+| DEC7-CONC | 64k | 64k | 38.91 |  | s |
+| DEC7-CONC | 64k | 64k | 3.04 |  | s |
+| DEC7-CONC | 64k | 64k | 6.03 |  | s |
+| DEC7-CONC | 64k | 64k | 19.13 |  | s |
+| DEC7-CONC | 64k | 64k | 37.96 |  | s |
+| DEC7-CONC | 64k | 64k | 3.05 |  | s |
+| DEC7-CONC | 64k | 64k | 6.03 |  | s |
+| DEC7-CONC | 64k | 64k | 12.64 |  | s |
+| DEC7-CONC | 64k | 64k | 25.93 |  | s |
+| DEC7-CONC | 64k | 64k | 2.04 |  | s |
+| DEC7-CONC | 64k | 64k | 3.95 |  | s |
+| DEC7-CONC | 64k | 64k | 12.53 |  | s |
+| DEC7-CONC | 64k | 64k | 24.4 |  | s |
+| DEC7-CONC | 64k | 64k | 2.03 |  | s |
+| DEC7-CONC | 64k | 64k | 3.96 |  | s |
+| DEC7-CONC | 64k | 64k | 8.64 |  | s |
+| DEC7-CONC | 64k | 64k | 18.11 |  | s |
+| DEC7-TPM-GRID | conv | short | 0.91 | 0.197 | s |
+| DEC7-TPM-GRID | conv | short | 0.709 | 0.34 | s |
+| DEC7-TPM-GRID | conv | short | 6.991 | 3.38 | s |
+| DEC7-TPM-GRID | conv | short | 6.623 | 3.206 | s |
+| DEC7-TPM-GRID | prose | short | 2.384 | 0.005 | s |
+| DEC7-TPM-GRID | prose | short | 2.701 | 0.003 | s |
+| DEC7-TPM-GRID | prose | short | 2.503 | 0.003 | s |
+| DEC7-TPM-GRID | prose | short | 1.213 | 0.005 | s |
+| DEC7-TPM-GRID | struct | short | 0.373 | 0.134 | s |
+| DEC7-TPM-GRID | struct | short | 0.413 | 0.01 | s |
+| DEC7-TPM-GRID | struct | short | 0.373 | 0.018 | s |
+| DEC7-TPM-GRID | struct | short | 0.329 | 0.023 | s |
+| DEC7-TPM-GRID | conv | 32768 | 1.923 | 0.019 | s |
+| DEC7-TPM-GRID | conv | 32768 | 2.107 | 0.094 | s |
+| DEC7-TPM-GRID | conv | 32768 | 1.44 | 0.006 | s |
+| DEC7-TPM-GRID | conv | 32768 | 0.961 | 0.02 | s |
+| DEC7-TPM-GRID | prose | 32768 | 2.183 | 0.089 | s |
+| DEC7-TPM-GRID | prose | 32768 | 2.932 | 0.167 | s |
+| DEC7-TPM-GRID | prose | 32768 | 1.702 | 0.072 | s |
+| DEC7-TPM-GRID | prose | 32768 | 1.138 | 0.055 | s |
+| DEC7-TPM-GRID | struct | 32768 | 2.191 | 0.127 | s |
+| DEC7-TPM-GRID | struct | 32768 | 1.74 | 0.012 | s |
+| DEC7-TPM-GRID | struct | 32768 | 1.686 | 0.049 | s |
+| DEC7-TPM-GRID | struct | 32768 | 0.999 | 0.062 | s |
+| DEC7-TPM-GRID | conv | 250000 | 14.698 | 0.017 | s |
+| DEC7-TPM-GRID | conv | 250000 | 12.568 | 0.066 | s |
+| DEC7-TPM-GRID | conv | 250000 | 11.531 | 0.019 | s |
+| DEC7-TPM-GRID | conv | 250000 | 7.663 | 0.016 | s |
+| DEC7-TPM-GRID | prose | 250000 | 14.837 | 0.029 | s |
+| DEC7-TPM-GRID | prose | 250000 | 13.859 | 0.654 | s |
+| DEC7-TPM-GRID | prose | 250000 | 13.832 | 0.497 | s |
+| DEC7-TPM-GRID | prose | 250000 | 9.589 | 0.345 | s |
+| DEC7-TPM-GRID | struct | 250000 | 15.072 | 0.105 | s |
+| DEC7-TPM-GRID | struct | 250000 | 13.611 | 0.687 | s |
+| DEC7-TPM-GRID | struct | 250000 | 13.227 | 0.045 | s |
+| DEC7-TPM-GRID | struct | 250000 | 8.239 | 0.639 | s |
+| DEC7-TPM-GRID | conv | 500000 | 33.419 | 0.017 | s |
+| DEC7-TPM-GRID | conv | 500000 | 27.557 | 0.816 | s |
+| DEC7-TPM-GRID | conv | 500000 | 18.863 | 0.708 | s |
+| DEC7-TPM-GRID | prose | 500000 | 36.987 | 0.375 | s |
+| DEC7-TPM-GRID | prose | 500000 | 28.039 | 0.324 | s |
+| DEC7-TPM-GRID | prose | 500000 | 20.335 | 0.054 | s |
+| DEC7-TPM-GRID | struct | 500000 | 36.812 | 0.267 | s |
+| DEC7-TPM-GRID | struct | 500000 | 28.38 | 0.66 | s |
+| DEC7-TPM-GRID | struct | 500000 | 20.725 | 0.09 | s |
+| DEC7-TPM-GRID | prose | 1000000 | 88.347 | 0.664 | s |
+| DEC7-TPM-GRID | prose | 1000000 | 73.754 | 0.155 | s |
+| DEC7-TPM-GRID | prose | 1000000 | 55.448 | 0.271 | s |
+| DEC7-TPM-GRID | struct | 1000000 | 94.697 | 0.557 | s |
+| DEC7-TPM-GRID | struct | 1000000 | 74.269 | 0.144 | s |
+| DEC7-TPM-GRID | struct | 1000000 | 55.969 | 0.022 | s |
+| DEC7-TPM-P2 | conv | short | 1.16 | 0.0 | s |
+| DEC7-TPM-P2 | conv | short | 1.179 | 0.0 | s |
+| DEC7-TPM-P2 | conv | short | 1.138 | 0.0 | s |
+| DEC7-TPM-P2 | conv | short | 1.077 | 0.0 | s |
+| DEC7-TPM-P2 | prose | short | 2.377 | 0.0 | s |
+| DEC7-TPM-P2 | prose | short | 2.697 | 0.0 | s |
+| DEC7-TPM-P2 | prose | short | 2.505 | 0.0 | s |
+| DEC7-TPM-P2 | prose | short | 1.21 | 0.0 | s |
+| DEC7-TPM-P2 | struct | short | 0.368 | 0.0 | s |
+| DEC7-TPM-P2 | struct | short | 0.41 | 0.0 | s |
+| DEC7-TPM-P2 | struct | short | 0.42 | 0.0 | s |
+| DEC7-TPM-P2 | struct | short | 0.374 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 32768 | 2.019 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 32768 | 1.711 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 32768 | 1.425 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 32768 | 0.939 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 32768 | 2.199 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 32768 | 2.88 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 32768 | 1.634 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 32768 | 1.036 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 32768 | 2.02 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 32768 | 1.778 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 32768 | 1.708 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 32768 | 0.944 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 250000 | 14.669 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 250000 | 12.69 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 250000 | 11.517 | 0.0 | s |
+| DEC7-TPM-P2 | conv | 250000 | 7.641 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 250000 | 14.853 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 250000 | 14.899 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 250000 | 12.976 | 0.0 | s |
+| DEC7-TPM-P2 | prose | 250000 | 9.437 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 250000 | 15.08 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 250000 | 13.546 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 250000 | 13.188 | 0.0 | s |
+| DEC7-TPM-P2 | struct | 250000 | 9.223 | 0.0 | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 250000 | -0.01 |  | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 250000 | -0.05 |  | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 1000000 | 5.5 |  | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 1000000 | 5.6 |  | s |
+
+The v0.7.1 post-1M TTFT tail (+5.5 s on the NEXT short request) is OPEN and reproducible; 250K triggers nothing; no fix claim (CMP7-006). Probe rounds are replicate-level detail behind the published mechanism.
+
+## Interpretation
+
+- Cold prefill rate decays with depth (DEC5 single-int8 serve lines):
+  ≈16.8–17.9k tok/s at 32,768 down to ≈11.54–11.56k at 1,000,000 (per-depth
+  ranges in the ladder table above). The published 1M figures: 11.4–11.6k
+  tok/s across the two reproduction directories — RC1-R05 serve lines
+  11,556.6 tok/s on the exact 10⁶-token prompt; RC1-R21 11,483.7 tok/s on a
+  996,223-token prompt (the distinction is recorded in that measurement
+  row's limitations). Engine-reported 1M prefill ran 86.53–86.69 s; client
+  wall-to-completion 87.324 s including ~0.6 s of decode; a third harness
+  recorded 88.62 s (C8 splits the phrasing by harness).
+- Dual prefill wins at depth: dual-peer runs **1.5–1.82× single at ≥250K**
+  (250K: 8.660 vs 14.664 s; 500K: 19.218 vs 33.519 s; 1M: 48.327 vs
+  87.744 s; serve-line rates 20,860–20,938 vs 11,536–11,556 tok/s = 1.81×).
+  The range spans recorded dual layouts (17.1k tok/s for the 0.60/0.40
+  worker-sweep config to 20.9k for the 1;1 cache/final-scaling config at 1M
+  — C9); it is not one dual layout. At 32K parity — and dual 32K carries a
+  first-request warm-up artifact. Full treatment:
+  [category 04](04-single-vs-dual-gpu.md).
+- The DEC7 1M TTFT chain: **A 88.237 s → C 69.22 s → D 53.468 s** (−39%
+  combined, CMP7-002) — engine-era gain (A→C) plus pack gain (C→D). The
+  chain is baseline-conditional: A is 0.6.2-DEV (+618 commits over tagged
+  v0.6.2 — CMP7-013). DEC8 q4opt recorded 1M TTFT 70.2 → 42.6 s for
+  candidate C (campaign-record scope).
+- Cache discipline at 1M (DEC5): cold 87.744 s (0.000% reuse) vs warm
+  0.226 s (99.919% reuse) = ≈388× TTFT reduction (C6 corrected the study's
+  early ≈390×); the warm 0.226 s is engine processing of the ~813 fresh
+  tokens after the prefix hit — NOT a prefill of 1M tokens (C11). The
+  cache-ladder table is in
+  [category 05](05-context-length-scaling.md).
+- Recovered probe rounds complete the v0.7.1 post-1M TTFT-tail record: a
+  1M-context request leaves a +5.5 s TTFT tail on the *next* short request
+  (recorded probe median +5.55 s; per-round values +5.5/+5.6 s; 250K
+  triggers nothing: −0.01/−0.05 s; baseline 0.2598 s median). The anomaly
+  is open and reproducible; no fix claim exists (CMP7-006;
+  [findings.md](../findings.md)).
+
+## Limitations
+
+- 1M-context inputs are synthetic fixtures (opaque token-ID fixtures;
+  generated filler records). Natural-text prefill behavior (KV locality,
+  attention-sparsity effects on real corpora) is untested (limitations
+  §2.15).
+- The 996,223-vs-exact-10⁶ prompt distinction must travel with any 1M
+  prefill figure: RC1-R21's reproduction used a 996,223-token prompt;
+  RC1-R05 used the exact 10⁶ fixture. Never merge the two prompt identities.
+- Warm-path "t/s over total prompt" is a cache artifact, never throughput
+  (methodology §1); the 4.9k–5.5k recorded bounds are definition-dependent.
+- Dual 32K-cold lacked the harness calibration warm-up — first-request
+  effects contaminate dual-int8 32K numbers (limitations §2.10).
+- DEC7-B omitted 500K/1M cells by design and carried the v0.7.0 tail-loss
+  defect; B results above 2K prompts are unsuitable for useful-work
+  comparisons (CMP7-005).
+- The TTFT chain is baseline-conditional (CMP7-013); DEC7/DEC8 letters are
+  campaign-local and never spliced (C26).
+- The post-1M TTFT tail is an open anomaly with no fix claim (CMP7-006);
+  DEC8 mechanism probing (e-mix ladders) is retained, not published.
+- DEC8 1M TTFT figures are campaign-record scope (candidate C), not 3-rep
+  grid cells; DEC8 1M probes are n=1 (variance-flagged).
+- pp16384 first-run warm-up penalty inflates variance in early tables
+  (±1900 sd per methodology §2; ±1912 per limitations §2.8); mean±sd there
+  covers only 2 passes.
+
+## Evidence
+
+- Evidence records: RC1-R05/R17/R18/R21 (DEC5 prefill + cache),
+  CMP7-001…016 (DEC7: TTFT chain CMP7-002; tail CMP7-006), NGC-001…026
+  (DEC8), plus Phase 6J recovery records (REC5/REC7/REC8 schemes in
+  [`../data/evidence-index.csv`](../data/evidence-index.csv)).
+- Downloadable sanitized measurements:
+  [`../data/measurements.csv`](../data/measurements.csv) ·
+  [`../data/evidence-index.csv`](../data/evidence-index.csv) ·
+  [`../data/repetitions.csv`](../data/repetitions.csv).
+- Interactive view: [benchmark explorer](../explorer/index.html) (filter
+  by campaign, engine, quantization, context, workload).
+- Historical references (pre-basalt eras, separate table):
+  [`../data/historical-references.csv`](../data/historical-references.csv)
+  — the DEC1 warm-cache references (100k–560k tok/s) are a different
+  campaign and metric family (cache-hit latency, not throughput); NInfer-
+  era rows are attributed references, NOT controlled comparisons; the
+  December 1 record's engine/model attribution is unresolved (C34).

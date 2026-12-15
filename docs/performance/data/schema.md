@@ -10,7 +10,10 @@ Files:
 | File | Contents |
 |---|---|
 | `evidence-index.csv` | One row per source evidence record. Stable `evidence_id` is unique here and is the traceability key for every claim. |
-| `measurements.csv` | One row per individual measurement value (long format). Each row references an `evidence_id` and carries the full claim metadata required for validation. |
+| `measurements.csv` | One row per individual measurement value (long format). Each row references an `evidence_id` and carries the full claim metadata required for validation. Phase 6J additive columns documented below. |
+| `repetitions.csv` | (Phase 6J) Per-repetition detail rows behind aggregate/median measurements. Each row references its summary `measurement_id`. Separates repetition-level data from the empirical summary rows. |
+| `telemetry-summaries.csv` | (Phase 6J) Per-window GPU telemetry summaries (power/temp/VRAM/clock aggregates) re-derived from retained sampler files. GPU-scope; never wall power. Each row references an `evidence_id` and carries its observed sampling interval. |
+| `historical-references.csv` | (Phase 6J) Pre-basalt / historical-era reference measurements (NInfer era, DEC1) kept SEPARATE from the empirical campaign dataset, with attribution and re-verifiability caveats on every row. |
 | `chart-data/` | Per-chart series CSVs. Every row carries its source (`measurement_id`/`evidence_id` list or derivation note). Charts are rendered from these by `../charts/generate.py`. |
 | `schema.md` | This document: columns, units, classifications, derivation rules. |
 
@@ -18,8 +21,8 @@ Files:
 
 | Column | Meaning |
 |---|---|
-| `evidence_id` | Stable sanitized identifier (unique). Schemes: `RC1-Rnn` (sanitized study release rows), `RC1-Snn` (supplementary study records: identity, bandwidth, telemetry), `CMP7-nnn` (engine/pack comparison campaign), `NGC-nnn` (next-generation comparison campaign). |
-| `campaign` | `DEC1-HISTORICAL`, `DEC4-FLASHNEXT`, `DEC5-QWEN4`, `DEC7-ENGINE-PACK`, `DEC8-NEXTGEN`. Campaigns are disjoint eras; no cross-campaign throughput comparison is meaningful (see `../limitations.md`). |
+| `evidence_id` | Stable sanitized identifier (unique). Schemes: `RC1-Rnn` (sanitized study release rows), `RC1-Snn` (supplementary study records: identity, bandwidth, telemetry), `CMP7-nnn` (engine/pack comparison campaign), `NGC-nnn` (next-generation comparison campaign). Phase 6J recovery adds: `REC4-nnn` (DEC4/early-era recovery), `REC5-nnn` (DEC5 recovery), `REC7-nnn` (DEC7 recovery), `REC8-nnn` (DEC8 recovery), `RECT-nnn` (telemetry-window records), `RECH-nnn` (DEC1 historical detail), `RECN-nnn` (NInfer-era historical reference). |
+| `campaign` | `DEC1-HISTORICAL`, `DEC4-FLASHNEXT`, `DEC5-QWEN4`, `DEC7-ENGINE-PACK`, `DEC8-NEXTGEN`, and (Phase 6J) `NINFER-ERA` for the pre-basalt reference era. Campaigns are disjoint eras; no cross-campaign throughput comparison is meaningful (see `../limitations.md`). |
 | `purpose` | What the experiment tested. |
 | `measurement_date` | Date where documented (`2026-12-01`, `2026-12-04`, `2026-12-05`, `2026-12-07`, `2026-12-08/13`); empty where not recorded. |
 | `hardware` | Reference platform label (see `../hardware-and-software.md`). All campaigns ran on the same physical platform; era differences are software/model, not hardware. |
@@ -55,11 +58,89 @@ Files:
 | `baseline` | What this value is compared against, where the claim is a comparison (e.g. `single-GPU int8, same depth`); empty for absolute values. |
 | `sample_count` | Repetitions for this value. |
 | `verification_class` | Classification below. |
-| `verification_level` | How the value was confirmed: `direct-open` (source artifact opened), `scout-cited` (cited by the study's independent scout pass — an independent verification reader; confirmed citations appear in `source_ref`), `scout-cited+spot` (scout-cited plus a direct spot-check of the same artifact), `recomputed` (audit recomputation), `derived-arithmetic` (computed from recorded values). |
+| `verification_level` | How the value was confirmed: `direct-open` (source artifact opened), `scout-cited` (cited by the study's independent scout pass — an independent verification reader; confirmed citations appear in `source_ref`), `scout-cited+spot` (scout-cited plus a direct spot-check of the same artifact), `recomputed` (audit recomputation), `derived-arithmetic` (computed from recorded values), and (Phase 6J) `script-verified` (a deterministic parser extracted the value programmatically from the retained source artifact, with an independent-transcription crosscheck recorded in the private recovery ledger). |
 | `measurement_date` | Date where documented. |
 | `source_ref` | Sanitized artifact reference. |
 | `limitations` | Value-level caveats. |
 | `derivation` | For `DERIVED` rows: the arithmetic (e.g. `899.7 + 791.6`). Typically empty for measured values; a measured row may carry a derivation note when it adds provenance context (e.g. an independent re-derivation). |
+
+### Phase 6J additive columns (measurements.csv)
+
+The 2026-12-15 recovery expansion added thirteen columns. They are strictly
+additive: every pre-6J row keeps its `measurement_id`, `evidence_id`, and all
+original values; the new columns are populated for recovered rows and carry
+`data_class=empirical` (migration default) with the remaining new columns empty
+where the original record did not classify them. The explorer and every
+generator read these columns; the `evidence-dataset` validator enforces their
+vocabulary.
+
+| Column | Meaning |
+|---|---|
+| `data_class` | Data-layer separation (never mix within a table): `empirical` (result-table measurement value), `repetition` (per-repetition rows live in `repetitions.csv`; this value marks summary rows they belong to), `telemetry-summary` (aggregates of retained telemetry windows; details in `telemetry-summaries.csv`), `historical-reference` (pre-basalt era; details in `historical-references.csv`), `synthetic` (never used in this directory — synthetic demonstration data lives in `bench/fixtures/` only, and the validator rejects it here). |
+| `gpu_config` | Structured GPU topology: `single`, `dual-peer`, `dual-layer-split`, `independent-instances`, `n-a`, or empty where the original record did not classify (the free-text `gpu_placement`/`hardware` fields remain authoritative for pre-6J rows). |
+| `gpu_scope` | Power/telemetry scope per card: `gpu0`, `gpu1`, `gpu0+1`, `n-a`. GPU telemetry scope is never wall power. |
+| `concurrency` | Numeric slots / streams / instances where the record states one. |
+| `concurrency_semantics` | What the concurrency count means: `offered-slots` (offered load), `active-slots` (measured active), `stream-window` (fixed-concurrency time window), `instances` (independent servers), `n-a`. DEC7 offered-vs-active semantics are distinct (CMP7-008); the label travels with the row. |
+| `spec_config` | Speculative-decoding configuration where applicable, e.g. `drafter=plain`, `drafter=dflash2;spec=8`, `drafter=mtp;depth=4`, `width=2`, `suffix=3`. |
+| `cache_state` | `cold`, `warm`, `mixed`, or `n-a` (prompt-cache state of the measured window/record). |
+| `stat_summary` | Statistical form of the value: `single`, `median`, `mean`, `best-of-3`, `2-run-mean`, `band`, `window-aggregate`, `recorded` (as-recorded engine/harness value with no stated aggregation). |
+| `variability_sd` | Recorded standard deviation where the source artifact retained one (e.g. DEC7 per-cell sd). Never computed post hoc; empty when the source did not record it. |
+| `comparison_class` | The comparability taxonomy (equivalent-workload / controlled-single-variable / context-scaling / hardware-scaling / different-workload / different-campaign / historical-reference / absolute) so guarded comparisons use the recorded class instead of re-deriving it. Empty for non-comparison rows. |
+| `telemetry_ref` | Sanitized campaign-relative pointer to the retained telemetry window a value derives from (telemetry rows). |
+| `sampling_interval_s` | OBSERVED telemetry sampling interval in seconds for telemetry-derived rows. Era-verified 2026-12-15 from raw timestamps: DEC5 ≈1.001 (per GPU), DEC7 1.825 (the campaign's "1 Hz" label was the CONFIGURED interval; correction C33), DEC8 1.000. A bare "1 Hz" claim near DEC7 energy content is rejected by the `telemetry-discipline` validator. |
+| `experiment_id` | Stable experiment-family slug (e.g. `DEC7-TPM-GRID`, `DEC5-FINAL-SCALING`, `DEC8-CONC-GRIDS`) grouping the rows of one recovered experiment family; the join key between measurement, repetition, and telemetry rows and the private recovery ledger. |
+
+### Phase 6J related tables
+
+`repetitions.csv` — per-repetition detail behind summary measurements:
+
+| Column | Meaning |
+|---|---|
+| `repetition_key` | Unique stable key for the repetition row. |
+| `measurement_id` | FK to the summary row in `measurements.csv` (required). |
+| `campaign`, `experiment_id`, `rep_label` | Era, family slug, and repetition label (`rep1`, `pass-2`, `A1`, `round1-core9`, …). |
+| `metric`, `value`, `unit` | The per-repetition value at recorded precision. |
+| `source_ref`, `limitations` | Sanitized campaign-relative source and value-level caveats. |
+
+`telemetry-summaries.csv` — per-window GPU telemetry aggregates (power in
+watts first; GPU scope on every row; never wall power):
+
+| Column | Meaning |
+|---|---|
+| `telemetry_id` | Unique stable key. |
+| `evidence_id` | FK to evidence-index.csv (`RECT-nnn` telemetry records). |
+| `campaign`, `experiment_id`, `window_label`, `gpu` | Era, family, the recorded window/stream label, and card scope (`0`/`1`/`gpu0+1`). |
+| `samples`, `sampling_interval_s` | Sample count and the OBSERVED interval (era-verified; C33). |
+| `window_first_ts`, `window_last_ts` | Retained-window bounds as recorded. |
+| `avg_w`, `max_w`, `min_w` | Power statistics (W, GPU scope). Sampled peaks are peaks; configured limits are limits; averages are averages — never interchanged. |
+| `temp_max_c`, `vram_max_mib` | Peak temperature (°C) and peak VRAM (MiB) where retained. |
+| `sm_clock_min_mhz`, `sm_clock_avg_mhz`, `sm_clock_max_mhz` | SM-clock behavior where the era retained clock fields (DEC7/DEC8 only; DEC5 telemetry has none — documented gap). |
+| `source_ref`, `verification_class`, `verification_level`, `limitations`, `derivation` | Sanitized source, classification (`DERIVED`/`recomputed` for window re-integrations), scope-labelled caveats, and the aggregation arithmetic. |
+
+`historical-references.csv` — pre-basalt/historical-era reference values kept
+SEPARATE from the empirical campaign dataset:
+
+| Column | Meaning |
+|---|---|
+| `history_key` | Unique stable key. |
+| `evidence_id` | FK to evidence-index.csv (`RECH-nnn` DEC1 detail, `RECN-nnn` NInfer era). |
+| `era` | `NINFER (2026-07→2026-09)` or `DEC1 (2026-12-01)`. |
+| `model`, `engine_attribution` | Model family and the engine attribution state. DEC1 rows MUST state `UNRESOLVED` (correction C34: retained artifacts do not conclusively establish basalt-vs-vLLM). NInfer rows carry the NInfer-project attribution. |
+| `metric`, `value`, `unit`, `config`, `sample_count`, `context`, `workload` | The recorded reference value with its configuration. |
+| `independently_reverifiable` | `no` for NInfer (doc tables only; raw report dirs absent) and DEC1 detail (logs retained verbatim; engine identity unresolved), `yes`/`partial` where applicable. |
+| `source_ref`, `limitations` | Sanitized source and the attribution/era caveats that travel with every row. |
+
+These values are historical references, NOT controlled comparisons against the
+campaign-era dataset (different engine, era, and drivers); the category tables
+that show them label them as such.
+
+### Research-scale statistics marker
+
+`README.md`, `docs/performance/README.md`, and `docs/performance/inventory.md`
+each carry one canonical `Dataset: …` statistics line. The `research-counts`
+validator recomputes every number in that line from the canonical CSVs and
+chart inventory and fails on any drift, so published statistics, generated
+tables, charts, and the explorer stay synchronized with the dataset.
 
 ## Units (conventions carried from the study's limitations document)
 
@@ -80,6 +161,7 @@ Files:
 | `kJ`, `kWh` | Energy (kWh = 10³ Wh = 3.6×10⁶ J); operating-cost and integrated-energy figures. |
 | `useful/h` | Useful tasks per hour (completed, correct work incl. tool-use outcomes). |
 | `codes (of 3)`, `tasks (of 18)`, `tasks (of 12)`, `unit tests / solved`, `cells`, `score`, `sizes` | Count-style / score units. Only `unit tests / solved` is a validator allowlist entry (`NONNUMERIC_UNITS`) for compact non-numeric score strings; the rest carry numeric values. |
+| Phase 6J additions: `tokens`, `tokens/draft`, `C`, `windows`, `tasks`, `count`, `ms/window` | `tokens` = recorded token counts (prompt/completion populations); `tokens/draft` = mean accepted tokens per draft round (draft length); `C` = degrees Celsius (GPU temperature as recorded); `windows` = stress-test window counts; `tasks` = task counts; `count` = dimensionless recorded counts (e.g. error/overlap counters); `ms/window` = milliseconds per engine window. |
 
 The table above is non-exhaustive; the authoritative machine-readable
 vocabulary is `UNIT_VOCAB` in `scripts/validate.py` (kept in sync by the

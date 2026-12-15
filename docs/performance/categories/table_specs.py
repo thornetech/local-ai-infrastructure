@@ -1,0 +1,823 @@
+#!/usr/bin/env python3
+"""Phase 6J category table specifications.
+
+Declarative table definitions for the 15 research categories. Every table
+renders FROM the canonical dataset (measurements.csv / telemetry-summaries.csv
+/ historical-references.csv) via the query helpers passed in by
+generate_categories.py — no hand-maintained numbers. Queries use the
+experiment_id vocabulary and metric naming conventions documented in
+SPEC-INGEST / data/schema.md; they are written as flexible regex/exact
+matches so a staging-naming variation degrades to an explicit empty-state
+note rather than a wrong number.
+
+register(TABLES, table, H) populates the TABLES dict. H carries the helpers:
+  q, measurement_table, tel_table, his_table, fmt, md_table, stat, _num,
+  MEAS, EVID, REPS, TEL, HIS.
+"""
+import re
+
+
+def register(TABLES, table, H):
+    q = H["q"]
+    mt = H["measurement_table"]
+    tel_table = H["tel_table"]
+    his_table = H["his_table"]
+    fmt = H["fmt"]
+    md_table = H["md_table"]
+
+    MEAS = H["MEAS"]
+    TEL = H["TEL"]
+    HIS = H["HIS"]
+
+    # Campaign-purity: table ids encode their era (tNN_<era>_*). Each grid
+    # table and q-based table renders ONLY its own era's rows — the
+    # publication rule that "campaigns are disjoint eras; cross-campaign
+    # comparison is invalid". _derive_campaign resolves a table id to its
+    # campaign: an explicit _TID_CAM entry wins, else the era token in the
+    # id (dec4/dec5/dec7/dec8) maps to its campaign. Tables whose id carries
+    # neither (t05_depth_matrix "across campaigns", t06_official_packs
+    # "DEC7-D; DEC8", and other disclosed cross-era references) resolve to
+    # None and are intentionally NOT filtered — their experiment/source
+    # columns label every row and the category text carries the era caveat.
+    _ERA_CAM = {"dec4": "DEC4-FLASHNEXT", "dec5": "DEC5-QWEN4",
+                "dec7": "DEC7-ENGINE-PACK", "dec8": "DEC8-NEXTGEN"}
+    _TID_CAM = {
+        "t03_ttft_chain": "DEC7-ENGINE-PACK",  # v0.7.1 TTFT tail + probes
+        "t04_topology": "DEC5-QWEN4",          # DEC5 topology comparison
+        "t04_fc2": "DEC8-NEXTGEN",             # DEC8 FC2 single vs dual
+        "t06_abba": "DEC5-QWEN4",              # DEC5 ABBA quantization era
+        "t07_width": "DEC4-FLASHNEXT",         # DEC4 spec-width sweep
+        "t07_mtp": "DEC4-FLASHNEXT",           # DEC4 MTP depth/window/suffix
+        "t07_arms": "DEC5-QWEN4",              # DEC5 drafter arms
+        "t08_streams": "DEC8-NEXTGEN",         # DEC8 stream absolutes
+        "t08_instances": "DEC8-NEXTGEN",       # 1.93x two-instance (DEC8)
+        "t06_official_packs": ["DEC7-ENGINE-PACK", "DEC8-NEXTGEN"],  # official packs span DEC7-D + DEC8; DEC5 RadixArk excluded
+    }
+    _CUR = {"tid": ""}
+
+    def _derive_campaign(tid):
+        if tid in _TID_CAM:
+            return _TID_CAM[tid]
+        t = f"_{tid}_"
+        for era, camp in _ERA_CAM.items():
+            if f"_{era}_" in t:
+                return camp
+        return None
+
+    # Era-aware q wrapper: q-based tables (mt(q(MEAS, ...))) get the same
+    # auto campaign filter as grid_table, resolved from the calling table id
+    # that add()'s wrapper stores in _CUR. An explicit campaign= kwarg wins.
+    _q_base = H["q"]
+
+    def q(rows=None, campaign=None, **kw):
+        if campaign is None:
+            campaign = _derive_campaign(_CUR["tid"])
+        return _q_base(rows, campaign=campaign, **kw)
+
+    # Generic single-metric measurement-table builder. Robust to missing
+    # columns (uses .get throughout) so it renders an explicit empty-state
+    # note on the baseline dataset before the 6J migration adds rows/columns.
+    # Optional sibling joins pull accept %/draft len from rows sharing the
+    # (experiment_id, workload, context_length) cell key. Rows are auto-
+    # filtered to the calling table's era (_derive_campaign) so a grid never
+    # mixes disjoint campaigns; the sibling join uses the filtered rows.
+    def grid_table(rows, value_metric_re, workload_re=None,
+                   context_order=None, with_accept=False, with_draft=False,
+                   limit=None):
+        def g(r, f):
+            return (r.get(f) or "").strip()
+
+        camp = _derive_campaign(_CUR["tid"])
+        if camp:
+            camps = camp if isinstance(camp, (list, tuple, set)) else {camp}
+            rows = [r for r in rows if g(r, "campaign") in camps]
+        sel = [r for r in rows
+               if re.search(value_metric_re, g(r, "metric"))]
+        if workload_re:
+            sel = [r for r in sel if re.search(workload_re, g(r, "workload"))]
+
+        acc, drf = {}, {}
+        if with_accept or with_draft:
+            for r in rows:
+                k = (g(r, "experiment_id"), g(r, "workload"),
+                     g(r, "context_length"))
+                m = g(r, "metric").lower()
+                if with_accept and "accept" in m and g(r, "unit") == "%":
+                    acc[k] = g(r, "value")
+                if with_draft and "draft" in m:
+                    drf[k] = g(r, "value")
+
+        headers = ["experiment", "workload", "context", "value", "sd", "unit"]
+        if with_accept:
+            headers.append("accept %")
+        if with_draft:
+            headers.append("draft len")
+
+        body = []
+        for r in sel:
+            k = (g(r, "experiment_id"), g(r, "workload"),
+                 g(r, "context_length"))
+            row = [g(r, "experiment_id"), g(r, "workload"),
+                   g(r, "context_length"), g(r, "value"),
+                   g(r, "variability_sd"), g(r, "unit")]
+            if with_accept:
+                row.append(acc.get(k, ""))
+            if with_draft:
+                row.append(drf.get(k, ""))
+            body.append(row)
+
+        if context_order:
+            order = {c: i for i, c in enumerate(context_order)}
+            body.sort(key=lambda x: (x[0], order.get(x[2], 99), x[1]))
+        else:
+            body.sort(key=lambda x: (x[0], x[2], x[1]))
+        if limit:
+            body = body[:limit]
+        if not body:
+            return "_No rows matched this query in the canonical dataset._"
+        for row in body:
+            for i, v in enumerate(row):
+                if isinstance(v, str) and v.strip():
+                    try:
+                        float(v)
+                        row[i] = fmt(v)
+                    except ValueError:
+                        pass
+        return md_table(headers, body)
+
+    def add(tid, title, note, render_fn):
+        def wrapped():
+            _CUR["tid"] = tid
+            try:
+                return render_fn()
+            finally:
+                _CUR["tid"] = ""
+        TABLES[tid] = {"title": title, "note": note, "render": wrapped}
+
+    # =======================================================================
+    # 01 Model & engine comparisons
+    # =======================================================================
+    add("t01_dec7_chain",
+        "DEC7 engine × pack chain (A→C→D, 1M and 32K, within-era)",
+        "Baseline-conditional: DEC7-A is a 0.6.2-DEV build (+618 commits over "
+        "tagged v0.6.2 — CMP7-013). DEC7-B omitted 500K/1M by design and "
+        "carried the v0.7.0 tail-loss defect. Official-pack revisions are "
+        "byte-size-equal across eras with different hashes — never merged "
+        "(C26).",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv",
+                           context_order=["32768", "250000", "500000",
+                                          "1000000", "short"],
+                           with_accept=True, with_draft=True))
+
+    add("t01_dec8_matrix",
+        "DEC8 configuration matrix (stream + short/250K decode, within-era)",
+        "FC1 A-vs-B arms differ in slot count, expert placement, and window "
+        "length (limitations §2.22) — not a clean single-variable comparison. "
+        "FC2 FlashNext arms failed strict batch identity (NGC-016; "
+        "exploratory). n=1 probes are variance-flagged.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|mixed|stream",
+                           context_order=["short", "32768", "250000",
+                                          "1000000"]))
+
+    add("t01_dec5_packs",
+        "DEC5 pack comparisons (ABBA-designed, within-era)",
+        "ABBA ×2 passes interleaved across the recorded model-file boundary. "
+        "The flash-next accuracy cell is triple-confounded (engine build + "
+        "topology + drafter) — invalid for quantization claims. n=1 accuracy "
+        "cells are exploratory.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|struct|prose",
+                           context_order=["short", "32768", "1000000"]))
+
+    # =======================================================================
+    # 02 Decode throughput
+    # =======================================================================
+    add("t02_dec5_ladder",
+        "DEC5 final-scaling ladder — decode by context × topology × workload",
+        "Fixture workloads are synthetic and opaque (workload-conditional "
+        "labels). Do not splice ladders: the final-scaling int8 and "
+        "long-decode DFlash2 series diverge 10–23% at 250K/500K (cause not "
+        "recorded). Acceptance is engine-reported, not externally validated.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"],
+                           with_accept=True, with_draft=True))
+
+    add("t02_dec7_grid",
+        "DEC7 throughput grid — decode medians (single-request cells)",
+        "3 reps/cell, median + recorded sd. B omitted 500K/1M by design. "
+        "Pass-2 bias cells are n=1 (sd 0.0) and are a measurement-discipline "
+        "check, not steady-state throughput.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"]))
+
+    add("t02_dec8_ladders",
+        "DEC8 ladder decode medians (short..250K, per config)",
+        "2 reps/cell (medians); FlashNext native context is 262,144 — no 1M "
+        "cells by design. n=1 1M-probe cells are variance-flagged separately.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           context_order=["short", "8192", "32768", "65536",
+                                          "131072", "250000"]))
+
+    add("t02_dec4_probes",
+        "DEC4 probe decode (400-token cold, conv/struct/prose)",
+        "DEC4 cold 400-token probes are prefill+decode mixed, not "
+        "steady-state; era-bounded (FlashNext model, basalt 0.6.0). Flags for "
+        "two sweeps were recorded as directory names only.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|struct|prose"))
+
+    # =======================================================================
+    # 03 Prefill throughput
+    # =======================================================================
+    add("t03_dec5_prefill",
+        "DEC5 prefill ladder (best-of-3, per cell)",
+        "Best-of-3 convention; warm-path t/s-over-total-prompt is a cache "
+        "artifact and is NEVER published as throughput. The 996,223-vs-10⁶ "
+        "prompt distinction is preserved where relevant.",
+        lambda: grid_table(MEAS, r"^prefill_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"]))
+
+    add("t03_dec7_prefill",
+        "DEC7 grid prefill medians",
+        "3 reps/cell median; prefill-dominated at 1M (the J/token chain is "
+        "prefill-dominated, not decode efficiency — C33/power §4).",
+        lambda: grid_table(MEAS, r"^prefill_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"]))
+
+    add("t03_ttft_chain",
+        "TTFT chains and post-1M tail probe rounds",
+        "The v0.7.1 post-1M TTFT tail (+5.5 s on the NEXT short request) is "
+        "OPEN and reproducible; 250K triggers nothing; no fix claim (CMP7-006). "
+        "Probe rounds are replicate-level detail behind the published mechanism.",
+        lambda: grid_table(MEAS, r"^ttft",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"]))
+
+    # =======================================================================
+    # 04 Single vs dual GPU
+    # =======================================================================
+    add("t04_topology",
+        "DEC5 topology comparison by context (single / dual-peer / split)",
+        "Placement-policy confound: expert placement moved with GPU count "
+        "(\"device-planned MoE tail is off\") — NOT a clean GPU-count "
+        "experiment. Expert splitting is NOT tensor parallelism (zero TP "
+        "measurements exist; DR 002 evaluated-and-rejected).",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"]))
+
+    add("t04_fc2",
+        "DEC8 FC2 FlashNext single (C) vs dual (D)",
+        "FC2 dual is exploratory — strict batch-identity FAILED both arms "
+        "(NGC-016), never presented as a correctness pass. Power ≈1.78× for "
+        "≈1.82× throughput (≈energy-neutral); verdict: does not justify "
+        "dedicating either GPU.",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           context_order=["short", "32768", "250000"]))
+
+    add("t04_scaling",
+        "Instance scaling, 8-slot aggregates, and layer-split",
+        "Two independent instances (1.93× aggregate) is short-output 128K "
+        "retrieval scope — NOT continuous batching, NOT sustained long-form. "
+        "Layer-split ≠ pipeline parallelism (never tested).",
+        lambda: grid_table(MEAS, r"aggregate|instance|slot",
+                           workload_re=None))
+
+    add("t04_expert_reads",
+        "Expert reads over PCIe (dual/peer decode)",
+        "12.6–74.7% overall (C7 corrected); plotted final-scaling dual runs "
+        "22.8–37.5%; cache-experiment dual 65.7–74.7%. This is the measured "
+        "mechanism behind the dual-GPU decode cost.",
+        lambda: grid_table(MEAS, r"expert", workload_re=None))
+
+    # =======================================================================
+    # 05 Context-length scaling
+    # =======================================================================
+    add("t05_depth_matrix",
+        "Context depth → prefill / decode / VRAM (across campaigns)",
+        "Configured ≠ measured: DEC5 allocates full 1M KV slots in every "
+        "batch run regardless of tested depth; FlashNext native context is "
+        "262,144 (no 1M cells); the 204,800 fixture set was never used.",
+        lambda: grid_table(MEAS, r"^prefill_tps$|^decode_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "500000", "1000000"]))
+
+    add("t05_kv",
+        "KV accounting, allocation, and prefix plans",
+        "int8 12,189 B/token (12.19 KB); engine allocation at configured "
+        "1,048,576 = 12,781,219,328 B; fp16 22,109 B/token; per-token ratio "
+        "1.814. Allocation ≠ usage ≠ resident (elastic backing ~1.1% residual "
+        "disclosed, not explained).",
+        lambda: mt(q(MEAS, metric=r"kv|bytes_per_token", sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("context", "context_length"),
+                    ("source", "source_ref")]))
+
+    add("t05_cache",
+        "Cache ladder — cold vs warm (TTFT + reuse)",
+        "Cold 1M 87.744 s (0.000% reuse) vs warm 0.226 s (99.919%) ≈ 388× "
+        "TTFT reduction (C6 corrected from ≈390×; C11: warm 0.226 s is ~813 "
+        "fresh tokens, NOT a 1M prefill). Warm-path t/s is a cache artifact.",
+        lambda: mt(q(MEAS, metric=r"ttft|reuse",
+                     sort_key=("experiment_id", "workload")),
+                   [("experiment", "experiment_id"),
+                    ("workload", "workload"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit")]))
+
+    # =======================================================================
+    # 06 Quantization
+    # =======================================================================
+    add("t06_abba",
+        "Three ABBA quantization/KV comparisons",
+        "Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-"
+        "fp16 — ABBA ×2. Acceptance shifts are distribution-change signals, "
+        "not quality scores (this is not a quantization accuracy study).",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|struct|prose",
+                           context_order=["short"]))
+
+    add("t06_mxfp8",
+        "MXFP8 rejection bundle",
+        "Mean-decode −24.1% (FC1 context) AND −71.6% (q4opt context) are "
+        "DIFFERENT comparisons — NEVER combined. Identity failures at sizes "
+        "2/4/8; VRAM 98.1%; coexistence-infeasible at 128 GiB (114.6 GiB "
+        "demand vs 13.4 GiB floor).",
+        lambda: mt(q(MEAS, metric=r"mxfp8|identity|vram|coexist",
+                     sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("workload", "workload"),
+                    ("source", "source_ref")]))
+
+    add("t06_official_packs",
+        "Official engine-author packs (DEC7-D; DEC8 C/D)",
+        "DEC7-D official pack (FP8 HC / IQ4_NL) vs RadixArk; DEC8 official "
+        "NVFP4 (09bc931b) / MXFP8 (70435cde). Revision trap: same byte size, "
+        "different rev across eras (C26).",
+        lambda: grid_table(MEAS, r"^decode_tps$|^prefill_tps$",
+                           context_order=["short", "32768", "250000",
+                                          "1000000"]))
+
+    add("t06_kv_prec",
+        "KV precision (int8 / fp16 / nvfp4 subtest)",
+        "fp16 KV costs 8–10% decode / 5.4–5.9% prefill vs int8. The KV-nvfp4 "
+        "subtest is single-rep (variance caveat attached); its workload mix "
+        "is not comparable to the main ladder (NGC-021).",
+        lambda: mt(q(MEAS, metric=r"kv|bytes_per|fp16|nvfp4",
+                     sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("baseline", "baseline"),
+                    ("source", "source_ref")]))
+
+    # =======================================================================
+    # 07 Speculative decoding
+    # =======================================================================
+    add("t07_width",
+        "DEC4 spec-width sweep (2 / 4 / 6 / 8)",
+        "Width is NOT monotonic: width-2 collapsed (conv −38.1 / struct "
+        "−53.4 / prose −31.4, mean −41.0 — C32 exact deficits) into an "
+        "engine auto-tuner trap (mechanism recorded verbatim).",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|struct|prose"))
+
+    add("t07_mtp",
+        "DEC4 MTP depth / window / suffix sweeps",
+        "MTP depth 4/6/8; window 8192/32768/65536; suffix 0/3/5 at 131K. "
+        "Per-run flags for the last two sweeps were recorded as directory "
+        "names only (exact values are inference from naming).",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|struct|prose"))
+
+    add("t07_arms",
+        "DEC5 drafter arms (plain / MTP / DFlash2 / peer-dflash2 0.50-0.50)",
+        "DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance. The "
+        "peer-dflash2 0.50/0.50 family is a third peer-share layout "
+        "(fully unpublished before 6J). 400-token cold probes are not "
+        "steady-state; DMTP is structurally unsupported (never measured).",
+        lambda: grid_table(MEAS, r"^decode_tps$",
+                           workload_re=r"conv|struct|prose",
+                           context_order=["short", "32768", "1000000"]))
+
+    add("t07_accept",
+        "Acceptance ladders and production spec-8 acceptance",
+        "Acceptance is engine-reported, NOT externally validated (standing "
+        "caveat). DFlash2 struct 94.0–95.4% vs MTP 70.9–78.1% (DEC5); CAND "
+        "supersession 69.5%→75.0% stream-phase (C24 correction recorded).",
+        lambda: mt(q(MEAS, metric=r"accept", unit="%",
+                     sort_key=("experiment_id", "workload")),
+                   [("experiment", "experiment_id"),
+                    ("workload", "workload"), ("context", "context_length"),
+                    ("accept %", "value"), ("spec", "spec_config")]))
+
+    # =======================================================================
+    # 08 Concurrent serving
+    # =======================================================================
+    add("t08_dec7",
+        "DEC7 concurrency grid (offered vs active, n=1..8, 2/8-slot)",
+        "Offered-vs-ACTIVE semantics are distinct (CMP7-008). A8 had a "
+        "21/24-incomplete history and a 966.5-stale vs 933-valid correction "
+        "(C23). Sustained multi-slot long-form curves and >8 slots were "
+        "never measured.",
+        lambda: mt(q(MEAS, metric=r"aggregate|concurrent|per_request|ttft",
+                     sort_key=("experiment_id", "concurrency")),
+                   [("experiment", "experiment_id"),
+                    ("concurrency", "concurrency"),
+                    ("semantics", "concurrency_semantics"),
+                    ("metric", "metric"), ("value", "value"),
+                    ("unit", "unit")]))
+
+    add("t08_dec8_grids",
+        "DEC8 concurrency grids (the n=8 dip is visible only in retained data)",
+        "FC1 A short n1..n8 = 535.4/693.25/863.45/985.3/749.95 tok/s — the "
+        "n=8 dip (749.95 vs 985.3 at n=4) is retained-only detail. Stream "
+        "windows are conc 4; not continuous batching where stated.",
+        lambda: mt(q(MEAS, metric=r"aggregate_tps",
+                     sort_key=("experiment_id", "concurrency")),
+                   [("experiment", "experiment_id"),
+                    ("concurrency", "concurrency"),
+                    ("aggregate tok/s", "value"), ("unit", "unit"),
+                    ("semantics", "concurrency_semantics")]))
+
+    add("t08_streams",
+        "DEC8 stream absolutes (useful/h, pass rate, latency percentiles)",
+        "Useful-work vs raw-token distinction is central (the fastest "
+        "candidate was rejected on reliability, not speed). Latency "
+        "percentiles are stream-window aggregates; W1-A latency fields are "
+        "stream-relative positions (runner metric-semantics caveat).",
+        lambda: mt(q(MEAS, metric=r"useful|pass_rate|latency|raw_tasks",
+                     sort_key=("experiment_id", "metric")),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("workload", "workload")]))
+
+    add("t08_instances",
+        "Two-independent-instances and the journal-verified window",
+        "1.93× aggregate decode (1,691.3 vs 878.0 tok/s) on a short-output "
+        "128K retrieval task — NOT continuous batching, NOT sustained "
+        "long-form. The F10 journal window is a 4-request ceiling "
+        "(journal-verified observation).",
+        lambda: mt(q(MEAS, metric=r"aggregate|instance", sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("baseline", "baseline"),
+                    ("workload", "workload")]))
+
+    # =======================================================================
+    # 09 GPU power (watts-first)
+    # =======================================================================
+    add("t09_watt_records",
+        "Published GPU-power records (all campaigns, watts)",
+        "GPU telemetry scope — NEVER wall power. The 600 W per-card figure "
+        "is a configured LIMIT, not consumption. Sampled peaks, window "
+        "averages, and configured limits are distinct.",
+        lambda: mt(q(MEAS, unit="W", sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"),
+                    ("metric", "metric"), ("value", "value"),
+                    ("gpu_scope", "gpu_scope"),
+                    ("window", "workload")]))
+
+    add("t09_windows",
+        "Recovered telemetry windows (per-card power / temp / VRAM / clocks)",
+        "Re-derived from retained sampler files; GPU scope on every row. "
+        "Era-verified sampling intervals: DEC5 ~1.001 s/GPU, DEC7 1.825 s "
+        "OBSERVED (the campaign's \"1 Hz\" was the CONFIGURED interval — "
+        "C33), DEC8 1.000 s. DEC5 telemetry has no clock fields.",
+        lambda: tel_table(TEL,
+                          [("campaign", "campaign"),
+                           ("window", "window_label"),
+                           ("gpu", "gpu"), ("samples", "samples"),
+                           ("interval s", "sampling_interval_s"),
+                           ("avg W", "avg_w"), ("max W", "max_w"),
+                           ("min W", "min_w"), ("temp max C", "temp_max_c"),
+                           ("VRAM max MiB", "vram_max_mib")],
+                          sort_key=lambda r: (r["campaign"],
+                                              r["window_label"], r["gpu"])))
+
+    add("t09_idle",
+        "Idle references and floor treatments",
+        "DEC5 derived idle windows (GPU1 ~16–27 W) are a historically "
+        "grounded idle reference for the same cards; the DEC8 net-energy "
+        "20 W floor is a labeled estimate from W1 observations (17.1–25.3 W), "
+        "not an in-window bare-idle protocol.",
+        lambda: tel_table(
+            [r for r in TEL if r.get("gpu", "") in ("1", "gpu1")],
+            [("campaign", "campaign"), ("window", "window_label"),
+             ("gpu", "gpu"), ("avg W", "avg_w"), ("min W", "min_w"),
+             ("interval s", "sampling_interval_s")],
+            sort_key=lambda r: (r["campaign"], r["window_label"])))
+
+    add("t09_energy",
+        "Secondary energy metrics (J/token, Wh/task) — with corrections",
+        "Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36"
+        "→79.59) uses measured wall time, so the C33 sampling-label error "
+        "never entered its arithmetic; the recorded chain is not exactly "
+        "reproducible (computation script not retained) but is corroborated "
+        "within ±6%. C31 net-energy residuals are labelled UNRESOLVED. No "
+        "wall-power or electricity-cost figure exists.",
+        lambda: mt(q(MEAS, metric=r"energy|j_per|wh", sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("campaign", "campaign"),
+                    ("limitations", "limitations")]))
+
+    # =======================================================================
+    # 10 VRAM & system memory
+    # =======================================================================
+    add("t10_peak_ladder",
+        "Peak VRAM by context (the 1M headroom card)",
+        "1M peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — "
+        "measured, not guaranteed). Allocation ≠ resident ≠ peak. GPU1 VRAM "
+        "bandwidth was never measured (documented gap).",
+        lambda: mt(q(MEAS, metric=r"vram|peak", sort_key="context_length"),
+                   [("experiment", "experiment_id"),
+                    ("context", "context_length"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("gpu_scope", "gpu_scope")]))
+
+    add("t10_slot",
+        "8-slot peaks and FC1 saturation",
+        "DEC7 8-slot peaks 28,894/30,554/30,432 MiB (C27 exact values); "
+        "DEC8 FC1 VRAM 98.1% utilization (MXFP8 saturation). DEC7-D GPU0 "
+        "peak 31,704 MiB.",
+        lambda: mt(q(MEAS, metric=r"vram|peak", sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("gpu_scope", "gpu_scope")]))
+
+    add("t10_ram",
+        "System RAM demand, swap, and MemAvailable floors",
+        "ple-io-ram swap storm at 128 GiB (NOT viable; ple-io direct viable); "
+        "MXFP8 114.6 GiB peak demand vs 13.4 GiB MemAvailable floor → "
+        "coexistence infeasible. Two cards are two independent 32 GiB budgets.",
+        lambda: mt(q(MEAS, metric=r"ram|swap|mem|load", sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("campaign", "campaign"),
+                    ("limitations", "limitations")]))
+
+    add("t10_bandwidth",
+        "Memory / VRAM / PCIe / peer bandwidth probes",
+        "RAM non-temporal 81.91–83.13 GB/s (checksum 11.00); under-load "
+        "66–70 GB/s; VRAM 1,579–1,585 GB/s; PCIe 27.3–28.4 GB/s; peer staged "
+        "24.8–25.1 GB/s. Three RAM methodologies measure different access "
+        "patterns — never compare across them.",
+        lambda: mt(q(MEAS, unit="GB/s", sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("campaign", "campaign"),
+                    ("workload", "workload")]))
+
+    # =======================================================================
+    # 11 Quality & reliability
+    # =======================================================================
+    add("t11_suites",
+        "Accuracy suites (DEC5 exploratory; DEC7 suite scores)",
+        "SUPPLEMENTAL EXPLORATORY, not a ranking: n=1/cell, 1 task = 5.6/"
+        "8.3 pp, off-condition floor effect, strict-shape scoring. The "
+        "disputed dq6-int8 grader-v3 cell is excluded from headlines (both "
+        "states published).",
+        lambda: mt(q(MEAS, metric=r"score|suite|objective|coding|exact",
+                     sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit")]))
+
+    add("t11_correctness",
+        "Correctness batteries (tail/burst/cancel/image/tools/followup/"
+        "reasoning/retrieval)",
+        "Per-config correctness batteries; the v0.7.0 B tail-loss FAIL "
+        "(2048–32768) is published (CMP7-005). Exploratory caveats apply.",
+        lambda: mt(q(MEAS, metric=r"correct|tail|burst|cancel|image|tool|"
+                             r"followup|reasoning|retrieval",
+                     sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit")]))
+
+    add("t11_identity",
+        "Identity batteries and slot aggregates",
+        "BATCH IDENTICAL A/B/C/D at slots 2/4/8 (DEC7); DEC8 MXFP8 FAILED "
+        "identity at sizes 2/4/8; FC2 strict batch-identity FAILED both arms "
+        "(never a pass — NGC-016). 8-slot together-runs aggregates are "
+        "correctness-at-scale evidence.",
+        lambda: mt(q(MEAS, metric=r"identity|batch|slot",
+                     sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    add("t11_gates",
+        "Production gates, tool-check, and retrieval-at-depth",
+        "The production gate: candidate C +10% useful/h REJECTED (tool-class "
+        "0.833 < 0.95; hold-band floor 0.926 is a TOOL-CLASS criterion → "
+        "decisive FAIL, not HOLD; overall 0.9333 < 0.95 separately). "
+        "Retrieval at depth is the ONLY 1M quality evidence (retrieval-only).",
+        lambda: mt(q(MEAS, metric=r"gate|tool|reliab|retrieval|pass",
+                     sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit")]))
+
+    # =======================================================================
+    # 12 Engine upgrade regressions
+    # =======================================================================
+    add("t12_v070",
+        "v0.7.0 decode regressions by context/workload",
+        "conv/short −10.1%, conv/32K −29.6%, conv/250K −17.3%; prose FASTER "
+        "+24.7%/+33.0% at 32K/250K (conv-specific — C28). One build per "
+        "campaign; baseline-conditional A.",
+        lambda: mt(q(MEAS, metric=r"delta|regression|v070|v0_7_0",
+                     sort_key=("context_length", "workload")),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("context", "context_length"),
+                    ("workload", "workload")]))
+
+    add("t12_tailloss",
+        "v0.7.0 tail-loss defect record",
+        "The tail-loss DEFECT was FIXED (intro 8d0062afc / fix 97c10413); "
+        "B >2K results are unsuitable for useful-work comparisons. This is a "
+        "closed defect, distinct from the OPEN post-1M TTFT tail.",
+        lambda: mt(q(MEAS, metric=r"tail|loss|defect",
+                     sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    add("t12_ttft_tail",
+        "v0.7.1 post-1M TTFT tail probe rounds",
+        "OPEN and reproducible: +5.5 s on the NEXT short request after a 1M "
+        "context; −0.01/−0.05 s at 250K; baseline 0.2598 s median. No fix "
+        "claim. Probe rounds are replicate-level detail (CMP7-006).",
+        lambda: mt(q(MEAS, metric=r"ttft|tail|probe",
+                     sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    add("t12_collapse",
+        "1M-struct collapse and acceptance ranges",
+        "v0.7.3-era 1M-struct decode collapse 24.1 vs 137.6 tok/s (production "
+        "confirmation 24.1 median n=3; ladder probes n=1 variance-flagged — "
+        "keep scopes attached, D-6I-3). Acceptance ranges 61–72% vs 68–82% "
+        "(C28 exact).",
+        lambda: mt(q(MEAS, metric=r"collapse|struct|accept",
+                     sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    # =======================================================================
+    # 13 CPU & system tuning
+    # =======================================================================
+    add("t13_nulls",
+        "Null-optimization results (CCD / governor / workers)",
+        "Null results are first-class evidence: CCD pinning/grouping verified "
+        "ACTIVE (~0%, ±1%); governor null; CPU expert-pool workers 8→31 zero "
+        "scaling (GPU/prefill-bound). The DEC4 worker duplicate dirs are ONE "
+        "experiment (D-6I-4).",
+        lambda: mt(q(MEAS, metric=r"worker|ccd|governor|affinity|null|"
+                             r"scaling", sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    add("t13_affinity",
+        "CPU affinity masks and the advanced 8-arm sweep",
+        "Masks A=0-31 / B=0-7,16-23 / C=8-15,24-31 / D=interleaved-16; "
+        "single-CCD −2…−5% struct, interleaved ≈ full machine. The "
+        "affinity-advanced 8-arm repeat is retained-unpublished detail "
+        "(per-arm RAM bandwidth 67–74 GB/s).",
+        lambda: mt(q(MEAS, metric=r"decode|affinity|mask",
+                     sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("workload", "workload"),
+                    ("metric", "metric"), ("value", "value"),
+                    ("unit", "unit")]))
+
+    add("t13_bandwidth",
+        "Per-arm RAM bandwidth and host memory probes",
+        "Host non-temporal bandwidth 81.91–83.13 GB/s (checksum 11.00); "
+        "under-load 66–70 GB/s. Three RAM methodologies coexist — never "
+        "compare across them. GPU1 VRAM bandwidth never measured.",
+        lambda: mt(q(MEAS, unit="GB/s", sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("workload", "workload")]))
+
+    add("t13_fma",
+        "Per-core FMA sanity (500M-iteration AVX2 loop)",
+        "Summary published (M101/RC1-S10 fma_500m_ms=442.0); 48 per-core rows "
+        "(3 rounds × cores 0–15, 442.0–443.1 ms) are retained detail. No "
+        "AVX-512 (the engine warned AVX-2 every run).",
+        lambda: mt(q(MEAS, metric=r"fma|core", sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("sample_count", "sample_count")]))
+
+    # =======================================================================
+    # 14 P2P & PCIe
+    # =======================================================================
+    add("t14_layers",
+        "Three-layer P2P verdict card (connectivity / enabled / engine)",
+        "The cleanest micro-vs-application story: peer staged-copy "
+        "24.8–25.1 GB/s (microbenchmark); head-transport ~2× faster peer copy "
+        "(T=1 23.969 vs 51.381 µs; T=8 134.414 vs 265.140; parity PASS; "
+        "greedy identity SHA256-identical); engine-level ZERO end-to-end gain "
+        "(~1% noise). NO P2P inference-speedup claim exists. Non-stock: "
+        "upstream third-party patch (credited); installed-build provenance "
+        "under verification.",
+        lambda: mt(q(MEAS, metric=r"p2p|peer|pcie|staged|copy|transport",
+                     sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit")]))
+
+    add("t14_transport",
+        "Head-transport A/B and timing distributions",
+        "µs distributions (mean/median/p90) per T=0..8 × early/late × 2 "
+        "transports × 2 reps are retained detail (e.g. host early T=0 mean "
+        "3476.989 µs, p90 5361.824). The experimental engine had no build "
+        "stamp (de2c27d1 unstamped).",
+        lambda: mt(q(MEAS, metric=r"transport|timing|window|us|latency",
+                     sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("workload", "workload")]))
+
+    add("t14_stress",
+        "Peer-transport stress (bitwise parity, no-hang)",
+        "500/2000-window stress runs: no hang, 0 aborted, bitwise equal "
+        "(mapped-host vs direct-vram). Duplicate-dir fact published "
+        "(negative-results item 11). Correctness evidence beyond the "
+        "published summary.",
+        lambda: mt(q(MEAS, metric=r"stress|window|abort|bitwise|parity",
+                     sort_key="experiment_id"),
+                   [("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    add("t14_pcie",
+        "PCIe probes and expert-reads-over-PCIe",
+        "PCIe probe 27.3–28.4 GB/s; Gen4 x16 negotiated; no NVLink; no Gen5 "
+        "data (platform ceiling Gen4 x16). Expert-reads-over-PCIe 12.6–74.7% "
+        "overall (C7 corrected). H100 APM logs excluded (wrong host).",
+        lambda: mt(q(MEAS, metric=r"pcie|expert|reads", sort_key="metric"),
+                   [("metric", "metric"), ("value", "value"),
+                    ("unit", "unit"), ("campaign", "campaign"),
+                    ("workload", "workload")]))
+
+    # =======================================================================
+    # 15 Negative & inconclusive
+    # =======================================================================
+    add("t15_detail",
+        "Retained negative-result detail",
+        "Cache-thrash matrix (A concurrent-session 21.4 t/s 0% reuse vs D "
+        "61.1 t/s 49.955%); width-2 collapse; MXFP8 bundle; 1M-struct "
+        "collapse; ple-io-ram swap storm; FC2 batch-identity FAILED; E-phase "
+        "deferred; DMTP unsupported; KV-nvfp4 single-rep. Negatives are "
+        "first-class evidence, preserved not polished away.",
+        lambda: mt(q(MEAS, metric=r"thrash|collapse|fail|abort|swap|storm|"
+                             r"reject|null|negative|deficit",
+                     sort_key=("campaign", "experiment_id")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit")]))
+
+    add("t15_open",
+        "Open / unresolved items (status labeled, not force-reconciled)",
+        "The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 "
+        "post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; "
+        "cross-ladder divergence cause not recorded; DEC1 attribution "
+        "UNRESOLVED (C34); wall-power telemetry is recovered but pending benchmark "
+        "correlation and validation; GPU tuning applicability under separate investigation.",
+        lambda: mt(q(MEAS, metric=r"open|unresolved|residual|drift|fault|"
+                             r"collapse|undiagnosed",
+                     sort_key="campaign"),
+                   [("campaign", "campaign"), ("metric", "metric"),
+                    ("value", "value"), ("unit", "unit"),
+                    ("limitations", "limitations")]))
+
+    add("t15_historical",
+        "Historical-era reference negatives (attributed, separate table)",
+        "NInfer-era and DEC1 historical values are kept in "
+        "historical-references.csv with attribution + re-verifiability "
+        "caveats — NOT controlled comparisons against the campaigns. DEC1 "
+        "engine/model attribution is UNRESOLVED (C34).",
+        lambda: his_table(HIS,
+                          [("era", "era"), ("model", "model"),
+                           ("metric", "metric"), ("value", "value"),
+                           ("unit", "unit"),
+                           ("re-verifiable", "independently_reverifiable")],
+                          sort_key=lambda r: (r["era"], r["metric"])))
+
+    add("t15_published",
+        "Published negative-results pointers",
+        "The canonical narrative is negative-results.md (per-entry structure: "
+        "expectation → observed → concluded → unknown). This category adds "
+        "the retained detail tables + open-items status; it does not replace "
+        "the published narrative.",
+        lambda: "_See [negative-results.md](../negative-results.md) for the "
+                "canonical narrative; the tables above add the retained "
+                "per-cell detail and open-items status._")

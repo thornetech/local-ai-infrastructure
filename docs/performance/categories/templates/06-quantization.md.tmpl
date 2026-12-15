@@ -1,0 +1,197 @@
+# {{CATEGORY_TITLE}}
+
+[Benchmark research index](../README.md) · [Dataset schema](../data/schema.md) ·
+[Explorer](../explorer/README.md) · [Methodology](../methodology.md) ·
+[Limitations](../limitations.md)
+
+Every number in this category is generated from the canonical dataset
+([`../data/measurements.csv`](../data/measurements.csv),
+[`../data/evidence-index.csv`](../data/evidence-index.csv)) by
+`generate_categories.py`; float artifacts display rounded to at most 4
+decimals (the dataset keeps recorded literals).
+
+## Question
+
+How do expert-format, dense-projection, KV-precision, and pack-calibration
+choices affect throughput, draft acceptance, and memory footprint on this
+platform — and which alternatives were rejected, with what recorded
+mechanism?
+
+## Configuration
+
+- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
+  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
+  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
+  configured at **3200 MT/s** per current system inspection; campaign
+  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
+  independent budgets — GPU0 MSI, GPU1 PNY); PCIe Gen4 x16 per GPU, **no
+  NVLink**. Full detail:
+  [hardware-and-software.md](../hardware-and-software.md).
+- **Non-stock GPU tuning (disclosed):** both RTX 5090 cards run
+  owner-configured LACT VRAM overclocking + custom fan curves for reduced
+  operating temperatures. Current memory-clock readings are inspection spot
+  readings, NOT sustained benchmark clocks; exact overclock offsets must not
+  be inferred from them, and historical per-campaign tuning applicability is
+  under separate investigation and not retained in artifacts. No
+  stock-performance claim is made: every temperature/power/VRAM figure
+  reflects the platform **as configured at measurement time**.
+- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
+  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
+  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
+  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
+  tinygrad P2P work (source commit
+  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
+  and the installed module are SHA-256-identical, so installed-module
+  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
+  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
+  620.70.06 driver must NOT be attributed to campaigns that predate its
+  installation. Third-party work is credited upstream; **no stock-versus-
+  patched comparison is claimed** and **upstream benchmark results are not
+  incorporated**. Current bidirectional P2P read/write is system-verified;
+  the owner confirms P2P was enabled throughout benchmarking.
+- **Configuration provenance discipline:** current system inspection,
+  owner-confirmed historical configuration, and campaign-retained
+  configuration are three distinct evidence classes and are NOT collapsed.
+  No physical hardware changes occurred between benchmark configurations
+  (owner-confirmed). All Qwen4 and FlashNext campaigns used the basalt
+  engine (owner-confirmed; build stamps retained); the separate December 1
+  historical record remains unresolved (C34).
+- **Packs compared:** Qwen4-35B-A3B NVFP4 family — RadixArk calibrated
+  `d8766aa8` (ModelOpt-calibrated expert scales), standard `40f7b2c0`
+  (provenance gap), DQ8 `48994d84` (dense Q8_0), updated `f4730222`;
+  official engine-author packs (DEC7-D FP8-HC / int8-dense / IQ4_NL
+  `82d6bdee`; DEC8 NVFP4 `09bc931b`; DEC8 MXFP8 `70435cde`, single-GPU-only
+  by design). KV: `--kv int8|fp16` (the engine quantizes at runtime; the
+  source checkpoint KV is unquantized) plus the DEC8 `--kv nvfp4` subtest.
+- **Terminology (used consistently):** NVFP4 = expert-weight format;
+  DQ6/DQ8 = dense-projection precision (experts stay NVFP4 in both);
+  "calibrated" = ModelOpt-calibrated expert scales; "standard" = the
+  unrecorded-provenance pack. Full definitions and pack provenance:
+  [hardware-and-software.md](../hardware-and-software.md).
+
+## Methodology
+
+Three ABBA ×2 comparisons anchor the DEC5 track: the calibration study
+deliberately spans the recorded 02:04 model-file boundary (that IS the
+comparison); DQ6-vs-DQ8 and KV int8-vs-fp16 are interleaved ABBA families
+([methodology.md](../methodology.md) §2). DEC7-D-vs-C isolates the pack
+delta at fixed engine (v0.7.1). DEC8 MXFP8 figures come from **distinct
+comparison contexts** (the FC1 mean-decode comparison and the q4opt
+250K-conversational comparison); they are labeled per figure and NEVER
+combined into one delta (limitations §3.11). Acceptance shifts are
+distribution-change signals, not quality scores; accuracy separation
+between quantization variants is not established at n=1/cell (findings F7;
+limitations §1.2). The flash-next accuracy column is triple-confounded
+(engine build + topology + drafter all differ) and invalid for
+quantization claims.
+
+## Results
+
+### Three ABBA comparisons (DEC5)
+
+{{TABLE:t06_abba}}
+
+### MXFP8 rejection bundle (DEC8)
+
+{{TABLE:t06_mxfp8}}
+
+### Official-pack deltas and pack revisions
+
+{{TABLE:t06_official_packs}}
+
+### KV precision comparisons
+
+{{TABLE:t06_kv_prec}}
+
+Chart: [quantization.svg](../charts/quantization.svg) (calibration ABBA
+arms with acceptance annotations; signed % deltas for DQ6→DQ8 and KV
+int8→fp16 with the arithmetic shown on the chart face).
+
+## Interpretation
+
+- **Calibrated vs standard NVFP4 packs:** decode conv 542→608 tok/s
+  (**+12.2%**), struct +0.9%, prose +2.5%; prefill unchanged. Mechanism:
+  draft acceptance conv 69.9→75.6%, draft length 1.96→2.28; the
+  expected-accepted-tokens/step consistency check (+14.8% predicted vs
+  +12.2% measured) is a **post-hoc derived** check, not pre-registered
+  (RC1-R25). Caveat: the "standard" pack's conversion provenance is
+  unrecorded — the hash pins file identity, not route.
+- **DQ8 rejected for production:** decode −15.8% conv / −3.7% struct /
+  −15.2% prose vs DQ6; prefill unchanged; load 19.4→19.7 GiB (+324 MiB);
+  acceptance drop (conv 75.6→68.8 — distribution-change signal); conv
+  generated-length instability between passes (1084/1005) disclosed
+  (RC1-R26).
+- **KV fp16 costs budget:** 5.4–5.9% prefill and 8–10% decode vs int8;
+  acceptance drops (75.6→72.7); the fp16 runs' engine auto-sizing also
+  shifted the RAM complement/lending policy (confound disclosed). int8 KV
+  stayed the production choice for the 1M-context configuration (RC1-R27;
+  decision record 003). The per-token byte ratio is exactly 1.814 (not 2.0):
+  quantized K/V portion 9,920 B/token doubles; invariant state 2,269
+  B/token is constant. The DEC8 `--kv nvfp4` subtest recorded short/conv
+  decode −22.3% (**SINGLE REP** — variance caveat recorded) and 128k −3.1%;
+  its workload mix differs from the main comparison and is not comparable
+  across subtests (NGC-021).
+- **MXFP8 rejected for production** on performance + capacity (decision
+  record 006): mean-decode **−24.1%** vs NVFP4 (FC1 comparison document)
+  AND a 250K-conversational **−71.6%** RAM-expert collapse (q4opt decision
+  register) — the two figures come from **different comparisons and are
+  never combined**; identity failures at all tested sizes (2/4/8) in q4opt
+  W1/W2 (the NVFP4 arms passed); VRAM 98.1% utilization; coexistence-
+  infeasible at 128 GiB system RAM (peak demand 114.6 GiB against a
+  13.4 GiB MemAvailable floor — 8–9× over every guard reading).
+- **Official-pack delta at fixed engine (DEC7 D vs C, both v0.7.1):**
+  decode +4–17% vs C, struct/32K +39.3% (acceptance 100%, draft length
+  5.9); prefill +30–57% (CMP7-011). **Revision trap:** DEC7-D and DEC8-C
+  use the engine-author's public Qwen4 pack at different upstream revisions
+  (sha256 `82d6bdee` vs `09bc931b`, same byte size) — same repository,
+  different snapshot; hashes are never merged (C26; CMP7-014).
+
+## Limitations
+
+- This is **NOT a quality/accuracy study of quantization**: the
+  DQ6/DQ8/KV/calibration comparisons measured throughput and draft
+  acceptance only; acceptance shifts are distribution-change signals, not
+  quality scores (limitations §1.2).
+- Accuracy separation between quantization variants is not established at
+  n=1/cell; the flash-next accuracy column is triple-confounded (different
+  engine tree/build, dual-GPU peer vs single-GPU, no external drafter vs
+  DFlash2 spec-8) — exploratory context only, invalid for quantization
+  claims (limitations §3.1; findings F7).
+- MXFP8 figures are never combined across comparison contexts (limitations
+  §3.11); every MXFP8 delta in the dataset carries its comparison context.
+- The standard pack has a provenance gap: no conversion record or hash
+  existed at conversion time; audit recomputation pinned the hash only
+  (limitations §4.2).
+- The vendor KLD table in the engine docs is an engine-author measurement
+  (other context, teacher-forced, `--kv fp16`) — cited separately,
+  attributed, never mixed with study measurements.
+- KV precision was never explicitly logged in any run; int8/fp16 identity
+  rests on directory names + kv-slot byte signatures (limitations §2.2).
+- The KV-nvfp4 subtest is single-rep; its workload mix is not comparable
+  to the main comparison (NGC-021).
+- The DFlash2 draft checkpoint has no recorded sha256; acceptance deltas
+  involving drafters carry that provenance gap (limitations §4.3).
+- The calibration "+12.2% via acceptance" consistency check was post-hoc,
+  not pre-registered (limitations §5.4).
+- Generated-token counts vary across configs and runs; per-test t/s
+  comparisons are not identical-output comparisons (limitations §2.6).
+
+## Evidence
+
+- Evidence records: RC1-R25/R26/R27/R24 (DEC5 ABBA families),
+  RC1-R42/R43 (accuracy context), NGC-001…006 + NGC-021 (DEC8 MXFP8/KV),
+  CMP7-011/014 (DEC7 pack deltas + revision trap), plus Phase 6J recovery
+  records (REC5/REC7/REC8 schemes in
+  [`../data/evidence-index.csv`](../data/evidence-index.csv)).
+- Case study: [quantization and efficiency](../case-studies/quantization-and-efficiency.md)
+  (speculative decoding, KV precision, pack calibration; decision record
+  004). Related categories:
+  [07 speculative decoding](07-speculative-decoding.md) ·
+  [11 quality and reliability](11-quality-and-reliability.md) ·
+  [15 negative and inconclusive results](15-negative-inconclusive.md).
+- Downloadable sanitized measurements:
+  [`../data/measurements.csv`](../data/measurements.csv) ·
+  [`../data/evidence-index.csv`](../data/evidence-index.csv) ·
+  [`../data/repetitions.csv`](../data/repetitions.csv).
+- Interactive view: [benchmark explorer](../explorer/index.html) (filter
+  by campaign, engine, quantization, context, workload).

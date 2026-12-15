@@ -175,6 +175,12 @@ baseline-conditional.
   reflects D's faster 1M prefill and must NOT be read as decode energy
   efficiency** (campaign verification, verbatim). Full treatment:
   [`../power-and-efficiency.md`](../power-and-efficiency.md) §4.
+  (C33: the "1 Hz" in that definition is the sampler's *configured*
+  interval; the *observed* median sampling gap in the retained DEC7
+  telemetry is 1.825 s. The formula multiplies window-average power by
+  client-measured wall time, so the label never entered the arithmetic;
+  recomputing window energy from sample counts must use 1.825 s, not
+  1 s/sample. See [`../corrections.md`](../corrections.md) C33.)
 - **D vs C (official pack fastest in DEC7):** decode +4–17% vs C;
   struct/32K +39.3% (acceptance 100%, draft length 5.9); prefill +30–57%
   vs C. D was a bench configuration — no production adoption decision

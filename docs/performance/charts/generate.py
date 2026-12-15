@@ -1278,9 +1278,9 @@ def chart_gpu_power():
         "recorded during single-GPU 1M decode runs (~1 s GPU-telemetry "
         "sampling), against a dashed line for the configured 600 W power "
         "limit, which is a limit and never measured consumption. Peak sampled "
-        "GPU temperature was 62 C in dual 1M runs. Scope: GPU telemetry only "
-        "\u2014 no whole-system wall-power measurement exists for the campaign "
-        "era.",
+        "GPU temperature was 62 C in dual 1M runs. Scope: GPU telemetry only"
+        "— not whole-system wall power; separately recovered electrical telemetry"
+        "is pending benchmark correlation and validation.",
     )
     add_header(ch, "sampled GPU power band vs configured power limit \u2014 "
                    "watts (W)")
@@ -1310,8 +1310,8 @@ def chart_gpu_power():
     ch.panel("scope", (60, 88, 930, 148))
     ch.rect(70, 96, 850, 44, fill="#F9FAFB", stroke=C_GRAY, sw=1)
     ch.text("scope", 80, 122,
-            "GPU telemetry only (~1 s sampling) \u2014 no whole-system "
-            "wall-power measurement exists for the campaign era",
+            "GPU telemetry only (~1 s sampling) — GPU-scoped, "
+            "not whole-system wall power",
             fs=11, fill=C_AXIS, bold=True)
     # configured-limit line
     xcap = xpx(cap)

@@ -37,6 +37,30 @@ figure without its limitation counterpart does not ship.
    (upstream engine docs) are other machines' data; community benchmark
    directories belong to other hosts; foreign-datacenter-machine outputs
    are excluded entirely.
+8. **Not a stock-hardware benchmark.** Both RTX 5090 cards run non-stock
+   LACT tuning (owner-configured VRAM overclock + custom fan curves for
+   reduced temperatures; one MSI board, one PNY board). Current system
+   inspection reports a 14501 MHz memory clock (14701 max) — these are
+   **spot readings, not sustained benchmark clocks**, and exact overclock
+   offsets must not be inferred from them; exact offsets and historical
+   per-campaign tuning applicability are under separate investigation and
+   are not retained in the benchmark artifacts. No stock-performance claim
+   is made: every temperature, power, and VRAM figure in this repository
+   reflects the platform **as configured at measurement time**.
+9. **Three configuration-provenance classes, not collapsed.** (1) Current
+   system inspection (owner-supplied direct output, 2026-12-15): all four
+   DIMMs configured at 3200 MT/s (Kingston KSM32RD8/32MFR; slots
+   DIMMC1/DIMMD1/DIMG1/DIMMH1); current bidirectional PCIe P2P read/write
+   independently confirmed (`topo -p2p r`/`w` OK). (2) Owner-confirmed
+   historical configuration: no physical hardware changes between benchmark
+   configurations; P2P enabled throughout benchmarking; patch source
+   checkout located with exact provenance pending owner verification.
+   (3) Independently retained campaign-specific configuration: what the
+   campaign artifacts recorded (e.g., campaign-era artifacts do not log
+   memory operating speed). A current-inspection fact is not automatically
+   a campaign-era recorded fact. No private hostnames, usernames,
+   filesystem paths, GPU UUIDs, or hardware serial numbers are published.
+   Era differences across campaigns are software/model/driver, not hardware.
 
 ## 2. Measurement limitations
 
@@ -187,7 +211,11 @@ figure without its limitation counterpart does not ship.
 
 ## 4. Attribution and provenance gaps
 
-1. DEC1 run logs: no headers/identity; model attribution is inference.
+1. DEC1 run logs: no headers/identity; **engine attribution UNRESOLVED
+   (basalt-or-vLLM era) and model identity UNRESOLVED** (study inferred
+   Qwen3.8 Flash Next; the owner's 2026-12-15 clarification refers to the
+   record as Qwen3.8-27B and leaves it unresolved pending additional
+   evidence) — correction C34.
 2. "Standard" NVFP4 pack: no conversion artifact, no recorded hash at
    conversion time; pinned by audit recomputation only.
 3. DFlash2 draft checkpoint and Flash Next pack: no sha256 recorded.

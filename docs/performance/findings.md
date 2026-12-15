@@ -229,15 +229,19 @@ and never spliced with DEC5 dual-GPU numbers.
   noise; off-condition = floor effect; strict-shape scoring converts
   format deviations into failures.
 
-## F8. Historical reference (DEC1, Flash Next — attribution inferred)
+## F8. Historical reference (DEC1 — engine and model attribution UNRESOLVED)
 
 - decode_avg 295.4–325.5 tok/s across six runs; cold prefill 7.4–8.3k
   tok/s at ~19.1k tokens; warm-cache references 100k–560k tok/s (cache-hit
   latency, not throughput).
-- All disclosures in the study's historical note: no headers in logs;
-  identity inferred (directory name + script mtimes + service era); driver
-  era unrecorded; harness differences. **Not a controlled comparison.** —
-  RC1-R39.
+- All disclosures in the study's historical note, plus correction C34: no
+  headers in logs; **engine attribution UNRESOLVED (basalt-or-vLLM era)**
+  and **model identity UNRESOLVED** (the study inferred Qwen3.8 Flash Next;
+  the owner's 2026-12-15 clarification refers to the record as
+  Qwen3.8-27B and leaves it unresolved pending additional evidence —
+  neither candidate is conclusively established by the retained artifacts).
+  These are client-side measurements that stand regardless of identity.
+  **Not a controlled comparison.** — RC1-R39 / C34.
 
 ## F9. Negative and null results
 

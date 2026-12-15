@@ -41,6 +41,11 @@ MEASUREMENT_FIELDS = [
     "quantization", "engine_version", "hardware", "baseline", "sample_count",
     "verification_class", "verification_level", "measurement_date",
     "source_ref", "limitations", "derivation",
+    # Phase 6J additive columns (carried verbatim; empty on pre-6J rows).
+    "data_class", "gpu_config", "gpu_scope", "concurrency",
+    "concurrency_semantics", "spec_config", "cache_state", "stat_summary",
+    "variability_sd", "comparison_class", "telemetry_ref",
+    "sampling_interval_s", "experiment_id",
 ]
 
 
@@ -564,6 +569,19 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         " / max "+(String(r.value_max==null?"":r.value_max).trim()||"—")+
         (isRangeRow(r)?" — no single value recorded; the range is shown, never a midpoint":"")]);
     }
+    // Phase 6J structured fields — surfaced only when present (never on
+    // pre-6J rows, so the detail pane is not cluttered with empty fields).
+    var sixj=[["Data class",r.data_class],["GPU config",r.gpu_config],
+      ["GPU scope",r.gpu_scope],["Concurrency",r.concurrency],
+      ["Concurrency semantics",r.concurrency_semantics],
+      ["Spec config",r.spec_config],["Cache state",r.cache_state],
+      ["Stat summary",r.stat_summary],["Variability (sd)",r.variability_sd],
+      ["Comparison class",r.comparison_class],
+      ["Sampling interval (s)",r.sampling_interval_s],
+      ["Telemetry ref",r.telemetry_ref],["Experiment ID",r.experiment_id]];
+    sixj.forEach(function(f){
+      if(String(f[1]==null?"":f[1]).trim()!=="") fields.push(f);
+    });
     body.innerHTML=fields.map(function(f){
       return "<dt>"+esc(f[0])+"</dt><dd>"+(f[0]==="Source ref"||f[0]==="Limitations"||f[0]==="Derivation"||f[0]==="Workload"?
         '<span class="ref">'+esc(f[1])+"</span>":esc(f[1]))+"</dd>";

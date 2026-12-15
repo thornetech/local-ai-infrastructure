@@ -24,13 +24,34 @@ not engine development (see [Attribution](#attribution)).
 
 | Aspect | Detail |
 |---|---|
-| **Hardware tested** | 2× NVIDIA RTX 5090 (32 GiB each, PCIe Gen4 x16 negotiated per GPU, **no NVLink**, patched/enabled PCIe peer-to-peer between the cards — non-stock); AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512); 128 GB DDR4 ECC, quad-channel (4 × 32 GB DIMMs, owner-confirmed); Supermicro M12SWA-TF; dedicated NVMe model storage |
+| **Hardware tested** | 2× NVIDIA RTX 5090 (32 GiB each, PCIe Gen4 x16 per GPU, **no NVLink**, patched/enabled PCIe P2P — non-stock, current bidirectional P2P independently confirmed; **non-stock LACT VRAM-overclock + fan-curve tuning**, no stock-performance claim); AMD Threadripper PRO 5955WX (16C/32T, Zen 3, no AVX-512); 128 GB DDR4 ECC RDIMM quad-channel (4 × 32 GB, Kingston KSM32RD8/32MFR, **3200 MT/s configured** per current inspection); Supermicro M12SWA-TF; AMI BIOS 2.4a; dedicated NVMe model storage |
 | **Software evaluated** | basalt inference engine across the v0.6.0 → v0.7.3 eras (third-party; production pin v0.7.1); Qwen4-35B-A3B NVFP4 model packs (calibrated RadixArk, standard, DQ8) and a FlashNext model family; Ubuntu 26.04.1, kernel 7.0.0-44-generic, NVIDIA driver 620.70.06, CUDA runtime 13.4 / driver API 13.5 |
 | **What was measured** | decode & prefill throughput vs context depth (short → 1M tokens), single vs dual GPU, independent-instance scaling, speculative decoding, quantization & KV-cache precision, GPU power in watts, energy per task, and production task reliability |
-| **Scale of the evidence** | 5 campaign generations · 95 evidence records · 156 measurements · 15 charts · 4 case studies · 6 decision records |
+| **Scale of the evidence** | ~100 experiment directories · ~350+ cells · ~430+ invocations · ≥14,300 token-accounted requests · ≥212M prompt tokens (one campaign, verified) · ~44,460 telemetry samples · 6 campaign generations · 126 evidence records · 2584 measurements · 15 charts · 4 case studies · 6 decision records |
 | **Why it matters** | It answers — with measurements, not vibes — whether a second consumer GPU helps local inference, where splitting a model across PCIe hurts, what 1M-token context really costs, how many watts it draws, and why the *fastest* candidate was rejected for production |
 | **Complete research** | [`docs/performance/`](docs/performance/README.md) — the benchmark landing page: findings, case studies, charts, dataset, methodology, power, limitations |
 | **Reproduce without expensive hardware** | `./scripts/check` — the full CPU-only quality gate (no models, no network); details [below](#run-it-today--cpu-only-no-gpu-no-models-no-network) |
+
+## The research in numbers
+
+Verified counts (private-audit backed; every scale figure is a count or a
+stated lower bound with its counting unit defined — see
+[`docs/performance/inventory.md`](docs/performance/inventory.md)). No
+GPU-hour or electricity-cost total is claimed. Benchmark energy results are GPU-scoped, and separately
+recovered whole-system electrical telemetry is pending benchmark correlation and validation; no preliminary wall-power findings are published.
+
+~100 experiment directories · ~350+ individual cells · ~430+ benchmark
+invocations · ≥14,300 token-accounted measured requests · ≥212M prompt tokens
+and ≥676k completion tokens (one campaign, verified floor) · ~44,460 retained
+telemetry samples · 6 campaign generations with retained measurements ·
+561 inventoried candidate measurement groups.
+
+Dataset: **2584 measurements** · **126 evidence records** · **15 charts** · **20 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **15 research categories**
+
+*(The `research-counts` validator recomputes every number in the line above
+from the canonical CSVs and fails on drift, so the README statistics, the
+generated tables, the charts, and the explorer stay synchronized with the
+dataset.)*
 
 ## Benchmark navigation
 
@@ -46,33 +67,85 @@ not engine development (see [Attribution](#attribution)).
 | See what failed, and what cannot be claimed | [`negative-results.md`](docs/performance/negative-results.md) · [`limitations.md`](docs/performance/limitations.md) |
 | Check the correction history | [`docs/performance/corrections.md`](docs/performance/corrections.md) |
 
+## The 15 research categories
+
+Every category is a generated, evidence-backed result table set — question,
+configuration, methodology, detailed benchmark tables, charts, interpretation,
+limitations, evidence references, and downloadable sanitized measurements.
+Reach any major benchmark in one click:
+
+| # | Category | | # | Category |
+|---|---|---|---|---|
+| 01 | [Model & engine comparisons](docs/performance/categories/01-model-engine-comparisons.md) | | 09 | [GPU power consumption (watts-first)](docs/performance/categories/09-gpu-power-consumption.md) |
+| 02 | [Decode throughput](docs/performance/categories/02-decode-throughput.md) | | 10 | [VRAM & system memory](docs/performance/categories/10-vram-and-system-memory.md) |
+| 03 | [Prefill throughput](docs/performance/categories/03-prefill-throughput.md) | | 11 | [Quality & reliability](docs/performance/categories/11-quality-and-reliability.md) |
+| 04 | [Single vs dual GPU](docs/performance/categories/04-single-vs-dual-gpu.md) | | 12 | [Engine upgrade regressions](docs/performance/categories/12-engine-upgrade-regressions.md) |
+| 05 | [Context-length scaling](docs/performance/categories/05-context-length-scaling.md) | | 13 | [CPU & system tuning](docs/performance/categories/13-cpu-and-system-tuning.md) |
+| 06 | [Quantization](docs/performance/categories/06-quantization.md) | | 14 | [P2P & PCIe experiments](docs/performance/categories/14-p2p-and-pcie.md) |
+| 07 | [Speculative decoding](docs/performance/categories/07-speculative-decoding.md) | | 15 | [Negative & inconclusive results](docs/performance/categories/15-negative-inconclusive.md) |
+| 08 | [Concurrent serving](docs/performance/categories/08-concurrent-serving.md) | | | |
+
+Full research extent and counting units:
+[`docs/performance/inventory.md`](docs/performance/inventory.md).
+
 ## Tested hardware and software
 
 The reference platform is a **worked example, not a recommendation**. Every
 figure carries its evidence class (measured-historical / verified-at-
 assessment / theoretical / illustrative / owner-reported).
 
-- **CPU / board:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, no AVX-512 —
-  the engine warned "expert kernels run on AVX-2" in every run); Supermicro
-  M12SWA-TF.
-- **Memory:** 128 GB DDR4 ECC, quad-channel (4 × 32 GB DIMMs) — owner-confirmed
-  installed configuration; the processor's supported channel count is not the
-  installed configuration. Memory frequency is not stated in the retained
-  evidence and is therefore not claimed.
-- **GPUs:** 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each; PCIe Gen4
-  x16 negotiated per GPU; **no NVLink** (GPU0↔GPU1 share a NUMA node via PCIe
-  host bridges); **patched/enabled PCIe peer-to-peer between the two cards**
-  (owner-confirmed, non-stock — see the hardware reference and methodology).
-  Two cards are **two independent 32 GiB budgets**, not a unified 64 GiB pool.
-- **Host software (campaign era):** Ubuntu 26.04.1, kernel 7.0.0-44-generic;
-  NVIDIA driver 620.70.06 (all recorded benchmark runs post-date the
-  615.71.09 → 620.70.06 migration; the DEC1 historical runs have unrecorded
+- **CPU / board / BIOS:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3,
+  single NUMA node, logical CPUs 0–31, no AVX-512 — the engine warned
+  "expert kernels run on AVX-2" in every run); Supermicro M12SWA-TF; American
+  Megatrends Inc. BIOS 2.4a (2025-07-17).
+- **Memory:** 128 GB DDR4 ECC RDIMM, quad-channel (4 × 32 GB) — Kingston
+  Server Premier, retail SKU KSM32RD8/32MFR (owner-confirmed); SMBIOS part
+  9965754-053.C00G; CL22, dual-rank 2Rx8, 1.2 V; slots DIMMC1/DIMMD1/DIMG1/
+  DIMMH1. Current system inspection verifies all four configured at
+  **3200 MT/s**; the owner confirms no physical hardware changes between
+  benchmark configurations (campaign artifacts do not log memory speed).
+- **GPUs:** 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each (GPU0 is
+  an MSI board, VBIOS 98.02.2E.40.A0; GPU1 is a PNY board, VBIOS
+  98.02.2E.40.0D); PCIe Gen4 x16 negotiated per GPU; **no NVLink**
+  (GPU0↔GPU1 share a NUMA node via PCIe host bridges). **Both cards run
+  non-stock LACT tuning** (owner-configured VRAM overclock + custom fan
+  curves): current inspection reports a 14501 MHz memory clock (14701 max)
+  — these are **inspection spot readings, not sustained benchmark clocks**,
+  exact offsets are not inferable, and historical per-campaign applicability
+  is under separate investigation. No stock-performance claim is made. Two
+  cards are **two independent 32 GiB budgets**, not a unified 64 GiB pool.
+- **Peer-to-peer:** **patched/enabled PCIe P2P between the two cards**
+  (non-stock). The campaign-era driver (620.70.06, DEC4/DEC5/DEC7/DEC8) is
+  the upstream **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford,
+  derived from the tinygrad P2P work), commit
+  `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, clean tree); the
+  retained compiled `nvidia.ko` and the installed one are SHA-256-identical
+  (full module hash in the private provenance record), so installed-module
+  provenance is **strongly established**. Current bidirectional P2P
+  read/write is independently confirmed (`nvidia-smi topo -p2p r`/`w` OK both
+  directions); the owner confirms P2P was enabled throughout benchmarking.
+  The historical 615.71.09 driver (DEC1/Nov-30 era) used a separate
+  `EKI-INDRADI/open-gpu-kernel-module-ai-patch` checkout with local CXL
+  changes — do not attribute QuixiAI 620.70.06 to pre-installation
+  campaigns. **No stock-versus-patched comparison is claimed** and upstream
+  benchmark results are not incorporated. No P2P inference-speedup claim
+  exists (see findings).
+- **Host software:** Ubuntu 26.04.1, kernel 7.0.0-44-generic; NVIDIA open
+  kernel module 620.70.06 (QuixiAI fork, locally compiled 2026-12-04; all
+  recorded campaign benchmark runs post-date the 615.71.09 → 620.70.06
+  migration, which is preserved; the DEC1 historical runs have unrecorded
   driver state); CUDA runtime 13.4 / driver API 13.5.
-- **Engines & models:** basalt v0.6.0–v0.7.3 eras; Qwen4-35B-A3B NVFP4 packs
-  and a FlashNext family. Full campaign-to-environment map, era boundaries,
-  launch configurations, and the do-not-splice rules:
+- **Engines & models:** basalt v0.6.0–v0.7.3 eras (the owner confirms all
+  Qwen4 and FlashNext campaigns used basalt; build stamps retained); Qwen4-
+  35B-A3B NVFP4 packs and a FlashNext family. Full campaign-to-environment
+  map, era boundaries, launch configurations, and the do-not-splice rules:
   [`docs/performance/hardware-and-software.md`](docs/performance/hardware-and-software.md).
   Capacity-planning method: [`docs/hardware-reference.md`](docs/hardware-reference.md).
+- **Configuration provenance:** current system inspection, owner-confirmed
+  historical configuration, and independently retained campaign-specific
+  configuration are three distinct evidence classes and are not collapsed.
+  No private hostnames, usernames, filesystem paths, GPU UUIDs, or hardware
+  serial numbers are published.
 
 ## Selected benchmark findings
 
@@ -274,14 +347,25 @@ historical GPU experiments**; those required the reference-era stack
   evaluation exists.
 - No tensor-parallel measurements exist on the reference platform; none is
   claimed. No measured PCIe Gen5 comparison exists (the platform is Gen4 x16).
-- No multi-day replication exists; no whole-system wall-power measurement
-  exists for the campaign era, and none is estimated.
+- No multi-day replication exists. Benchmark energy figures are GPU-scoped;
+  separately recovered whole-system electrical telemetry is pending benchmark correlation and validation, and no whole-system total is estimated or published.
 - One historical platform fault remains undiagnosed and is recorded as such.
 - The reference platform's DIMM configuration (quad-channel, 4 × 32 GB DDR4
-  ECC) is owner-confirmed; memory frequency is not claimed (not in retained
-  evidence). The patched/enabled PCIe peer-to-peer configuration is
-  owner-confirmed and non-stock; results may differ on an unmodified
-  installation.
+  ECC RDIMM — Kingston KSM32RD8/32MFR) is confirmed by current system
+  inspection: all four configured at 3200 MT/s; the owner confirms no
+  physical hardware changes between benchmark configurations (campaign
+  artifacts do not log memory speed).
+- Both RTX 5090 cards (GPU0 MSI, GPU1 PNY) run non-stock LACT tuning
+  (VRAM overclock + custom fan curves); current memory-clock readings are
+  inspection spot readings, not sustained benchmark clocks, and exact
+  offsets/historical applicability are under separate investigation. No
+  stock-performance claim is made. The patched/enabled PCIe P2P is
+  non-stock (campaign-era driver 620.70.06 = upstream QuixiAI fork,
+  credited in Attribution; installed-module provenance strongly
+  established via SHA-256-identical retained/installed `nvidia.ko`);
+  current bidirectional P2P is system-verified and the owner confirms it was
+  enabled throughout benchmarking. No stock-versus-patched comparison is
+  claimed. Results may differ on an unmodified installation.
 
 ## Attribution
 
@@ -291,6 +375,23 @@ historical GPU experiments**; those required the reference-era stack
   authors. The repository owner did not author the engine. The owner's
   contributions are deployment, configuration, measurement, integration,
   administration, and operations.
+- The non-stock PCIe peer-to-peer support is enabled by upstream
+  third-party work, credited here. The campaign-era NVIDIA open kernel
+  module (620.70.06) is
+  [QuixiAI/open-gpu-kernel-modules](https://github.com/QuixiAI/open-gpu-kernel-modules)
+  — Eric Hartford's fork of the NVIDIA open GPU kernel modules, derived
+  from the tinygrad P2P work — commit
+  `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28); the retained
+  compiled module and the installed one are SHA-256-identical, so the
+  installed-module provenance is strongly established (the full module hash
+  is retained in the private provenance record). The historical 615.71.09
+  driver used a separate
+  [EKI-INDRADI/open-gpu-kernel-module-ai-patch](https://github.com/EKI-INDRADI/open-gpu-kernel-module-ai-patch)
+  checkout with local CXL changes. The repository owner did not author the
+  kernel module; the owner's contributions remain deployment, configuration,
+  measurement, integration, administration, and operations. No
+  stock-versus-patched comparison is claimed, and upstream benchmark
+  results are not incorporated into this repository's empirical dataset.
 - Upstream model checkpoints and drafter artifacts are referenced by public
   identifier with attribution; no engine source code or model files are
   redistributed here.

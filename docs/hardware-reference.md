@@ -52,17 +52,31 @@ Conversions used repeatedly below (compute your own before trusting mine):
 
 | Component | Value | Class |
 |---|---|---|
-| CPU | AMD Threadripper PRO 5955WX — 16 cores / 32 threads, Zen 3, single NUMA node | verified-at-assessment |
+| CPU | AMD Threadripper PRO 5955WX — 16 cores / 32 threads, Zen 3, single NUMA node (logical CPUs 0–31) | verified-at-assessment + current system inspection |
 | CPU ISA note | no AVX-512 (AVX-2 path); engine builds emitted an AVX-2 warning every run | measured-historical |
-| System memory | 128 GB DDR4 ECC (123 GiB online at assessment; firmware/kernel reservations), quad-channel | verified-at-assessment (capacity) + owner-confirmed (population / ECC / channels) |
-| DIMM population | 4 × 32 GB DDR4 ECC, quad-channel | owner-confirmed installed configuration (the processor's supported channel count is not the installed configuration) |
-| GPU 0 / GPU 1 | 2× NVIDIA GeForce RTX 5090 (GB202), 32,607 MiB (31.84 GiB) VRAM each | verified-at-assessment |
-| GPU interconnect | none — no NVLink; GPU0↔GPU1 topology = same NUMA node via PCIe host bridges; patched/enabled PCIe peer-to-peer between the cards (owner-confirmed, non-stock) | verified-at-assessment (topology / no NVLink) + owner-confirmed (P2P patch configuration) |
+| BIOS | American Megatrends Inc. 2.4a (2025-07-17) | current system inspection |
+| System memory | 128 GB DDR4 ECC RDIMM (123 GiB online at assessment; firmware/kernel reservations), quad-channel | verified-at-assessment (capacity) + current system inspection (population) |
+| DIMM population | 4 × 32 GB DDR4 ECC RDIMM, quad-channel — Kingston Server Premier, retail SKU KSM32RD8/32MFR (owner-confirmed); SMBIOS part number 9965754-053.C00G; CL22, dual-rank 2Rx8, 1.2 V; slots DIMMC1/DIMMD1/DIMG1/DIMMH1 | current system inspection + owner-confirmed retail SKU |
+| Memory speed | all four DIMMs configured at **3200 MT/s** (current system inspection); DDR4-3200 is also the module rated spec; the owner confirms no physical hardware changes between benchmark configurations; campaign-era artifacts do not log memory speed | current system inspection (configured) + owner-confirmed (continuity) |
+| GPU 0 / GPU 1 | 2× NVIDIA GeForce RTX 5090 (GB202), 32,607 MiB (31.84 GiB) VRAM each — GPU0 is an MSI board (VBIOS 98.02.2E.40.A0), GPU1 is a PNY board (VBIOS 98.02.2E.40.0D) | verified-at-assessment (capacity) + current system inspection (boards/VBIOS) |
+| GPU interconnect | none — no NVLink; GPU0↔GPU1 topology = same NUMA node (`NODE`) via PCIe host bridges; patched/enabled PCIe peer-to-peer between the cards (non-stock); campaign-era driver 620.70.06 is the upstream **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford, derived from tinygrad P2P work), commit `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, clean tree), retained compiled `nvidia.ko` == installed `nvidia.ko` (SHA-256-identical; full module hash in private provenance record) → installed-module provenance strongly established; current bidirectional P2P read/write confirmed (`nvidia-smi topo -p2p r`/`w` OK); owner confirms P2P enabled throughout benchmarking; historical 615.71.09 (DEC1/Nov-30 era) used a separate EKI-INDRADI/open-gpu-kernel-module-ai-patch checkout with local CXL changes — do not attribute QuixiAI 620.70.06 to pre-installation campaigns; no stock-vs-patched comparison claimed; upstream benchmarks not incorporated | verified-at-assessment (topology/no NVLink) + current system inspection (P2P r/w, module hash) + owner-confirmed (historical enablement) |
+| GPU tuning (non-stock) | both RTX 5090 cards run owner-configured LACT VRAM overclocking + increased custom fan curves. Current inspection reports a 14501 MHz memory clock (14701 MHz max) — **spot readings, NOT sustained benchmark clocks**; exact overclock offsets must **not** be inferred from them; exact offsets and historical per-campaign applicability under separate investigation, not retained in artifacts; no stock-performance claim | current system inspection (tuning active) + owner-confirmed; applicability unverified |
 | PCIe link | Gen4 x16 negotiated per GPU (16.0 GT/s × 16). Cards are Gen5-capable; the workstation platform ceiling is Gen4 | verified-at-assessment |
-| GPU power cap | 600 W per card (limit = maximum) | verified-at-assessment |
+| GPU power cap | 600 W per card (configured limit = maximum, not consumption) | verified-at-assessment |
+| GPU driver / kernel | NVIDIA open kernel module 620.70.06 (QuixiAI/open-gpu-kernel-modules fork, commit `40b9ec2a177433fa9c22c9c96295ef177661caed`, locally compiled 2026-12-04); Linux kernel 7.0.0-44-generic; historical driver change 615.71.09 (EKI-INDRADI checkout) → 620.70.06 (QuixiAI) migration 2026-12-04 preserved | current system inspection + measured-historical |
 | Model storage | dedicated 1 TB NVMe, ext4 `noatime`, separate from the LVM root disk | verified-at-assessment |
 | OS disk | 914 GB LVM volume on a separate NVMe | verified-at-assessment |
 | UPS | present, with monitored shutdown policy | verified-at-assessment |
+
+> **Configuration provenance discipline.** Three evidence classes are kept
+> distinct and are NOT collapsed: (1) **current system inspection**
+> (owner-supplied direct output, 2026-12-15); (2) **owner-confirmed
+> historical configuration**; (3) **independently retained campaign-specific
+> configuration** (what campaign artifacts recorded). A current-inspection
+> fact is not automatically a campaign-era recorded fact. No private
+> hostnames, usernames, filesystem paths, GPU UUIDs, or hardware serial
+> numbers are published (part numbers, SKUs, board models, VBIOS/BIOS
+> versions, and slot labels are model-level identifiers).
 
 Historical note: this platform evolved through several serving generations
 before settling into the two-lane architecture described in
@@ -314,9 +328,38 @@ The architecture is useful without dual flagship GPUs:
 - Every measured figure is single-host, campaign-era (2026), and
   engine-specific; none is a universal hardware claim.
 - The reference platform's DIMM configuration (quad-channel, 4 × 32 GB DDR4
-  ECC) is owner-confirmed; memory frequency is not stated in the retained
-  evidence and is not claimed. The patched/enabled PCIe peer-to-peer
-  configuration is owner-confirmed and non-stock.
+  ECC RDIMM — Kingston KSM32RD8/32MFR; slots DIMMC1/DIMMD1/DIMG1/DIMMH1) is
+  confirmed by current system inspection (2026-12-15): all four modules
+  configured at **3200 MT/s**. DDR4-3200 is also the module rated spec; the
+  owner confirms no physical hardware changes between benchmark
+  configurations; campaign-era artifacts do not log memory speed.
+- The patched/enabled PCIe peer-to-peer configuration is non-stock. The
+  campaign-era driver (620.70.06, DEC4/DEC5/DEC7/DEC8) is the upstream
+  **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford, derived from the
+  tinygrad P2P work), commit `40b9ec2a177433fa9c22c9c96295ef177661caed`
+  (2026-11-28, clean tree); the retained compiled `nvidia.ko` and the
+  installed one are SHA-256-identical (full module hash in the private
+  provenance record), so installed-module provenance is **strongly
+  established**. The historical 615.71.09 driver (DEC1/Nov-30 era) used a
+  separate `EKI-INDRADI/open-gpu-kernel-module-ai-patch` checkout with local
+  CXL changes — do not attribute QuixiAI 620.70.06 to pre-installation
+  campaigns. Current bidirectional P2P read/write is independently confirmed
+  (`topo -p2p r`/`w` OK); the owner confirms P2P was enabled throughout
+  benchmarking. **No stock-versus-patched comparison is claimed** (no
+  retained local stock-vs-patched measurement exists), and upstream
+  benchmark results are not incorporated. The owner's contribution is
+  deployment/configuration/measurement, not authoring the kernel module.
+- Both RTX 5090 cards run non-stock LACT tuning (owner-configured VRAM
+  overclock + custom fan curves; GPU0 is an MSI board, GPU1 is a PNY board).
+  Current inspection reports a 14501 MHz memory clock (14701 max) — spot
+  readings, NOT sustained benchmark clocks; exact overclock offsets must not
+  be inferred from them and historical per-campaign applicability is under
+  separate investigation, not retained in artifacts. No stock-performance
+  claim is made.
+- Current system inspection, owner-confirmed historical configuration, and
+  independently retained campaign-specific configuration are three distinct
+  evidence classes and are not collapsed. No private hostnames, usernames,
+  filesystem paths, GPU UUIDs, or hardware serial numbers are published.
 - Theoretical and illustrative figures state their assumptions inline;
   recompute them for your hardware before planning around them.
 - Gaps are recorded, not papered over: GPU 1 VRAM bandwidth was never

@@ -179,3 +179,76 @@ labelled rather than force-reconciled.
   deficits as integer roundings (conv −38%, struct −53%, prose −31%,
   mean ≈ −41%); the repository's other shorthand mentions now cite the
   same integers with the study headline attributed.
+
+## Phase 6J recovery corrections (C33–C34, 2026-12-15)
+
+The Phase 6J research-recovery pass re-verified the retained telemetry from the
+raw timestamps and re-examined the DEC1 attribution evidence before any
+recovered measurement was ingested. Both corrections follow the same
+convention: historical values are preserved and quoted, the mislabel is
+corrected transparently, and anything not conclusively established stays
+labelled open.
+
+- **C33 — DEC7 telemetry sampling label: configured 1 Hz vs observed
+  1.825 s.** The DEC7 campaign report and the energy-per-token table label
+  the telemetry "1 Hz". Re-parsing all 7 retained telemetry files (3,304
+  rows; 3,297 consecutive gaps) measures a median gap of **1.8250 s**
+  (per-file medians 1.8220–1.8390 s; effective rate ≈0.548 Hz). Mechanism,
+  from the retained sampler source: the sampler sleeps its configured 1.0 s
+  interval and then pays ≈0.82 s of per-iteration subprocess overhead
+  (driver query + two memory queries + a two-sample CPU query) before the
+  next sample. Impact, re-checked independently: (1) window-average power is
+  unbiased — sampling was near-uniform, and time-weighted means differ from
+  sample means by +0.08–0.38% (A 519.31→519.72 W, C 527.23→527.96 W,
+  D 507.76→509.68 W); (2) the J/token chain arithmetic does not use the
+  sample count — it multiplies window-average power by client-measured wall
+  times, so the label never entered the formula; (3) a from-scratch
+  reconstruction (config-average power × per-cell wall ÷ completion tokens,
+  median of the 9 cells) gives A 128.94 vs recorded 126.58 (+1.9%),
+  C 102.68 vs 102.36 (+0.3%), D 74.92 vs 79.59 (−5.9%): the recorded chain
+  is corroborated within ±6% but is **not exactly reproducible** — its
+  computation script was not retained and per-cell telemetry sub-windows
+  were not timestamped. Readers recomputing window energy from sample
+  counts must use the observed 1.825 s interval; assuming 1 s/sample
+  understates window energy by ≈1.825×. Scope: DEC7-only — DEC5 telemetry
+  verified true ~1 Hz per GPU (median gap 1.0010 s) and DEC8 verified true
+  1.000 s (all 11 files). All recovered DEC7 telemetry rows in this
+  repository carry the observed interval; the recorded J/token values stand
+  as the historical record with the reproduction caveat above.
+- **C34 — DEC1 engine attribution: UNRESOLVED.** The DEC1 historical
+  record (2026-12-01 serving runs) previously carried "basalt (service
+  era); attribution inferred". Re-examination of the retained evidence:
+  the run logs contain no headers, endpoints, or engine identifiers; their
+  output format matches the canonical bench-script family exactly, and BOTH
+  family variants (the loopback-targeting 27B script and the
+  docker-bridge-targeting flash-next script, modified 53 minutes before the
+  first run) print identical formats. The most recent retained service-state
+  capture (2026-11-30) shows the previous engine (vLLM 0.32.0, Qwen3.8-27B)
+  on the loopback port; the basalt service unit matching the flash-next
+  script's target (FN pack, dual-GPU peer) was captured 2026-12-04 — three
+  days after the runs — and the basalt binary/pack existed from 2026-11-30,
+  so a basalt-served Dec-1 scenario is plausible but not established. No
+  Dec-1 service capture exists. Per the recovery discipline and the owner's
+  2026-12-15 clarification, attribution is restated as **UNRESOLVED**
+  wherever DEC1 identity appears: the engine is unresolved
+  (basalt-or-vLLM era), and the **model identity is also unresolved** — the
+  study's HISTORICAL.md inferred Qwen3.8 Flash Next from directory naming +
+  script mtimes, while the owner's clarification refers to the December 1
+  record as Qwen3.8-27B and states its attribution "remains unresolved
+  pending additional evidence." Both candidate identities are documented;
+  neither is conclusively established by the retained artifacts (header-free
+  logs; a bench family containing both a 27B and a flash-next variant).
+  ALL DEC1 measured values are unchanged (they are client-side measurements
+  that stand regardless of engine or model identity), and the prior
+  "attribution inferred" state is preserved in this correction history.
+  The owner separately CONFIRMED that all Qwen4 and FlashNext campaigns
+  (DEC4/DEC5/DEC7/DEC8) used basalt with retained build stamps — that
+  confirmation does not extend to the December 1 record.
+- **C29 corroboration (no change).** The 6J raw-timestamp re-verification
+  independently confirms C29's disposition: the DEC7 telemetry-summary CSV
+  values reproduce from the raw samples (GPU0 averages A 519.31 / C 527.23 /
+  D 507.76 W; GPU1 averages A 31.83 / C 35.38 / D 26.75 W), the campaign
+  report's D-row 527.2 W is a repetition of the C-row value (typo), and the
+  narrative ranges ("468–533 W", "GPU1 avg 20–32 W") match no CSV row set
+  (456.2–532.9 W and 21.0–61.1 W respectively). This repository already
+  cites the CSV values; that choice is hereby corroborated.

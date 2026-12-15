@@ -16,12 +16,20 @@ live in [`../../bench/README.md`](../../bench/README.md).
 Five campaign generations between 2026-12-01 and 2026-12-13 asked practical
 questions about running ~35B-class mixture-of-experts models on consumer-class
 dual-GPU hardware (2× RTX 5090, PCIe Gen4 x16, no NVLink). The work was
-audited into a machine-readable dataset: **95 evidence records carrying 156
-measurements**, **15 deterministic charts**, **4 case studies**, and **6
+audited into a machine-readable dataset: **126 evidence records carrying
+2584 measurements**, **15 deterministic charts**, **4 case studies**, and **6
 decision records**. Two campaigns carry independent re-derivation of their
 computed fields (DEC7 CMP7-010 — "no inflated or fabricated figures found";
 DEC8 NGC-012 — 80/80 per-config checks matched). Negative results, rejected
 configs, one undiagnosed fault, and the full correction history are preserved.
+
+Dataset: **2584 measurements** · **126 evidence records** · **15 charts** · **20 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **15 research categories**
+
+*(Recomputed from the canonical CSVs by the `research-counts` validator; the
+research extent — ~100 experiment directories, ~350+ cells, ≥14,300
+token-accounted requests, ~44,460 telemetry samples, 561 inventoried candidate
+groups — is on the [research inventory](inventory.md). The 15 result-category
+tables are linked from the repository README.)*
 
 **The headline posture:** measured tradeoffs with their scopes attached —
 not a sales pitch, and not a claim that any configuration is universally
@@ -117,8 +125,10 @@ measurement; named so readers do not assume coverage):
   engine support and a new campaign.
 - *Multi-day / multi-night replication* — no sustained multi-day runs exist;
   that would require a new long-duration campaign.
-- *Whole-system wall power* — no wall meter was connected to any campaign
-  run; a wall-power study would require metered infrastructure.
+- *Whole-system wall-power correlation* — separately recovered whole-system
+  electrical telemetry (workstation AC input via smart-plug meter) is pending
+  benchmark correlation and validation; this track's energy figures remain
+  GPU-scoped and no preliminary wall-power findings are published.
 - *1M-token general reasoning* — retrieval-only evidence exists (n=9); a
   long-context reasoning/QA evaluation would require a new campaign.
 - *Cross-engine head-to-head rankings* — no identical-workload data on this
@@ -130,14 +140,14 @@ measurement; named so readers do not assume coverage):
 
 | Component | Detail | Verification |
 |---|---|---|
-| CPU | AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512) | measured-historical |
-| Board | Supermicro M12SWA-TF | measured-historical |
-| Memory | 128 GB DDR4 ECC, quad-channel (4 × 32 GB) | owner-confirmed installed configuration |
-| GPUs | 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each | measured-historical |
-| Interconnect | PCIe Gen4 x16 negotiated per GPU; **no NVLink** (shared NUMA node via PCIe host bridges); patched/enabled PCIe P2P (owner-confirmed, non-stock) | measured-historical (topology / no NVLink; DEC4 P2P microbenchmarks) + owner-confirmed (P2P patch configuration) |
+| CPU | AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, single NUMA node, logical CPUs 0–31, no AVX-512) | measured-historical + current system inspection |
+| Board / BIOS | Supermicro M12SWA-TF; American Megatrends Inc. BIOS 2.4a (2025-07-17) | measured-historical + current system inspection |
+| Memory | 128 GB DDR4 ECC RDIMM, quad-channel (4 × 32 GB) — Kingston Server Premier KSM32RD8/32MFR (CL22, dual-rank 2Rx8, 1.2 V; slots DIMMC1/DIMMD1/DIMG1/DIMMH1; SMBIOS part 9965754-053.C00G). All four configured at **3200 MT/s** (current system inspection); owner confirms no hardware changes between benchmark configurations; campaign artifacts do not log memory speed | current system inspection (configured speed) + owner-confirmed (retail SKU; continuity) |
+| GPUs | 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each (GPU0 = MSI board, VBIOS 98.02.2E.40.A0; GPU1 = PNY board, VBIOS 98.02.2E.40.0D); **non-stock LACT tuning** (owner-configured VRAM overclock + custom fan curves; current 14501 MHz memory clock / 14701 max are inspection spot readings, NOT sustained benchmark clocks; exact offsets not inferable; historical applicability under separate investigation — no stock-performance claim) | measured-historical (capacity) + current system inspection (boards/VBIOS/tuning) + owner-confirmed |
+| Interconnect | PCIe Gen4 x16 negotiated per GPU; **no NVLink** (shared NUMA node `NODE` via PCIe host bridges); patched/enabled PCIe P2P (non-stock). Campaign-era driver 620.70.06 is the upstream **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford, derived from tinygrad P2P work), commit `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, clean tree); retained compiled `nvidia.ko` == installed `nvidia.ko` (SHA-256-identical; full module hash in private provenance record) → installed-module provenance **strongly established**. Current bidirectional P2P read/write confirmed (`topo -p2p r`/`w` OK); owner confirms P2P enabled throughout benchmarking. Historical 615.71.09 (DEC1/Nov-30 era) used a separate EKI-INDRADI/open-gpu-kernel-module-ai-patch checkout with local CXL changes — do not attribute QuixiAI 620.70.06 to pre-installation campaigns; **no stock-vs-patched comparison claimed**; upstream benchmarks not incorporated | measured-historical (topology/no NVLink; DEC4 microbenchmarks) + current system inspection (P2P r/w, module hash) + owner-confirmed (historical enablement) |
 | Storage | dedicated NVMe model storage (ext4, `noatime`) | measured-historical |
 | OS / kernel | Ubuntu 26.04.1, kernel 7.0.0-44-generic | measured-historical |
-| NVIDIA driver | 620.70.06 (all recorded benchmark runs post-date the 615.71.09 → 620.70.06 migration; DEC1 historical driver state unrecorded) | measured-historical |
+| NVIDIA driver | 620.70.06 open kernel module (QuixiAI/open-gpu-kernel-modules fork, commit `40b9ec2a177433fa9c22c9c96295ef177661caed`, locally compiled 2026-12-04); all recorded campaign benchmark runs (DEC4/5/7/8) post-date the 615.71.09 → 620.70.06 migration; DEC1 historical driver state unrecorded | measured-historical + current system inspection |
 | CUDA | runtime 13.4 / driver API 13.5 (engine-reported) | measured-historical |
 
 **Software evaluated** (historical campaign eras vs later production pin are
@@ -165,7 +175,7 @@ configurations, and pack provenance:
 
 | Campaign | Date | Focus | Evidence IDs |
 |---|---|---|---|
-| DEC1-HISTORICAL | 2026-12-01 | historical serving record (attribution inferred; logs have no headers) | RC1-R39 |
+| DEC1-HISTORICAL | 2026-12-01 | historical serving record (engine + model attribution **UNRESOLVED**; logs have no headers; C34) | RC1-R39 |
 | DEC4-FLASHNEXT | 2026-12-04 | FlashNext engine micro-sweeps: spec-width, MTP depth/window, suffix drafts; negative results | RC1-R32…R38, R40 |
 | DEC5-QWEN4 | 2026-12-05 | Qwen4 context ladder, single vs dual GPU, independent instances, 1M context, speculative decoding, quantization, calibration | RC1-R01…R31, R41…R43 |
 | DEC7-ENGINE-PACK | 2026-12-07 | engine-version comparison (0.6.2-dev / v0.7.0 / v0.7.1), energy-per-token, D8 concurrency, upgrade acceptance | CMP7-001…016 |
@@ -246,8 +256,11 @@ averages were independently re-verified from shipped 1-Hz telemetry
 (473.70 + 173.26 = 646.96 W); the single-arm 364 W is a campaign-record
 figure (its telemetry was lost to a resumed-session overwrite).
 
-**Scope rules (stated, not estimated):** no whole-system wall power exists for
-the campaign era (no wall meter was connected); the 600 W figure is a configured
+**Scope rules (stated, not estimated):** energy figures in this track are
+**GPU-scoped** — GPU telemetry, never equated with whole-system wall power.
+Separately recovered whole-system electrical telemetry (workstation AC input)
+is pending benchmark correlation and validation; no preliminary wall-power
+findings are published. The 600 W figure is a configured
 limit, never consumption; **do not** use these figures for PSU sizing, circuit
 loading, or UPS capacity. Net-energy residuals the telemetry cannot reconcile
 are labelled unresolved, not attributed to a mechanism. Energy figures
@@ -307,6 +320,29 @@ The private audit record holds the full source-path mapping; it never enters
 this repository. Sanitized source references point at campaign directories and
 files by their recorded (non-private) names.
 
+### Research categories
+
+The 15 evidence-supported research categories — each carries the question
+investigated, hardware/software configuration, methodology, generated result
+tables, charts, practical interpretation, limitations/confounders, evidence
+references, and downloadable-dataset links:
+
+1. [Model and engine comparisons](categories/01-model-engine-comparisons.md)
+2. [Decode throughput](categories/02-decode-throughput.md)
+3. [Prefill throughput](categories/03-prefill-throughput.md)
+4. [Single vs dual GPU](categories/04-single-vs-dual-gpu.md)
+5. [Context-length scaling](categories/05-context-length-scaling.md)
+6. [Quantization](categories/06-quantization.md)
+7. [Speculative decoding](categories/07-speculative-decoding.md)
+8. [Concurrent serving](categories/08-concurrent-serving.md)
+9. [GPU power consumption](categories/09-gpu-power-consumption.md)
+10. [VRAM and system memory](categories/10-vram-and-system-memory.md)
+11. [Quality and reliability](categories/11-quality-and-reliability.md)
+12. [Engine upgrade regressions](categories/12-engine-upgrade-regressions.md)
+13. [CPU and system tuning](categories/13-cpu-and-system-tuning.md)
+14. [P2P and PCIe experiments](categories/14-p2p-and-pcie.md)
+15. [Negative and inconclusive results](categories/15-negative-inconclusive.md)
+
 ## Reproduction boundaries
 
 - The dataset is plain CSV; every derived value carries its arithmetic in the
@@ -333,8 +369,9 @@ files by their recorded (non-private) names.
   evaluated-and-rejected design reasoning only ([DR 002](../decision-records/002-expert-split-not-tensor-parallel.md)).
 - No PCIe Gen5 comparison exists (the platform is Gen4 x16).
 - No cross-engine head-to-head rankings (no identical-workload data).
-- No whole-system wall-power measurement exists for the campaign era; power
-  figures are GPU telemetry with explicit scope labels.
+- Whole-system wall-power figures are **not published**: separately recovered
+  electrical telemetry (workstation AC input) is pending benchmark correlation
+  and validation. Power figures in this track are GPU telemetry with explicit scope labels.
 - No multi-day replication exists.
 - One historical platform fault (a 7× throughput collapse) remains
   **undiagnosed** and is never presented as resolved.

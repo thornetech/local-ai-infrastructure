@@ -1,0 +1,204 @@
+# {{CATEGORY_TITLE}}
+
+[Benchmark research index](../README.md) · [Dataset schema](../data/schema.md) ·
+[Explorer](../explorer/README.md) · [Methodology](../methodology.md) ·
+[Limitations](../limitations.md)
+
+Every number in this category is generated from the canonical dataset
+([`../data/measurements.csv`](../data/measurements.csv),
+[`../data/evidence-index.csv`](../data/evidence-index.csv)) by
+`generate_categories.py`; float artifacts display rounded to at most 4
+decimals (the dataset keeps recorded literals).
+
+## Question
+
+How do prefill, decode, memory, and cache behavior scale with context depth
+on this platform — and what discipline separates configured context from
+measured context?
+
+## Configuration
+
+- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
+  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
+  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
+  configured at **3200 MT/s** per current system inspection; campaign
+  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
+  independent budgets — GPU0 MSI, GPU1 PNY); PCIe Gen4 x16 per GPU, **no
+  NVLink**. Full detail:
+  [hardware-and-software.md](../hardware-and-software.md).
+- **Non-stock GPU tuning (disclosed):** both RTX 5090 cards run
+  owner-configured LACT VRAM overclocking + custom fan curves for reduced
+  operating temperatures. Current memory-clock readings are inspection spot
+  readings, NOT sustained benchmark clocks; exact overclock offsets must not
+  be inferred from them, and historical per-campaign tuning applicability is
+  under separate investigation and not retained in artifacts. No
+  stock-performance claim is made: every temperature/power/VRAM figure
+  reflects the platform **as configured at measurement time**.
+- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
+  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
+  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
+  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
+  tinygrad P2P work (source commit
+  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
+  and the installed module are SHA-256-identical, so installed-module
+  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
+  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
+  620.70.06 driver must NOT be attributed to campaigns that predate its
+  installation. Third-party work is credited upstream; **no stock-versus-
+  patched comparison is claimed** and **upstream benchmark results are not
+  incorporated**. Current bidirectional P2P read/write is system-verified;
+  the owner confirms P2P was enabled throughout benchmarking.
+- **Configuration provenance discipline:** current system inspection,
+  owner-confirmed historical configuration, and campaign-retained
+  configuration are three distinct evidence classes and are NOT collapsed.
+  No physical hardware changes occurred between benchmark configurations
+  (owner-confirmed). All Qwen4 and FlashNext campaigns used the basalt
+  engine (owner-confirmed; build stamps retained); the separate December 1
+  historical record remains unresolved (C34).
+- **Configured vs measured (the discipline of this category):** maximum
+  configured context is 1,048,576 (2²⁰); maximum demonstrated context is
+  1,000,000 tokens (decimal 10⁶) — these are distinct and never merged.
+  Tested depths per campaign: DEC4 — 400-token cold probes and 131,072-
+  context bench tables (fixtures were prepared at 8,192 / 32,768 / 131,072 /
+  204,800; **the 204,800 set was never used by any experiment**); DEC5 —
+  short through 1,000,000, including the 996,223-token reproduction prompt
+  (distinct from the exact 10⁶ fixture) and a 262,144 KV-accounting context;
+  DEC7 — short≈4K (actual prompt tokens recorded per cell, e.g. 249,839
+  @250K, 999,862 @1M), 32,768 / 250,000 / 500,000 / 1,000,000 (B omits
+  500K/1M by design) plus a 65,536 concurrency grid; DEC8 — ladders
+  short..250K with n=1 1M probes (variance-flagged); FlashNext native
+  context is 262,144, so there are **no 1M cells for that family by design**.
+
+## Methodology
+
+The DEC5 batch engine allocated FULL 1M KV slots in **every** batch run
+regardless of tested depth — the kv-slot allocation line is identical in all
+engine logs. Allocation ≠ usage: this is the reason configured-vs-measured
+must stay distinct, and it supports the "RESIDENT backing is elastic"
+record (RC1-R24). Cold status is proven per row (serve lines log `0
+reused`; validation logs `cached_tokens: 0`); warm rows log reuse % per
+request. KV accounting distinguishes **allocated** (session KV at full
+context, engine kv-slot totals), **resident** (elastic-backed cells), and
+**peak** (observed VRAM ceiling incl. weights/caches) — distinct numbers
+that are never interchanged ([limitations.md](../limitations.md) §6.3).
+Throughput classes (peak / sustained / per-request / aggregate) are defined
+in [methodology.md](../methodology.md) §1.
+
+## Results
+
+### Depth matrix across campaigns
+
+{{TABLE:t05_depth_matrix}}
+
+Charts: [decode-context.svg](../charts/decode-context.svg) (decode tok/s by
+context depth × GPU config, three workload panels);
+[cold-prefill.svg](../charts/cold-prefill.svg) (cold-prefill seconds by
+depth × config); [vram-peak.svg](../charts/vram-peak.svg) (peak VRAM vs the
+recorded 32,607 MiB capacity line; headroom at 1M).
+
+### KV accounting, allocation, and prefix plans
+
+{{TABLE:t05_kv}}
+
+### Cache ladder — cold vs warm, reuse
+
+{{TABLE:t05_cache}}
+
+Chart: [cold-warm-ttft.svg](../charts/cold-warm-ttft.svg) (cold vs warm
+prefill seconds on a labeled log scale, reuse % annotations, and the
+cache-artifact rule on the chart face).
+
+## Interpretation
+
+- Prefill rate decays with depth (DEC5 single-int8 serve lines): ≈16.8–17.9k
+  tok/s at 32,768 down to ≈11.54–11.56k at 1,000,000; dual 1M prefill
+  20,860–20,938 tok/s (1.81–1.82× single). Decode behaves differently by
+  workload class: struct decode does NOT degrade with depth on this
+  hybrid-attention architecture (GDN linear-attention layers) — the DFlash2
+  struct series runs 338 (short) → 545 (1M); conv 241 / prose 215 at 1M.
+- Peak VRAM at 1M: **31,358–31,418 MiB of 32,607 MiB** recorded capacity;
+  headroom 1,189–1,249 MiB (3.6–3.8%) — "fits" is measured, not guaranteed;
+  any additional resident allocation could overflow (C1; RC1-R23/R24).
+- KV accounting (published figures): int8 KV **12,189 B/token** (12.19 KB) =
+  12.19 GB (11.35 GiB) per 10⁶ tokens; engine allocation at the configured
+  1,048,576 context = **12,781,219,328 B** (11.90 GiB). The per-token
+  fp16:int8 ratio is exactly **1.814** = (2×9,920 + 2,269)/(9,920 + 2,269) —
+  the quantized K/V portion doubles, the invariant state is constant.
+  Per-slot at 262,144: int8 138,014,208 B vs fp16 177,860,096 B — fp16 is
+  **128.9% of** the int8 per-slot figure, a **+28.9% per-slot increase**
+  (the historical "+128.9%" notation is percent-of-baseline; C22). The
+  naive constant arithmetic (10,240 B/token) misses the measured 9,920 by
+  −3.1% — the engine's KV layout is not recorded, so the recorded byte
+  totals are authoritative.
+- Cache behavior at 1M (DEC5): cold 87.744 s (0.000% reuse) vs warm 0.226 s
+  (99.919% reuse) = ≈388× TTFT reduction (C6 corrected the study's early
+  ≈390×); the warm 0.226 s is engine processing of the ~813 fresh tokens
+  after the prefix hit — NOT a prefill of 1M tokens (C11). Recovered
+  DEC7/DEC8 cache rows add the contention edge: DEC7 concurrent-session
+  thrash (config A 21.4 t/s at 0% reuse vs D 61.1 t/s at 49.955% reuse) and
+  DEC8 W1 continuation reuse (A 0% vs B 99.9%) — cache behavior under
+  concurrency is workload- and config-dependent, and cache contention under
+  concurrency is a real production concern.
+- Quality at depth is **retrieval only**: 3 embedded codes recovered at
+  128K/500K/1M (temperature 0, `cached_tokens: 0`, n=9 deterministic
+  samples). **No million-token reasoning evaluation exists** — this is the
+  publication's named biggest credibility gap (limitations §1.1). Do not
+  read depth results as reasoning claims.
+
+## Limitations
+
+- **Configured ≠ measured:** the DEC5 batch engine allocated 1M KV slots in
+  every batch run regardless of tested depth; FlashNext native context is
+  262,144 — no 1M cells exist for that family by design; the 204,800-token
+  fixture set was prepared but never used.
+- 1M-context inputs are synthetic fixtures (opaque token-ID fixtures;
+  generated filler records). Natural-text 1M behavior (KV locality,
+  attention-sparsity effects on real corpora) is untested (limitations
+  §2.15).
+- Backed-KV residual: the recorded elastic backing at 1M runs ~1.1% below
+  allocated×tokens; disclosed, not explained (limitations §2.16; C3).
+- Cross-ladder divergence travels with any depth claim: the final-scaling
+  int8 and long-decode DFlash2 series disagree 10–23% at 250K/500K
+  (cause not recorded); do not splice ladders (findings F2; limitations
+  §3.16).
+- DEC7-B omitted 500K/1M cells by design; DEC8 1M probes are n=1
+  (variance-flagged) — keep the n=1-probe and 3-rep-confirmation scopes
+  attached (D-6I-3).
+- KV precision was never explicitly logged in any run; int8/fp16 identity
+  rests on directory names + kv-slot byte signatures (limitations §2.2).
+- Retrieval at depth is needle retrieval (n=3 codes × 3 depths × 1 run, no
+  absent-needle controls, no variance) — it does not measure million-token
+  reasoning ([methodology.md](../methodology.md) §7).
+- The 996,223-vs-exact-10⁶ prompt distinction must travel with 1M figures
+  (RC1-R21 used the 996,223-token prompt; RC1-R05 the exact 10⁶ fixture).
+- Campaign-era tuning applicability is unverified (owner-reported LACT VRAM
+  overclock + fan curves; exact settings under separate investigation) —
+  thermal/VRAM/power figures reflect the platform as configured, not stock
+  behavior.
+
+## Evidence
+
+- Evidence records: RC1-R21/R23/R24 (1M context, KV accounting, VRAM),
+  RC1-R17 (cache ladder), RC1-R03/R04 + RC1-R05…R12 (ladders),
+  CMP7-001…016 (DEC7), NGC-001…026 (DEC8), plus Phase 6J recovery records
+  (REC5/REC7/REC8 schemes in
+  [`../data/evidence-index.csv`](../data/evidence-index.csv)).
+- Case study: [one-million-token context on a single GPU](../case-studies/one-million-context-single-gpu.md)
+  (memory accounting, cold-prefill speed, retrieval quality; decision
+  record 003). Related categories:
+  [02 decode](02-decode-throughput.md) ·
+  [03 prefill](03-prefill-throughput.md) ·
+  [10 VRAM and system memory](10-vram-and-system-memory.md).
+- Downloadable sanitized measurements:
+  [`../data/measurements.csv`](../data/measurements.csv) ·
+  [`../data/evidence-index.csv`](../data/evidence-index.csv) ·
+  [`../data/repetitions.csv`](../data/repetitions.csv) ·
+  [`../data/telemetry-summaries.csv`](../data/telemetry-summaries.csv).
+- Interactive view: [benchmark explorer](../explorer/index.html) (filter
+  by campaign, engine, quantization, context, workload).
+- Historical references (pre-basalt eras, separate table):
+  [`../data/historical-references.csv`](../data/historical-references.csv)
+  — NInfer-era context depths (7,680; 260,096-prompt tables) are attributed
+  references from doc tables (raw report dirs absent), NOT controlled
+  comparisons; the December 1 record's engine/model attribution is
+  unresolved (C34).

@@ -35,6 +35,21 @@ schema and README clarity fixes, and doc-drift regression controls.
   carry redundant arm-token subdirectories (the 976-row DEC8
   construction-error class); the arm letter lives in the filename
   prefix only. Negative/positive controls included.
+- Phase 6L public explorer deployment: GitHub Pages workflow
+  (`.github/workflows/pages.yml`) — main-branch-only, validation-gated on
+  the full quality gate (ShellCheck v0.12.0 in isolated runner temp
+  storage), least-privilege OIDC deployment (top-level contents: read;
+  deploy job adds only pages: write + id-token: write), non-cancelling
+  concurrency guard, full-commit-SHA action pins, and an allowlisted
+  single-file artifact (the generated explorer) inspected before
+  publishing. New `pages-workflow` gate check + negative/positive
+  controls. Explorer: research-areas navigation (11 curated deterministic
+  entry points linking the published research categories), a
+  dataset-scale + tested-hardware strip (counts computed at generation
+  time from the canonical CSVs), a concurrency-semantics filter,
+  limitations in the search haystack, useful empty states, absolute
+  public-GitHub documentation navigation, and the README quick-start
+  clone URL.
 
 - Phase 6J benchmark recovery and publication: 15 research categories
   (`docs/performance/categories/`) generated from the canonical dataset —
@@ -293,6 +308,14 @@ schema and README clarity fixes, and doc-drift regression controls.
   model, hardware, GPU config, spec config, samples) is classified
   Confounded with the changing conditions identified explicitly;
   genuine isolated scaling and controlled comparisons preserved.
+
+- Phase 6L explorer presentation: research-entry documentation links now
+  resolve from any host (absolute public-GitHub URLs; offline explorer
+  functionality unchanged — the data stays embedded); the explorer README
+  describes the current five labeled comparison types plus refusal of
+  incompatible pairs, and the Pages deployment. No research content changed: dataset, categories, and
+  charts are untouched; the explorer regenerates byte-identically under
+  the gate.
 
 - Phase 6J category-table corrections: generation-pipeline metric/
   workload regex semantics fixed (`q()` performed exact equality on

@@ -1702,6 +1702,60 @@ def check_editorial_standards(root):
                 "case-insensitively, no prohibited informal term")
 
 
+def check_pages_workflow(root):
+    """Phase 6L deployment contract: the Pages workflow must stay
+    least-privilege, SHA-pinned, main-only, validation-gated, race-safe,
+    and allowlisted — every `uses:` ref pins a full 40-hex commit SHA;
+    top-level permissions are contents: read with the deploy job adding
+    only pages: write + id-token: write; no pull_request trigger; a
+    non-cancelling concurrency guard; deploy needs validate; the artifact
+    is a single copied explorer file inspected (file count + cmp) before
+    upload."""
+    problems = []
+    wf = os.path.join(root, ".github", "workflows", "pages.yml")
+    if not os.path.isfile(wf):
+        return fail("pages-workflow",
+                    [".github/workflows/pages.yml missing"])
+    src = read_text(wf)
+    for m in re.finditer(r"uses:\s*(\S+)", src):
+        ref = m.group(1)
+        if "@" not in ref:
+            problems.append(f"uses without a pin: {ref}")
+        else:
+            sha = ref.split("@", 1)[1]
+            if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                problems.append(f"uses not pinned to a full commit SHA: {ref}")
+    if not re.search(r"^permissions:\n\s+contents: read", src, re.M):
+        problems.append("top-level permissions are not contents: read")
+    if "pages: write" not in src or "id-token: write" not in src:
+        problems.append("deploy job missing pages/id-token permissions")
+    if "pull_request" in src:
+        problems.append("Pages workflow must not trigger on pull_request")
+    if not re.search(r"branches:\s*\[main\]", src):
+        problems.append("Pages workflow must trigger on main only")
+    if "concurrency:" not in src or "cancel-in-progress: false" not in src:
+        problems.append("Pages workflow needs a non-cancelling "
+                        "concurrency guard")
+    if not re.search(r"needs:\s*validate", src):
+        problems.append("deploy job must need the validate job")
+    if re.search(r"cp\s+-r", src):
+        problems.append("artifact assembly must not copy recursively")
+    if 'test "$(find _site -type f | wc -l)" -eq 1' not in src:
+        problems.append("artifact single-file count assertion missing")
+    if "./scripts/check" not in src:
+        problems.append("validate job does not run ./scripts/check")
+    if "_site/index.html" not in src or "cmp _site/index.html" not in src:
+        problems.append("single-file artifact inspection (count + cmp) "
+                        "missing")
+    if problems:
+        return fail("pages-workflow", problems)
+    return emit("pages-workflow", "PASS",
+                "Pages workflow: SHA-pinned actions, least privilege, "
+                "main-only, validation-gated, race-safe, single-file "
+                "allowlisted artifact with pre-publish inspection")
+
+
+
 def check_fixture_runner(root):
     """CPU-only fixture runner: deterministic, exit-0, sample-output match,
     synthetic labeling enforced on fixtures, and every shipped .json
@@ -2545,6 +2599,7 @@ CHECKS["explorer-fidelity"] = check_explorer_fidelity
 CHECKS["explorer-semantics"] = check_explorer_semantics
 CHECKS["source-ref-format"] = check_source_ref_format
 CHECKS["editorial-standards"] = check_editorial_standards
+CHECKS["pages-workflow"] = check_pages_workflow
 CHECKS["fixture-runner"] = check_fixture_runner
 CHECKS["power-dimensions"] = check_power_dimensions
 CHECKS["required-caveats"] = check_required_caveats

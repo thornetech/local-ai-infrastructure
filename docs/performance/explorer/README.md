@@ -42,12 +42,29 @@ python3 -m http.server -d docs/performance/explorer 8000
 
 - **Filter** by campaign, verification class, measurement type (unit family),
   engine era, context depth (coarse grouping — the raw `context_length` value
-  is always shown per row), and GPU configuration (conservative buckets derived
+  is always shown per row), GPU configuration (conservative buckets derived
   from `gpu_placement`: single / dual / independent-instances / unspecified,
-  since most records are per-record/n-a), plus a free-text search over
-  measurement_id, evidence_id, metric, workload, model, GPU placement, engine,
-  baseline, context_length, and source reference. Seven deterministic preset
-  buttons configure these filters and render labeled visual comparisons.
+  since most records are per-record/n-a), concurrency semantics
+  (offered-slots / stream-window / n-a), plus a free-text search over
+  measurement_id, evidence_id, metric, workload, model, GPU placement,
+  engine, baseline, context_length, source reference, and limitations
+  (plus quantization, campaign, unit, GPU classification, and evidence
+  purpose).
+  Seven deterministic preset buttons configure these filters and render
+  labeled visual comparisons.
+- **Research areas** navigation: eleven curated entry points (single vs dual
+  RTX 5090, independent GPU instances, decode & prefill performance, context
+  scaling to 1M tokens, engine & model-pack comparisons, quantization,
+  speculative decoding, concurrent serving, GPU power in watts, reliability
+  & production acceptance, negative & inconclusive results) — each applies
+  a deterministic filter state to the same verified data and links the
+  published research category.
+- **Scale strip**: dataset scale (measurements, evidence records,
+  repetitions, telemetry windows, historical references, categories —
+  computed at generation time from the canonical CSVs, never hand-
+  maintained) and the tested-hardware summary.
+- **Empty states**: a zero-result filter combination renders an explicit
+  message instead of a blank table.
 - **Inspect** any measurement: value (with min/max where recorded), unit,
   context, workload, model, quantization, engine, GPU placement, baseline,
   sample count, verification class/level, evidence ID, source reference,
@@ -57,11 +74,14 @@ python3 -m http.server -d docs/performance/explorer 8000
 - **Guarded comparison**: select exactly two rows. A ratio is computed only
   when the two share the same metric, unit, and campaign; cross-campaign or
   cross-metric head-to-heads are refused with a reason. Valid pairs are
-  labeled before any percentage is shown — equivalent-workload
-  configuration, context-scaling (context differs), or different-workload
-  (not controlled) — with every material condition that differs listed
-  first; percentage deltas are computed only for simple scalar values
-  (range, compound, and non-numeric values are shown raw).
+  labeled before any percentage is shown — controlled configuration,
+  context-scaling, concurrency-scaling (a load-change comparison, never an
+  equivalent-workload pair), different-workload (not controlled), or
+  confounded (a scaling axis co-varying with material configuration changes,
+  or essential conditions missing on one row) — with every material
+  condition that differs listed first; percentage deltas are computed only
+  for simple scalar values (range, compound, and non-numeric values are
+  shown raw).
 - **Download filtered CSV** of the current view, and **reset filters**.
 
 ### Verification labeling
@@ -76,8 +96,8 @@ Each row is labeled by its verification class: **Measured** (MEASURED),
 - **Does not infer a reliable GPU configuration.** `gpu_placement` is free-text
   and is "per-record"/"n/a" for the majority of evidence records, so the GPU
   configuration filter is deliberately conservative: it buckets into single /
-  dual / independent-instances / **unspecified**, and most DEC8 records remain
-  "unspecified" rather than being forced into single/dual. Raw placement is
+  dual / independent-instances / **unspecified** rather than being forced
+  into single/dual (recovered arm rows carry their recorded configuration). Raw placement is
   still surfaced in the detail pane and is searchable.
 - **No unguarded comparisons.** Incompatible measurements are never presented
   as a valid head-to-head (see the comparison guard above).
@@ -126,13 +146,19 @@ tampered page is rejected. Output is byte-identical across runs.
 - Responsive layout: filters stack and the table scrolls horizontally on
   phone-width viewports.
 
-## Hosting (prospective — not enabled here)
+## Hosting (GitHub Pages — Phase 6L)
 
-The page is fully static and self-contained, so it could later be published
-through GitHub Pages or the project website by copying `index.html`. **That is
-a separate owner decision and is not enabled in this repository**: no Pages
-configuration, no deployment, and no website change is part of this track. Any
-public URL is prospective until the owner publishes it.
+The page is fully static and self-contained. A dedicated workflow
+([`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml))
+deploys ONLY the generated `index.html` — an allowlisted single-file
+artifact, inspected before publishing — to GitHub Pages (main branch only;
+validation-gated on the full quality gate; least-privilege OIDC
+deployment; no analytics, no external dependencies):
+https://thornetech.github.io/local-ai-infrastructure/ . The repository
+remains the authoritative data source: the page is regenerated
+deterministically and byte-compared by the gate, never hand-maintained,
+and no second dataset exists. Offline use is unaffected (open the file
+directly — the data is embedded).
 
 ## Sanitization
 

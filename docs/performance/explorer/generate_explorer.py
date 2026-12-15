@@ -27,6 +27,7 @@ Usage:
 import csv
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -71,15 +72,69 @@ def load_records():
     return rows, len(evidence), len(measurements)
 
 
-def build_payload(rows, evidence_count, measurement_count):
+def load_stats():
+    """Catalog counts for the explorer scale strip (deterministic reads of
+    the canonical dataset CSVs — never hand-maintained numbers)."""
+    def n_rows(name):
+        with open(os.path.join(DATA_DIR, name), encoding="utf-8",
+                  newline="") as fh:
+            return sum(1 for _ in csv.DictReader(fh))
+    cats = os.path.normpath(os.path.join(HERE, "..", "categories"))
+    n_cat = len([f for f in os.listdir(cats)
+                 if re.fullmatch(r"\d{2}-[a-z0-9-]+\.md", f)])
+    return {"repetitions": n_rows("repetitions.csv"),
+            "telemetry": n_rows("telemetry-summaries.csv"),
+            "historical": n_rows("historical-references.csv"),
+            "categories": n_cat}
+
+
+GH_BASE = "https://github.com/thornetech/local-ai-infrastructure"
+
+
+def scale_strip(stats, measurement_count, evidence_count):
+    """Header scale/hardware strip — counts computed from the canonical
+    dataset at generation time; hardware facts as documented in
+    docs/hardware-reference.md and the repository README (no new data)."""
+    def f(n):
+        return f"{n:,}"
+    return (
+        '<strong>Dataset scale:</strong> '
+        f'{f(measurement_count)} measurements · {f(evidence_count)} evidence '
+        f'records · {f(stats["repetitions"])} repetition records · '
+        f'{f(stats["telemetry"])} telemetry windows · '
+        f'{f(stats["historical"])} historical references · '
+        f'{f(stats["categories"])} research categories '
+        '(the explorer embeds the measurement rows with joined '
+        'evidence metadata; the remaining catalogs — including '
+        'unreferenced evidence records — live in the repository '
+        'dataset). '
+        '<strong>Tested on:</strong> 2× NVIDIA GeForce RTX 5090 (31.84 GiB '
+        'each, PCIe peer-to-peer, no NVLink) · Ubuntu 26.04.1 · kernel '
+        '7.0.0-44-generic · NVIDIA driver 620.70.06 · CUDA 13.4 · basalt '
+        'engine eras v0.6.0–v0.7.3 — '
+        f'<a href="{GH_BASE}/blob/main/docs/hardware-reference.md">hardware '
+        '&amp; software</a> · '
+        f'<a href="{GH_BASE}/blob/main/docs/performance/data/schema.md">'
+        'dataset &amp; schema</a>'
+    )
+
+
+def build_payload(rows, evidence_count, measurement_count, stats):
     data = {
         "meta": {
             "generated_from": ["data/measurements.csv",
-                               "data/evidence-index.csv"],
+                               "data/evidence-index.csv",
+                               "data/repetitions.csv",
+                               "data/telemetry-summaries.csv",
+                               "data/historical-references.csv"],
             "measurement_count": measurement_count,
             "evidence_count": evidence_count,
+            "repetition_count": stats["repetitions"],
+            "telemetry_window_count": stats["telemetry"],
+            "historical_reference_count": stats["historical"],
+            "category_count": stats["categories"],
             "note": ("Derived deterministically from the canonical sanitized "
-                     "dataset. Measured/historically-documented/derived "
+                     "dataset. Measured/derived/historically-documented/estimated "
                      "research only; synthetic fixture-runner output is "
                      "strictly separate (bench/) and is not part of this "
                      "explorer."),
@@ -146,7 +201,7 @@ tr:hover td{background:#f1f5f9}
    still meet contrast; blue/gray fills keep white text (≥4.5:1). */
 .b-hist{background:var(--badge-hist);color:#111827}
 .b-est{background:var(--badge-est);color:#111827}
-.rowbtn{font-size:.75rem;padding:.15rem .4rem}
+.rowbtn{font-size:.75rem;padding:.15rem .4rem;min-height:28px}
 .cmp{width:1rem;height:1rem}
 .detail,.comparebox{margin:0 1.25rem 1rem;border:1px solid var(--line);
   border-radius:8px;padding:.9rem 1rem;background:var(--panel)}
@@ -205,6 +260,13 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
 @media (max-width:600px){
   .vrow{grid-template-columns:1fr}
 }
+.scale{margin:.45rem 0 0;font-size:.86rem;color:var(--muted);line-height:1.55}
+.scale strong{color:var(--fg)}
+.docnav{margin:.6rem 0 0;font-size:.86rem;color:var(--muted);line-height:1.6}
+.areas{margin:1rem 0 0}
+.area-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.4rem 0}
+.areadoc{font-size:.84rem}
+.emptystate{padding:1.4rem 1rem;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -212,8 +274,9 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <h1>Benchmark explorer</h1>
   <p class="sub">Filter, inspect, and download the measured benchmark evidence
   for <code>local-ai-infrastructure</code>. Historical research data only —
-  every row is a measured / derived / historically-documented record from the
+  every row is a measured / derived / historically-documented / estimated record from the
   sanitized dataset; synthetic fixture output is separate and not shown here.</p>
+  <p class="scale">__SCALE_STRIP__</p>
 </header>
 
 <section class="overview" aria-labelledby="ov-title">
@@ -224,10 +287,10 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     research records across five campaign generations (DEC1–DEC8). The results
     table is the numeric source of truth; the preset visual bars are labeled
     relative comparisons of those same records, not new data. Background:
-    <a href="../findings.md">findings</a> ·
-    <a href="../methodology.md">methodology</a> ·
-    <a href="../power-and-efficiency.md">power &amp; efficiency</a> ·
-    <a href="../limitations.md">limitations</a>.</p>
+    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/findings.md">findings</a> ·
+    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/methodology.md">methodology</a> ·
+    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/power-and-efficiency.md">power &amp; efficiency</a> ·
+    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/limitations.md">limitations</a>.</p>
     <p class="note"><strong>Does a second GPU help your workload?</strong> The
     Single-vs-dual and Power presets surface the recorded tradeoff: in the DEC5
     records, dual-peer configurations sped up cold prefill at ≥250K while
@@ -239,6 +302,25 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     also moved expert-placement policy together with GPU count (findings.md F3:
     not a clean GPU-count experiment), and results are workload- and
     era-conditional. Nothing here is a hardware-purchase guarantee.</p>
+    <p class="docnav"><strong>Documentation:</strong>
+      <a href="https://github.com/thornetech/local-ai-infrastructure">repository</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/README.md">research index</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/methodology.md">methodology</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/hardware-reference.md">hardware &amp; software</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/data/schema.md">dataset &amp; schema</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/findings.md">findings</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/limitations.md">limitations</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/power-and-efficiency.md">power &amp; efficiency</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/tree/main/docs/performance/case-studies">case studies</a> ·
+      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/corrections.md">correction history</a>.</p>
+    <nav class="areas" aria-labelledby="areas-title">
+      <h2 id="areas-title">Research areas</h2>
+      <p class="vmeta">Each area applies a deterministic filter state to the
+      explorer below and links its published research category (opens on
+      GitHub). The presets below add labeled visual comparisons for the main
+      areas.</p>
+      <div id="area-rows"></div>
+    </nav>
     <div class="presets" role="group" aria-labelledby="ov-presets-label">
       <p class="vmeta" id="ov-presets-label">Presets — each sets the filter/search
       state deterministically and shows its visual comparisons (no randomness)</p>
@@ -268,16 +350,18 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
       <option value="independent-instances">independent-instances</option>
       <option value="unspecified">unspecified</option>
     </select></div>
+  <div class="field"><label for="f-concsem">Concurrency semantics</label>
+    <select id="f-concsem"><option value="">All semantics</option></select></div>
   <div class="field"><label for="f-search">Search</label>
     <input type="search" id="f-search"
-      placeholder="metric, workload, model, gpu, ref…"></div>
-  <div class="field"><label for="f-power">&nbsp;</label>
+      placeholder="metric, workload, model, gpu, limitation, ref…"></div>
+  <div class="field"><label for="f-power"></label>
     <button type="button" id="f-power" class="toggle" aria-pressed="false"
       title="Show only power (W) and energy (Wh, J/token) measurements">
       Power &amp; energy only</button></div>
-  <div class="field"><label for="f-reset">&nbsp;</label>
+  <div class="field"><label for="f-reset"></label>
     <button type="button" id="f-reset">Reset filters</button></div>
-  <div class="field"><label for="f-csv">&nbsp;</label>
+  <div class="field"><label for="f-csv"></label>
     <button type="button" id="f-csv">Download filtered CSV</button></div>
 </div>
 
@@ -294,7 +378,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
 </div>
 
 <div class="tablewrap">
-  <table id="results">
+  <table id="results" aria-label="Measured benchmark records — the numeric source of truth">
     <thead><tr>
       <th scope="col">cmp</th>
       <th scope="col">ID</th>
@@ -343,13 +427,15 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <p class="note"><strong>Scope.</strong> Power/energy rows are GPU telemetry
   (never whole-system wall power); the 600 W figure elsewhere in the study is
   a configured limit, not consumption. See
-  <a href="../power-and-efficiency.md">power-and-efficiency.md</a>.</p>
+  <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/power-and-efficiency.md">power-and-efficiency.md</a>.</p>
   <p class="note"><strong>Hosting.</strong> This is a static, self-contained
-  page (no backend, no tracking, no analytics, no remote scripts). It can be
-  opened directly from an extracted archive, served with
-  <code>python3 -m http.server</code>, or later published via GitHub Pages or
-  the project website — publication is a separate owner decision and is not
-  enabled here.</p>
+  page (no backend, no tracking, no analytics, no remote scripts). It is
+  published via GitHub Pages from the main branch by
+  <code>.github/workflows/pages.yml</code> (allowlisted single-file
+  artifact, inspected before publishing; validation-gated):
+  <a href="https://thornetech.github.io/local-ai-infrastructure/">thornetech.github.io/local-ai-infrastructure</a>.
+  It can equally be opened directly from an extracted archive or served
+  locally — the data is embedded, so offline use is unaffected.</p>
 </footer>
 
 <script type="application/json" id="explorer-data">__EXPLORER_DATA__</script>
@@ -502,6 +588,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   fill("f-unit",uniq(ROWS.map(function(r){return unitFamily(r.unit);})));
   fill("f-engine",uniq(ROWS.map(function(r){return engineEra(r.engine_version);})));
   fill("f-context",uniq(ROWS.map(function(r){return contextBucket(r.context_length);})));
+  fill("f-concsem",uniq(ROWS.map(function(r){return String(r.concurrency_semantics==null?"":r.concurrency_semantics).trim();}).filter(function(v){return v!=="";})));
 
   var els={
     campaign:document.getElementById("f-campaign"),
@@ -510,6 +597,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     engine:document.getElementById("f-engine"),
     context:document.getElementById("f-context"),
     gpu:document.getElementById("f-gpu"),
+    concsem:document.getElementById("f-concsem"),
     search:document.getElementById("f-search"),
     power:document.getElementById("f-power"),
     tbody:document.getElementById("tbody"),
@@ -529,6 +617,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
       if(els.engine.value&&engineEra(r.engine_version)!==els.engine.value)return false;
       if(els.context.value&&contextBucket(r.context_length)!==els.context.value)return false;
       if(els.gpu.value&&gpuConfig(r)!==els.gpu.value)return false;
+      if(els.concsem.value&&String(r.concurrency_semantics==null?"":r.concurrency_semantics).trim()!==els.concsem.value)return false;
       if(powerOn){
         var fam=unitFamily(r.unit);
         if(fam!=="Power (W)"&&fam!=="Energy")return false;
@@ -538,7 +627,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         var hay=(r.measurement_id+" "+r.evidence_id+" "+r.metric+" "+r.workload+" "+
           r.model+" "+r.quantization+" "+r.engine_version+" "+r.baseline+" "+
           r.source_ref+" "+r.gpu_config+" "+r.gpu_placement+" "+gpuConfig(r)+" "+
-          r.evidence_purpose+" "+r.campaign+" "+r.unit+" "+r.context_length).toLowerCase();
+          r.evidence_purpose+" "+r.campaign+" "+r.unit+" "+r.context_length+" "+
+          r.limitations).toLowerCase();
         if(hay.indexOf(q)===-1)return false;
       }
       return true;
@@ -547,6 +637,17 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
 
   function render(){
     var rows=filtered();
+    if(rows.length===0){
+      els.tbody.innerHTML='<tr><td colspan="10" class="emptystate">No measurements '+
+        'match the current filters — adjust the filters or press Reset filters. '+
+        'All '+ROWS.length+' rows remain in the dataset beneath any filter '+
+        'combination.</td></tr>';
+      els.status.innerHTML="<strong>0</strong> of "+ROWS.length+
+        " measurements shown"+(powerOn?" (power &amp; energy filter on)":"")+
+        (activePreset?(" (preset: "+esc(presetLabel(activePreset))+")"):"")+
+        (activeArea?(" (area: "+esc(areaLabel(activeArea))+")"):"");
+      return;
+    }
     var html=rows.map(function(r){
       var checked=selected.indexOf(r.measurement_id)!==-1;
       return "<tr>"+
@@ -567,6 +668,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     els.status.innerHTML="<strong>"+rows.length+"</strong> of "+ROWS.length+
       " measurements shown"+(powerOn?" (power &amp; energy filter on)":"")+
       (activePreset?(" (preset: "+esc(presetLabel(activePreset))+")"):"")+
+      (activeArea?(" (area: "+esc(areaLabel(activeArea))+")"):"")+
       (selected.length?" · "+selected.length+" selected for comparison":"");
   }
 
@@ -633,7 +735,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var b=ROWS.find(function(x){return x.measurement_id===selected[1];});
     box.hidden=false;
     function refuse(reason){out.innerHTML='<p class="scope">Comparison refused: '+esc(reason)+"</p>";}
-    // Type D: incompatible — refuse (existing behavior preserved).
+    // Guard: incompatible pairs are refused before typing (existing behavior preserved).
     if(a.unit!==b.unit)return refuse("different units ("+a.unit+" vs "+b.unit+").");
     if(a.campaign!==b.campaign)return refuse("different campaigns ("+a.campaign+" vs "+b.campaign+") — cross-campaign comparisons are invalid.");
     if(a.metric!==b.metric)return refuse("different metrics ("+a.metric+" vs "+b.metric+").");
@@ -831,6 +933,77 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
      state:{unit:"Reliability / count"},
      visuals:[]}
   ];
+
+  // --- §4b research areas (Phase 6L): deterministic filter states + links
+  // to the published research categories. Areas configure the same filters
+  // as presets (no new data paths); docs links open the category pages.
+  var GH_CAT="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/categories/";
+  var AREAS=[
+    {id:"single-dual",label:"Single vs dual RTX 5090",
+     state:{campaign:"DEC5-QWEN4",unit:"Throughput (tok/s)",search:"fixture decode"},
+     docs:[["04 · single vs dual GPU","04-single-vs-dual-gpu.md"],["14 · P2P & PCIe","14-p2p-and-pcie.md"]]},
+    {id:"independent",label:"Independent GPU instances",
+     state:{gpu:"independent-instances"},
+     docs:[["04 · single vs dual GPU","04-single-vs-dual-gpu.md"]]},
+    {id:"decode-prefill",label:"Decode & prefill performance",
+     state:{unit:"Throughput (tok/s)"},
+     docs:[["02 · decode","02-decode-throughput.md"],["03 · prefill","03-prefill-throughput.md"]]},
+    {id:"context",label:"Context scaling to 1M tokens",
+     state:{campaign:"DEC5-QWEN4",unit:"Throughput (tok/s)",search:"single-int8"},
+     docs:[["05 · context scaling","05-context-length-scaling.md"]]},
+    {id:"engine-packs",label:"Engine & model-pack comparisons",
+     state:{campaign:"DEC7-ENGINE-PACK"},
+     docs:[["01 · engine comparisons","01-model-engine-comparisons.md"],["12 · upgrade regressions","12-engine-upgrade-regressions.md"]]},
+    {id:"quantization",label:"Quantization",
+     state:{search:"kv"},
+     docs:[["06 · quantization","06-quantization.md"]]},
+    {id:"spec",label:"Speculative decoding",
+     state:{search:"spec"},
+     docs:[["07 · speculative decoding","07-speculative-decoding.md"]]},
+    {id:"concurrent",label:"Concurrent serving",
+     state:{concsem:"offered-slots"},
+     docs:[["08 · concurrent serving","08-concurrent-serving.md"]]},
+    {id:"power",label:"GPU power (watts)",
+     state:{unit:"Power (W)",power:true},
+     docs:[["09 · GPU power","09-gpu-power-consumption.md"]]},
+    {id:"reliability",label:"Counts, reliability & acceptance records",
+     state:{unit:"Reliability / count"},
+     docs:[["11 · quality & reliability","11-quality-and-reliability.md"]]},
+    {id:"negative",label:"Variance-flagged probes",
+     state:{search:"variance-flagged"},
+     docs:[["15 · negative & inconclusive","15-negative-inconclusive.md"]]}
+  ];
+  var activeArea=null;
+  function areaById(id){var f=null;AREAS.forEach(function(a){if(a.id===id)f=a;});return f;}
+  function areaLabel(id){var a=areaById(id);return a?a.label:id;}
+  function syncAreaButtons(){
+    var host=document.getElementById("area-rows");
+    if(!host)return;
+    Array.prototype.forEach.call(host.querySelectorAll("button[data-area]"),function(b){
+      b.setAttribute("aria-pressed",b.getAttribute("data-area")===activeArea?"true":"false");});
+  }
+  function applyArea(id){
+    var a=areaById(id);
+    if(!a)return;
+    activeArea=id;
+    clearPreset();
+    var s=a.state||{};
+    els.campaign.value=s.campaign||"";
+    els.vclass.value=s.vclass||"";
+    els.unit.value=s.unit||"";
+    els.engine.value=s.engine||"";
+    els.context.value=s.context||"";
+    els.gpu.value=s.gpu||"";
+    els.concsem.value=s.concsem||"";
+    els.search.value=s.search||"";
+    powerOn=!!s.power;
+    els.power.setAttribute("aria-pressed",powerOn?"true":"false");
+    selected=[];
+    document.getElementById("comparebox").hidden=true;
+    document.getElementById("detail").hidden=true;
+    syncAreaButtons();
+    render();
+  }
   function presetById(id){
     var f=null;PRESETS.forEach(function(p){if(p.id===id)f=p;});return f;
   }
@@ -932,6 +1105,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var p=presetById(id);
     if(!p)return;
     activePreset=id;
+    activeArea=null;syncAreaButtons();
     els.campaign.value=p.state.campaign||"";
     els.vclass.value=p.state.vclass||"";
     els.unit.value=p.state.unit||"";
@@ -939,6 +1113,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     els.context.value=p.state.context||"";
     els.gpu.value=p.state.gpu||"";
     els.search.value=p.state.search||"";
+    els.concsem.value=p.state.concsem||"";
     powerOn=!!p.state.power;
     els.power.setAttribute("aria-pressed",powerOn?"true":"false");
     selected=[];
@@ -951,9 +1126,11 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   // --- events -------------------------------------------------------------
   function manualFilterChange(){
     if(activePreset)clearPreset();
+    if(activeArea){activeArea=null;syncAreaButtons();}
     render();
   }
-  ["f-campaign","f-vclass","f-unit","f-engine","f-context","f-gpu"].forEach(function(id){
+  ["f-campaign","f-vclass","f-unit","f-engine","f-context","f-gpu",
+   "f-concsem"].forEach(function(id){
     document.getElementById(id).addEventListener("change",manualFilterChange);});
   els.search.addEventListener("input",manualFilterChange);
   els.power.addEventListener("click",function(){
@@ -971,10 +1148,34 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     pbHost.appendChild(b);
   });
   syncPresetButtons();
+  var arHost=document.getElementById("area-rows");
+  AREAS.forEach(function(a){
+    var row=document.createElement("div");
+    row.className="area-row";
+    var b=document.createElement("button");
+    b.type="button";b.className="preset";
+    b.setAttribute("data-area",a.id);
+    b.setAttribute("aria-pressed","false");
+    b.textContent=a.label;
+    b.addEventListener("click",function(){applyArea(a.id);});
+    row.appendChild(b);
+    (a.docs||[]).forEach(function(d){
+      var l=document.createElement("a");
+      l.className="areadoc";
+      l.href=GH_CAT+d[1];
+      l.textContent="category "+d[0];
+      l.setAttribute("target","_blank");
+      l.setAttribute("rel","noopener");
+      row.appendChild(l);
+    });
+    arHost.appendChild(row);
+  });
+  syncAreaButtons();
   document.getElementById("f-reset").addEventListener("click",function(){
     els.campaign.value="";els.vclass.value="";els.unit.value="";
     els.engine.value="";els.context.value="";els.gpu.value="";
-    els.search.value="";
+    els.concsem.value="";els.search.value="";
+    activeArea=null;syncAreaButtons();
     powerOn=false;els.power.setAttribute("aria-pressed","false");
     selected=[];document.getElementById("comparebox").hidden=true;
     document.getElementById("detail").hidden=true;
@@ -1018,14 +1219,18 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
 """
 
 
-def build_html(rows, evidence_count, measurement_count):
-    payload = build_payload(rows, evidence_count, measurement_count)
-    return TEMPLATE.replace("__EXPLORER_DATA__", payload)
+def build_html(rows, evidence_count, measurement_count, stats):
+    payload = build_payload(rows, evidence_count, measurement_count, stats)
+    return (TEMPLATE
+            .replace("__EXPLORER_DATA__", payload)
+            .replace("__SCALE_STRIP__",
+                     scale_strip(stats, measurement_count, evidence_count)))
 
 
 def main(argv):
     rows, evidence_count, measurement_count = load_records()
-    html = build_html(rows, evidence_count, measurement_count)
+    stats = load_stats()
+    html = build_html(rows, evidence_count, measurement_count, stats)
     if "--check" in argv:
         if not os.path.isfile(OUT_PATH):
             print(f"EXPLORER-FAIL: committed index.html missing at {OUT_PATH}")

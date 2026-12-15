@@ -308,7 +308,7 @@ standard library, git; Docker Compose / systemd tooling are optional for the
 example dry-runs):
 
 ```sh
-git clone <repository-url>
+git clone https://github.com/thornetech/local-ai-infrastructure.git
 cd local-ai-infrastructure
 ./scripts/check
 ```

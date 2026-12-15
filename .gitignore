@@ -39,3 +39,6 @@ scripts/disclosure-audit.local.json
 *.tmp
 *.bak
 *.retry
+
+# --- GitHub Pages workflow artifact directory (CI-local) ---
+_site/

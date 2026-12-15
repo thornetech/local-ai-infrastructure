@@ -1093,6 +1093,27 @@ def main():
             skip_control("negative: confounded co-variation gating removal "
                          "rejected")
 
+        # 6L pages-workflow contract: an unpinned action ref (tag instead
+        # of the full commit SHA) must be rejected; the real tree passes.
+        wf_real = os.path.join(real_root, ".github", "workflows", "pages.yml")
+        if os.path.isfile(wf_real):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, ".github", "workflows", "pages.yml"),
+                "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+                "actions/deploy-pages@v5")
+            controls.expect_validate_rejects(
+                tmp, "pages-workflow",
+                "negative: unpinned Pages action ref rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "pages-workflow",
+                "positive: Pages workflow contracts pass on the real tree")
+        else:
+            skip_control("negative: unpinned Pages action ref rejected")
+            skip_control("positive: Pages workflow contracts pass on the "
+                         "real tree")
+
         # positive: all six charted power averages are discoverable in the
         # canonical dataset and in the generated explorer (EXT-H1 regression).
         pcsv = os.path.join(real_root, "docs/performance/data/chart-data/power-comparisons.csv")

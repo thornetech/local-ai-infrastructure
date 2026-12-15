@@ -48,6 +48,53 @@ def repo_files(root, subdir=None, suffixes=None):
             yield os.path.relpath(full, root)
 
 
+def _shebang_is_shell(path):
+    """True when the file's first line is a POSIX-shell shebang.
+
+    Handles direct shebangs (#!/bin/bash) and env-form shebangs
+    (#!/usr/bin/env bash), so extension-less shell entry points such as
+    scripts/check are recognized as shell scripts.
+    """
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as handle:
+            first = handle.readline()
+    except OSError:
+        return False
+    if not first.startswith("#!"):
+        return False
+    parts = first[2:].split()
+    if not parts:
+        return False
+    program = parts[0]
+    if os.path.basename(program) == "env" and len(parts) > 1:
+        program = parts[1]
+    return os.path.basename(program).endswith("sh")
+
+
+def shipped_shell_scripts(root):
+    """Relative paths of every shipped shell script, sorted and unique.
+
+    Single source of truth for the scripts the shell-syntax (bash -n) and
+    shellcheck-optional checks must cover: *.sh files plus extension-less
+    shell entry points (detected by shebang) under the shipped script
+    directories. Both checks enumerate through this helper so their scope
+    cannot drift apart.
+    """
+    rels = set()
+    skip_dirs = {".git", "__pycache__", ".venv", "venv"}
+    for subdir in ("examples/scripts", "scripts"):
+        base = os.path.join(root, subdir)
+        if not os.path.isdir(base):
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(d for d in dirnames if d not in skip_dirs)
+            for name in sorted(filenames):
+                full = os.path.join(dirpath, name)
+                if name.endswith(".sh") or _shebang_is_shell(full):
+                    rels.add(os.path.relpath(full, root))
+    return sorted(rels)
+
+
 def read_text(path):
     with open(path, "r", encoding="utf-8", errors="replace") as handle:
         return handle.read()
@@ -117,12 +164,7 @@ def fail_one(check_id, message):
 # ---------------------------------------------------------------- checks
 
 def check_shell_syntax(root):
-    targets = [p for p in repo_files(root, "examples/scripts", (".sh",))]
-    targets += [p for p in repo_files(root, "scripts", (".sh",))] if os.path.isdir(
-        os.path.join(root, "scripts")) else []
-    check_script = os.path.join(root, "scripts", "check")
-    if os.path.isfile(check_script):
-        targets.append(os.path.relpath(check_script, root))
+    targets = shipped_shell_scripts(root)
     problems = []
     for rel in targets:
         proc = subprocess.run(["bash", "-n", os.path.join(root, rel)],
@@ -682,15 +724,17 @@ def check_shellcheck_optional(root):
     if not shutil.which("shellcheck"):
         return emit("shellcheck-optional", "SKIPPED",
                     "shellcheck not installed; required shell check is bash -n (shell-syntax)")
+    targets = shipped_shell_scripts(root)
     problems = []
-    for rel in repo_files(root, "examples/scripts", (".sh",)):
+    for rel in targets:
         proc = subprocess.run(["shellcheck", "-S", "warning", os.path.join(root, rel)],
                               capture_output=True, text=True)
         if proc.returncode != 0:
             problems.append(f"{rel}:\n{proc.stdout.strip()[:800]}")
     if problems:
         return fail("shellcheck-optional", problems)
-    return emit("shellcheck-optional", "PASS", "shellcheck clean at warning severity+")
+    return emit("shellcheck-optional", "PASS",
+                f"shellcheck clean at warning severity+ ({len(targets)} scripts)")
 
 
 

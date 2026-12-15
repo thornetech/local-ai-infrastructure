@@ -220,6 +220,22 @@ schema and README clarity fixes, and doc-drift regression controls.
     example scripts; a parity control runs the same check whenever the
     tool is present (honest skip otherwise — never a converted pass).
     New regression controls bring the suite to 95 (86 → 95).
+- Quality-gate hardening of `scripts/check` itself (the extensionless
+  gate entry point sat outside the ShellCheck scan scope): both of its
+  warnings are fixed. `cd "$ROOT"` now carries a failure guard
+  (SC2164) — if the repository root cannot be resolved or entered, the
+  gate exits BLOCKED (2) with a stated message instead of silently
+  running validators from the wrong directory; the unused `nc_status`
+  capture is removed (SC2034, a dead assignment — the negative-controls
+  failure branch still reports FAIL exactly as before). The
+  `shell-syntax` and `shellcheck-optional` checks, and the CI parity
+  control, now cover every shipped shell script through one shared
+  shebang-aware `shipped_shell_scripts` enumerator (including
+  extension-less entry points); the parity control imports the same
+  enumerator, so scan scope cannot drift from the gate. Two regression
+  controls: ShellCheck parity across all seven shipped shell scripts,
+  and a behavioral check that `scripts/check` exits BLOCKED when its
+  repository root is unresolvable (controls 95 → 96).
 
 ## [0.1.0] - 2026-12-14
 

@@ -17,8 +17,14 @@ set -uo pipefail
 run_validator() {
   python3 scripts/validate.py "$1" --root "$ROOT"
 }
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || {
+  echo "BLOCKED: unable to resolve the repository root from ${BASH_SOURCE[0]}" >&2
+  exit 2
+}
+cd "$ROOT" || {
+  echo "BLOCKED: unable to enter the repository root ($ROOT)" >&2
+  exit 2
+}
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "BLOCKED: python3 is required to run the quality gate" >&2
@@ -109,7 +115,6 @@ if python3 scripts/negative-controls --root "$ROOT"; then
   PASSED=$((PASSED + 1))
   printf '[PASS]    negative-controls\n'
 else
-  nc_status=$?
   FAILED=$((FAILED + 1))
   FAILED_NAMES+=("negative-controls")
   printf '[FAIL]    negative-controls (controls above did not behave as asserted)\n'

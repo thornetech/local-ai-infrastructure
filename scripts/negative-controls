@@ -21,6 +21,13 @@ import subprocess
 import sys
 import tempfile
 
+# Shared shell-script enumerator: the shellcheck parity control must scan
+# exactly the script scope the gate's shellcheck-optional check covers, so
+# it imports the single source of truth from validate.py rather than
+# duplicating the enumeration (scripts/ is also sys.path[0] by default).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import validate  # noqa: E402  (sibling module, stdlib-only, __main__-guarded)
+
 EXIT_OK, EXIT_BAD = 0, 1
 
 
@@ -1229,14 +1236,38 @@ def main():
             and "refusing to use a symlinked state file" in proc3.stderr,
             f"(rc={proc3.returncode})")
 
+        # --- negative: the gate refuses to run from the wrong directory ----
+        # scripts/check resolves its repository root from its own location and
+        # must exit BLOCKED (2) when that root cannot be resolved or entered,
+        # never silently running validators from an unrelated directory.
+        # Induced by shadowing dirname so the root computation fails.
+        fake_bin = os.path.join(base, "fakebin-cdguard")
+        os.makedirs(fake_bin, exist_ok=True)
+        bad_root = os.path.join(base, "no-such-repo-root")
+        write(os.path.join(fake_bin, "dirname"),
+              f"#!/bin/sh\necho {bad_root}\n")
+        os.chmod(os.path.join(fake_bin, "dirname"), 0o755)
+        cdguard_env = dict(os.environ)
+        cdguard_env["PATH"] = (fake_bin + os.pathsep
+                               + cdguard_env.get("PATH", ""))
+        cdguard = subprocess.run(
+            ["bash", os.path.join(real_root, "scripts", "check")],
+            capture_output=True, text=True, env=cdguard_env, timeout=60)
+        controls.expect(
+            "negative: scripts/check exits BLOCKED when the repo root is "
+            "unresolvable",
+            cdguard.returncode == 2
+            and "BLOCKED" in cdguard.stderr
+            and "repository root" in cdguard.stderr,
+            f"(rc={cdguard.returncode} stderr={cdguard.stderr[:160]!r})")
+
         # shellcheck parity with CI: same tool, same severity, same script
         # scope as the gate's shellcheck-optional check. Honest skip when the
         # tool is absent - never converted into a pass.
         sh_bin = shutil.which("shellcheck")
         if sh_bin:
-            sh_files = sorted(os.path.join(scripts_dir, n)
-                              for n in os.listdir(scripts_dir)
-                              if n.endswith(".sh"))
+            sh_files = [os.path.join(real_root, rel)
+                        for rel in validate.shipped_shell_scripts(real_root)]
             sh_proc = subprocess.run([sh_bin, "-S", "warning", *sh_files],
                                      capture_output=True, text=True,
                                      timeout=120)

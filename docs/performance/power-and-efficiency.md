@@ -63,8 +63,8 @@ figures in the evidence base. Scope is **GPU telemetry** in every row
 
 | Record | GPU power | Window | Metric / scope | Source |
 |---|---|---|---|---|
-| FC1 A-stream (NVFP4) | **567.6 W avg** (max 603.9 W) | 45.7 min | GPU1 1-Hz power integration over the stream wall window; GPU0 production power excluded (shared load) | NGC-014 |
-| FC1 B-stream (MXFP8) | 471.4 W avg (max 605.6 W) | 15.6 min | same metric; owner-shortened window | NGC-014 |
+| FC1 A-stream (NVFP4) | **567.6 W avg** (max 603.9 W) | 45.7 min | GPU1 1-Hz power integration over the stream wall window; GPU0 production power excluded (shared load); arms differ in slot count (4 vs 2) and expert placement (limitations §2.22) | NGC-014 |
+| FC1 B-stream (MXFP8) | 471.4 W avg (max 605.6 W) | 15.6 min | same metric; owner-shortened window; same slot/placement asymmetry vs the A-stream (limitations §2.22) | NGC-014 |
 | q4opt A (production baseline) | 529.4 W avg | 958.3 s | GPU1 busy power × wall | NGC-026 |
 | q4opt C (v0.7.3 + official NVFP4) | 554.2 W avg | 904.3 s | GPU1 busy power × wall | NGC-026 |
 | FC2 FlashNext single (C) | 364 W avg | 1004.6 s | GPU1 integration | NGC-015 |
@@ -192,7 +192,10 @@ The q4opt KV subtest's power figures are explicitly **not comparable**
 **DEC7 (v0.7.1 comparison campaign) — J/token chain, definition now
 recovered from the campaign records.** Configurations A→C→D of case
 study 2: 126.58 → 102.36 → 79.59 J/token (**−37.1%** chain, A→D),
-GPU-level scope. The metric definition was recovered verbatim from the
+GPU-level scope. The intermediate 102.36 (config C) is a campaign-record
+figure: the shipped dataset carries the A/D endpoints (M148/M149) and the
+derived delta (M150) but no dedicated row for the intermediate (flagged,
+C29 convention). The metric definition was recovered verbatim from the
 campaign's energy record and its independent verification:
 
 > method: **"window-avg GPU0 power x wall / completion_tokens,

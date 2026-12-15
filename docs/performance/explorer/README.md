@@ -1,0 +1,126 @@
+# Benchmark explorer
+
+A lightweight, self-contained interactive explorer over the approved
+benchmark dataset. It is a **presentation layer only**: every value it shows
+is generated deterministically from the canonical sanitized CSVs, and the
+quality gate byte-compares the generated page against a fresh regeneration
+([`explorer-fidelity`](../../../scripts/validate.py)). No benchmark value is
+hand-maintained here, and no measurement is added, removed, or altered.
+
+## What it is
+
+- A single static `index.html` (HTML + CSS + vanilla JavaScript, data embedded
+  inline). **No backend, no accounts, no tracking, no analytics, no remote
+  scripts, no runtime external dependencies.**
+- Covers the **historical measured research** only: 154 measurement rows
+  across the five campaign generations (DEC1, DEC4, DEC5, DEC7, DEC8), joined
+  to their 95 evidence records. Synthetic fixture-runner output
+  ([`bench/`](../../../bench/README.md)) is strictly separate and is **not**
+  shown here.
+
+## How to use it
+
+Open the page directly — no web server required (the data is embedded, so it
+works from a `file://` URL in an extracted archive):
+
+```sh
+# from an extracted repository/archive:
+xdg-open docs/performance/explorer/index.html   # or open it in any browser
+```
+
+If a browser policy blocks local files, serve the directory (still no
+backend logic — just static files):
+
+```sh
+python3 -m http.server -d docs/performance/explorer 8000
+# then open http://127.0.0.1:8000/
+```
+
+### Features
+
+- **Filter** by campaign, verification class, measurement type (unit family),
+  engine era, and context depth (coarse grouping — the raw `context_length`
+  value is always shown per row), plus a free-text search over metric,
+  workload, model, GPU placement, engine, baseline, and source reference.
+- **Inspect** any measurement: value (with min/max where recorded), unit,
+  context, workload, model, quantization, engine, GPU placement, baseline,
+  sample count, verification class/level, evidence ID, source reference,
+  limitations, and derivation.
+- **Power & energy view**: a toggle isolates power (W) and energy (Wh, J/token)
+  rows; each carries its GPU-telemetry scope note.
+- **Guarded comparison**: select exactly two rows. A ratio is computed only
+  when the two share the same metric, unit, and campaign; cross-campaign or
+  cross-metric head-to-heads are refused with a reason, and a context-depth
+  mismatch is shown as a warning. This mirrors the dataset rule that campaign
+  letters and eras must never be spliced.
+- **Download filtered CSV** of the current view, and **reset filters**.
+
+### Verification labeling
+
+Each row is labeled by its verification class: **Measured** (MEASURED),
+**Derived** (DERIVED), **Historical** (HISTORICALLY DOCUMENTED), or
+**Estimated** (ESTIMATED). The joined evidence record's own verification class
+(including INDEPENDENTLY RE-DERIVED) is shown in the detail pane.
+
+## What it deliberately does not do
+
+- **No GPU-configuration dropdown.** `gpu_placement` is free-text and is
+  "per-record"/"n/a" for the majority of evidence records, so a reliable
+  single/dual bucket cannot be formed without misrepresenting configurations.
+  GPU placement is surfaced in the detail pane and is searchable instead.
+- **No unguarded comparisons.** Incompatible measurements are never presented
+  as a valid head-to-head (see the comparison guard above).
+- **No synthetic data.** The explorer is the historical research view; the
+  CPU-only fixture runner is a separate, clearly labeled synthetic surface.
+
+## Scope reminders (travel with the data)
+
+- Power/energy rows are **GPU telemetry** — never whole-system wall power. The
+  configured 600 W per-card limit is not consumption. Do not use these figures
+  for PSU sizing, circuit loading, or UPS capacity. Full treatment:
+  [`../power-and-efficiency.md`](../power-and-efficiency.md).
+- 1M-context quality evidence is **retrieval-only**; no million-token reasoning
+  evaluation exists.
+- No tensor-parallel, PCIe Gen5, multi-day replication, cross-engine, or
+  wall-power measurements exist on this platform; none are claimed. See
+  [`../limitations.md`](../limitations.md).
+
+## Regeneration and fidelity
+
+```sh
+python3 docs/performance/explorer/generate_explorer.py          # write index.html
+python3 docs/performance/explorer/generate_explorer.py --check  # byte-compare; exit 1 on drift
+```
+
+The generator reads [`../data/measurements.csv`](../data/measurements.csv) and
+[`../data/evidence-index.csv`](../data/evidence-index.csv), serializes the
+records deterministically (rows sorted by `measurement_id`, JSON with sorted
+keys and fixed separators, no timestamps), and injects them into the page. The
+gate's `explorer-fidelity` check runs `--check` and asserts the embedded
+measurement count equals `measurements.csv`; a negative control proves a
+tampered page is rejected. Output is byte-identical across runs.
+
+## Accessibility and mobile
+
+- Semantic landmarks, labeled form controls, `aria-live` result count,
+  keyboard-operable controls and row buttons, focus-visible outlines, and a
+  table with scoped column headers.
+- Text colors meet WCAG AA contrast on the page background; verification
+  badges are text-labeled (color is redundant, not load-bearing).
+- Responsive layout: filters stack and the table scrolls horizontally on
+  phone-width viewports.
+
+## Hosting (prospective — not enabled here)
+
+The page is fully static and self-contained, so it could later be published
+through GitHub Pages or the project website by copying `index.html`. **That is
+a separate owner decision and is not enabled in this repository**: no Pages
+configuration, no deployment, and no website change is part of this track. Any
+public URL is prospective until the owner publishes it.
+
+## Sanitization
+
+The embedded fields come verbatim from the sanitized dataset CSVs (campaign-era
+labels, relative source references). No study codenames, private paths, host
+identifiers, or conversation content appear in the page. The disclosure audit
+scans this directory's tracked files.

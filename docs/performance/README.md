@@ -298,6 +298,7 @@ verification classifications are defined in
 | [`data/schema.md`](data/schema.md) | Dataset schema, units conventions, the seven verification classifications, derivation rules. |
 | [`data/chart-data/`](data/chart-data/) | Per-chart series; every plotted value carries its source reference. |
 | [`charts/`](charts/) | Deterministically regenerated SVG charts + `generate.py`. |
+| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer — filter, inspect, guarded-compare, and download the measured dataset (no backend, no tracking). |
 
 The private audit record holds the full source-path mapping; it never enters
 this repository. Sanitized source references point at campaign directories and

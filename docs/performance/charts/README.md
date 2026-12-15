@@ -107,8 +107,8 @@ plain as the baseline. Each chart's `<desc>` states the encoding it uses.
 ## Rendering on narrow viewports
 
 Charts are linked from the documentation track; the README entry point
-embeds the architecture diagram and decode-context.svg, and GitHub
-scales an embedded SVG to the content column. On phone-width viewports
+embeds the architecture diagram, decode-context.svg, and production-gate.svg,
+and GitHub scales an embedded SVG to the content column. On phone-width viewports
 the body text of dense multi-panel charts becomes small — tapping the
 image opens the full-resolution SVG.
 Single-panel charts and the architecture diagram

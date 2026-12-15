@@ -40,6 +40,7 @@ not engine development (see [Attribution](#attribution)).
 | See headline findings F1–F10 | [`docs/performance/findings.md`](docs/performance/findings.md) |
 | Inspect the raw dataset | [`data/measurements.csv`](docs/performance/data/measurements.csv) · [`data/evidence-index.csv`](docs/performance/data/evidence-index.csv) · [`data/schema.md`](docs/performance/data/schema.md) |
 | Browse the charts | [`docs/performance/charts/`](docs/performance/charts/README.md) |
+| Explore the dataset interactively | [`docs/performance/explorer/`](docs/performance/explorer/README.md) — filter, inspect, guarded-compare, and download the measurements (static, no backend) |
 | Read a decision-focused case study | [dual-GPU PCIe](docs/performance/case-studies/dual-gpu-pcie-tradeoff.md) · [1M context](docs/performance/case-studies/one-million-context-single-gpu.md) · [production gate](docs/performance/case-studies/production-gate-case-study.md) · [quantization & efficiency](docs/performance/case-studies/quantization-and-efficiency.md) |
 | Check power & operating economics | [`docs/performance/power-and-efficiency.md`](docs/performance/power-and-efficiency.md) |
 | See what failed, and what cannot be claimed | [`negative-results.md`](docs/performance/negative-results.md) · [`limitations.md`](docs/performance/limitations.md) |

@@ -1280,6 +1280,63 @@ def check_chart_regeneration(root):
                 "charts regenerate byte-identically from chart-data")
 
 
+def check_explorer_fidelity(root):
+    """The benchmark explorer's embedded data must agree with the canonical
+    dataset. generate_explorer.py --check regenerates index.html
+    byte-identically (catching hand-edits and stale data), and the embedded
+    measurement count is asserted equal to measurements.csv. The explorer is
+    research-only; synthetic fixture output (bench/) is out of scope."""
+    gen = os.path.join(root, "docs/performance/explorer/generate_explorer.py")
+    html = os.path.join(root, "docs/performance/explorer/index.html")
+    if not os.path.isfile(gen):
+        return fail("explorer-fidelity",
+                    ["docs/performance/explorer/generate_explorer.py missing"])
+    if not os.path.isfile(html):
+        return fail("explorer-fidelity",
+                    ["docs/performance/explorer/index.html missing"])
+    try:
+        proc = subprocess.run(
+            [sys.executable,
+             os.path.join("docs/performance/explorer", "generate_explorer.py"),
+             "--check"],
+            cwd=root, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return fail("explorer-fidelity",
+                    ["generate_explorer.py --check timed out"])
+    if proc.returncode != 0:
+        tail = (proc.stdout + proc.stderr).strip().splitlines()[-8:]
+        return fail("explorer-fidelity",
+                    ["generate_explorer.py --check exited "
+                     f"{proc.returncode}; explorer data drift:"] + tail)
+    problems = []
+    try:
+        import csv as _csv
+        import json as _json
+        with open(os.path.join(root, "docs/performance/data/measurements.csv"),
+                  encoding="utf-8", newline="") as fh:
+            n_meas = sum(1 for _ in _csv.DictReader(fh))
+        text = read_text(html)
+        m = re.search(
+            r'<script type="application/json" id="explorer-data">(.*?)</script>',
+            text, re.DOTALL)
+        if not m:
+            problems.append("explorer-data script tag not found in index.html")
+        else:
+            data = _json.loads(m.group(1))
+            n_embed = len(data.get("measurements", []))
+            if n_embed != n_meas:
+                problems.append(
+                    f"embedded measurement count {n_embed} != measurements.csv "
+                    f"{n_meas}")
+    except Exception as exc:  # parse failure is a real fidelity problem
+        problems.append(f"explorer data parse error: {exc!r}")
+    if problems:
+        return fail("explorer-fidelity", problems)
+    return emit("explorer-fidelity", "PASS",
+                "explorer regenerates byte-identically; embedded data matches "
+                "measurements.csv")
+
+
 def check_fixture_runner(root):
     """CPU-only fixture runner: deterministic, exit-0, sample-output match,
     synthetic labeling enforced on fixtures, and every shipped .json
@@ -1703,6 +1760,7 @@ CHECKS["claim-references"] = check_claim_references
 CHECKS["tp-claims"] = check_tp_claims
 CHECKS["chart-data"] = check_chart_data
 CHECKS["chart-regeneration"] = check_chart_regeneration
+CHECKS["explorer-fidelity"] = check_explorer_fidelity
 CHECKS["fixture-runner"] = check_fixture_runner
 CHECKS["power-dimensions"] = check_power_dimensions
 CHECKS["required-caveats"] = check_required_caveats

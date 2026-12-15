@@ -923,6 +923,25 @@ def main():
             skip_control("negative: stale generated chart output rejected")
             skip_control("positive: chart regeneration passes on the real tree")
 
+        # explorer fidelity: tampered/stale generated explorer output
+        # (mirrors the chart-regeneration control; needs the explorer)
+        expl_real = os.path.join(real_root, "docs/performance/explorer")
+        if os.path.isfile(os.path.join(expl_real, "generate_explorer.py")) and \
+                os.path.isfile(os.path.join(expl_real, "index.html")):
+            tmp = make_temp_copy(real_root, base)
+            append(os.path.join(tmp, "docs/performance/explorer", "index.html"),
+                   "\n<!-- tampered -->\n")
+            controls.expect_validate_rejects(
+                tmp, "explorer-fidelity",
+                "negative: stale generated explorer output rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "explorer-fidelity",
+                "positive: explorer fidelity passes on the real tree")
+        else:
+            skip_control("negative: stale generated explorer output rejected")
+            skip_control("positive: explorer fidelity passes on the real tree")
+
         # fixture runner: sample-output tamper + unlabeled fixture (needs runner)
         runner_real = os.path.join(real_root, "bench/harness/fixture_runner.py")
         sample_dir = os.path.join(real_root, "bench/sample-output")

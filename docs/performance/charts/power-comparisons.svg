@@ -4,8 +4,8 @@
 <rect width="960" height="540" fill="#FFFFFF"/>
 <text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">GPU power by measurement family — DEC8 campaign averages (watts)</text>
 <text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">GPU telemetry scope · separate families (different models / engines / windows / methods) — grouped, not ranked</text>
-<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">No whole-system wall power exists for these campaigns; every figure is GPU telemetry (GPU1, or GPU0+1 for the FlashNext dual arm)</text>
-<text x="40" y="84" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">FlashNext dual = 473.7 + 173.3 W (GPU0+1): ≈1.78× power for ≈1.82× throughput (938.9 → 1707.7 useful/h; record quotes 1.77× — truncation)</text>
+<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">FlashNext single 364.0 W campaign-record-quoted (1-Hz telemetry lost); 647.0 W dual = TWO cards (per-card average 473.7 W GPU0 + 173.3 W GPU1)</text>
+<text x="40" y="84" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">dual re-verified 473.70+173.26=646.96; ≈1.78× power / ≈1.82× throughput (record quotes 1.77×); 600 W = per-card configured limit, not a system ceiling</text>
 <line x1="110" y1="430" x2="914" y2="430" stroke="#e5e7eb" stroke-width="1"/>
 <text x="104" y="433.675" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">0</text>
 <line x1="110" y1="382.857" x2="914" y2="382.857" stroke="#e5e7eb" stroke-width="1"/>

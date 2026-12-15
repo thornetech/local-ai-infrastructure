@@ -43,8 +43,21 @@ schema and README clarity fixes, and doc-drift regression controls.
   participate in byte-comparison or gate parsing (chart SVGs, sample
   outputs, CSVs, scripts, docs), so Windows checkouts with
   `core.autocrlf=true` cannot produce false byte-mismatch findings.
+- Benchmark explorer (`docs/performance/explorer/`): a self-contained,
+  offline, deterministic interactive explorer over the canonical dataset
+  (presets, filters, guarded typed comparisons, power view, CSV download)
+  with gate-enforced byte fidelity. EXT-H1 adds canonical measurement rows
+  M155 (FC2 FlashNext dual 647.0 W) and M156 (FC1 MXFP8 471.4 W) so all six
+  charted power averages are discoverable, plus a regression control proving
+  it; EXT-H2 renders range measurements (e.g. 535–572 W) without manufactured
+  midpoints; EXT-H3 labels comparison types and lists differing conditions
+  before any delta. Regression controls 96 → 98.
 
 ### Changed
+- Root README and benchmark landing page redesigned benchmark-first (hardware,
+  software, measured scope, and reproduction on the first screen; watts-first
+  power; priority research questions with named gaps); measurement-count
+  references updated 154 → 156 for the two added power rows.
 
 - README: the sixty-seconds table names the engine and model class once
   (third-party attribution referenced); the opening paragraph is split
@@ -236,6 +249,15 @@ schema and README clarity fixes, and doc-drift regression controls.
   controls: ShellCheck parity across all seven shipped shell scripts,
   and a behavioral check that `scripts/check` exits BLOCKED when its
   repository root is unresolvable (controls 95 → 96).
+- Accuracy corrections from independent review: power-and-efficiency §6 no
+  longer draws PSU/UPS sizing implications from GPU telemetry; the
+  power-comparisons chart face now carries the record-quote and two-cards /
+  600 W-limit caveats (the annotation band no longer silently drops notes);
+  case-study-1's 2.4 %-floor itemization replaced with the findings-F3
+  disclosure and the 1M sign convention corrected; the landing-page
+  comparison sign convention aligned; explorer overview/preset prose scoped
+  correctly (DEC5 decode 1M exception; DEC8 FC2 power); explorer README
+  comparison bullet updated to the shipped behavior.
 
 ## [0.1.0] - 2026-12-14
 

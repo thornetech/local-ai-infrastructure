@@ -262,7 +262,11 @@ def add_header(ch, subtitle):
 
 def add_notes(ch, lines):
     ch.panel("notes", (0, 56, W, 96))
-    for i, ln in enumerate(lines[:2]):
+    if len(lines) > len(NOTE_Y):
+        raise SelfCheckError(
+            f"annotation band holds {len(NOTE_Y)} lines; {len(lines)} given "
+            f"(consolidate notes to fit the band)")
+    for i, ln in enumerate(lines):
         ch.text("notes", 40, NOTE_Y[i], ln, fs=10, fill=C_NOTE)
 
 
@@ -1503,10 +1507,8 @@ def chart_power_comparisons():
     add_header(ch, "GPU telemetry scope · separate families (different models / engines / "
                    "windows / methods) — grouped, not ranked")
     add_notes(ch, [
-        "No whole-system wall power exists for these campaigns; every figure is GPU telemetry (GPU1, or GPU0+1 for the FlashNext dual arm)",
-        "FlashNext dual = 473.7 + 173.3 W (GPU0+1): ≈1.78× power for ≈1.82× throughput (938.9 → 1707.7 useful/h; record quotes 1.77× — truncation)",
-        "FlashNext single-arm 364.0 W is campaign-record-quoted (its 1-Hz telemetry was lost); dual averages re-verified from shipped telemetry (473.70 + 173.26 = 646.96 W)",
-        "The 647.0 W dual bar is TWO cards combined (per-card max 473.7 W); any 600 W figure is a per-card configured limit, not a system ceiling",
+        "FlashNext single 364.0 W campaign-record-quoted (1-Hz telemetry lost); 647.0 W dual = TWO cards (per-card average 473.7 W GPU0 + 173.3 W GPU1)",
+        "dual re-verified 473.70+173.26=646.96; ≈1.78× power / ≈1.82× throughput (record quotes 1.77×); 600 W = per-card configured limit, not a system ceiling",
     ])
     p = "plot"
     ch.panel(p, (56, 80, 930, 482))

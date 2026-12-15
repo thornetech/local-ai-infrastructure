@@ -223,13 +223,15 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     <a href="../limitations.md">limitations</a>.</p>
     <p class="note"><strong>Does a second GPU help your workload?</strong> The
     Single-vs-dual and Power presets surface the recorded tradeoff: in the DEC5
-    records, dual-peer configurations sped up cold prefill but single-stream
-    decode did not improve at matched depths, and dual configurations drew more
-    power; later DEC8 FlashNext dual records report decode gains under their own
-    conditions and engine era. The DEC5 arms also moved expert-placement policy
-    together with GPU count (findings.md F3: not a clean GPU-count experiment),
-    and results are workload- and era-conditional. Nothing here is a
-    hardware-purchase guarantee.</p>
+    records, dual-peer configurations sped up cold prefill at ≥250K while
+    single-stream decode did not improve at matched depths below 1M (at 1M the
+    arms were near parity, struct favoring dual); the dual-vs-single power
+    comparison (FlashNext ≈1.78× power for ≈1.82× throughput) is a DEC8 FC2
+    within-family result, not a DEC5 one, and later DEC8 FlashNext dual records
+    report decode gains under their own conditions and engine era. The DEC5 arms
+    also moved expert-placement policy together with GPU count (findings.md F3:
+    not a clean GPU-count experiment), and results are workload- and
+    era-conditional. Nothing here is a hardware-purchase guarantee.</p>
     <div class="presets" role="group" aria-labelledby="ov-presets-label">
       <p class="vmeta" id="ov-presets-label">Presets — each sets the filter/search
       state deterministically and shows its visual comparisons (no randomness)</p>
@@ -593,7 +595,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var ctxDiffers=a.context_length!==b.context_length;
     var kindLabel,kindCls,kindNote;
     if(famSame&&!ctxDiffers){
-      kindLabel="Equivalent-workload configuration comparison — controlled";
+      kindLabel="Equivalent-workload configuration comparison (configuration is the intended variable)";
       kindCls="cmp-kind cmp-kind-a";
       kindNote="Same metric, unit, campaign, context, and workload family. Conditions that still differ between the two rows are listed below before any delta.";
     }else if(famSame&&ctxDiffers){
@@ -622,7 +624,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         diffs.push("<li>"+esc(f[0])+': "'+esc(x===""?"(empty)":x)+'" vs "'+esc(y===""?"(empty)":y)+'"</li>');}
     });
     var diffHtml=diffs.length?
-      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> — a controlled comparison is implied only when this list is empty:</p><ul class="difflist">'+diffs.join("")+"</ul>":
+      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> (transparency: for a type-A configuration pair the configuration is the intended variable; for context-scaling / different-workload pairs these differences mean the comparison is not single-variable):</p><ul class="difflist">'+diffs.join("")+"</ul>":
       '<p class="vmeta">None of the checked conditions (context, workload, samples, engine, campaign, quantization, model, hardware) differ.</p>';
     // Delta only for simple scalar values; range/compound/non-numeric → raw.
     function rawLine(r){
@@ -664,7 +666,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   // numbers. The results table remains the numeric source of truth.
   var PRESETS=[
     {id:"single-dual",label:"Single GPU vs dual GPU",
-     desc:"DEC5 fixture-decode records: at short context the single-GPU int8 arm out-decoded both dual arms on all three fixtures, and at 1M the arms were near parity with mixed direction (findings.md F3 — topology and expert-placement policy moved together, so this is not a clean GPU-count experiment). Dual arms also drew more power (see Power preset). Workload- and era-conditional — not a hardware-purchase guarantee.",
+     desc:"DEC5 fixture-decode records: at short context the single-GPU int8 arm out-decoded both dual arms on all three fixtures, and at 1M the arms were near parity with mixed direction (findings.md F3 — topology and expert-placement policy moved together, so this is not a clean GPU-count experiment). The dual-vs-single power comparison (≈1.78× power for ≈1.82× throughput) is a DEC8 FC2 within-family result (see Power preset), not a DEC5 one. Workload- and era-conditional — not a hardware-purchase guarantee.",
      state:{campaign:"DEC5-QWEN4",unit:"Throughput (tok/s)",search:"fixture decode"},
      visuals:[
        {title:"conv decode, short context — three recorded configurations",
@@ -695,7 +697,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="decode_tps_prose"&&r.unit==="tok/s"&&r.workload.indexOf("single-int8")!==-1;}}
      ]},
     {id:"prefill-decode",label:"Prefill vs decode",
-     desc:"DEC5 cold-prefill records (seconds; lower is better): dual-peer prefill ran 1.5–1.82× single at ≥250K per findings.md F3, while decode — the complementary phase (decode_tps_* metrics, Single-vs-dual preset) did not improve at matched depths in DEC5. The two phases behave differently; neither figure transfers to the other.",
+     desc:"DEC5 cold-prefill records (seconds; lower is better): dual-peer prefill ran 1.5–1.82× single at ≥250K per findings.md F3, while decode — the complementary phase (decode_tps_* metrics, Single-vs-dual preset) did not improve at matched depths below 1M in DEC5 (at 1M near parity, struct favoring dual). The two phases behave differently; neither figure transfers to the other.",
      state:{campaign:"DEC5-QWEN4",search:"cold prefill"},
      visuals:[
        {title:"Cold prefill seconds — single-int8 (lower is better)",

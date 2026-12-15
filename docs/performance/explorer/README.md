@@ -50,9 +50,12 @@ python3 -m http.server -d docs/performance/explorer 8000
   rows; each carries its GPU-telemetry scope note.
 - **Guarded comparison**: select exactly two rows. A ratio is computed only
   when the two share the same metric, unit, and campaign; cross-campaign or
-  cross-metric head-to-heads are refused with a reason, and a context-depth
-  mismatch is shown as a warning. This mirrors the dataset rule that campaign
-  letters and eras must never be spliced.
+  cross-metric head-to-heads are refused with a reason. Valid pairs are
+  labeled before any percentage is shown — equivalent-workload
+  configuration, context-scaling (context differs), or different-workload
+  (not controlled) — with every material condition that differs listed
+  first; percentage deltas are computed only for simple scalar values
+  (range, compound, and non-numeric values are shown raw).
 - **Download filtered CSV** of the current view, and **reset filters**.
 
 ### Verification labeling

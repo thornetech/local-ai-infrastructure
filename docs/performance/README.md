@@ -211,7 +211,7 @@ number cites an evidence ID resolvable in [`data/evidence-index.csv`](data/evide
 
 | Comparison | Result | Scope / caveat | Source |
 |---|---|---|---|
-| Single vs dual GPU, decode (matched depth) | dual regresses 10.8–32.8% (shipped ladder) below 1M; near parity at 1M except struct (dual +10.7%) | placement-policy confound; expert-split ≠ TP | case study 1; [decode-context.svg](charts/decode-context.svg) |
+| Single vs dual GPU, decode (matched depth) | dual regresses 10.8–32.8% (shipped ladder) below 1M; near parity at 1M except struct, where dual is ~10.7% faster (601 vs 543 tok/s) | placement-policy confound; expert-split ≠ TP | case study 1; [decode-context.svg](charts/decode-context.svg) |
 | Single vs dual GPU, prefill (≥250K) | dual up to ~1.8× | long-context prefill only | RC1-R18; case study 1 |
 | One shared model vs two independent instances | 1.93× aggregate (1,691.3 vs 878.0 tok/s) | short-output 128K retrieval; not batching | RC1-R20; [instance-scaling.svg](charts/instance-scaling.svg) |
 | Speculative width / decoder | DEC5: up to 3.42× struct @ 95.4% acc; DEC4: width-2 −40% | DEC5 2-pass means; DEC4 cold 400-token probe | case study 4; RC1-R15 (DEC5) / RC1-R32 (DEC4) |

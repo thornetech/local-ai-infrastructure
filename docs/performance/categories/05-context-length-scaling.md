@@ -445,14 +445,483 @@ recorded 32,607 MiB capacity line; headroom at 1M).
 ### KV accounting, allocation, and prefix plans
 
 **KV accounting, allocation, and prefix plans**
-_No rows matched._
+| metric | value | unit | context | source |
+|---|---:|---:|---:|---:|
+| kv_bytes_per_token | 12189 | B/token | 1048576 | DEC5/qwen4-peer-million-20261205-034820/int8-2048/logs/engine.log |
+| kv_bytes_per_token | 22109 | B/token | 1048576 | DEC5/qwen4-peer-million-20261205-034820/fp16-2048/logs/engine.log |
+| kv_slot_bytes_per_slot | 138014208 | B | 262144 | DEC5/qwen4-kv-20261205-022858/run-1-int8/logs/engine.log |
+| kv_slot_bytes_per_slot | 177860096 | B | 262144 | DEC5/qwen4-kv-20261205-022858/run-2-fp16/logs/engine.log |
 
 int8 12,189 B/token (12.19 KB); engine allocation at configured 1,048,576 = 12,781,219,328 B; fp16 22,109 B/token; per-token ratio 1.814. Allocation ≠ usage ≠ resident (elastic backing ~1.1% residual disclosed, not explained).
 
 ### Cache ladder — cold vs warm, reuse
 
 **Cache ladder — cold vs warm (TTFT + reuse)**
-_No rows matched._
+| experiment | workload | metric | value | unit |
+|---|---:|---:|---:|---:|
+|  | warm prefix-cache hit at 1M | ttft_seconds | 0.226 | s |
+|  | cold vs warm TTFT at 1M | ttft_ratio_cold_warm | 388 | x |
+|  | q4opt W2 TTFT 128k conv, config C | q4opt_ttft_128k_c_s | 3.914 | s |
+|  | q4opt W2 TTFT 250k conv, config C | q4opt_ttft_250k_c_s | 7.778 | s |
+|  | q4opt 1M TTFT, config C (best of set) | q4opt_1m_ttft_c_s | 42.6 | s |
+|  | q4opt short-prompt TTFT regression, config C | q4opt_short_ttft_tradeoff_s | 1.23 | s |
+|  | FC2 FlashNext dual TTFT 250k conv | flashnext_dual_ttft_250k_s | 16.77 | s |
+|  | 1M TTFT, config A (0.6.2-dev + RadixArk NVFP4) | ttft_1m_a_s | 88.237 | s |
+|  | 1M TTFT, config C (v0.7.1 + RadixArk NVFP4) | ttft_1m_c_s | 69.22 | s |
+|  | 1M TTFT, config D (v0.7.1 + official pack) | ttft_1m_d_s | 53.468 | s |
+|  | post-1M-context TTFT tail on the NEXT request (v0.7.1, C/D) | ttft_tail_after_1m_s | 5.55 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 14.698 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 1.923 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 33.419 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 0.91 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 88.347 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 14.837 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 2.183 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 36.987 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 2.384 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 94.697 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 15.072 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 2.191 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 36.812 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 0.373 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 14.669 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 2.019 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 1.16 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 14.853 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 2.199 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 2.377 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 15.08 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 2.02 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 0.368 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 12.568 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 2.107 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 0.709 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 13.859 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 2.932 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 2.701 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 13.611 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 1.74 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 0.413 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 12.69 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 1.711 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 1.179 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 14.899 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 2.88 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 2.697 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 13.546 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 1.778 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 0.41 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 11.531 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 1.44 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 27.557 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 6.991 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 73.754 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 13.832 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 1.702 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 28.039 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 2.503 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 74.269 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 13.227 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 1.686 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 28.38 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 0.373 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 11.517 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 1.425 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 1.138 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 12.976 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 1.634 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 2.505 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 13.188 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 1.708 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 0.42 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 7.663 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 0.961 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 18.863 | s |
+| DEC7-TPM-GRID | conv | ttft_s | 6.623 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 55.448 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 9.589 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 1.138 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 20.335 | s |
+| DEC7-TPM-GRID | prose | ttft_s | 1.213 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 55.969 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 8.239 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 0.999 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 20.725 | s |
+| DEC7-TPM-GRID | struct | ttft_s | 0.329 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 7.641 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 0.939 | s |
+| DEC7-TPM-P2 | conv | ttft_s | 1.077 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 9.437 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 1.036 | s |
+| DEC7-TPM-P2 | prose | ttft_s | 1.21 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 9.223 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 0.944 | s |
+| DEC7-TPM-P2 | struct | ttft_s | 0.374 | s |
+| DEC7-CONC | 32k | ttft_s | 2.05 | s |
+| DEC7-CONC | 32k | ttft_s | 4.07 | s |
+| DEC7-CONC | 32k | ttft_s | 13.39 | s |
+| DEC7-CONC | 32k | ttft_s | 25.51 | s |
+| DEC7-CONC | 64k | ttft_s | 3.76 | s |
+| DEC7-CONC | 64k | ttft_s | 7.43 | s |
+| DEC7-CONC | 64k | ttft_s | 23.83 | s |
+| DEC7-CONC | 64k | ttft_s | 46.92 | s |
+| DEC7-CONC | short | ttft_s | 0.3 | s |
+| DEC7-CONC | short | ttft_s | 0.5 | s |
+| DEC7-CONC | short | ttft_s | 1.3 | s |
+| DEC7-CONC | short | ttft_s | 2.81 | s |
+| DEC7-CONC | 32k | ttft_s | 1.71 | s |
+| DEC7-CONC | 32k | ttft_s | 3.32 | s |
+| DEC7-CONC | 32k | ttft_s | 10.38 | s |
+| DEC7-CONC | 32k | ttft_s | 20.47 | s |
+| DEC7-CONC | 64k | ttft_s | 3.21 | s |
+| DEC7-CONC | 64k | ttft_s | 6.28 | s |
+| DEC7-CONC | 64k | ttft_s | 20.73 | s |
+| DEC7-CONC | 64k | ttft_s | 38.91 | s |
+| DEC7-CONC | short | ttft_s | 0.3 | s |
+| DEC7-CONC | short | ttft_s | 0.38 | s |
+| DEC7-CONC | short | ttft_s | 1.32 | s |
+| DEC7-CONC | short | ttft_s | 2.77 | s |
+| DEC7-CONC | 32k | ttft_s | 1.55 | s |
+| DEC7-CONC | 32k | ttft_s | 3.11 | s |
+| DEC7-CONC | 32k | ttft_s | 9.83 | s |
+| DEC7-CONC | 32k | ttft_s | 19.19 | s |
+| DEC7-CONC | 64k | ttft_s | 3.04 | s |
+| DEC7-CONC | 64k | ttft_s | 6.03 | s |
+| DEC7-CONC | 64k | ttft_s | 19.13 | s |
+| DEC7-CONC | 64k | ttft_s | 37.96 | s |
+| DEC7-CONC | short | ttft_s | 0.49 | s |
+| DEC7-CONC | short | ttft_s | 0.43 | s |
+| DEC7-CONC | short | ttft_s | 1.09 | s |
+| DEC7-CONC | short | ttft_s | 2.62 | s |
+| DEC7-CONC | 32k | ttft_s | 1.62 | s |
+| DEC7-CONC | 32k | ttft_s | 3.12 | s |
+| DEC7-CONC | 32k | ttft_s | 6.15 | s |
+| DEC7-CONC | 32k | ttft_s | 12.77 | s |
+| DEC7-CONC | 64k | ttft_s | 3.05 | s |
+| DEC7-CONC | 64k | ttft_s | 6.03 | s |
+| DEC7-CONC | 64k | ttft_s | 12.64 | s |
+| DEC7-CONC | 64k | ttft_s | 25.93 | s |
+| DEC7-CONC | short | ttft_s | 0.51 | s |
+| DEC7-CONC | short | ttft_s | 0.46 | s |
+| DEC7-CONC | short | ttft_s | 0.7 | s |
+| DEC7-CONC | short | ttft_s | 1.3 | s |
+| DEC7-CONC | 32k | ttft_s | 1.07 | s |
+| DEC7-CONC | 32k | ttft_s | 2.03 | s |
+| DEC7-CONC | 32k | ttft_s | 6.41 | s |
+| DEC7-CONC | 32k | ttft_s | 12.79 | s |
+| DEC7-CONC | 64k | ttft_s | 2.04 | s |
+| DEC7-CONC | 64k | ttft_s | 3.95 | s |
+| DEC7-CONC | 64k | ttft_s | 12.53 | s |
+| DEC7-CONC | 64k | ttft_s | 24.4 | s |
+| DEC7-CONC | short | ttft_s | 0.42 | s |
+| DEC7-CONC | short | ttft_s | 0.28 | s |
+| DEC7-CONC | short | ttft_s | 0.92 | s |
+| DEC7-CONC | short | ttft_s | 2.16 | s |
+| DEC7-CONC | 32k | ttft_s | 1.08 | s |
+| DEC7-CONC | 32k | ttft_s | 2.02 | s |
+| DEC7-CONC | 32k | ttft_s | 3.92 | s |
+| DEC7-CONC | 32k | ttft_s | 8.28 | s |
+| DEC7-CONC | 64k | ttft_s | 2.03 | s |
+| DEC7-CONC | 64k | ttft_s | 3.96 | s |
+| DEC7-CONC | 64k | ttft_s | 8.64 | s |
+| DEC7-CONC | 64k | ttft_s | 18.11 | s |
+| DEC7-CONC | short | ttft_s | 0.4 | s |
+| DEC7-CONC | short | ttft_s | 0.28 | s |
+| DEC7-CONC | short | ttft_s | 0.54 | s |
+| DEC7-CONC | short | ttft_s | 0.84 | s |
+| DEC7-CACHE | session | cold_ttft_s | 2.5037 | s |
+| DEC7-CACHE | session | warm_ttft_s | 0.1229 | s |
+| DEC7-CACHE | session | warm_reuse_pct | 99.9 | % |
+| DEC7-CACHE | session | ttft_reduction_pct | 95.1 | % |
+| DEC7-CACHE | crosschat | warm_reuse_pct | 0.0 | % |
+| DEC7-CACHE | concurrent_cached | ttft_s | 13.4753 | s |
+| DEC7-CACHE | concurrent_cached | reuse_pct | 0.0 | % |
+| DEC7-CACHE | session | cold_ttft_s | 1.5373 | s |
+| DEC7-CACHE | session | warm_ttft_s | 0.1626 | s |
+| DEC7-CACHE | session | warm_reuse_pct | 99.9 | % |
+| DEC7-CACHE | session | ttft_reduction_pct | 89.4 | % |
+| DEC7-CACHE | crosschat | warm_reuse_pct | 0.0 | % |
+| DEC7-CACHE | concurrent_cached | ttft_s | 9.795 | s |
+| DEC7-CACHE | concurrent_cached | reuse_pct | 0.0 | % |
+| DEC7-CACHE | session | cold_ttft_s | 7.8269 | s |
+| DEC7-CACHE | session | warm_ttft_s | 0.1154 | s |
+| DEC7-CACHE | session | warm_reuse_pct | 99.9 | % |
+| DEC7-CACHE | session | ttft_reduction_pct | 98.5 | % |
+| DEC7-CACHE | crosschat | warm_reuse_pct | 0.0 | % |
+| DEC7-CACHE | concurrent_cached | ttft_s | 8.0031 | s |
+| DEC7-CACHE | concurrent_cached | reuse_pct | 0.0 | % |
+| DEC7-CACHE | session | cold_ttft_s | 6.919 | s |
+| DEC7-CACHE | session | warm_ttft_s | 0.1247 | s |
+| DEC7-CACHE | session | warm_reuse_pct | 99.9 | % |
+| DEC7-CACHE | session | ttft_reduction_pct | 98.2 | % |
+| DEC7-CACHE | crosschat | warm_reuse_pct | 0.0 | % |
+| DEC7-CACHE | concurrent_cached | ttft_s | 4.406 | s |
+| DEC7-CACHE | concurrent_cached | reuse_pct | 49.955 | % |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | ttft_probe_delay_s | -0.01 | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | ttft_probe_delay_s | -0.05 | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | ttft_probe_delay_s | 5.5 | s |
+| DEC7-TTFT-PROBE | post-1M TTFT tail probe | ttft_probe_delay_s | 5.6 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 0.5275 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 0.2365 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 0.3795 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 0.473 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 0.347 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 0.4645 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 1.048 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 0.999 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 1.066 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 1.9185 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 1.896 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 1.9605 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 3.794 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 3.789 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 3.8345 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 7.6965 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 9.1025 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 8.772 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 1.048 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 0.665 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 0.5895 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 0.694 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 0.5665 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 0.7195 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 1.816 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 1.7525 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 1.8235 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 3.062 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 3.091 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 3.1245 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 5.886 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 5.9025 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 5.9815 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 11.0775 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 11.311 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 11.2935 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 2.5575 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 2.351 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 2.35 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 2.457 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 2.406 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 2.2605 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 3.4245 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 3.4405 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 3.3705 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 7.0115 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 7.3525 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 7.8045 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 13.458 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 13.166 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 13.7975 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 24.9475 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 24.56 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 24.5635 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 1.722 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 1.5975 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 1.5715 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 2.2755 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 2.11 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 2.151 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 3.095 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 3.099 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 3.1565 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 5.785 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 6.08 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 6.189 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 10.617 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 9.62 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 10.279 | s |
+| DEC8-FC2-LADDER | conv | ttft_s | 16.77 | s |
+| DEC8-FC2-LADDER | struct | ttft_s | 14.5965 | s |
+| DEC8-FC2-LADDER | prose | ttft_s | 18.457 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 0.6735 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.3885 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.4775 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 0.6165 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.5325 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.6245 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 1.671 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 1.6435 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 1.707 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 3.1495 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 3.0555 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 3.2035 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 6.173 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 6.1625 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 6.4 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 12.7305 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 13.549 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 13.0165 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 1.325 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.3585 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.4815 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 0.601 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.5215 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.598 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 1.6645 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 1.5995 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 1.676 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 3.0455 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 2.951 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 3.0795 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 6.062 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 5.9625 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 6.0775 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 11.7585 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 12.411 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 12.41 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 1.2275 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.2705 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.3635 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 0.4445 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.3525 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.4245 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 1.093 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 1.0075 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 1.0925 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 2.0315 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 1.9215 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 1.997 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 3.9135 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 3.8145 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 3.904 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 7.7775 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 7.7455 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 8.541 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 0.9845 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.681 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.727 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 0.861 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 0.635 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 0.707 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 1.758 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 1.6515 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 1.8225 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 3.051 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 3.084 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 3.0905 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 5.8315 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 5.8805 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 5.985 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 11.3395 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 12.429 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 11.4785 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 41.848 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 57.719 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 58.147 | s |
+| DEC8-FC1-LADDER | conv | ttft_s | 55.075 | s |
+| DEC8-FC1-LADDER | struct | ttft_s | 108.214 | s |
+| DEC8-FC1-LADDER | prose | ttft_s | 109.592 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 70.242 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 74.691 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 74.883 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 42.627 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 52.534 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 59.04 | s |
+| DEC8-Q4OPT-LADDERS | conv | ttft_s | 55.919 | s |
+| DEC8-Q4OPT-LADDERS | struct | ttft_s | 106.651 | s |
+| DEC8-Q4OPT-LADDERS | prose | ttft_s | 109.238 | s |
+| DEC8-1M-PROBES | conv | ttft_s | 71.988 | s |
+| DEC8-1M-PROBES | struct | ttft_s | 74.247 | s |
+| DEC8-1M-PROBES | prose | ttft_s | 75.382 | s |
+| DEC8-1M-PROBES | conv | ttft_s | 54.37 | s |
+| DEC8-1M-PROBES | struct | ttft_s | 58.921 | s |
+| DEC8-1M-PROBES | prose | ttft_s | 59.607 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.1807 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.2608 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4364 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.495 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 1.461 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 0.9984 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.9934 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 2.9427 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.5962 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 5.8056 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4157 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.5814 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 1.082 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.7944 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.5806 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 11.9035 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 1.0101 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 1.2429 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 1.9003 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 3.1561 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.5427 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 8.058 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 16.6841 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 43.0124 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4273 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.7157 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 1.1414 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 2.3144 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.1277 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 6.1542 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 12.2143 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 38.8662 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.2769 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4252 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.6886 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.649 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.1945 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 6.2049 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.63 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4155 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.628 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.5831 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.101 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 5.6152 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.8598 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.2877 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4804 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.0397 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.9826 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.9543 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.3342 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.5622 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.8456 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.726 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.5577 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 7.1881 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.5023 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4454 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.5554 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.6796 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 2.1284 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.6468 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 3.2194 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 4.7207 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 6.271 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 19.4954 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.4046 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.2805 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.7537 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 0.9483 | s |
+| DEC8-CONC-GRIDS | short | ttft_s | 2.1921 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 1.1323 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 2.0889 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 4.973 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 6.23 | s |
+| DEC8-CONC-GRIDS | 32k | ttft_s | 12.6121 | s |
+| DEC8-CACHE | cache cold q4opt-q1/a | cold_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache cold q4opt-q1/a | cold_ttft_s | 1.4637 | s |
+| DEC8-CACHE | cache warm q4opt-q1/a | warm_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache warm q4opt-q1/a | warm_ttft_s | 1.5218 | s |
+| DEC8-CACHE | cache cold q4opt-q1/b | cold_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache cold q4opt-q1/b | cold_ttft_s | 1.4149 | s |
+| DEC8-CACHE | cache warm q4opt-q1/b | warm_reuse_pct | 99.92 | % |
+| DEC8-CACHE | cache warm q4opt-q1/b | warm_ttft_s | 0.123 | s |
+| DEC8-CACHE | cache cold q4opt-q2/c | cold_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache cold q4opt-q2/c | cold_ttft_s | 0.8765 | s |
+| DEC8-CACHE | cache warm q4opt-q2/c | warm_reuse_pct | 99.92 | % |
+| DEC8-CACHE | cache warm q4opt-q2/c | warm_ttft_s | 0.1323 | s |
+| DEC8-CACHE | cache cold w1/a | cold_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache cold w1/a | cold_ttft_s | 1.9195 | s |
+| DEC8-CACHE | cache warm w1/a | warm_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache warm w1/a | warm_ttft_s | 1.558 | s |
+| DEC8-CACHE | cache cold w1/b | cold_reuse_pct | 0.0 | % |
+| DEC8-CACHE | cache cold w1/b | cold_ttft_s | 1.4412 | s |
+| DEC8-CACHE | cache warm w1/b | warm_reuse_pct | 99.92 | % |
+| DEC8-CACHE | cache warm w1/b | warm_ttft_s | 0.1181 | s |
 
 Cold 1M 87.744 s (0.000% reuse) vs warm 0.226 s (99.919%) ≈ 388× TTFT reduction (C6 corrected from ≈390×; C11: warm 0.226 s is ~813 fresh tokens, NOT a 1M prefill). Warm-path t/s is a cache artifact.
 

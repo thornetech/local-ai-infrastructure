@@ -68,7 +68,10 @@ and pre-basalt rows are attributed references, not controlled comparisons.
 ### Retained negative detail
 
 **Retained negative-result detail**
-_No rows matched._
+| campaign | experiment | metric | value | unit |
+|---|---:|---:|---:|---:|
+| DEC4-FLASHNEXT |  | prefill_tps_collapse | 811.6 | tok/s |
+| DEC8-NEXTGEN |  | mxfp8_identity_sizes_failed | 3 | sizes |
 
 Cache-thrash matrix (A concurrent-session 21.4 t/s 0% reuse vs D 61.1 t/s 49.955%); width-2 collapse; MXFP8 bundle; 1M-struct collapse; ple-io-ram swap storm; FC2 batch-identity FAILED; E-phase deferred; DMTP unsupported; KV-nvfp4 single-rep. Negatives are first-class evidence, preserved not polished away.
 
@@ -98,7 +101,9 @@ artifacts.
 ### Open and unresolved items (status register)
 
 **Open / unresolved items (status labeled, not force-reconciled)**
-_No rows matched._
+| campaign | metric | value | unit | limitations |
+|---|---:|---:|---:|---:|
+| DEC4-FLASHNEXT | prefill_tps_collapse | 811.6 | tok/s | UNRESOLVED: vs ~10,400 tok/s in runs 1-5; decode 49.4 ms/window vs ~7; weights load 74 s vs 33 s; acceptance identical to run-1; no engine error; 451 KB post-reboot diagnostics contain no fault evidence; NO causal claim exists |
 
 The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power telemetry is recovered but pending benchmark correlation and validation; GPU tuning applicability under separate investigation.
 

@@ -128,16 +128,26 @@ def q(rows=None, campaign=None, experiments=None, metric=None, unit=None,
             return have in want
         return have == want
 
+    def _search(field, want, row):
+        # metric/workload: regex search ("re:" prefix) or bare regex/substring
+        # (honoring the docstring); a list matches if any element matches.
+        have = (row.get(field) or "").strip()
+        if isinstance(want, (list, tuple, set)):
+            return any(_search(field, w, row) for w in want)
+        if isinstance(want, str) and want.startswith("re:"):
+            return re.search(want[3:], have) is not None
+        return re.search(want, have) is not None
+
     if campaign is not None:
         out = [r for r in out if _match("campaign", campaign, r)]
     if experiments is not None:
         out = [r for r in out if _match("experiment_id", experiments, r)]
     if metric is not None:
-        out = [r for r in out if _match("metric", metric, r)]
+        out = [r for r in out if _search("metric", metric, r)]
     if unit is not None:
         out = [r for r in out if _match("unit", unit, r)]
     if workload is not None:
-        out = [r for r in out if _match("workload", workload, r)]
+        out = [r for r in out if _search("workload", workload, r)]
     if context is not None:
         out = [r for r in out if _match("context_length", context, r)]
     if mid is not None:

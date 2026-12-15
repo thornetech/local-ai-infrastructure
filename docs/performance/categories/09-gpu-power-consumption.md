@@ -190,7 +190,18 @@ protocol.
 ### Secondary energy: J/token and Wh/task (with C33 note)
 
 **Secondary energy metrics (J/token, Wh/task) — with corrections**
-_No rows matched._
+| metric | value | unit | campaign | limitations |
+|---|---:|---:|---:|---:|
+| energy_chain_delta_pct | -37.1 | % | DEC7-ENGINE-PACK | prefill-dominated; not a decode-efficiency claim; GPU-scope |
+| energy_j_per_completion_token | 126.58 | J/token | DEC7-ENGINE-PACK | metric verbatim: 'window-avg GPU0 power x wall / completion_tokens, 1M-context cells, 1 Hz telemetry'; GPU-level only; PREFILL-DOMINATED window; generation-length dependent (per-cell 62-360 J/tok); NOT decode energy efficiency |
+| energy_j_per_completion_token | 79.59 | J/token | DEC7-ENGINE-PACK | GPU-scope (GPU0 telemetry); the -37.1% A->D delta primarily reflects D's faster 1M prefill and MUST NOT be read as decode energy efficiency; same metric/caveats as config A row |
+| energy_j_per_completion_token | 102.36 | J/token | DEC7-ENGINE-PACK | RECORDED J/token chain; computation script not retained; 2026-12-15 reconstruction (config-avg GPU0 power x per-cell wall / completion, median of 9 cells) corroborates within +/-6%; '1 Hz' in the source method is the CONFIGURED interval — observed median 1.825 s (C33); the formula uses measured wall time so the label never entered the arithmetic; prefill-dominated 1M cells — NOT decode efficiency; GPU telemetry scope (not wall power). |
+| energy_wh_per_successful_task | 0.179 | Wh | DEC8-NEXTGEN | metric: GPU1 busy power x wall, corrected 2026-12-12 to Wh per successful task; GPU-telemetry scope |
+| fc1_net_energy_wh | 417.0 | Wh | DEC8-NEXTGEN | GPU1 telemetry scope; idle floor is a labeled estimate (W1-observed 17.1-25.3 W); net = gross minus a 20 W idle floor; actual window 45.7 min (nominal 45-min label rounded); independent re-run reproduces avg 567.55 W / max 603.9 W / gross 432.43 Wh within rounding; ~0.3 Wh net residual exceeds rounding (±0.1 Wh) and is UNRESOLVED - original integration script/window bounds not preserved; per-sample clamped-floor hypothesis excluded (bounded by the flat 20 W model, opposite direction) |
+| flashnext_dual_net_wh_per_task | 0.359 | Wh | DEC8-NEXTGEN | GPU telemetry scope: dual 473.7+173.3 W (GPU0+1) re-verified from 1-Hz telemetry (473.70+173.26 = 646.96 W matches published 647.0); campaign record quotes '1.77x power for 1.82x throughput' - ratio of published averages 647.0/364.0 = 1.7775 rounds to 1.78x (record figure consistent with truncation); single-arm telemetry lost to resumed-session overwrite (364 W record-quoted); 20 W idle floor; recorded net energies do not reconcile with the floor models - labelled unresolved (power-and-efficiency.md §2) |
+| mxfp8_energy_per_useful_task_wh | 0.1576 | Wh | DEC8-NEXTGEN | GPU1 telemetry scope; 20 W idle floor subtracted (labeled estimate) |
+| w1_energy_per_1m_req_delta_pct | -21.0 | % | DEC8-NEXTGEN | GPU telemetry scope |
+| w1_energy_per_useful_task_delta_pct | -29.2 | % | DEC8-NEXTGEN | GPU telemetry scope |
 
 Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. No wall-power or electricity-cost figure exists.
 

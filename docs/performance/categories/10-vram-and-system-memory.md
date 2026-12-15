@@ -71,7 +71,123 @@ they are never compared across methodologies.
 ### Peak VRAM ladder across campaigns
 
 **Peak VRAM by context (the 1M headroom card)**
-_No rows matched._
+| experiment | context | metric | value | unit | gpu_scope |
+|---|---:|---:|---:|---:|---:|
+|  |  | vram_bandwidth_gpu0 |  | GB/s |  |
+|  |  | mxfp8_vram_utilization_pct | 98.1 | % |  |
+|  |  | mxfp8_coexistence_peak_demand_gib | 147 | GiB |  |
+| DEC5-PEAKS |  | vram_peak_mib | 31402 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 55 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 570.8 | W | gpu0 |
+| DEC5-PEAKS |  | vram_peak_mib | 24558 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 50 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 563.2 | W | gpu0 |
+| DEC5-PEAKS |  | vram_peak_mib | 22058 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 40 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 564.8 | W | gpu0 |
+| DEC5-PEAKS |  | vram_peak_mib | 27470 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 54 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 570.5 | W | gpu0 |
+| DEC5-PEAKS |  | vram_peak_mib | 31376 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 52 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 560.1 | W | gpu0 |
+| DEC5-PEAKS |  | vram_peak_mib | 24490 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 42 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 553.2 | W | gpu0 |
+| DEC5-PEAKS |  | vram_peak_mib | 27446 | MiB | gpu0 |
+| DEC5-PEAKS |  | temp_peak_c | 49 | C | gpu0 |
+| DEC5-PEAKS |  | power_peak_w | 558.8 | W | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | vram_peak_mib | 31358 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | temp_peak_c | 55 | C | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | power_peak_w | 572.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | temp_peak_c | 34 | C | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | power_peak_w | 25.9 | W | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | vram_peak_mib | 19464 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | temp_peak_c | 53 | C | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | power_peak_w | 535.1 | W | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | temp_peak_c | 60 | C | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | power_peak_w | 480.2 | W | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | vram_peak_mib | 29002 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | temp_peak_c | 54 | C | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | power_peak_w | 547.9 | W | gpu0 |
+| DEC5-FINAL-SCALING | 1000000 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | temp_peak_c | 55 | C | gpu1 |
+| DEC5-FINAL-SCALING | 1000000 | power_peak_w | 397.4 | W | gpu1 |
+|  | 1048576 | peak_vram_mib |  | MiB |  |
+| DEC5-FINAL-SCALING | 250000 | vram_peak_mib | 24582 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | temp_peak_c | 51 | C | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | power_peak_w | 568.0 | W | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | temp_peak_c | 26 | C | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | power_peak_w | 23.1 | W | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | vram_peak_mib | 10808 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | temp_peak_c | 49 | C | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | power_peak_w | 526.6 | W | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | temp_peak_c | 48 | C | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | power_peak_w | 432.7 | W | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | vram_peak_mib | 13250 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | temp_peak_c | 48 | C | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | power_peak_w | 526.6 | W | gpu0 |
+| DEC5-FINAL-SCALING | 250000 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | temp_peak_c | 48 | C | gpu1 |
+| DEC5-FINAL-SCALING | 250000 | power_peak_w | 352.9 | W | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | vram_peak_mib | 22082 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | temp_peak_c | 41 | C | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | power_peak_w | 567.0 | W | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | temp_peak_c | 21 | C | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | power_peak_w | 21.2 | W | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | vram_peak_mib | 8308 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | temp_peak_c | 39 | C | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | power_peak_w | 458.4 | W | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | temp_peak_c | 37 | C | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | power_peak_w | 254.4 | W | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | vram_peak_mib | 8694 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | temp_peak_c | 41 | C | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | power_peak_w | 457.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | 32768 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | temp_peak_c | 37 | C | gpu1 |
+| DEC5-FINAL-SCALING | 32768 | power_peak_w | 226.9 | W | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | vram_peak_mib | 27482 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | temp_peak_c | 53 | C | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | power_peak_w | 569.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | temp_peak_c | 32 | C | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | power_peak_w | 25.1 | W | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | vram_peak_mib | 13708 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | temp_peak_c | 50 | C | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | power_peak_w | 532.1 | W | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | temp_peak_c | 55 | C | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | power_peak_w | 468.4 | W | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | vram_peak_mib | 18516 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | temp_peak_c | 52 | C | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | power_peak_w | 530.6 | W | gpu0 |
+| DEC5-FINAL-SCALING | 500000 | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | temp_peak_c | 52 | C | gpu1 |
+| DEC5-FINAL-SCALING | 500000 | power_peak_w | 374.6 | W | gpu1 |
+| DEC5-FINAL-SCALING | short | vram_peak_mib | 21728 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | short | temp_peak_c | 37 | C | gpu0 |
+| DEC5-FINAL-SCALING | short | power_peak_w | 470.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | short | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | short | temp_peak_c | 20 | C | gpu1 |
+| DEC5-FINAL-SCALING | short | power_peak_w | 20.2 | W | gpu1 |
+| DEC5-FINAL-SCALING | short | vram_peak_mib | 7950 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | short | temp_peak_c | 36 | C | gpu0 |
+| DEC5-FINAL-SCALING | short | power_peak_w | 396.5 | W | gpu0 |
+| DEC5-FINAL-SCALING | short | vram_peak_mib | 14616 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | short | temp_peak_c | 27 | C | gpu1 |
+| DEC5-FINAL-SCALING | short | power_peak_w | 115.7 | W | gpu1 |
+| DEC5-FINAL-SCALING | short | vram_peak_mib | 8014 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | short | temp_peak_c | 35 | C | gpu0 |
+| DEC5-FINAL-SCALING | short | power_peak_w | 377.9 | W | gpu0 |
+| DEC5-FINAL-SCALING | short | vram_peak_mib | 14616 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | short | temp_peak_c | 27 | C | gpu1 |
+| DEC5-FINAL-SCALING | short | power_peak_w | 113.1 | W | gpu1 |
 
 1M peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — measured, not guaranteed). Allocation ≠ resident ≠ peak. GPU1 VRAM bandwidth was never measured (documented gap).
 
@@ -84,7 +200,123 @@ allocation could overflow.
 ### 8-slot peaks and FC1 saturation
 
 **8-slot peaks and FC1 saturation**
-_No rows matched._
+| experiment | metric | value | unit | gpu_scope |
+|---|---:|---:|---:|---:|
+|  | peak_vram_mib |  | MiB |  |
+|  | vram_bandwidth_gpu0 |  | GB/s |  |
+|  | mxfp8_vram_utilization_pct | 98.1 | % |  |
+|  | mxfp8_coexistence_peak_demand_gib | 147 | GiB |  |
+| DEC5-FINAL-SCALING | vram_peak_mib | 21728 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 37 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 470.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 20 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 20.2 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 7950 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 36 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 396.5 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14616 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 27 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 115.7 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 8014 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 35 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 377.9 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14616 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 27 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 113.1 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 22082 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 41 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 567.0 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 21 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 21.2 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 8308 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 39 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 458.4 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 37 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 254.4 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 8694 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 41 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 457.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 37 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 226.9 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 24582 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 51 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 568.0 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 26 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 23.1 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 10808 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 49 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 526.6 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 48 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 432.7 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 13250 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 48 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 526.6 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 48 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 352.9 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 27482 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 53 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 569.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 32 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 25.1 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 13708 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 50 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 532.1 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 55 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 468.4 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 18516 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 52 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 530.6 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 52 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 374.6 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 31358 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 55 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 572.2 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 2 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 34 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 25.9 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 19464 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 53 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 535.1 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 60 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 480.2 | W | gpu1 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 29002 | MiB | gpu0 |
+| DEC5-FINAL-SCALING | temp_peak_c | 54 | C | gpu0 |
+| DEC5-FINAL-SCALING | power_peak_w | 547.9 | W | gpu0 |
+| DEC5-FINAL-SCALING | vram_peak_mib | 14592 | MiB | gpu1 |
+| DEC5-FINAL-SCALING | temp_peak_c | 55 | C | gpu1 |
+| DEC5-FINAL-SCALING | power_peak_w | 397.4 | W | gpu1 |
+| DEC5-PEAKS | vram_peak_mib | 31402 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 55 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 570.8 | W | gpu0 |
+| DEC5-PEAKS | vram_peak_mib | 24558 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 50 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 563.2 | W | gpu0 |
+| DEC5-PEAKS | vram_peak_mib | 22058 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 40 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 564.8 | W | gpu0 |
+| DEC5-PEAKS | vram_peak_mib | 27470 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 54 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 570.5 | W | gpu0 |
+| DEC5-PEAKS | vram_peak_mib | 31376 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 52 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 560.1 | W | gpu0 |
+| DEC5-PEAKS | vram_peak_mib | 24490 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 42 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 553.2 | W | gpu0 |
+| DEC5-PEAKS | vram_peak_mib | 27446 | MiB | gpu0 |
+| DEC5-PEAKS | temp_peak_c | 49 | C | gpu0 |
+| DEC5-PEAKS | power_peak_w | 558.8 | W | gpu0 |
 
 DEC7 8-slot peaks 28,894/30,554/30,432 MiB (C27 exact values); DEC8 FC1 VRAM 98.1% utilization (MXFP8 saturation). DEC7-D GPU0 peak 31,704 MiB.
 
@@ -98,7 +330,51 @@ telemetry-summary record.
 ### System RAM demand, swap, and load sizes
 
 **System RAM demand, swap, and MemAvailable floors**
-_No rows matched._
+| metric | value | unit | campaign | limitations |
+|---|---:|---:|---:|---:|
+| mxfp8_vram_utilization_pct | 98.1 | % | DEC8-NEXTGEN | 33.2 GB experts vs 32 GiB card forces PCIe/RAM streaming; near-saturated |
+| peak_vram_mib |  | MiB | DEC5-QWEN4 | recorded capacity 32,607 MiB (31.8 GiB); headroom 1,189-1,249 MiB (3.6-3.8% against recorded capacity) - fit is measured, not guaranteed |
+| ram_bandwidth_nt_triad |  | GB/s | DEC4-FLASHNEXT | methodology 2 of 3; guard harness script not found on disk |
+| ram_bandwidth_read_probe |  | GB/s | DEC4-FLASHNEXT | methodology 1 of 3; never compare across methodologies |
+| ram_bandwidth_under_load |  | GB/s | DEC4-FLASHNEXT | methodology 3 of 3 |
+| vram_bandwidth_gpu0 |  | GB/s | DEC4-FLASHNEXT | GPU1 VRAM bandwidth NEVER measured (peer probe reports 0) |
+| vram_peak_mib | 21728 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 2 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 7950 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14616 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 8014 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14616 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 22082 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 2 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 8308 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 8694 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 24582 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 2 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 10808 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 13250 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 27482 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 2 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 13708 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 18516 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 31358 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 2 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 19464 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 29002 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 14592 | MiB | DEC5-QWEN4 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. |
+| vram_peak_mib | 31402 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
+| vram_peak_mib | 24558 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
+| vram_peak_mib | 22058 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
+| vram_peak_mib | 27470 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
+| vram_peak_mib | 31376 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
+| vram_peak_mib | 24490 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
+| vram_peak_mib | 27446 | MiB | DEC5-QWEN4 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. |
 
 ple-io-ram swap storm at 128 GiB (NOT viable; ple-io direct viable); MXFP8 114.6 GiB peak demand vs 13.4 GiB MemAvailable floor → coexistence infeasible. Two cards are two independent 32 GiB budgets.
 

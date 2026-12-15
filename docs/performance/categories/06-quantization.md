@@ -97,7 +97,59 @@ Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-fp16 — ABBA 
 ### MXFP8 rejection bundle (DEC8)
 
 **MXFP8 rejection bundle**
-_No rows matched._
+| metric | value | unit | workload | source |
+|---|---:|---:|---:|---:|
+| fc1_mxfp8_avg_gpu_power_w | 471.4 | W | FC1 B-stream (MXFP8) average GPU power (GPU1) | 18 section 7 |
+| mxfp8_250k_conv_delta_pct | -71.6 | % | q4opt W2 250k conv: C 578.0 vs D 164.3 tok/s | 21 section 1; validation note |
+| mxfp8_250k_conv_tps | 164.3 | tok/s | q4opt W2 250k conversational decode, MXFP8 arm (D) | 21-q4opt-final-report.md section 1 |
+| mxfp8_coexistence_peak_demand_gib | 147 | GiB | B-alone (MXFP8, RSS 57.7 GiB) + FlashNext (~89 GiB estimate) peak demand vs ~117 GiB available on 128 GiB host | 18 sections 8/11; owner decision register |
+| mxfp8_decode_delta_vs_nvfp4_pct | -24.1 | % | FC1 ladder means (18 cells): NVFP4 arm 632.7 vs MXFP8 arm 480.0 tok/s | 18-fc1-results-comparison.md section 2 |
+| mxfp8_energy_per_useful_task_wh | 0.1576 | Wh | MXFP8 arm net Wh per useful task (its only measured win: -10.4% vs NVFP4 arm 0.1759) | 18 sections 7/11 |
+| mxfp8_identity_sizes_failed | 3 | sizes | q4opt W1/W2 identity checks (v0.7.3, GPU1): MXFP8 failed at ALL tested sizes (2/4/8); NVFP4 arms pass | 21 section 1; validation note |
+| mxfp8_prefill_mean_delta_pct | -35.5 | % | MXFP8 rejection bundle: prefill mean delta vs NVFP4 | 18 section 11 |
+| mxfp8_q4opt_128k_delta_pct | -32.2 | % | q4opt W2 MXFP8 (D) vs NVFP4 (C) 128k conv decode | 21-q4opt-final-report.md section 1 |
+| mxfp8_q4opt_short_delta_pct | -25.7 | % | q4opt W2 MXFP8 (D) vs NVFP4 (C) short conv decode | 21-q4opt-final-report.md section 1 |
+| mxfp8_vram_utilization_pct | 98.1 | % | FC1 B-stream (MXFP8) GPU1 VRAM: 31.35 avg / 31.39 max GiB | 18 section 8 |
+| mxfp8_worst_cell_delta_pct | -50.1 | % | FC1 worst cell: 250k/conv | 18-fc1-results-comparison.md section 2 |
+| peak_vram_mib |  | MiB | peak VRAM across 1M runs | DEC5/qwen4-million-context-20261205-023656/*/peak-gpu.txt + qwen4-long-decode-20261205-024753/decode-1000000/peak-gpu.txt |
+| vram_bandwidth_gpu0 |  | GB/s | GPU0 VRAM bandwidth probe | DEC4/p2p-baseline + p2p-head-performance results.txt |
+| vram_peak_mib | 21728 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 7950 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14616 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 8014 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14616 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 22082 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 8308 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 8694 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 24582 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 10808 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 13250 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 27482 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 13708 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 18516 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 31358 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 2 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 19464 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 29002 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 14592 | MiB | peak (summary.txt) | DEC5/qwen4-final-scaling-20261205-063051/summary.txt |
+| vram_peak_mib | 31402 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-1000000/peak-gpu.txt |
+| vram_peak_mib | 24558 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-250000/peak-gpu.txt |
+| vram_peak_mib | 22058 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-32768/peak-gpu.txt |
+| vram_peak_mib | 27470 | MiB | peak-gpu.txt | DEC5/qwen4-long-decode-20261205-024753/decode-500000/peak-gpu.txt |
+| vram_peak_mib | 31376 | MiB | peak-gpu.txt | DEC5/qwen4-million-context-20261205-023656/context-1048576/peak-gpu.txt |
+| vram_peak_mib | 24490 | MiB | peak-gpu.txt | DEC5/qwen4-million-context-20261205-023656/context-262144/peak-gpu.txt |
+| vram_peak_mib | 27446 | MiB | peak-gpu.txt | DEC5/qwen4-million-context-20261205-023656/context-524288/peak-gpu.txt |
 
 Mean-decode −24.1% (FC1 context) AND −71.6% (q4opt context) are DIFFERENT comparisons — NEVER combined. Identity failures at sizes 2/4/8; VRAM 98.1%; coexistence-infeasible at 128 GiB (114.6 GiB demand vs 13.4 GiB floor).
 
@@ -433,7 +485,13 @@ DEC7-D official pack (FP8 HC / IQ4_NL) vs RadixArk; DEC8 official NVFP4 (09bc931
 ### KV precision comparisons
 
 **KV precision (int8 / fp16 / nvfp4 subtest)**
-_No rows matched._
+| metric | value | unit | baseline | source |
+|---|---:|---:|---:|---:|
+| kv_bytes_per_token | 12189 | B/token |  | DEC5/qwen4-peer-million-20261205-034820/int8-2048/logs/engine.log |
+| kv_bytes_per_token | 22109 | B/token |  | DEC5/qwen4-peer-million-20261205-034820/fp16-2048/logs/engine.log |
+| kv_slot_bytes_per_slot | 138014208 | B |  | DEC5/qwen4-kv-20261205-022858/run-1-int8/logs/engine.log |
+| kv_slot_bytes_per_slot | 177860096 | B |  | DEC5/qwen4-kv-20261205-022858/run-2-fp16/logs/engine.log |
+| mxfp8_decode_delta_vs_nvfp4_pct | -24.1 | % | official NVFP4 arm (4 slots); MXFP8 arm 2 slots experts-to-RAM | 18-fc1-results-comparison.md section 2 |
 
 fp16 KV costs 8–10% decode / 5.4–5.9% prefill vs int8. The KV-nvfp4 subtest is single-rep (variance caveat attached); its workload mix is not comparable to the main ladder (NGC-021).
 

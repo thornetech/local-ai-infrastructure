@@ -72,7 +72,34 @@ streams); greedy identity checked by SHA256 of 400-token outputs.
 ### DEC5 accuracy suites (SUPPLEMENTAL EXPLORATORY — not a ranking)
 
 **Accuracy suites (DEC5 exploratory; DEC7 suite scores)**
-_No rows matched._
+| campaign | experiment | metric | value | unit |
+|---|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | intelligence_exact_high | 16 | tasks (of 18) |
+| DEC5-QWEN4 |  | advanced_coding_dq8_int8_high | 18/18, 3/3 | unit tests / solved |
+| DEC8-NEXTGEN |  | tool_reliability_score | 0.833 | score |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 27.8 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 5/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 88.9 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 16/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | coding_score | 30/30 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 27.8 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 5/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 88.9 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 16/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | coding_score | 29/30 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 33.3 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 6/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 83.3 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 15/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | coding_score | 30/30 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 44.4 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 8/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_pct | 94.4 | % |
+| DEC7-ENGINE-PACK | DEC7-SUITE | objective_score | 17/18 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-SUITE | coding_score | 30/30 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | image_score | 6 | score |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | image_score | 6 | score |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | image_score | 6 | score |
 
 SUPPLEMENTAL EXPLORATORY, not a ranking: n=1/cell, 1 task = 5.6/8.3 pp, off-condition floor effect, strict-shape scoring. The disputed dq6-int8 grader-v3 cell is excluded from headlines (both states published).
 
@@ -89,7 +116,41 @@ coding cell is dq8-int8 high 18/18 + 3/3.
 ### Correctness batteries (DEC7 / DEC8 gates)
 
 **Correctness batteries (tail/burst/cancel/image/tools/followup/reasoning/retrieval)**
-_No rows matched._
+| campaign | experiment | metric | value | unit |
+|---|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | retrieval_codes_correct | 3 | codes (of 3) |
+| DEC8-NEXTGEN |  | tool_reliability_score | 0.833 | score |
+| DEC7-ENGINE-PACK |  | ttft_tail_after_1m_s | 5.55 | s |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | image_score | 6 | score |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | burst_ok | 16/16 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | tools_call_ok | True | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | burst_ok | 16/16 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | image_score | 6 | score |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | burst_ok | 16/16 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | tools_call_ok | True | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | image_score | 6 | score |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | burst_ok | 16/16 | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | tools_call_ok | True | unit tests / solved |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 92.6 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 660 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 99.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 204 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 97.2 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 72 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 98.3 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 120 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 204 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 168 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 92.6 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 216 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 97.9 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 144 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | 588 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | 900 | tasks |
 
 Per-config correctness batteries; the v0.7.0 B tail-loss FAIL (2048–32768) is published (CMP7-005). Exploratory caveats apply.
 
@@ -103,7 +164,11 @@ the tool-calling record (228 tasks at the gate).
 ### Identity batteries and slot aggregates
 
 **Identity batteries and slot aggregates**
-_No rows matched._
+| campaign | experiment | metric | value | unit | limitations |
+|---|---:|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | kv_slot_bytes_per_slot | 138014208 | B | KV precision never explicitly logged - byte-signature identified |
+| DEC5-QWEN4 |  | kv_slot_bytes_per_slot | 177860096 | B | fp16 per-slot = 128.9% of int8 per-slot (+28.9% increase); historical '+128.9%' notation is percent-of-baseline; per-slot ratio differs from per-token ratio (1.814) - engine allocation policy undocumented; accounting does not close exactly (LIMITATIONS: ~1.1% elastic-backing residual, disclosed) |
+| DEC8-NEXTGEN |  | mxfp8_identity_sizes_failed | 3 | sizes | output non-reproducibility recorded alongside the long-context decode collapse; the v0.7.1+RadixArk production config separately failed identity size-8 (unused in production; fixed on v0.7.3) |
 
 BATCH IDENTICAL A/B/C/D at slots 2/4/8 (DEC7); DEC8 MXFP8 FAILED identity at sizes 2/4/8; FC2 strict batch-identity FAILED both arms (never a pass — NGC-016). 8-slot together-runs aggregates are correctness-at-scale evidence.
 
@@ -119,7 +184,236 @@ explicitly **NOT a correctness pass** and NOT production approval
 ### DEC8 gates and production acceptance
 
 **Production gates, tool-check, and retrieval-at-depth**
-_No rows matched._
+| campaign | experiment | metric | value | unit |
+|---|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | retrieval_codes_correct | 3 | codes (of 3) |
+| DEC5-QWEN4 |  | aggregate_decode_tps | 1691.3 | tok/s |
+| DEC8-NEXTGEN |  | tool_reliability_score | 0.833 | score |
+| DEC7-ENGINE-PACK |  | concurrent_decode_aggregate_tps | 1305.75 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 116.25 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 117.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 63.35 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 63.25 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 65.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 65.85 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 34.45 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 34.5 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 382.2 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 475.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 426.55 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 416.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 130.45 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 140.05 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 74.5 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 76.35 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 73.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 75.9 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 40.8 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 40.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 409.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 582.55 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 458.5 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 442.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 148.9 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 153.55 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 83.3 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 82.45 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 80.5 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 81.55 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 42.95 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 42.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 359.35 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 555.1 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 475.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 467.9 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 146.75 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 152.8 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 156.15 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 154.1 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 80.35 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 80.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 78.2 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 76.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 343.2 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 519.4 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 699.5 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 848.95 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 215.25 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 233.7 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 126.3 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 125.9 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 116.4 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 121.05 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 65.15 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 64.8 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 380.25 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 668.45 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 533.9 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 558.2 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 214.95 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 235.5 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 243.2 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 235.15 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 118.95 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 121.55 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 113.55 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 110.05 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 383.0 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 634.65 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CONC | aggregate_tps | 938.2 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CACHE | aggregate_tps | 21.4 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CACHE | aggregate_tps | 31.3 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CACHE | aggregate_tps | 26.1 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CACHE | aggregate_tps | 61.1 | tok/s |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | tools_call_ok | True | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | tools_call_ok | True | unit tests / solved |
+| DEC7-ENGINE-PACK | DEC7-CORRECT | tools_call_ok | True | unit tests / solved |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 95.8 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 2371 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 92.6 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 660 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 97.52 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 746 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 99.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 204 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 97.04 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 262 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 97.2 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 72 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 97.33 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 438 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 98.3 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 120 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 97.78 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 748 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 204 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 97.78 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 616 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 168 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 95.8 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 776 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 92.6 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 216 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate | 97.22 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | passes | 525 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_tool | 97.9 | % |
+| DEC8-NEXTGEN | DEC8-STREAMS | class_tool_tasks | 144 | tasks |
+| DEC8-NEXTGEN | DEC8-STREAMS | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate | 97.78 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | passes | 2157 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | 588 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate | 95.56 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | passes | 3225 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_obj | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_code | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_tool | 91.7 | % |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | class_tool_tasks | 900 | tasks |
+| DEC8-NEXTGEN | DEC8-W1-STREAM | pass_rate_long | 100.0 | % |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 535.4 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 693.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 863.45 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 985.3 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 749.95 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 225.95 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 230.5 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 235.5 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 234.65 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 236.05 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 303.3 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 439.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 420.2 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 131.75 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 131.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 70.3 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 101.2 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 154.85 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 215.55 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 144.65 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 60.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 57.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 51.75 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 36.45 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 231.45 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 304.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 328.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 231.55 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 74.75 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 78.05 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 79.7 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 42.2 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 459.75 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 550.05 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 716.05 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 144.2 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 150.1 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 154.75 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 326.4 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 567.45 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 772.9 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 150.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 152.3 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 151.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 326.55 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 682.0 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 1032.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 221.8 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 231.75 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 236.7 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 348.15 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 446.8 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 654.45 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 136.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 132.5 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 130.55 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 341.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 531.9 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 633.4 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 720.65 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 563.0 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 143.65 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 148.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 151.95 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 154.1 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 82.65 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 382.6 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 665.0 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 577.1 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 523.45 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 559.25 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 204.9 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 226.4 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 137.5 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 126.05 | tok/s |
+| DEC8-NEXTGEN | DEC8-CONC-GRIDS | aggregate_tps | 125.15 | tok/s |
 
 The production gate: candidate C +10% useful/h REJECTED (tool-class 0.833 < 0.95; hold-band floor 0.926 is a TOOL-CLASS criterion → decisive FAIL, not HOLD; overall 0.9333 < 0.95 separately). Retrieval at depth is the ONLY 1M quality evidence (retrieval-only).
 

@@ -93,7 +93,12 @@ benchmark results are not incorporated** into the empirical dataset.
 ### Three-layer verdict card
 
 **Three-layer P2P verdict card (connectivity / enabled / engine)**
-_No rows matched._
+| campaign | experiment | metric | value | unit |
+|---|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | expert_reads_over_pcie_pct |  | % |
+| DEC4-FLASHNEXT |  | decode_delta_p2p_ab | 1 | % |
+| DEC4-FLASHNEXT |  | pcie_h2d_bandwidth |  | GB/s |
+| DEC4-FLASHNEXT |  | peer_copy_bandwidth |  | GB/s |
 
 The cleanest micro-vs-application story: peer staged-copy 24.8–25.1 GB/s (microbenchmark); head-transport ~2× faster peer copy (T=1 23.969 vs 51.381 µs; T=8 134.414 vs 265.140; parity PASS; greedy identity SHA256-identical); engine-level ZERO end-to-end gain (~1% noise). NO P2P inference-speedup claim exists. Non-stock: upstream third-party patch (credited); installed-build provenance under verification.
 
@@ -105,7 +110,67 @@ on P2P and **no P2P inference-speedup claim exists**.
 ### Head-transport A/B and timing distributions
 
 **Head-transport A/B and timing distributions**
-_No rows matched._
+| experiment | metric | value | unit | workload |
+|---|---:|---:|---:|---:|
+|  | mxfp8_energy_per_useful_task_wh | 0.1576 | Wh | MXFP8 arm net Wh per useful task (its only measured win: -10.4% vs NVFP4 arm 0.1759) |
+|  | flashnext_dual_useful_per_hour | 1707.7 | useful/h | FC2 FlashNext dual useful tasks/hour |
+|  | useful_tasks_per_hour_stream | 3089.2 | useful/h | q4opt W2 900 s stream, candidate C (v0.7.3 + official NVFP4) |
+|  | flashnext_dual_latency_p50_s | 465.5 | s | FC2 FlashNext dual latency p50 |
+|  | w1_energy_per_useful_task_delta_pct | -29.2 | % | q4opt W1 (v0.7.1 window) energy per useful task, B vs A |
+|  | q4opt_c_busy_power_w | 554.2 | W | q4opt config C GPU1 busy power (Wh/task input) |
+|  | q4opt_a_busy_power_w | 529.4 | W | q4opt config A GPU1 busy power (Wh/task input) |
+| DEC7-CACHE | warm_reuse_pct | 99.9 | % | session |
+| DEC7-CACHE | warm_reuse_pct | 0.0 | % | crosschat |
+| DEC7-CACHE | reuse_pct | 0.0 | % | concurrent_cached |
+| DEC7-CACHE | warm_reuse_pct | 99.9 | % | session |
+| DEC7-CACHE | warm_reuse_pct | 0.0 | % | crosschat |
+| DEC7-CACHE | reuse_pct | 0.0 | % | concurrent_cached |
+| DEC7-CACHE | warm_reuse_pct | 99.9 | % | session |
+| DEC7-CACHE | warm_reuse_pct | 0.0 | % | crosschat |
+| DEC7-CACHE | reuse_pct | 0.0 | % | concurrent_cached |
+| DEC7-CACHE | warm_reuse_pct | 99.9 | % | session |
+| DEC7-CACHE | warm_reuse_pct | 0.0 | % | crosschat |
+| DEC7-CACHE | reuse_pct | 49.955 | % | concurrent_cached |
+| DEC8-CACHE | cold_reuse_pct | 0.0 | % | cache cold q4opt-q1/a |
+| DEC8-CACHE | warm_reuse_pct | 0.0 | % | cache warm q4opt-q1/a |
+| DEC8-CACHE | cold_reuse_pct | 0.0 | % | cache cold q4opt-q1/b |
+| DEC8-CACHE | warm_reuse_pct | 99.92 | % | cache warm q4opt-q1/b |
+| DEC8-CACHE | cold_reuse_pct | 0.0 | % | cache cold q4opt-q2/c |
+| DEC8-CACHE | warm_reuse_pct | 99.92 | % | cache warm q4opt-q2/c |
+| DEC8-CACHE | cold_reuse_pct | 0.0 | % | cache cold w1/a |
+| DEC8-CACHE | warm_reuse_pct | 0.0 | % | cache warm w1/a |
+| DEC8-CACHE | cold_reuse_pct | 0.0 | % | cache cold w1/b |
+| DEC8-CACHE | warm_reuse_pct | 99.92 | % | cache warm w1/b |
+| DEC8-STREAMS | useful_tasks_per_hour | 3111.9 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 1444.24 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 2617.79 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 2865.3 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 472.38 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 885.59 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 938.9 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 470.66 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 997.27 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 1707.7 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 465.5 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 869.76 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 2810.0 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 493.18 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 900.03 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 2363.0 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 482.08 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 914.41 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 3089.2 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 458.02 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 867.93 | s | mixed-tool stream |
+| DEC8-STREAMS | useful_tasks_per_hour | 1983.4 | useful/h | mixed-tool stream |
+| DEC8-STREAMS | latency_p50_s | 479.02 | s | mixed-tool stream |
+| DEC8-STREAMS | latency_p95_s | 932.44 | s | mixed-tool stream |
+| DEC8-W1-STREAM | useful_tasks_per_hour | 2889.1 | useful/h | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p50_s | 1263.36 | s | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p95_s | 2528.33 | s | mixed-tool stream |
+| DEC8-W1-STREAM | useful_tasks_per_hour | 4272.1 | useful/h | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p50_s | 1333.58 | s | mixed-tool stream |
+| DEC8-W1-STREAM | latency_p95_s | 2585.87 | s | mixed-tool stream |
 
 µs distributions (mean/median/p90) per T=0..8 × early/late × 2 transports × 2 reps are retained detail (e.g. host early T=0 mean 3476.989 µs, p90 5361.824). The experimental engine had no build stamp (de2c27d1 unstamped).
 
@@ -134,7 +199,10 @@ only T=1–2; mapped-host wins T≥5 and aggregate wall.
 ### PCIe probes and expert reads over PCIe
 
 **PCIe probes and expert-reads-over-PCIe**
-_No rows matched._
+| metric | value | unit | campaign | workload |
+|---|---:|---:|---:|---:|
+| expert_reads_over_pcie_pct |  | % | DEC5-QWEN4 | decode expert-read placement across dual/peer runs |
+| pcie_h2d_bandwidth |  | GB/s | DEC4-FLASHNEXT | PCIe host-to-device (engine probe, pcie_frac 0.55) |
 
 PCIe probe 27.3–28.4 GB/s; Gen4 x16 negotiated; no NVLink; no Gen5 data (platform ceiling Gen4 x16). Expert-reads-over-PCIe 12.6–74.7% overall (C7 corrected). H100 APM logs excluded (wrong host).
 

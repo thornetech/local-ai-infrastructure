@@ -20,6 +20,12 @@ not engine development (see [Attribution](#attribution)).
 > functionality on clearly labeled **synthetic** data and is strictly
 > separated from measured results ([reproduction boundary](docs/reproducing.md)).
 
+
+**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
+filter, inspect, compare, and download the 2,584-measurement benchmark
+dataset (single static page; the offline copy lives in
+[`docs/performance/explorer/`](docs/performance/explorer/README.md)).
+
 ## The research at a glance
 
 | Aspect | Detail |

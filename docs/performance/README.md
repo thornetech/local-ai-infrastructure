@@ -11,6 +11,12 @@ about your hardware. Every headline number travels with its limitation
 counterpart, its evidence ID, and its verification level; the boundary rules
 live in [`../../bench/README.md`](../../bench/README.md).
 
+
+**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
+the filterable, comparable, downloadable view of this dataset (2,584
+measurements · 126 evidence records); a single static page, also usable
+offline from [`explorer/`](explorer/README.md).
+
 ## Research summary
 
 Five campaign generations between 2026-12-01 and 2026-12-13 (plus the

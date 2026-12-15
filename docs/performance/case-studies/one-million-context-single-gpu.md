@@ -64,7 +64,7 @@ a command-line aspiration on this hardware.
 Hypothesis: int8 KV on a hybrid-attention model keeps 1M-token KV within
 the ~11–12 GB range, so weights (~19.4 GiB runtime load) + KV + caches fit
 under 32 GiB with measurable headroom; cold prefill lands in the
-10k–12k tok/s class observed at shorter contexts; retrieval at depth
+10k–12k tok/s class seen in earlier DEC4 sweeps; retrieval at depth
 succeeds at temperature 0. Acceptance: cold 1M prompt completes with
 `cached_tokens: 0`; peak VRAM ≤ ~31.5 GiB (≥1 GiB headroom); all three
 embedded codes recovered at 128K/500K/1M.
@@ -97,8 +97,9 @@ embedded codes recovered at 128K/500K/1M.
 - Short-context single-GPU decode (same pack/engine): 606/1,174/499 tok/s
   (conv/struct/prose) — the depth-sensitivity reference (RC1-R01).
 - Engine-reported prefill rates at 32K–500K: full recorded range
-  15,065.7–17,905.3 tok/s (per-config medians 16,761.6 / 17,280.6 /
-  15,103.9) — the context-scaling reference (RC1-R02..R04).
+  15,065.7–17,905.3 tok/s (16,761.6 = min of the RC1-R07 32K triple;
+  17,280.6 = max of the RC1-R08 250K triple; 15,103.9 = median of the
+  RC1-R04 500K triple) — the context-scaling reference.
 - No external baseline: this is a capability measurement, not a
   comparison.
 
@@ -106,7 +107,7 @@ embedded codes recovered at 128K/500K/1M.
 
 | Measure | Value | Evidence |
 |---|---|---|
-| Cold prefill, 10⁶-token prompt | 11,483.7 tok/s; wall 87.324 s; `cached_tokens: 0` | RC1-R21 (direct-open) |
+| Cold prefill, 10⁶-class (996,223-token) prompt | 11,483.7 tok/s; wall 87.324 s; `cached_tokens: 0` | RC1-R21 (direct-open) |
 | Engine-reported 1M prefill | 11,535.6–11,556.6 tok/s (86.53–86.69 s for 1,000,000 tokens, `0 reused`) | RC1-R05, RC1-R06 |
 | Third-harness wall record | 88.62 s (harness difference disclosed per C8) | study findings F1 |
 | Decode at 1M (DFlash2 spec-8) | 241 / 543–545 / 215 tok/s (conv/struct/prose); struct acceptance 94.5–94.6% | RC1-R05, RC1-R06 |

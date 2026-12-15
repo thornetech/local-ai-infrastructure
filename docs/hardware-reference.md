@@ -154,7 +154,7 @@ exactly.
 Context-window sizing rule of thumb: **decide the context budget first,
 then the precision**, because at long contexts the precision choice moves
 gigabytes, not megabytes. Precision tradeoffs (throughput cost of fp16 KV:
-8–10% decode / 5–6% prefill, measured-historical) are decision record 003's
+8–10% decode / 5.4–5.9% prefill, measured-historical) are decision record 003's
 subject.
 
 ### 4. GPU memory limits — independent, not pooled

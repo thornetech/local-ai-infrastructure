@@ -92,7 +92,8 @@ conservative configuration and re-verified acceptance 14/14 twice. See
 treatment, sample-size caveats, and the distinction between raw token
 throughput and useful completed work.
 
-Related engine-era defects (DEC7 campaign, confirmed on the owner's pack):
+Related engine-era defects (DEC7 campaign, confirmed on the
+RadixArk (calibrated) pack):
 
 - **v0.7.0 decode regression:** conv/32K −29.6% vs the 0.6.2-dev
   baseline; acceptance

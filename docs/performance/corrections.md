@@ -12,7 +12,7 @@ identities are not reproduced; this is the corrected technical record.
 | C1 | Peak-VRAM unit error ("31.4/32.6 GiB") → MiB-accurate form (31,358–31,418 MiB of 32,607 MiB). |
 | C2 | Pack-size units (43.0/43.3 "GB" → GiB with decimal equivalents). |
 | C3 | KV totals units (12.2 GB → 12.78 GB / 11.90 GiB) + backed-KV residual (~1.1%) disclosed, not explained. |
-| C4 | Decode-deficit range 15–45% → 2–33% config-dependent; −2.4% floor labeled conv-only. |
+| C4 | Decode-deficit range 15–45% → 2–33% config-dependent; −2.4% floor labeled conv-only. Note: the public pages state the range as 2.4–32.8% (rounding of the same recorded figures), and the floor's underlying configuration is not itemized in the shipped dataset (findings.md F3). |
 | C5 | Completion-token range 118–122 → 118–125 (pair 122/125). |
 | C6 | "≈400× TTFT" → ≈390× (87.744/0.226 = 388). |
 | C7 | PCIe expert-read range 12.6–62.6% → 12.6–74.7% overall, plotted runs 22.8–37.5%. |
@@ -30,6 +30,10 @@ identities are not reproduced; this is the corrected technical record.
 | C19 | "beat/beats" → "outperformed/ahead of" per tone guardrail. |
 | C20 | Historical "27B-class" clarified (Flash Next pack ≠ November vLLM 27B). |
 | C21 | Dangling internal reference internalized in the study README. |
+
+Note: C19's "beat/beats" → "outperformed/ahead of" tone guardrail was
+study-scoped; the public landing pages deliberately use plain
+decision-headline wording.
 
 ## Stale-row disclosure (this integration)
 

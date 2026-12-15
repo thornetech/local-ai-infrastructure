@@ -22,7 +22,7 @@ not engine development (see [Attribution](#attribution)).
 
 ## The research at a glance
 
-| | |
+| Aspect | Detail |
 |---|---|
 | **Hardware tested** | 2× NVIDIA RTX 5090 (32 GiB each, PCIe Gen4 x16 negotiated, **no NVLink**); AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, no AVX-512); 128 GiB DDR4 (four 32 GiB modules — owner-reported, not independently verified); Supermicro M12SWA-TF; dedicated NVMe model storage |
 | **Software evaluated** | basalt inference engine across the v0.6.0 → v0.7.3 eras (third-party; production pin v0.7.1); Qwen4-35B-A3B NVFP4 model packs (calibrated RadixArk, standard, DQ8) and a FlashNext model family; Ubuntu 26.04.1, kernel 7.0.0-44-generic, NVIDIA driver 620.70.06, CUDA runtime 13.4 / driver API 13.5 |
@@ -73,16 +73,17 @@ assessment / theoretical / illustrative / owner-reported).
 
 ## Selected benchmark findings
 
-Scopes are historical and single-host; full statements in
-[`docs/performance/findings.md`](docs/performance/findings.md). Every number
-cites an evidence ID resolvable in the dataset.
+Scopes are historical and single-host; full statements and per-number
+evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.md).
 
 - **Production reliability beat peak throughput.** The fastest configuration
   to reach the reliability gate (candidate C) was **rejected** at it — the
   defining decision below.
 - **Dual-GPU expert splitting is a prefill-oriented PCIe tradeoff, not free
-  capacity.** Up to ~1.8× prefill at ≥250K context against 2.4–32.8% decode
-  regressions; mechanism measured (12.6–74.7% of decode expert reads cross
+  capacity.** Up to ~1.8× prefill at ≥250K context against decode
+  regressions of 10.8–32.8% on the shipped peer ladder at 32K–500K (the
+  study-recorded range extends to a 2.4% floor not itemized in the shipped
+  dataset, findings.md F3); mechanism measured (12.6–74.7% of decode expert reads cross
   PCIe). Placement-policy confound disclosed; expert splitting is **not**
   tensor parallelism — no tensor-parallel measurements exist on this platform
   and none are claimed.
@@ -122,7 +123,7 @@ clean GPU-count comparison, and it is **not** tensor parallelism. When the
 workload is independent rather than one shared model, running **one server per
 GPU** is the better scaling path (1.93× aggregate, short-output scope).
 Full analysis: [case study 1](docs/performance/case-studies/dual-gpu-pcie-tradeoff.md)
-· [decision records 001/002](docs/decision-records/002-expert-split-not-tensor-parallel.md).
+· decision records [001](docs/decision-records/001-two-lanes-one-gpu-each.md) / [002](docs/decision-records/002-expert-split-not-tensor-parallel.md).
 
 ## Power consumption and efficiency — watts first
 
@@ -134,7 +135,7 @@ interchanged; GPU telemetry is never equated with whole-system wall power.
 |---|---|---|
 | Sampled GPU power, single-GPU 1M decode runs | **535–572 W** | GPU telemetry, ~1 s sampling |
 | FlashNext dual vs single (DEC8 FC2) | **≈1.78× power for ≈1.82× throughput**; ≈energy-neutral per task (0.359 vs 0.370 Wh/task) | dual 473.7 + 173.3 W (GPU0+1) vs single 364 W (GPU1); campaign record quotes 1.77×/1.82× (truncation) |
-| FC1 campaign averages (DEC8) | A-stream (NVFP4) **567.6 W** avg / B-stream (MXFP8) **471.4 W** avg | GPU1 1-Hz integration, 45.7 / 15.6-min windows |
+| FC1 campaign averages (DEC8) | A-stream (NVFP4) **567.6 W** avg / B-stream (MXFP8) **471.4 W** avg | GPU1 1-Hz integration, 45.7 / 15.6-min windows; arms differ in slot count (4 vs 2) and expert placement (limitations §2.22) |
 | q4opt busy power (DEC8) | C **554.2 W** / A **529.4 W** avg | GPU1 busy power × wall |
 | Configured GPU power limit | 600 W per card | a LIMIT — never presented as consumption |
 

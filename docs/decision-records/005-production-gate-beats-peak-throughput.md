@@ -36,7 +36,9 @@ conservative build? What governs the decision?
 
 1. **Adopt candidate C (fastest): engine v0.7.3 + the engine author's
    public pack.** Measured advantages (DEC8 q4opt): stream 3089.2 useful
-   tasks/h (**+10%** vs A); 128K conversational +45.3%; prefill +55–60%;
+   tasks/h (**+10%** vs A); 128K conversational +45.3%; prefill +55–60%
+   (the campaign record's per-depth pairing, not recomputable from the
+   shipped range endpoints — M128);
    1M time-to-first-token 70.2 → 42.6 s (A→C); energy 0.179 Wh per
    successful task (best of set, GPU-scope). (The earlier DEC7
    v0.7.1-comparison campaign measured its OWN A→C→D chains — 1M TTFT
@@ -45,7 +47,9 @@ conservative build? What governs the decision?
    — under DEC7's campaign-local letters; those chains are not DEC8's and
    are reported separately in the performance track.)
    **Gate result: 0.833 < 0.95** — deterministic "no tools available"
-   refusals on tool-result prompts. Rejected.
+   refusals on tool-result prompts; a second Phase-1 disqualifier was the
+   v0.7.3-era 1M-structured decode collapse (24.1 vs 137.6 tok/s,
+   NGC-010/M119). Rejected.
 2. **Per-lane mix (candidate on one lane, conservative on the other).**
    Not adopted: the gate failure was workload-class-specific, and
    splitting production across reliability classes complicates the very

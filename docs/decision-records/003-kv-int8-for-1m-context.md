@@ -28,7 +28,7 @@ throughput costs and retrieval-only quality evidence at extreme context.
 
 ## Alternatives considered
 1. **fp16 KV** (baseline precision): 22,109 B/token vs int8's 12,189
-   B/token (ratio 1.814); measured cost 8–10% decode / 5–6% prefill; at
+   B/token (ratio 1.814); measured cost 8–10% decode / 5.4–5.9% prefill; at
    1M tokens the KV alone would be 22.11 GB (20.59 GiB) — incompatible
    with the weights budget on this card.
 2. **int8 KV (adopted)**: 12,189 B/token measured (9,920 B/token
@@ -41,10 +41,10 @@ throughput costs and retrieval-only quality evidence at extreme context.
 - measured-historical: int8 KV at the configured 1,048,576-token context
   allocated 12,781,219,328 B (11.90 GiB); peak VRAM during 1M serving
   31,358–31,418 MiB (30.6–30.7 GiB) of 32,607 MiB; cold 1M-class prefill
-  11,483.7 tok/s on a 996,223-token prompt (the exact-10⁶ reproduction
-  directory recorded 11,556.6 tok/s with engine-reported 86.53–86.69 s;
-  client wall 87.324 s; `cached_tokens: 0` verified).
-- measured-historical: fp16 KV costs 8–10% decode / 5–6% prefill. The
+  11,483.7 tok/s on a 996,223-token prompt (client wall 87.324 s;
+  `cached_tokens: 0` verified); the exact-10⁶ reproduction directory
+  recorded 11,556.6 tok/s with engine-reported 86.53–86.69 s.
+- measured-historical: fp16 KV costs 8–10% decode / 5.4–5.9% prefill. The
   source study's "+128.9% per-slot" notation is percent-of-baseline:
   fp16 per-slot = 128.9% of int8 per-slot = a +28.9% increase
   (corrections C22); its

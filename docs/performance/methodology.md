@@ -70,8 +70,10 @@ geometry).
   were recorded only as directory names — exact flag values are inference
   from naming.
 - The DEC4 probe harness measures *cold* 400-token generations
-  (prefill+decode mixed) — deltas there are small (±5%) and are not
-  steady-state throughput.
+  (prefill+decode mixed) — deltas in the depth/window/suffix sweeps are
+  small (±5%) and are not steady-state throughput; the width-2 arm is
+  the recorded exception (engine auto-tuner collapse,
+  negative-results.md §1), not a probe artifact.
 
 ## 4. Accuracy evaluations
 

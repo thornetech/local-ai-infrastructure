@@ -297,19 +297,20 @@ Generic implications for readers planning similar hardware (no
 site-specific electrical installation advice is given or implied;
 qualified-electrician territory stays with qualified professionals):
 
-- **PSU sizing**: size for the sustained load class, not burst. Two
-  cards at a 600 W configured cap each, plus a 16-core workstation CPU
-  and platform overhead, is a multi-kilowatt-class ceiling scenario; the
-  sampled campaign band (535–572 W per card window) shows heavy runs
-  approaching the cap class. PSU headroom rules and the sustained-load
-  discussion: [`../hardware-reference.md`](../hardware-reference.md)
-  §8.
+- **PSU sizing**: size for the sustained load class, not burst — as
+  generic guidance only (hardware-reference §8). This repository cannot
+  supply the number: every figure here is per-card GPU telemetry and
+  whole-system wall draw was never measured for the campaign era, so PSU
+  headroom must come from your own whole-system measurement, not from
+  these charts or the configured 600 W cap.
 - **UPS planning**: runtime scales inversely with sustained draw; the
   platform's UPS-driven shutdown policy (battery-only, two-strike
   confirmation) is documented in
   [`../operations/backup-and-power.md`](../operations/backup-and-power.md).
-  Size UPS load against measured sustained draw — never against nameplate
-  sums.
+  Size UPS load against your own measured **whole-system** sustained draw —
+  never against nameplate sums, and never against the GPU-telemetry
+  figures in this repository, which omit CPU, board, storage, fans, and
+  PSU conversion losses.
 - **Cooling**: sustained inference is hours-at-load; airflow and card
   spacing are capacity inputs (hardware-reference §8). Campaign-era
   telemetry showed temps ≤62 °C with no clock records — if you measure,

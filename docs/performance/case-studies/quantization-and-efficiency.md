@@ -20,7 +20,7 @@ its workload:
 4. **Speculative decoding is workload-conditional**: DFlash2 spec-8 (DEC5)
    reaches **3.42× plain on highly-draftable structured prompts**
    (acceptance 95.4%) but only 1.4–1.6× on conv/prose; at 1M context the
-   struct gap over MTP widens overall (non-monotonic at 250K) to **+73%**
+   struct gap over MTP widens overall (non-monotonic; dip at 500K) to **+73%**
    (545 vs 315 tok/s, DEC5). The negative companion (DEC4): **width 2
    collapses** −31…−53% per workload (study headline: −40%) via an engine
    auto-tuner trap — spec width is not monotonic.

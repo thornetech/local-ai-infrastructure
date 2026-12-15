@@ -45,12 +45,18 @@ that catches this before a campaign wastes GPU hours?
 ## Evidence available
 
 - measured-historical: coexistence peak demand 114.6 GiB vs MemAvailable
-  floor 13.4 GiB at 128 GiB total → **coexistence infeasible**.
+  floor 13.4 GiB at 128 GiB total → **coexistence infeasible**. These
+  prose figures are campaign-record values; the shipped dataset's
+  coexistence row (M110/NGC-005) carries a separate estimate — 147 GiB
+  peak demand vs ~117 GiB available — as ESTIMATED. The verdict rests on
+  partial-load operation: the E-phase full-load soak was deferred at a
+  guard WARN (defer-not-abandon), so full-load coexistence is UNMEASURED
+  and 114.6 GiB is a conservative lower-bound demand measurement.
 - measured-historical (labeled by comparison context, because the figures
   span two contexts): MXFP8 candidate rejection — mean decode **−24.1%**
   vs NVFP4 (FC1 comparison context); 250K conversational **−71.6%**
   (q4opt decision-register context); identity failures; VRAM 98.1% of
-  card; n=1 accuracy cells exploratory only.
+  card; small-n tool-class quality gain (n=204/n=660), CIs disjoint.
 - theoretical: 256 GiB projection to resolve coexistence (stated as
   projection, not measurement).
 - methodological-historical: the campaign's capacity-planning worksheet

@@ -45,8 +45,11 @@ answers are never manufactured.
    instances improved aggregate throughput (RC1-R20). Both are scoped, not
    universal.
 3. **When does splitting a model across GPUs slow decoding?** At matched
-   depths below 1M, dual-GPU decode regressed **2.4–32.8%** across
-   conv/struct/prose fixtures (case study 1; RC1-R01…R05). Mechanism measured:
+   depths below 1M, dual-GPU decode regressed **10.8–32.8%** on the shipped
+   peer ladder across conv/struct/prose fixtures (case study 1; RC1-R01…R12);
+   the study-recorded corrected range extends to a 2.4% conv-only floor whose
+   configuration is not itemized in the shipped dataset (findings.md F3).
+   Mechanism measured:
    **12.6–74.7%** of decode-time expert reads cross PCIe for the remote share
    (case study 1; [pcie-expert-reads.svg](charts/pcie-expert-reads.svg)).
 4. **What happens on PCIe Gen4 x16 without NVLink?** Expert reads and layer
@@ -56,7 +59,7 @@ answers are never manufactured.
    ~2× at the microbenchmark but **zero** end-to-end gain (RC1-R36). *This is
    a Gen4 x16 platform; no PCIe Gen5 measurement exists here.*
 5. **Can a single 32 GiB GPU handle one million tokens?** Yes — with int8 KV
-   cache. Cold prefill ~11.5k tok/s (87.3 s client wall for a 10⁶-token prompt,
+   cache. Cold prefill ~11.5k tok/s (87.3 s client wall for a ~10⁶-token (996,223-token) prompt,
    `cached_tokens: 0` verified), int8 KV at 12,189 B/token on a hybrid-attention
    model, peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — measured,
    not guaranteed). Quality at 1M is **retrieval only** (RC1-R21/R23/R24; case
@@ -81,7 +84,7 @@ answers are never manufactured.
    trap (study headline −40%) (RC1-R15/R32; case study 4;
    [negative-results.md](negative-results.md)).
 9. **Which quantization choices performed best?** Calibrated NVFP4 expert
-   scales (RadixArk) beat the standard pack (+12.2% measured, RC1-R25); int8
+   scales (RadixArk) beat the standard pack (+12.2% conv; struct +0.9%, prose +2.5% — workload-conditional; RC1-R25); int8
    KV stayed the production choice for the 1M budget — fp16 KV costs ~8–10%
    decode / 5.4–5.9% prefill vs int8; DQ8 and MXFP8 arms were rejected with
    recorded mechanism (case study 4; RC1-R26/R27; NGC-006).
@@ -181,7 +184,7 @@ number cites an evidence ID resolvable in [`data/evidence-index.csv`](data/evide
   tok/s; 87.3 s client wall; peak VRAM 31,358–31,418 MiB of 32,607). Quality
   at 1M is **retrieval only**. (RC1-R21/R23/R24; case study 3)
 - **Dual-GPU expert splitting: prefill wins, decode usually doesn't.** Up to
-  ~1.8× prefill at ≥250K against 2.4–32.8% decode regressions at 32K–500K;
+  ~1.8× prefill at ≥250K against 10.8–32.8% decode regressions at 32K–500K on the shipped ladder (study range extends to a 2.4% floor not itemized in the dataset, findings F3);
   12.6–74.7% of decode expert reads cross PCIe. Placement-policy confound
   disclosed; not a clean GPU-count experiment; not tensor parallelism.
   (RC1-R10/R17/R18; case study 1)
@@ -199,7 +202,7 @@ number cites an evidence ID resolvable in [`data/evidence-index.csv`](data/evide
   v0.7.0 decode regression, a preserved v0.7.0 long-prompt tail-loss defect
   with forensics, and a v0.7.1 post-1M-context TTFT tail (+5.55 s, accepted
   and monitored, no fix claim). (CMP7-004/005/006; findings)
-- **Energy, scoped and defined:** the DEC7 pack chain 126.58 → 102.36 → 79.59
+- **Energy, scoped and defined:** the DEC7 configuration chain (A→C→D) 126.58 → 102.36 → 79.59
   J/token (−37.1%) is GPU-scope and **prefill-dominated** — it must NOT be read
   as decode energy efficiency. The DEC8 Wh-per-task records carry their own
   defined metric. (case study 2 context; [power-and-efficiency.md](power-and-efficiency.md))
@@ -208,13 +211,13 @@ number cites an evidence ID resolvable in [`data/evidence-index.csv`](data/evide
 
 | Comparison | Result | Scope / caveat | Source |
 |---|---|---|---|
-| Single vs dual GPU, decode (matched depth) | dual regresses 2.4–32.8% below 1M; near parity at 1M | placement-policy confound; expert-split ≠ TP | case study 1; [decode-context.svg](charts/decode-context.svg) |
+| Single vs dual GPU, decode (matched depth) | dual regresses 10.8–32.8% (shipped ladder) below 1M; near parity at 1M except struct (dual +10.7%) | placement-policy confound; expert-split ≠ TP | case study 1; [decode-context.svg](charts/decode-context.svg) |
 | Single vs dual GPU, prefill (≥250K) | dual up to ~1.8× | long-context prefill only | RC1-R18; case study 1 |
 | One shared model vs two independent instances | 1.93× aggregate (1,691.3 vs 878.0 tok/s) | short-output 128K retrieval; not batching | RC1-R20; [instance-scaling.svg](charts/instance-scaling.svg) |
-| Speculative width / decoder | up to 3.42× struct @ 95.4% acc; width-2 −40% | workload-conditional; cold 400-token probe | case study 4; RC1-R32 |
+| Speculative width / decoder | DEC5: up to 3.42× struct @ 95.4% acc; DEC4: width-2 −40% | DEC5 2-pass means; DEC4 cold 400-token probe | case study 4; RC1-R15 (DEC5) / RC1-R32 (DEC4) |
 | KV int8 vs fp16 | int8 wins decode/prefill budget for 1M | fp16 KV costs ~8–10% decode / 5.4–5.9% prefill | RC1-R27; DR 003 |
-| Calibrated NVFP4 vs standard pack | calibrated +12.2% measured | ABBA ×2; standard-pack provenance gap | RC1-R25 |
-| Engine v0.7.1 vs official pack (DEC7 D vs C) | decode +4–17%, struct/32K +39.3% | campaign-local letters; never splice across campaigns | CMP7-011 |
+| Calibrated NVFP4 vs standard pack | calibrated +12.2% conv (struct +0.9%, prose +2.5%) | ABBA ×2; workload-conditional; standard-pack provenance gap | RC1-R25 |
+| Official vs RadixArk pack, both on v0.7.1 (DEC7 D vs C) | decode +4–17%, struct/32K +39.3% | pack delta at fixed engine; campaign-local letters; never splice across campaigns | CMP7-011 |
 
 ## Power consumption — efficiency (watts first)
 
@@ -225,9 +228,9 @@ equated with whole-system wall power.
 | Workload / configuration | GPU count | Avg GPU watts | Peak (where measured) | Throughput (comparable) | Window | Evidence |
 |---|---|---|---|---|---|---|
 | Single-GPU 1M decode (DEC5 band) | 1 | 535–572 W (sampled) | below 600 W cap; peak temp 62 °C (dual 1M) | — | ~1 s sampling | RC1-S07 |
-| FC2 FlashNext single (C) | 1 (GPU1) | **364 W** | — | 938.9 useful/h | 1004.6 s | NGC-015 |
-| FC2 FlashNext dual (D) | 2 (GPU0+1) | **473.7 + 173.3 ≈ 647 W** | — | 1707.7 useful/h (≈1.82×) | 923.3 s | NGC-015 |
-| FC1 A-stream (NVFP4) | 1 (GPU1) | **567.6 W** | max 603.9 W | — | 45.7 min | NGC-014 |
+| FC2 FlashNext single (C) | 1 (GPU1) | **364 W** (record-quoted) | — | 938.9 useful/h | 1004.6 s | NGC-007 (throughput) / NGC-015 (power) |
+| FC2 FlashNext dual (D) | 2 (GPU0+1) | **473.7 + 173.3 ≈ 647 W** | — | 1707.7 useful/h (≈1.82×) | 923.3 s | NGC-007 (throughput) / NGC-015 (power) |
+| FC1 A-stream (NVFP4) | 1 (GPU1) | **567.6 W** | max 603.9 W | — | 45.7 min | NGC-014; arms differ in slots (4 vs 2) + expert placement (§2.22) |
 | FC1 B-stream (MXFP8) | 1 (GPU1) | **471.4 W** | max 605.6 W | — | 15.6 min | NGC-014 |
 | q4opt C (v0.7.3 + official NVFP4) | 1 (GPU1) | **554.2 W** | — | 3089.2 useful/h | 904.3 s | NGC-026 |
 | q4opt A (production baseline) | 1 (GPU1) | **529.4 W** | — | 2810.0 useful/h | 958.3 s | NGC-026 |

@@ -111,7 +111,7 @@ figure without its limitation counterpart does not ship.
     count (4 vs 2) and expert placement, and windows were unequal
     (45.7 vs 15.6 min, owner directive; nominal 45/15 labels rounded) —
     the MXFP8 statistics carry
-    ~3× wider confidence intervals.
+    ~1.7× wider confidence intervals (≈3× the variance; ~3× less data).
 23. **DEC8 coexistence verdict rests on partial load:** the E-phase
     full-load soak + concurrency test was deferred at a guard WARN
     (defer-not-abandon); the 128 GiB insufficiency verdict is a

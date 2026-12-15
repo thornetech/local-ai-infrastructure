@@ -21,7 +21,7 @@ shown on the chart face.
 | `instance-scaling.svg` | Isolated 878.0 vs simultaneous GPU0 899.7 / GPU1 791.6 tok/s; aggregate 1,691.3 as a distinct DERIVED-sum bar; per-instance deltas +2.5%/−9.8%; batching scope text | `chart09_instances.csv` | RC1-R20 |
 | `spec-width.svg` | Spec width 2/4/6/8 × workload (2-run means, derived, DEC4 campaign); width-2 group in vermillion with the collapse annotation (vs width 8: conv −38% / struct −53% / prose −31%; study headline −40%; GDN-split trap) | `chart10a_spec_width.csv` | RC1-R32 |
 | `pcie-expert-reads.svg` | Horizontal min–max range bars per configuration family + overall; axis = % of decode expert reads crossing PCIe; placement-policy confound note | `pcie-expert-reads.csv` | RC1-R10 (corrected per C7) |
-| `concurrency-window.svg` | Journal-verified 94 s window: one bar per completion (54 marks, colored by instance-a/instance-b, length = decode duration) + stats side panel (tokens, aggregates, reuse, TTFT, overlap pairs) with provenance labels | `chart12_realworld_requests.csv` + `chart13_realworld_stats.csv` | F10 |
+| `concurrency-window.svg` | Journal-verified 94 s window: one bar per completion (54 marks, colored by instance-a/instance-b, length = decode duration) + stats side panel (tokens, aggregates, reuse, TTFT, overlap pairs) with provenance labels | `chart12_realworld_requests.csv` + `chart13_realworld_stats.csv` | F10 (findings.md) |
 | `gpu-power.svg` | Sampled GPU power band 535–572 W vs the dashed configured 600 W limit ("NOT measured consumption"); 62 °C peak note; prominent GPU-telemetry-only scope label | `gpu-power.csv` | RC1-S07 |
 | `engine-version.svg` | v0.7.0 (config B) conv decode delta vs the 0.6.2-dev baseline A by context (short −10.1% / 32K −29.6% / 250K −17.3%), vermillion regression bars from a zero baseline; decode-only + v0.7.1-recovery notes (DEC7 campaign) | `engine-version.csv` | CMP7-004 |
 | `production-gate.svg` | Stream useful tasks/hour by q4opt config (A 2810.0 / B 2363.0 / C 3089.2 / D 1983.4 / CAND 2183.4); C (fastest, vermillion) annotated as REJECTED at the 0.95 tool-reliability gate (0.833, 190/228) (DEC8 campaign) | `production-gate.csv` | NGC-008 / NGC-009 |
@@ -76,8 +76,8 @@ The disclosure audit scans the rendered SVG text.
 ## Accessibility
 
 Every SVG declares `role="img"` with `aria-labelledby` pointing at a `<title>`
-(chart title) and a `<desc>` (2–4 sentence alternative description covering
-what is plotted, the key takeaway, and the scope caveat). No `<script>`,
+(chart title) and a `<desc>` (alternative description covering what is
+plotted, the key takeaway, and the scope caveat). No `<script>`,
 external references, or event attributes. Colors: the five series colors
 are Okabe-Ito colorblind-safe palette members (blue #0072B2, orange
 #E69F00, green #009E73, vermillion #D55E00, pink #CC79A7); #6b7280 gray

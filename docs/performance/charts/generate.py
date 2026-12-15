@@ -1345,7 +1345,10 @@ def chart_engine_version():
         "Bars show the v0.7.0 (config B) conversational decode delta versus "
         "the 0.6.2-dev baseline A by context: short \u221210.1%, 32K \u221229.6%, "
         "250K \u221217.3%. The regression is decode-only (B's prefill at 32K was "
-        "+33% faster). v0.7.1 (config C) recovers to approximately A \u00b15%. "
+        "+33% faster). v0.7.1 (config C) recovers to approximately A ±5%. "
+        "v0.7.1 carries a separate open post-1M-context TTFT tail (+5.55 s, "
+        "accepted/monitored, no fix claim — CMP7-006); this chart's scope is "
+        "decode rate, not that latency tail. "
         "Draft acceptance 61\u201368% (B) vs 69\u201382% (A) as documented "
         "(CSV medians span wider \u2014 B 61\u201372%, A 68\u201382%; "
         "corrections C28). Caught by acceptance testing before production "
@@ -1452,7 +1455,7 @@ def chart_power_comparisons():
     fam_lbl = {
         "flashnext": "FlashNext FC2 · v0.7.3",
         "fc1": "FC1 Qwen4 · v0.7.2",
-        "q4opt": "q4opt · v0.7.3",
+        "q4opt": "q4opt · A v0.7.1 / C v0.7.3",
     }
     fam_win = {
         "flashnext": "~923–1005 s · 1-Hz integration",
@@ -1472,16 +1475,19 @@ def chart_power_comparisons():
         "GPU power by measurement family — DEC8 campaign averages (watts)",
         "Grouped bars of measured GPU-telemetry average power for three "
         "separate DEC8 measurement families; not a performance ranking. "
-        "FlashNext FC2 (v0.7.3, 1-Hz integration): single 364.0 W (GPU1, "
-        "1004.6 s), dual 647.0 W (GPU0+1 combined = 473.7 + 173.3, 923.3 s); "
+        "FlashNext FC2 (v0.7.3): single 364.0 W (GPU1, 1004.6 s; "
+        "campaign-record-quoted — its 1-Hz telemetry was lost to a "
+        "resumed-session overwrite), dual 647.0 W (GPU0+1 combined = "
+        "473.7 + 173.3, 923.3 s, re-verified from shipped telemetry); "
         "the dual arm draws \u22481.78\u00d7 the single-arm power for "
         "\u22481.82\u00d7 the throughput (938.9 \u2192 1707.7 useful tasks/h; "
         "the campaign record quotes 1.77\u00d7/1.82\u00d7) \u2014 the one "
         "within-family power/throughput comparison. "
         "FC1 Qwen4 (v0.7.2, GPU1 1-Hz integration): NVFP4 567.6 W (45.7 min), "
-        "MXFP8 471.4 W (15.6 min, ~8% lower throughput). q4opt (v0.7.3, GPU1 "
-        "busy power × wall): production baseline A 529.4 W (958.3 s), v0.7.3 "
-        "official NVFP4 C 554.2 W (904.3 s). GPU-telemetry scope only; no "
+        "MXFP8 471.4 W (15.6 min, ~8% lower throughput). q4opt (GPU1 "
+        "busy power × wall; A = v0.7.1 production baseline, C = v0.7.3): "
+        "production baseline A 529.4 W (958.3 s), v0.7.3 official NVFP4 "
+        "C 554.2 W (904.3 s). GPU-telemetry scope only; no "
         "whole-system wall power exists for these campaigns. The families "
         "differ in model, engine, window, and method — grouped for "
         "comparison, never ranked against one another.",
@@ -1498,7 +1504,9 @@ def chart_power_comparisons():
                    "windows / methods) — grouped, not ranked")
     add_notes(ch, [
         "No whole-system wall power exists for these campaigns; every figure is GPU telemetry (GPU1, or GPU0+1 for the FlashNext dual arm)",
-        "FlashNext dual = 473.7 + 173.3 W (GPU0+1): \u22481.78\u00d7 power for \u22481.82\u00d7 throughput (938.9 \u2192 1707.7 useful/h; record quotes 1.77\u00d7 \u2014 truncation)",
+        "FlashNext dual = 473.7 + 173.3 W (GPU0+1): ≈1.78× power for ≈1.82× throughput (938.9 → 1707.7 useful/h; record quotes 1.77× — truncation)",
+        "FlashNext single-arm 364.0 W is campaign-record-quoted (its 1-Hz telemetry was lost); dual averages re-verified from shipped telemetry (473.70 + 173.26 = 646.96 W)",
+        "The 647.0 W dual bar is TWO cards combined (per-card max 473.7 W); any 600 W figure is a per-card configured limit, not a system ceiling",
     ])
     p = "plot"
     ch.panel(p, (56, 80, 930, 482))

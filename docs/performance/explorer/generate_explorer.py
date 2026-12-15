@@ -136,8 +136,11 @@ tr:hover td{background:#f1f5f9}
   font-size:.68rem;font-weight:700;color:#fff;white-space:nowrap}
 .b-measured{background:var(--badge-measured)}
 .b-derived{background:var(--badge-derived)}
-.b-hist{background:var(--badge-hist)}
-.b-est{background:var(--badge-est)}
+/* Dark ink on the orange/pink fills: white text there measured below
+   WCAG AA (≈2.3:1 / ≈3.1:1). Badge text is label-redundant but must
+   still meet contrast; blue/gray fills keep white text (≥4.5:1). */
+.b-hist{background:var(--badge-hist);color:#111827}
+.b-est{background:var(--badge-est);color:#111827}
 .rowbtn{font-size:.75rem;padding:.15rem .4rem}
 .cmp{width:1rem;height:1rem}
 .detail,.comparebox{margin:0 1.25rem 1rem;border:1px solid var(--line);
@@ -146,7 +149,10 @@ tr:hover td{background:#f1f5f9}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .8rem;font-size:.85rem}
 .kv dt{font-weight:600;color:var(--muted)}
 .kv dd{margin:0;white-space:normal}
-.scope{font-size:.8rem;color:var(--warn);font-weight:600}
+/* Darker warn ink for safety-critical scope text: vermillion #D55E00 on
+   the panel measured ≈3.7:1, below AA. Chart/series fills keep the
+   Okabe-Ito vermillion where they are label-redundant. */
+.scope{font-size:.8rem;color:#9A3412;font-weight:600}
 .ref{font-size:.78rem;color:var(--muted);word-break:break-word;white-space:normal}
 footer{padding:1rem 1.25rem;border-top:1px solid var(--line);color:var(--muted);
   font-size:.8rem}
@@ -323,6 +329,7 @@ footer a{color:var(--accent)}
   };
   var powerOn=false;
   var selected=[]; // measurement_ids chosen for comparison (max 2)
+  var lastDetailTrigger=null; // row button that opened the detail pane (focus return)
 
   function filtered(){
     var q=els.search.value.trim().toLowerCase();
@@ -397,6 +404,7 @@ footer a{color:var(--accent)}
       body.innerHTML+='<dt>Scope</dt><dd><span class="scope">GPU telemetry — never whole-system wall power; the configured 600 W limit is not consumption.</span></dd>';
     }
     document.getElementById("detail").hidden=false;
+    document.getElementById("detail-close").focus();
   }
 
   function num(v){var n=parseFloat(String(v).replace(/[^0-9.\-eE+]/g,""));return isFinite(n)?n:NaN;}
@@ -443,10 +451,11 @@ footer a{color:var(--accent)}
     selected=[];document.getElementById("comparebox").hidden=true;
     document.getElementById("detail").hidden=true;render();});
   document.getElementById("detail-close").addEventListener("click",function(){
-    document.getElementById("detail").hidden=true;});
+    document.getElementById("detail").hidden=true;
+    if(lastDetailTrigger){lastDetailTrigger.focus();lastDetailTrigger=null;}});
   els.tbody.addEventListener("click",function(e){
     var t=e.target;
-    if(t.classList.contains("rowbtn")){showDetail(t.getAttribute("data-id"));return;}
+    if(t.classList.contains("rowbtn")){lastDetailTrigger=t;showDetail(t.getAttribute("data-id"));return;}
     if(t.classList.contains("cmp")){
       var id=t.getAttribute("data-id");
       if(t.checked){if(selected.indexOf(id)===-1)selected.push(id);

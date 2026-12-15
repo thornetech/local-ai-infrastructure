@@ -119,11 +119,14 @@ layout (C9 disclosure).
 
 ### Decode (deficits; positive = dual slower)
 
-Single-GPU ≥ dual at every matched depth except 1M-struct. Dual loses
-**2.4–32.8% at 32K–500K** depending on configuration; the smallest
-deficit (2.4%) is conv-only at 250K MTP layer-split — the same layout
-loses 9–14% on struct/prose. At 1M: near parity (−1.4%…+10.7%:
-242/601/212 dual vs 241/543/215 single — struct favors dual). Short-
+Single-GPU ≥ dual at every matched depth except 1M — where the arms are
+near-parity (struct favors dual; conv within noise). On the shipped peer
+ladder, dual loses up to **32.8%** at 32K–500K (chart01: **10.8–32.8%**
+across the plotted configs); the study-recorded corrected range is
+**2.4–32.8%** config-dependent (C4/C7), and the 2.4% floor's underlying
+configuration is not itemized in the shipped dataset (see findings.md
+F3). At 1M: near parity (−10.7%…+1.4%: 242/601/212 dual vs
+241/543/215 single — struct favors dual; conv within noise). Short-
 context dual-int8 is notably worse (464/1,001/389 vs 606/1,174/499 tok/s
 conv/struct/prose). Evidence: chart01 series; RC1-R01..R12.
 
@@ -174,6 +177,12 @@ peer arm D (replication on, peer-exclusive off, peer-reserve 1536):
 | useful tasks/hour | 938.9 | 1,707.7 | **+81.9%** |
 | net Wh/task | 0.370 | 0.359 | −3% (≈energy-neutral) |
 | latency p50 / p95 | 470.7 / 997.3 s | 465.5 / 869.8 s | p95 −13% |
+
+The prefill +10% floor is a per-depth campaign-record pairing, not
+recomputable from the shipped range endpoints — the endpoints
+(1,740…10,179 vs 2,646…14,912 tok/s) pair at ≈+52% (low-vs-low) and
+≈+46% (high-vs-high), and range-vs-range has no single ratio (the same
+caveat case study 2 carries for the q4opt prefill figure; M128).
 
 Mechanism (recorded): replication + device-planned peer windows +
 peer-reserve 1536 → near-doubling at ≈energy-neutral (≈1.78× power for

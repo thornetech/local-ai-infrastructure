@@ -31,7 +31,7 @@ repository.
 
 ## 1. Understand the reference architecture
 
-Read the README's *sixty seconds* table and
+Read the README's *The research at a glance* table and
 [`docs/architecture.md`](../architecture.md). The model in one paragraph:
 one serving lane per GPU; each lane is a separate systemd service with its
 own service user, sandboxing, restart policy, concurrency budget, model
@@ -131,7 +131,10 @@ From the repository root:
 ./scripts/check
 ```
 
-Real capture (abridged to the summary; full output lists every check):
+Real capture (abridged to the summary; full output lists every check;
+captured before the explorer-fidelity check was added to the gate — the
+current gate runs 29 checks, and a shellcheck-less host reports 28
+passed + 1 skipped):
 
 ```text
 == summary ==

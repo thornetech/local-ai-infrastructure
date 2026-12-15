@@ -1023,6 +1023,76 @@ def main():
             skip_control("positive: explorer semantics contracts pass on "
                          "the real tree")
 
+        # 6J.2 F-1 source-ref format: redundant arm-token subdirectory
+        # citations must be rejected; the real tree passes.
+        mcsv_sr = os.path.join(real_root, "docs/performance/data",
+                               "measurements.csv")
+        if os.path.isfile(mcsv_sr):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/data",
+                             "measurements.csv"),
+                "DEC8/nextgen-gpu-comparison/evidence/fc1/a-ladder-ladder"
+                "-summary.json",
+                "DEC8/nextgen-gpu-comparison/evidence/fc1/a/a-ladder-ladder"
+                "-summary.json")
+            controls.expect_validate_rejects(
+                tmp, "source-ref-format",
+                "negative: redundant arm-token source_ref construction "
+                "rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "source-ref-format",
+                "positive: source-ref format contracts pass on the real "
+                "tree")
+        else:
+            skip_control("negative: redundant arm-token source_ref "
+                         "construction rejected")
+            skip_control("positive: source-ref format contracts pass on "
+                         "the real tree")
+
+        # 6J.2 editorial standard: the prohibited informal term (assembled
+        # at runtime; never embedded literally in shipped files) must be
+        # rejected anywhere in repository-facing text.
+        ed_term = "vi" + "bes"
+        readme_real = os.path.join(real_root, "README.md")
+        if os.path.isfile(readme_real):
+            tmp = make_temp_copy(real_root, base)
+            with open(os.path.join(tmp, "README.md"), "a",
+                      encoding="utf-8") as fh:
+                fh.write("\nEditorial probe line: " + ed_term + ".\n")
+            controls.expect_validate_rejects(
+                tmp, "editorial-standards",
+                "negative: prohibited editorial term rejected")
+            shutil.rmtree(tmp)
+            controls.expect_validate_ok_or_skip(
+                real_root, "editorial-standards",
+                "positive: editorial standard holds on the real tree")
+        else:
+            skip_control("negative: prohibited editorial term rejected")
+            skip_control("positive: editorial standard holds on the real "
+                         "tree")
+
+        # 6J.2 F-2: the confounded co-variation gating (scaling axis +
+        # material config change) must not be removable without rejection.
+        gen_cov = os.path.join(real_root, "docs/performance/explorer",
+                               "generate_explorer.py")
+        if os.path.isfile(gen_cov):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/explorer",
+                             "generate_explorer.py"),
+                "(ctxDiffers&&concDiffers)||covary",
+                "(ctxDiffers&&concDiffers)")
+            controls.expect_validate_rejects(
+                tmp, "explorer-semantics",
+                "negative: confounded co-variation gating removal "
+                "rejected")
+            shutil.rmtree(tmp)
+        else:
+            skip_control("negative: confounded co-variation gating removal "
+                         "rejected")
+
         # positive: all six charted power averages are discoverable in the
         # canonical dataset and in the generated explorer (EXT-H1 regression).
         pcsv = os.path.join(real_root, "docs/performance/data/chart-data/power-comparisons.csv")

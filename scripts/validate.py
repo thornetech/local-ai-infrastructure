@@ -1514,6 +1514,8 @@ def check_explorer_semantics(root):
             "Concurrency-scaling comparison",
             "Different-workload comparison",
             "Confounded comparison",
+            "co-varies with material configuration changes",
+            "(ctxDiffers&&concDiffers)||covary",
             "Comparison refused",
             'value="independent-instances"',
             'value="unspecified"',
@@ -1624,6 +1626,80 @@ def check_explorer_semantics(root):
                 "placement consistency + comparison-typing contracts intact "
                 f"({len(meas)} measurements, {len(joined)} evidence joins, "
                 f"{indep} independent-instance rows)")
+
+
+def check_source_ref_format(root):
+    """6J.2 F-1: measurement source_ref citations must use the portable
+    campaign-relative form without redundant arm-token duplication
+    (evidence/<dir>/<arm>/<arm>-fn). The arm letter belongs in the
+    filename prefix only; a path segment repeated as the next segment's
+    filename prefix is a parser construction error (the 976-row DEC8
+    class). Wildcard/aggregate/logical citations are exempt by shape
+    (they cannot match the '/X/X-' duplication pattern)."""
+    problems = []
+    meas_path = os.path.join(root, "docs/performance/data/measurements.csv")
+    loaded = _read_csv_rows(meas_path, "source-ref-format", problems)
+    if problems:
+        return fail("source-ref-format", problems)
+    rows, fields = loaded
+    if "source_ref" not in fields:
+        return fail("source-ref-format",
+                    ["measurements.csv missing column: source_ref"])
+    dup = re.compile(r"/([^/*?\s]+)/\1-")
+    bad_rows = [r for r in rows
+                if dup.search(r.get("source_ref", "") or "")]
+    if bad_rows:
+        examples = sorted({r["source_ref"] for r in bad_rows})[:3]
+        problems.append(
+            f"{len(bad_rows)} measurement source_ref citation(s) carry "
+            "redundant arm-token subdirectories (construction-error "
+            "class); examples: " + "; ".join(examples))
+        return fail("source-ref-format", problems)
+    return emit("source-ref-format", "PASS",
+                f"all {len(rows)} measurement source_ref citations free "
+                "of redundant token duplication (arm letter in filename "
+                "prefix only)")
+
+
+def check_editorial_standards(root):
+    """Permanent editorial standard (owner directive, Phase 6J.2): every
+    repository-facing text file must use precise, professional
+    terminology; one informal placeholder term is prohibited
+    case-insensitively. The term is assembled at runtime so no shipped
+    file ever embeds the literal prohibited word."""
+    term = "vi" + "bes"
+    pat = re.compile(re.escape(term), re.I)
+    skip_ext = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".zip",
+                ".gz", ".xz", ".bz2", ".tar", ".7z", ".pdf", ".woff",
+                ".woff2", ".ttf", ".pyc"}
+    problems = []
+    scanned = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d != ".git")
+        for fn in sorted(filenames):
+            p = os.path.join(dirpath, fn)
+            if os.path.splitext(fn)[1].lower() in skip_ext:
+                continue
+            try:
+                if os.path.getsize(p) > 10 * 1024 * 1024:
+                    continue
+                text = read_text(p)
+            except (OSError, UnicodeError, ValueError):
+                continue
+            scanned += 1
+            for i, line in enumerate(text.splitlines(), 1):
+                if pat.search(line):
+                    problems.append(
+                        f"{os.path.relpath(p, root)}:{i}: prohibited "
+                        "editorial term present")
+    if problems:
+        shown = problems[:8]
+        if len(problems) > 8:
+            shown.append(f"... and {len(problems) - 8} more occurrence(s)")
+        return fail("editorial-standards", shown)
+    return emit("editorial-standards", "PASS",
+                f"editorial standard holds: {scanned} text file(s) scanned "
+                "case-insensitively, no prohibited informal term")
 
 
 def check_fixture_runner(root):
@@ -2467,6 +2543,8 @@ CHECKS["chart-data"] = check_chart_data
 CHECKS["chart-regeneration"] = check_chart_regeneration
 CHECKS["explorer-fidelity"] = check_explorer_fidelity
 CHECKS["explorer-semantics"] = check_explorer_semantics
+CHECKS["source-ref-format"] = check_source_ref_format
+CHECKS["editorial-standards"] = check_editorial_standards
 CHECKS["fixture-runner"] = check_fixture_runner
 CHECKS["power-dimensions"] = check_power_dimensions
 CHECKS["required-caveats"] = check_required_caveats

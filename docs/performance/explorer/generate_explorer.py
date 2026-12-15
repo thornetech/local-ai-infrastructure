@@ -669,26 +669,40 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var axisDiffs=diffsFor(axes);
     var essDiffs=diffsFor(essential);
     var cfgDiffs=diffsFor(configVars);
+    // Material configuration variables (6J.2 F-2): a change here that
+    // co-varies with a scaling axis defeats isolation of the axis effect
+    // -> Confounded, with the changing conditions identified explicitly.
+    // Provenance/identifier fields (experiment_id, baseline) stay in the
+    // transparency listing but never trigger confounded classification.
+    var MATERIAL_CFG=["gpu_config","spec_config","engine_version",
+      "quantization","model","hardware","sample_count"];
+    var matDiffs=[];
+    configVars.forEach(function(f){
+      if(MATERIAL_CFG.indexOf(f[1])<0)return;
+      var x=cval(a,f[1],f[2]),y=cval(b,f[1],f[2]);
+      if(x!==y)matDiffs.push([f[0],x,y]);
+    });
     var famSame=workloadFamily(a.workload)===workloadFamily(b.workload);
     var ctxDiffers=axisDiffs.some(function(d){return d[0]==="Context";});
     var concDiffers=axisDiffs.some(function(d){return d[0]==="Offered concurrency";});
+    var covary=(ctxDiffers||concDiffers)&&matDiffs.length>0;
     var kindLabel,kindCls,kindNote;
     if(!famSame){
       kindLabel="Different-workload comparison — NOT a controlled comparison";
       kindCls="cmp-kind cmp-kind-c";
       kindNote="The workload descriptions differ (both shown below); read any delta as indicative only, not as a controlled comparison."+(ctxDiffers||concDiffers?" Context/concurrency also differ — see the conditions list.":"");
-    }else if(essDiffs.length>0||(ctxDiffers&&concDiffers)){
+    }else if(essDiffs.length>0||(ctxDiffers&&concDiffers)||covary){
       kindLabel="Confounded comparison — multiple material conditions differ";
       kindCls="cmp-kind cmp-kind-e";
-      kindNote="More than one material condition differs (or an essential condition is missing on one row) — no single variable is isolated; read the delta as indicative only, not as a controlled comparison.";
+      kindNote="More than one material condition differs (or an essential condition is missing on one row) — no single variable is isolated; read the delta as indicative only, not as a controlled comparison."+(covary?" The scaling axis co-varies with material configuration changes — "+matDiffs.map(function(d){return d[0]+': "'+(d[1]===""?"(unspecified)":d[1])+'" vs "'+(d[2]===""?"(unspecified)":d[2])+'"';}).join("; ")+" — so the change cannot be attributed to the axis alone.":"");
     }else if(concDiffers){
       kindLabel="Concurrency-scaling comparison — offered concurrency differs";
       kindCls="cmp-kind cmp-kind-d";
-      kindNote="Same metric, unit, campaign, context, and workload family at different offered concurrency ("+(String(a.concurrency==null?"":a.concurrency).trim()||"(unspecified)")+" vs "+(String(b.concurrency==null?"":b.concurrency).trim()||"(unspecified)")+") — a LOAD-CHANGE comparison, never an equivalent-workload pair. Concurrency semantics: \""+(cval(a,"concurrency_semantics",true))+"\" vs \""+(cval(b,"concurrency_semantics",true))+"\".";
+      kindNote="Same metric, unit, campaign, context, workload family, and every material configuration variable (GPU config, spec config, engine, quantization, model, hardware, samples); offered concurrency differs ("+(String(a.concurrency==null?"":a.concurrency).trim()||"(unspecified)")+" vs "+(String(b.concurrency==null?"":b.concurrency).trim()||"(unspecified)")+") — a LOAD-CHANGE comparison, never an equivalent-workload pair. Concurrency semantics: \""+(cval(a,"concurrency_semantics",true))+"\" vs \""+(cval(b,"concurrency_semantics",true))+"\".";
     }else if(ctxDiffers){
       kindLabel="Context-scaling comparison — context differs";
       kindCls="cmp-kind cmp-kind-b";
-      kindNote="Same metric, unit, campaign, and workload family at different context depths — a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+". Offered concurrency matches on both rows.";
+      kindNote="Same metric, unit, campaign, workload family, offered concurrency, and every material configuration variable (GPU config, spec config, engine, quantization, model, hardware, samples); context depths differ — a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+". Offered concurrency matches on both rows.";
     }else{
       kindLabel="Controlled configuration comparison — configuration is the intended variable";
       kindCls="cmp-kind cmp-kind-a";

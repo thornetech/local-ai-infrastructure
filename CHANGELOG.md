@@ -23,6 +23,19 @@ schema and README clarity fixes, and doc-drift regression controls.
   misleading-evidence regressions, comparison-typing removal) and a
   positive control on the real tree.
 
+- Phase 6J.2 editorial standard: new `editorial-standards` quality-gate
+  check — case-insensitive scan of every repository text file for one
+  prohibited informal placeholder term (the term is assembled at
+  runtime; no shipped file embeds the literal word) + negative/positive
+  controls. README "why it matters" line reworded to precise,
+  professional terminology.
+
+- Phase 6J.2 source-citation integrity: new `source-ref-format`
+  quality-gate check — measurement `source_ref` citations must not
+  carry redundant arm-token subdirectories (the 976-row DEC8
+  construction-error class); the arm letter lives in the filename
+  prefix only. Negative/positive controls included.
+
 - Phase 6J benchmark recovery and publication: 15 research categories
   (`docs/performance/categories/`) generated from the canonical dataset —
   `measurements.csv` grown from the 156-row baseline to 2,584 measurements
@@ -265,6 +278,21 @@ schema and README clarity fixes, and doc-drift regression controls.
   any delta (F-2); `gpu_classification` column added to the filtered CSV
   export; schema documents the precedence + multi-configuration
   convention.
+
+- Phase 6J.2 (external-review + owner findings): corrected 976 DEC8
+  measurement `source_ref` citations (40 distinct paths across 8
+  experiments) that embedded a redundant arm-letter subdirectory
+  (`evidence/<dir>/<arm>/<arm>-fn.json` → `evidence/<dir>/<arm>-fn.json`);
+  every corrected reference verified to resolve uniquely against the
+  retained campaign tree with values verbatim (private resolution
+  audit retained); parser path construction fixed; all measurement
+  values untouched (numeric columns byte-identical). Explorer
+  comparison taxonomy: scaling classifications (concurrency / context)
+  now require matched material configuration — a scaling axis
+  co-varying with material config changes (engine, quantization,
+  model, hardware, GPU config, spec config, samples) is classified
+  Confounded with the changing conditions identified explicitly;
+  genuine isolated scaling and controlled comparisons preserved.
 
 - Phase 6J category-table corrections: generation-pipeline metric/
   workload regex semantics fixed (`q()` performed exact equality on

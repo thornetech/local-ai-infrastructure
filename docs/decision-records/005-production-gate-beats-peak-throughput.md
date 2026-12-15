@@ -74,8 +74,10 @@ concerns C, the fastest configuration that reached the gate.
   refusal mode preserved in campaign artifacts.
 - measured-historical: candidate advantages as listed above (throughput,
   TTFT, energy). The energy range 79.6–126.6 J/token spans packs and
-  configurations and is GPU-scope only; no whole-system wall power was
-  recorded in those runs.
+  configurations and is GPU-scope only; no whole-system wall power figure
+  is attributed to those runs (wall-power telemetry — whole-system AC
+  input, a boundary distinct from GPU telemetry — was recovered separately
+  and is pending benchmark correlation and validation).
 - measured-historical (earlier in the same campaign chain): engine v0.7.0
   showed a **−29.6% decode regression** (conv/32K) and a long-prompt
   tail-loss bug, both caught by controlled comparison *before* production

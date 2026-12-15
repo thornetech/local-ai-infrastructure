@@ -269,7 +269,12 @@ figure without its limitation counterpart does not ship.
    quantized K/V portion 9,920 B/token (doubles) + invariant state
    2,269 B/token (constant). Derived arithmetic; recorded bytes quoted
    verbatim.
-5. Power figures are **GPU telemetry**, never whole-system wall power; the
-   600 W figure is a configured cap, never measured consumption. Energy
-   figures carry their metric definition (see
+5. Power figures are **GPU telemetry** (NVIDIA monitoring tools, per card) —
+   never whole-system wall power. Wall power is a separate measurement
+   boundary: AC input at the wall outlet, inclusive of both GPUs, CPU,
+   platform, cooling, and PSU conversion losses. That telemetry was
+   recovered separately and is pending benchmark correlation and
+   validation; no wall-power figure is published or estimated. The 600 W
+   figure is a configured cap, never measured consumption. Energy figures
+   carry their metric definition (see
    [power-and-efficiency.md](power-and-efficiency.md)).

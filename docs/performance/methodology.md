@@ -314,12 +314,15 @@ Sampling intervals were re-verified from the raw retained timestamps
   files); clock fields retained.
 
 Every recovered telemetry row carries its era-verified `sampling_interval_s`
-and a GPU-scope label. Power is **GPU telemetry, never wall power**; the
-600 W per-card figure is a configured **limit**, never consumption.
-Sampled peaks, window averages, and configured limits are distinct and are
-never interchanged. Benchmark energy figures are GPU-scoped; separately recovered
-whole-system electrical telemetry is **pending benchmark correlation and
-validation** (no preliminary wall-power findings published) — see
+and a GPU-scope label. Power is **GPU telemetry, never wall power** — wall
+power is a separate measurement boundary (whole-system AC input at the wall
+outlet, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
+losses); the 600 W per-card figure is a configured **limit**, never
+consumption. Sampled peaks, window averages, and configured limits are
+distinct and are never interchanged. Benchmark energy figures are GPU-scoped;
+separately recovered whole-system electrical telemetry is **pending benchmark
+correlation and validation** (no preliminary wall-power findings published,
+and no current reading applied retrospectively) — see
 [`power-and-efficiency.md`](power-and-efficiency.md) §1.
 
 ### 12.4 Concurrency semantics (offered vs active vs window vs instances)

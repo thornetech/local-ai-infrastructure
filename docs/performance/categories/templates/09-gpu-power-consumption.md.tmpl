@@ -49,18 +49,32 @@ was never measured at all? Watts are the primary metric; energy figures
   No physical hardware changes occurred between benchmark configurations
   (owner-confirmed). Platform-level PCIe P2P was enabled consistently
   throughout benchmarking (owner-confirmed; current bidirectional P2P
-  system-verified). All Qwen4/FlashNext campaigns used basalt
+  system-verified). P2P support is non-stock: the campaign-era 620.70.06
+  module derives from the upstream QuixiAI/open-gpu-kernel-modules fork
+  (Eric Hartford's fork of the NVIDIA open GPU kernel modules, derived
+  from the tinygrad P2P work); the earlier 615.71.09 driver used a
+  separate EKI-INDRADI patch checkout. Third-party work is credited
+  upstream; no stock-versus-patched comparison is claimed and upstream
+  benchmark results are not incorporated. Full detail:
+  [hardware-and-software.md](../hardware-and-software.md).
+  All Qwen4/FlashNext campaigns used basalt
   (owner-confirmed; build stamps retained); the December 1 historical
   record attribution remains UNRESOLVED (C34).
 - **Wall power — separately recovered; pending benchmark correlation and
   validation:** historical whole-system electrical telemetry was recovered
-  through a separate external analysis and is pending correlation with the
-  benchmark runs and validation. No preliminary wall-power findings are
-  published in this phase; this phase modified no monitoring system and
-  performed no correlation. Until wall-power data is correlated, validated,
-  and published with its scope: every power figure in this repository
-  remains **GPU-telemetry scope**, and no wall-power, whole-system-energy,
-  or electricity-cost figure is estimated or published anywhere.
+  through a separate external analysis. Its measurement boundary is AC
+  input at the wall outlet — inclusive of both GPUs, CPU, motherboard,
+  system RAM, storage, cooling, and PSU conversion losses — categorically
+  distinct from the GPU-only telemetry (NVIDIA monitoring tools, per card)
+  every figure in this category uses. Benchmark-level correlation and
+  validation are pending; no preliminary wall-power findings are published
+  in this phase, this phase modified no monitoring system and performed no
+  correlation, and no current reading is applied retrospectively. When
+  whole-system results are published they will distinguish gross system
+  consumption from incremental consumption above idle. Until then: every
+  power figure in this repository remains **GPU-telemetry scope**, and no
+  wall-power, whole-system-energy, or electricity-cost figure is published
+  anywhere.
 
 ## Methodology
 

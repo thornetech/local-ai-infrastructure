@@ -126,9 +126,10 @@ measurement; named so readers do not assume coverage):
 - *Multi-day / multi-night replication* — no sustained multi-day runs exist;
   that would require a new long-duration campaign.
 - *Whole-system wall-power correlation* — separately recovered whole-system
-  electrical telemetry (workstation AC input via smart-plug meter) is pending
-  benchmark correlation and validation; this track's energy figures remain
-  GPU-scoped and no preliminary wall-power findings are published.
+  electrical telemetry (workstation AC input — a boundary distinct from
+  per-card GPU telemetry) is pending benchmark correlation and validation;
+  this track's energy figures remain GPU-scoped and no preliminary
+  wall-power findings are published.
 - *1M-token general reasoning* — retrieval-only evidence exists (n=9); a
   long-context reasoning/QA evaluation would require a new campaign.
 - *Cross-engine head-to-head rankings* — no identical-workload data on this
@@ -257,13 +258,18 @@ averages were independently re-verified from shipped 1-Hz telemetry
 figure (its telemetry was lost to a resumed-session overwrite).
 
 **Scope rules (stated, not estimated):** energy figures in this track are
-**GPU-scoped** — GPU telemetry, never equated with whole-system wall power.
-Separately recovered whole-system electrical telemetry (workstation AC input)
-is pending benchmark correlation and validation; no preliminary wall-power
-findings are published. The 600 W figure is a configured
-limit, never consumption; **do not** use these figures for PSU sizing, circuit
-loading, or UPS capacity. Net-energy residuals the telemetry cannot reconcile
-are labelled unresolved, not attributed to a mechanism. Energy figures
+**GPU-scoped** — GPU telemetry (NVIDIA monitoring tools, per card), never
+equated with whole-system wall power. Wall power is a separate measurement
+boundary: AC input at the wall outlet, inclusive of both GPUs, CPU,
+platform, cooling, and PSU conversion losses. Separately recovered
+whole-system electrical telemetry (workstation AC input) is pending
+benchmark correlation and validation; no preliminary wall-power findings
+are published, and any future whole-system result will distinguish gross
+consumption from incremental consumption above idle. The 600 W figure is a
+configured limit, never consumption; **do not** use these figures for PSU
+sizing, circuit loading, or UPS capacity. Net-energy residuals the GPU
+telemetry cannot reconcile are labelled unresolved, not attributed to a
+mechanism. Energy figures
 (Wh/task, J/token) and their metric definitions, plus illustrative operating
 costs at configurable rates, are in
 [power-and-efficiency.md](power-and-efficiency.md). Charts:

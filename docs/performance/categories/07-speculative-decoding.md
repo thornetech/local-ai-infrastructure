@@ -94,9 +94,12 @@ F2).
 ### Speculative width sweep (DEC4 probes)
 
 **DEC4 spec-width sweep (2 / 4 / 6 / 8)**
-_No rows matched this query in the canonical dataset._
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_conv | cold 400-token probe decode, spec width 2 | 262144 | — | NVFP4 + DQ6_K dense | — | 245.7 |  | tok/s |
+| — | decode_tps_conv | cold probe decode, spec width 8 (comparison anchor) | 262144 | — | NVFP4 + DQ6_K dense | — | 398 |  | tok/s |
 
-Width is NOT monotonic: width-2 collapsed (conv −38.1 / struct −53.4 / prose −31.4, mean −41.0 — C32 exact deficits) into an engine auto-tuner trap (mechanism recorded verbatim).
+Width is NOT monotonic: width-2 collapsed (conv −38.1 / struct −53.4 / prose −31.4, mean −41.0 — C32 exact deficits, corrections.md) into an engine auto-tuner trap (mechanism recorded verbatim). Recorded rows: the width-2 collapse probe and the width-8 comparison anchor (conv); the per-workload deficits are the C32 correction record.
 
 Chart: [spec-width.svg](../charts/spec-width.svg) (width 2/4/6/8 × workload,
 2-run means; the width-2 group carries the collapse annotation with the
@@ -105,16 +108,39 @@ GDN-split trap).
 ### MTP depth, window, and suffix sweeps (DEC4)
 
 **DEC4 MTP depth / window / suffix sweeps**
-_No rows matched this query in the canonical dataset._
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 393.5 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 406.8 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 388.4 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 392.7 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 407.5 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 393.3 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 328.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 328.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 336.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 336.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 329.2 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 326.8 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 509.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 462.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 479.7 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 479.9 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 459.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 509.9 |  | tok/s |
 
 MTP depth 4/6/8; window 8192/32768/65536; suffix 0/3/5 at 131K. Per-run flags for the last two sweeps were recorded as directory names only (exact values are inference from naming).
 
 ### Drafter arms and depth-resolved comparison (DEC5)
 
 **DEC5 drafter arms (plain / MTP / DFlash2 / peer-dflash2 0.50-0.50)**
-_No rows matched this query in the canonical dataset._
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_struct | struct fixture short-context decode, DFlash2 spec-8 | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | — | 1155 |  | tok/s |
+| — | decode_tps_struct | struct fixture short-context decode, plain (no spec) | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | — | 338 |  | tok/s |
+| — | decode_tps_struct | struct decode at 1M, single MTP | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 315 |  | tok/s |
 
-DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance. The peer-dflash2 0.50/0.50 family is a third peer-share layout (fully unpublished before 6J). 400-token cold probes are not steady-state; DMTP is structurally unsupported (never measured).
+DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance (engine-reported, not externally validated). Struct fixtures are highly draftable — a workload-conditional ceiling, not a general decode rate. The peer-dflash2 0.50/0.50 third peer-share layout is identified in the campaign records but its sweep is not part of the published measurement set. DMTP is structurally unsupported (never measured).
 
 Chart: [spec-decode-short.svg](../charts/spec-decode-short.svg) (short-
 context decode by drafter with ±sd whiskers; acceptance % and draft length
@@ -126,137 +152,137 @@ above the spec bars; struct 3.42× derived).
 | experiment | workload | context | accept % | spec |
 |---|---:|---:|---:|---:|
 | DEC5-FINAL-SCALING | conv | short | 75.2 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | short | 96.0 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | short | 67.3 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | short | 75.3 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | short | 95.5 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | short | 67.4 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | short | 72.0 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | short | 95.4 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | short | 64.9 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 32768 | 74.7 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 32768 | 94.0 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 32768 | 63.1 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 32768 | 65.4 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 32768 | 94.2 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 32768 | 63.4 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 32768 | 68.8 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 32768 | 95.2 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 32768 | 65.9 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 250000 | 71.3 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 250000 | 95.2 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 250000 | 57.8 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 250000 | 73.1 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 250000 | 96.1 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 250000 | 61.3 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 250000 | 73.3 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 250000 | 95.7 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 250000 | 61.8 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 500000 | 75.2 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 500000 | 94.4 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 500000 | 62.2 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 500000 | 73.2 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 500000 | 94.1 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 500000 | 63.3 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 500000 | 74.0 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 500000 | 95.1 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 500000 | 58.7 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 1000000 | 69.1 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 1000000 | 94.5 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 1000000 | 65.2 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 1000000 | 71.3 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 1000000 | 94.6 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | prose | 1000000 | 65.1 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | 1000000 | 70.1 | drafter=dflash2;spec=8 |
-| DEC5-FINAL-SCALING | struct | 1000000 | 94.9 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | short | 67.3 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | short | 67.4 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | short | 64.9 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 32768 | 63.1 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 32768 | 63.4 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 32768 | 65.9 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 250000 | 57.8 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 250000 | 61.3 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 250000 | 61.8 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 500000 | 62.2 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 500000 | 63.3 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 500000 | 58.7 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 1000000 | 65.2 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | prose | 1000000 | 65.1 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | prose | 1000000 | 67.4 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | short | 96.0 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | short | 95.5 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | short | 95.4 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 32768 | 94.0 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 32768 | 94.2 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 32768 | 95.2 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 250000 | 95.2 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 250000 | 96.1 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 250000 | 95.7 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 500000 | 94.4 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 500000 | 94.1 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 500000 | 95.1 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 1000000 | 94.5 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 1000000 | 94.6 | drafter=dflash2;spec=8 |
+| DEC5-FINAL-SCALING | struct | 1000000 | 94.9 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 1000000 | 82 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 250000 | 80 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 32768 | 81 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 500000 | 79 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | short | 77 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 1000000 | 73 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 250000 | 71 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 32768 | 70 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 500000 | 68 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | short | 69 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 1000000 | 85 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 250000 | 99 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 32768 | 99 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 500000 | 99 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | short | 69 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | 250000 | 77 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | 32768 | 75 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | short | 77 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | 250000 | 71 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | 32768 | 71 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | short | 68 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | 250000 | 97 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | short | 70 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 250000 | 67 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 32768 | 62 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | short | 65 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 250000 | 72 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 32768 | 68 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | short | 61 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 250000 | 68 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 32768 | 67 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | short | 64 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | 250000 | 67 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | 32768 | 80 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | short | 65 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | 250000 | 74 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | 32768 | 61 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | short | 61 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | 250000 | 63 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | 32768 | 69 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | short | 64 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 1000000 | 72 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 250000 | 78 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 32768 | 84 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 500000 | 68 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | short | 68 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 1000000 | 66 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 250000 | 65 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 32768 | 64 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | 500000 | 66 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | prose | short | 61 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 1000000 | 75 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 250000 | 99 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 32768 | 100 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | 500000 | 99 | drafter=dflash2;spec=8 |
-| DEC7-TPM-GRID | struct | short | 78 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | 250000 | 72 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | 32768 | 89 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | conv | short | 68 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | 250000 | 63 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | 32768 | 64 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | prose | short | 60 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | 250000 | 98 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
-| DEC7-TPM-P2 | struct | short | 78 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 1000000 | 73 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 250000 | 77 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 32768 | 77 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 500000 | 73 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | short | 70 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 1000000 | 73 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 250000 | 71 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 32768 | 70 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 500000 | 68 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | short | 69 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 250000 | 72 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 32768 | 68 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | short | 61 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 1000000 | 66 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 250000 | 65 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 32768 | 64 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | 500000 | 66 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | prose | short | 61 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | prose | 1000000 | 68 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | prose | 250000 | 65 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | prose | 32768 | 64 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | prose | 500000 | 65 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | prose | short | 62 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 1000000 | 85 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 250000 | 99 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 32768 | 99 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 500000 | 99 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | short | 69 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 250000 | 68 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 32768 | 67 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | short | 64 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 1000000 | 75 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 250000 | 99 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 32768 | 100 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | 500000 | 99 | drafter=dflash2;spec=8 |
+| DEC7-TPM-GRID | struct | short | 78 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | struct | 1000000 | 75 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | struct | 250000 | 98 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | struct | 32768 | 100 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | struct | 500000 | 99 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | struct | short | 58 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | 250000 | 77 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | 32768 | 75 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | short | 77 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | 250000 | 67 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | 32768 | 80 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | short | 65 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | 250000 | 72 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | 32768 | 89 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | conv | short | 68 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | conv | 250000 | 72 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | conv | 32768 | 77 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | conv | short | 69 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | 250000 | 71 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | 32768 | 71 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | short | 68 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | 250000 | 74 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | 32768 | 61 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | short | 61 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | 250000 | 63 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | 32768 | 64 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | prose | short | 60 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | prose | 250000 | 67 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | prose | 32768 | 68 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | prose | short | 62 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | 250000 | 97 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | short | 70 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | 250000 | 63 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | 32768 | 69 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | short | 64 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | 250000 | 98 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
+| DEC7-TPM-P2 | struct | short | 78 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | 250000 | 99 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | short | 58 | drafter=dflash2;spec=8 |

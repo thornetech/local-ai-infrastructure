@@ -93,29 +93,27 @@ Publish TTFT reduction + reuse ratio instead (methodology §1;
 ### DEC5 prefill ladder — best-of-3 serve lines per cell
 
 **DEC5 prefill ladder (best-of-3, per cell)**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-|  | 1M cold prefill (serve lines) | 1000000 | 11556.6 |  | tok/s |
-|  | 1M cold prefill dual peer int8 | 1000000 | 20937.8 |  | tok/s |
-|  | 1M peer prompt-split int8 expert-cache 5120+5120 (FAILED split) | 1000000 |  |  | tok/s |
-|  | 1M-token retrieval prefill (cold) | 1000000 | 11483.7 |  | tok/s |
-|  | CPU expert-pool workers 8/15/23/31 (1M prompt, dual) | 1000000 |  |  | tok/s |
-|  | 131K prefill layer-split dual + MTP | 262144 | 27437 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | short | 700.7 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | short | 761.9 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | short | 650.5 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 32768 | 17949.1 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 32768 | 21805.3 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 32768 | 19379.8 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 250000 | 17238.7 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 250000 | 29208.6 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 250000 | 24077.0 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 500000 | 15112.1 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 500000 | 26351.9 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 500000 | 21670.5 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 1000000 | 11556.6 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 1000000 | 20937.8 |  | tok/s |
-| DEC5-FINAL-SCALING | prefill (best-of-3 serve lines) | 1000000 | 17171.1 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | short | single | kv int8 | drafter=dflash2;spec=8 | 700.7 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 761.9 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 650.5 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 17949.1 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 21805.3 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 19379.8 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 17238.7 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 29208.6 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 24077.0 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 15112.1 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 26351.9 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 21670.5 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 11556.6 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 20937.8 |  | tok/s |
+| DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 17171.1 |  | tok/s |
+| — | prefill_tps | 1M peer prompt-split int8 expert-cache 5120+5120 (FAILED split) | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 11625.6–11629.3 |  | tok/s |
+| — | prefill_tps | 1M-token retrieval prefill (cold) | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 11483.7 |  | tok/s |
+| — | prefill_tps | CPU expert-pool workers 8/15/23/31 (1M prompt, dual) | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 17127.1–17154.0 |  | tok/s |
+| — | prefill_tps | 131K prefill layer-split dual + MTP | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | — | 27437 |  | tok/s |
 
 Best-of-3 convention; warm-path t/s-over-total-prompt is a cache artifact and is NEVER published as throughput. The 996,223-vs-10⁶ prompt distinction is preserved where relevant.
 
@@ -126,257 +124,257 @@ first-request effects).
 ### DEC7 grid prefill medians
 
 **DEC7 grid prefill medians**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-| DEC7-TPM-GRID | conv | 32768 | 17860.0 | 7.572 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 23710.0 | 128.877 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 24259.0 | 64.081 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 38114.0 | 90.666 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 17854.0 | 11.24 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 23638.0 | 65.256 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 24179.0 | 79.008 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 38306.0 | 133.095 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 17858.0 | 8.718 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 23754.0 | 72.597 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 24196.0 | 51.176 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 38248.0 | 77.022 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 17247.0 | 5.859 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 21509.0 | 72.597 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 22078.0 | 57.274 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 33335.0 | 98.504 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 17240.0 | 5.508 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 20983.0 | 1039.585 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 18651.0 | 685.551 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 27117.0 | 732.373 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 17239.0 | 8.083 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 19260.0 | 1060.729 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 19723.0 | 48.336 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 32545.0 | 2399.224 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 15066.0 | 13.892 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 18310.0 | 560.171 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 26813.0 | 947.26 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 15066.0 | 13.229 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 19217.0 | 33.975 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 27157.0 | 125.742 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 15071.0 | 13.229 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 19228.0 | 37.041 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 27186.0 | 138.699 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 11469.0 | 50.846 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 14923.0 | 22.279 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 19412.0 | 23.516 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 11485.0 | 77.371 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 14945.0 | 19.604 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 19439.0 | 27.062 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 11444.0 | 58.412 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 14929.0 | 32.254 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 19449.0 | 21.008 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 17168.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 23764.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 24326.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 38234.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 17884.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 23730.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 24228.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 38419.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 17900.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 23761.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 24236.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 38333.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 17290.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 21541.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 22155.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 33525.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 17256.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 19276.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 19790.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 28298.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 17261.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 19254.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 19813.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 28364.0 | 0.0 | tok/s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17860.0 | 7.572 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 23710.0 | 128.877 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 24259.0 | 64.081 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38114.0 | 90.666 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17854.0 | 11.24 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 23638.0 | 65.256 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 24179.0 | 79.008 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38306.0 | 133.095 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17858.0 | 8.718 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 23754.0 | 72.597 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 24196.0 | 51.176 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38248.0 | 77.022 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17247.0 | 5.859 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 21509.0 | 72.597 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 22078.0 | 57.274 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 33335.0 | 98.504 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17240.0 | 5.508 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 20983.0 | 1039.585 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 18651.0 | 685.551 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27117.0 | 732.373 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17239.0 | 8.083 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19260.0 | 1060.729 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19723.0 | 48.336 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 32545.0 | 2399.224 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 15066.0 | 13.892 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 18310.0 | 560.171 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 26813.0 | 947.26 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 15066.0 | 13.229 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19217.0 | 33.975 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27157.0 | 125.742 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 15071.0 | 13.229 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19228.0 | 37.041 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27186.0 | 138.699 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 11469.0 | 50.846 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14923.0 | 22.279 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19412.0 | 23.516 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 11485.0 | 77.371 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14945.0 | 19.604 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19439.0 | 27.062 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 11444.0 | 58.412 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14929.0 | 32.254 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19449.0 | 21.008 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17168.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 23764.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 24326.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38234.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17884.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 23730.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 24228.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38419.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17900.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 23761.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 24236.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38333.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17290.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 21541.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 22155.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 33525.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17256.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19276.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19790.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 28298.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 17261.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19254.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 19813.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 28364.0 | 0.0 | tok/s |
 
 3 reps/cell median; prefill-dominated at 1M (the J/token chain is prefill-dominated, not decode efficiency — C33/power §4).
 
 ### TTFT chains and recovered probe rounds
 
 **TTFT chains and post-1M tail probe rounds**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-|  | 1M TTFT, config A (0.6.2-dev + RadixArk NVFP4) | 1000000 | 88.237 |  | s |
-|  | 1M TTFT, config C (v0.7.1 + RadixArk NVFP4) | 1000000 | 69.22 |  | s |
-|  | 1M TTFT, config D (v0.7.1 + official pack) | 1000000 | 53.468 |  | s |
-|  | post-1M-context TTFT tail on the NEXT request (v0.7.1, C/D) | 1000000 | 5.55 |  | s |
-| DEC7-CACHE | concurrent_cached |  | 13.4753 |  | s |
-| DEC7-CACHE | concurrent_cached |  | 9.795 |  | s |
-| DEC7-CACHE | concurrent_cached |  | 8.0031 |  | s |
-| DEC7-CACHE | concurrent_cached |  | 4.406 |  | s |
-| DEC7-CACHE | session |  | 95.1 |  | % |
-| DEC7-CACHE | session |  | 89.4 |  | % |
-| DEC7-CACHE | session |  | 98.5 |  | % |
-| DEC7-CACHE | session |  | 98.2 |  | % |
-| DEC7-CONC | short | short | 0.3 |  | s |
-| DEC7-CONC | short | short | 0.5 |  | s |
-| DEC7-CONC | short | short | 1.3 |  | s |
-| DEC7-CONC | short | short | 2.81 |  | s |
-| DEC7-CONC | short | short | 0.3 |  | s |
-| DEC7-CONC | short | short | 0.38 |  | s |
-| DEC7-CONC | short | short | 1.32 |  | s |
-| DEC7-CONC | short | short | 2.77 |  | s |
-| DEC7-CONC | short | short | 0.49 |  | s |
-| DEC7-CONC | short | short | 0.43 |  | s |
-| DEC7-CONC | short | short | 1.09 |  | s |
-| DEC7-CONC | short | short | 2.62 |  | s |
-| DEC7-CONC | short | short | 0.51 |  | s |
-| DEC7-CONC | short | short | 0.46 |  | s |
-| DEC7-CONC | short | short | 0.7 |  | s |
-| DEC7-CONC | short | short | 1.3 |  | s |
-| DEC7-CONC | short | short | 0.42 |  | s |
-| DEC7-CONC | short | short | 0.28 |  | s |
-| DEC7-CONC | short | short | 0.92 |  | s |
-| DEC7-CONC | short | short | 2.16 |  | s |
-| DEC7-CONC | short | short | 0.4 |  | s |
-| DEC7-CONC | short | short | 0.28 |  | s |
-| DEC7-CONC | short | short | 0.54 |  | s |
-| DEC7-CONC | short | short | 0.84 |  | s |
-| DEC7-CONC | 32k | 32768 | 2.05 |  | s |
-| DEC7-CONC | 32k | 32768 | 4.07 |  | s |
-| DEC7-CONC | 32k | 32768 | 13.39 |  | s |
-| DEC7-CONC | 32k | 32768 | 25.51 |  | s |
-| DEC7-CONC | 32k | 32768 | 1.71 |  | s |
-| DEC7-CONC | 32k | 32768 | 3.32 |  | s |
-| DEC7-CONC | 32k | 32768 | 10.38 |  | s |
-| DEC7-CONC | 32k | 32768 | 20.47 |  | s |
-| DEC7-CONC | 32k | 32768 | 1.55 |  | s |
-| DEC7-CONC | 32k | 32768 | 3.11 |  | s |
-| DEC7-CONC | 32k | 32768 | 9.83 |  | s |
-| DEC7-CONC | 32k | 32768 | 19.19 |  | s |
-| DEC7-CONC | 32k | 32768 | 1.62 |  | s |
-| DEC7-CONC | 32k | 32768 | 3.12 |  | s |
-| DEC7-CONC | 32k | 32768 | 6.15 |  | s |
-| DEC7-CONC | 32k | 32768 | 12.77 |  | s |
-| DEC7-CONC | 32k | 32768 | 1.07 |  | s |
-| DEC7-CONC | 32k | 32768 | 2.03 |  | s |
-| DEC7-CONC | 32k | 32768 | 6.41 |  | s |
-| DEC7-CONC | 32k | 32768 | 12.79 |  | s |
-| DEC7-CONC | 32k | 32768 | 1.08 |  | s |
-| DEC7-CONC | 32k | 32768 | 2.02 |  | s |
-| DEC7-CONC | 32k | 32768 | 3.92 |  | s |
-| DEC7-CONC | 32k | 32768 | 8.28 |  | s |
-| DEC7-CONC | 64k | 64k | 3.76 |  | s |
-| DEC7-CONC | 64k | 64k | 7.43 |  | s |
-| DEC7-CONC | 64k | 64k | 23.83 |  | s |
-| DEC7-CONC | 64k | 64k | 46.92 |  | s |
-| DEC7-CONC | 64k | 64k | 3.21 |  | s |
-| DEC7-CONC | 64k | 64k | 6.28 |  | s |
-| DEC7-CONC | 64k | 64k | 20.73 |  | s |
-| DEC7-CONC | 64k | 64k | 38.91 |  | s |
-| DEC7-CONC | 64k | 64k | 3.04 |  | s |
-| DEC7-CONC | 64k | 64k | 6.03 |  | s |
-| DEC7-CONC | 64k | 64k | 19.13 |  | s |
-| DEC7-CONC | 64k | 64k | 37.96 |  | s |
-| DEC7-CONC | 64k | 64k | 3.05 |  | s |
-| DEC7-CONC | 64k | 64k | 6.03 |  | s |
-| DEC7-CONC | 64k | 64k | 12.64 |  | s |
-| DEC7-CONC | 64k | 64k | 25.93 |  | s |
-| DEC7-CONC | 64k | 64k | 2.04 |  | s |
-| DEC7-CONC | 64k | 64k | 3.95 |  | s |
-| DEC7-CONC | 64k | 64k | 12.53 |  | s |
-| DEC7-CONC | 64k | 64k | 24.4 |  | s |
-| DEC7-CONC | 64k | 64k | 2.03 |  | s |
-| DEC7-CONC | 64k | 64k | 3.96 |  | s |
-| DEC7-CONC | 64k | 64k | 8.64 |  | s |
-| DEC7-CONC | 64k | 64k | 18.11 |  | s |
-| DEC7-TPM-GRID | conv | short | 0.91 | 0.197 | s |
-| DEC7-TPM-GRID | conv | short | 0.709 | 0.34 | s |
-| DEC7-TPM-GRID | conv | short | 6.991 | 3.38 | s |
-| DEC7-TPM-GRID | conv | short | 6.623 | 3.206 | s |
-| DEC7-TPM-GRID | prose | short | 2.384 | 0.005 | s |
-| DEC7-TPM-GRID | prose | short | 2.701 | 0.003 | s |
-| DEC7-TPM-GRID | prose | short | 2.503 | 0.003 | s |
-| DEC7-TPM-GRID | prose | short | 1.213 | 0.005 | s |
-| DEC7-TPM-GRID | struct | short | 0.373 | 0.134 | s |
-| DEC7-TPM-GRID | struct | short | 0.413 | 0.01 | s |
-| DEC7-TPM-GRID | struct | short | 0.373 | 0.018 | s |
-| DEC7-TPM-GRID | struct | short | 0.329 | 0.023 | s |
-| DEC7-TPM-GRID | conv | 32768 | 1.923 | 0.019 | s |
-| DEC7-TPM-GRID | conv | 32768 | 2.107 | 0.094 | s |
-| DEC7-TPM-GRID | conv | 32768 | 1.44 | 0.006 | s |
-| DEC7-TPM-GRID | conv | 32768 | 0.961 | 0.02 | s |
-| DEC7-TPM-GRID | prose | 32768 | 2.183 | 0.089 | s |
-| DEC7-TPM-GRID | prose | 32768 | 2.932 | 0.167 | s |
-| DEC7-TPM-GRID | prose | 32768 | 1.702 | 0.072 | s |
-| DEC7-TPM-GRID | prose | 32768 | 1.138 | 0.055 | s |
-| DEC7-TPM-GRID | struct | 32768 | 2.191 | 0.127 | s |
-| DEC7-TPM-GRID | struct | 32768 | 1.74 | 0.012 | s |
-| DEC7-TPM-GRID | struct | 32768 | 1.686 | 0.049 | s |
-| DEC7-TPM-GRID | struct | 32768 | 0.999 | 0.062 | s |
-| DEC7-TPM-GRID | conv | 250000 | 14.698 | 0.017 | s |
-| DEC7-TPM-GRID | conv | 250000 | 12.568 | 0.066 | s |
-| DEC7-TPM-GRID | conv | 250000 | 11.531 | 0.019 | s |
-| DEC7-TPM-GRID | conv | 250000 | 7.663 | 0.016 | s |
-| DEC7-TPM-GRID | prose | 250000 | 14.837 | 0.029 | s |
-| DEC7-TPM-GRID | prose | 250000 | 13.859 | 0.654 | s |
-| DEC7-TPM-GRID | prose | 250000 | 13.832 | 0.497 | s |
-| DEC7-TPM-GRID | prose | 250000 | 9.589 | 0.345 | s |
-| DEC7-TPM-GRID | struct | 250000 | 15.072 | 0.105 | s |
-| DEC7-TPM-GRID | struct | 250000 | 13.611 | 0.687 | s |
-| DEC7-TPM-GRID | struct | 250000 | 13.227 | 0.045 | s |
-| DEC7-TPM-GRID | struct | 250000 | 8.239 | 0.639 | s |
-| DEC7-TPM-GRID | conv | 500000 | 33.419 | 0.017 | s |
-| DEC7-TPM-GRID | conv | 500000 | 27.557 | 0.816 | s |
-| DEC7-TPM-GRID | conv | 500000 | 18.863 | 0.708 | s |
-| DEC7-TPM-GRID | prose | 500000 | 36.987 | 0.375 | s |
-| DEC7-TPM-GRID | prose | 500000 | 28.039 | 0.324 | s |
-| DEC7-TPM-GRID | prose | 500000 | 20.335 | 0.054 | s |
-| DEC7-TPM-GRID | struct | 500000 | 36.812 | 0.267 | s |
-| DEC7-TPM-GRID | struct | 500000 | 28.38 | 0.66 | s |
-| DEC7-TPM-GRID | struct | 500000 | 20.725 | 0.09 | s |
-| DEC7-TPM-GRID | prose | 1000000 | 88.347 | 0.664 | s |
-| DEC7-TPM-GRID | prose | 1000000 | 73.754 | 0.155 | s |
-| DEC7-TPM-GRID | prose | 1000000 | 55.448 | 0.271 | s |
-| DEC7-TPM-GRID | struct | 1000000 | 94.697 | 0.557 | s |
-| DEC7-TPM-GRID | struct | 1000000 | 74.269 | 0.144 | s |
-| DEC7-TPM-GRID | struct | 1000000 | 55.969 | 0.022 | s |
-| DEC7-TPM-P2 | conv | short | 1.16 | 0.0 | s |
-| DEC7-TPM-P2 | conv | short | 1.179 | 0.0 | s |
-| DEC7-TPM-P2 | conv | short | 1.138 | 0.0 | s |
-| DEC7-TPM-P2 | conv | short | 1.077 | 0.0 | s |
-| DEC7-TPM-P2 | prose | short | 2.377 | 0.0 | s |
-| DEC7-TPM-P2 | prose | short | 2.697 | 0.0 | s |
-| DEC7-TPM-P2 | prose | short | 2.505 | 0.0 | s |
-| DEC7-TPM-P2 | prose | short | 1.21 | 0.0 | s |
-| DEC7-TPM-P2 | struct | short | 0.368 | 0.0 | s |
-| DEC7-TPM-P2 | struct | short | 0.41 | 0.0 | s |
-| DEC7-TPM-P2 | struct | short | 0.42 | 0.0 | s |
-| DEC7-TPM-P2 | struct | short | 0.374 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 32768 | 2.019 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 32768 | 1.711 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 32768 | 1.425 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 32768 | 0.939 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 32768 | 2.199 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 32768 | 2.88 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 32768 | 1.634 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 32768 | 1.036 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 32768 | 2.02 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 32768 | 1.778 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 32768 | 1.708 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 32768 | 0.944 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 250000 | 14.669 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 250000 | 12.69 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 250000 | 11.517 | 0.0 | s |
-| DEC7-TPM-P2 | conv | 250000 | 7.641 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 250000 | 14.853 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 250000 | 14.899 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 250000 | 12.976 | 0.0 | s |
-| DEC7-TPM-P2 | prose | 250000 | 9.437 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 250000 | 15.08 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 250000 | 13.546 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 250000 | 13.188 | 0.0 | s |
-| DEC7-TPM-P2 | struct | 250000 | 9.223 | 0.0 | s |
-| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 250000 | -0.01 |  | s |
-| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 250000 | -0.05 |  | s |
-| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 1000000 | 5.5 |  | s |
-| DEC7-TTFT-PROBE | post-1M TTFT tail probe | 1000000 | 5.6 |  | s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-CACHE | ttft_s | concurrent_cached |  | single | NVFP4 experts + Q6_K dense | — | 13.4753 |  | s |
+| DEC7-CACHE | ttft_s | concurrent_cached |  | single | NVFP4 experts + Q6_K dense | — | 9.795 |  | s |
+| DEC7-CACHE | ttft_s | concurrent_cached |  | single | NVFP4 experts + Q6_K dense | — | 8.0031 |  | s |
+| DEC7-CACHE | ttft_s | concurrent_cached |  | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 4.406 |  | s |
+| DEC7-CACHE | ttft_reduction_pct | session |  | single | NVFP4 experts + Q6_K dense | — | 95.1 |  | % |
+| DEC7-CACHE | ttft_reduction_pct | session |  | single | NVFP4 experts + Q6_K dense | — | 89.4 |  | % |
+| DEC7-CACHE | ttft_reduction_pct | session |  | single | NVFP4 experts + Q6_K dense | — | 98.5 |  | % |
+| DEC7-CACHE | ttft_reduction_pct | session |  | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 98.2 |  | % |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.3 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.5 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 1.3 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 2.81 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.3 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.38 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 1.32 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 2.77 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.49 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.43 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 1.09 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 2.62 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.51 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.46 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 0.7 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | NVFP4 experts + Q6_K dense | — | 1.3 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.42 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.28 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.92 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 2.16 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.4 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.28 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.54 |  | s |
+| DEC7-CONC | ttft_s | short | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 0.84 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 2.05 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 4.07 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 13.39 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 25.51 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 1.71 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 3.32 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 10.38 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 20.47 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 1.55 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 3.11 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 9.83 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 19.19 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 1.62 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 3.12 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 6.15 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | NVFP4 experts + Q6_K dense | — | 12.77 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 1.07 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 2.03 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 6.41 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 12.79 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 1.08 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 2.02 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 3.92 |  | s |
+| DEC7-CONC | ttft_s | 32k | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 8.28 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 3.76 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 7.43 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 23.83 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 46.92 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 3.21 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 6.28 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 20.73 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 38.91 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 3.04 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 6.03 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 19.13 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 37.96 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 3.05 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 6.03 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 12.64 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | NVFP4 experts + Q6_K dense | — | 25.93 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 2.04 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 3.95 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 12.53 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 24.4 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 2.03 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 3.96 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 8.64 |  | s |
+| DEC7-CONC | ttft_s | 64k | 64k | single | FP8 HC / int8 dense / IQ4_NL n-gram | — | 18.11 |  | s |
+| DEC7-TPM-GRID | ttft_s | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.91 | 0.197 | s |
+| DEC7-TPM-GRID | ttft_s | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.709 | 0.34 | s |
+| DEC7-TPM-GRID | ttft_s | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 6.991 | 3.38 | s |
+| DEC7-TPM-GRID | ttft_s | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 6.623 | 3.206 | s |
+| DEC7-TPM-GRID | ttft_s | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.384 | 0.005 | s |
+| DEC7-TPM-GRID | ttft_s | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.701 | 0.003 | s |
+| DEC7-TPM-GRID | ttft_s | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.503 | 0.003 | s |
+| DEC7-TPM-GRID | ttft_s | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1.213 | 0.005 | s |
+| DEC7-TPM-GRID | ttft_s | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.373 | 0.134 | s |
+| DEC7-TPM-GRID | ttft_s | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.413 | 0.01 | s |
+| DEC7-TPM-GRID | ttft_s | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.373 | 0.018 | s |
+| DEC7-TPM-GRID | ttft_s | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 0.329 | 0.023 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.923 | 0.019 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.107 | 0.094 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.44 | 0.006 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 0.961 | 0.02 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.183 | 0.089 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.932 | 0.167 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.702 | 0.072 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1.138 | 0.055 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.191 | 0.127 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.74 | 0.012 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.686 | 0.049 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 0.999 | 0.062 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14.698 | 0.017 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 12.568 | 0.066 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 11.531 | 0.019 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 7.663 | 0.016 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14.837 | 0.029 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 13.859 | 0.654 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 13.832 | 0.497 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 9.589 | 0.345 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 15.072 | 0.105 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 13.611 | 0.687 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 13.227 | 0.045 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 8.239 | 0.639 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 33.419 | 0.017 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 27.557 | 0.816 | s |
+| DEC7-TPM-GRID | ttft_s | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 18.863 | 0.708 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 36.987 | 0.375 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 28.039 | 0.324 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 20.335 | 0.054 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 36.812 | 0.267 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 28.38 | 0.66 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 20.725 | 0.09 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 88.347 | 0.664 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 73.754 | 0.155 | s |
+| DEC7-TPM-GRID | ttft_s | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 55.448 | 0.271 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 94.697 | 0.557 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 74.269 | 0.144 | s |
+| DEC7-TPM-GRID | ttft_s | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 55.969 | 0.022 | s |
+| DEC7-TPM-P2 | ttft_s | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.16 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.179 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.138 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1.077 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.377 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.697 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.505 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1.21 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.368 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.41 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 0.42 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 0.374 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.019 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.711 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.425 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 0.939 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.199 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.88 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.634 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1.036 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 2.02 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.778 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 1.708 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 0.944 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14.669 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 12.69 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 11.517 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 7.641 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14.853 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 14.899 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 12.976 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 9.437 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 15.08 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 13.546 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 13.188 | 0.0 | s |
+| DEC7-TPM-P2 | ttft_s | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 9.223 | 0.0 | s |
+| DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 250000 | single | NVFP4 experts + Q6_K dense | — | -0.01 |  | s |
+| DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 250000 | single | NVFP4 experts + Q6_K dense | — | -0.05 |  | s |
+| DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 1000000 | single | NVFP4 experts + Q6_K dense | — | 5.5 |  | s |
+| DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 1000000 | single | NVFP4 experts + Q6_K dense | — | 5.6 |  | s |
+| — | ttft_1m_a_s | 1M TTFT, config A (0.6.2-dev + RadixArk NVFP4) | 1000000 | — | NVFP4 experts + Q6_K dense | — | 88.237 |  | s |
+| — | ttft_1m_c_s | 1M TTFT, config C (v0.7.1 + RadixArk NVFP4) | 1000000 | — | NVFP4 experts + Q6_K dense | — | 69.22 |  | s |
+| — | ttft_1m_d_s | 1M TTFT, config D (v0.7.1 + official pack) | 1000000 | — | FP8 HC / int8 dense / IQ4_NL n-gram | — | 53.468 |  | s |
+| — | ttft_tail_after_1m_s | post-1M-context TTFT tail on the NEXT request (v0.7.1, C/D) | 1000000 | — | per-config | — | 5.55 |  | s |
 
 The v0.7.1 post-1M TTFT tail (+5.5 s on the NEXT short request) is OPEN and reproducible; 250K triggers nothing; no fix claim (CMP7-006). Probe rounds are replicate-level detail behind the published mechanism.
 

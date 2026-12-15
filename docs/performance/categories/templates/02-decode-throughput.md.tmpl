@@ -75,7 +75,7 @@ otherwise ([methodology.md](../methodology.md) §1). Repetition structure
 differs by campaign: DEC5 mostly single-pass (ABBA ×2 in the calibration
 family); DEC7 3 reps/cell with median + recorded sd; DEC8 2 reps/cell
 medians with n=1 probes variance-flagged; DEC4 2 runs/arm
-([methodology.md](../methodology.md) §12.5). DEC4 sweep values are *cold*
+([methodology.md](../methodology.md) §12.5). Rep-level detail rows are published for DEC7 only (repetitions.csv); the other eras' rep counts are recorded in row-level fields (limitations / sample_count) — per-rep rows are not part of the published set. DEC4 sweep values are *cold*
 400-token generations (prefill+decode mixed) — not steady-state decode
 throughput. Acceptance and draft-length instrumentation is engine-reported,
 not externally validated (standing caveat). Generated-token counts vary
@@ -84,7 +84,7 @@ rate comparisons over different output sets.
 
 ## Results
 
-### DEC5 final-scaling ladder — decode, acceptance, draft length (45 cells: context × topology × workload)
+### DEC5 final-scaling ladder — decode (45 cells: context × topology × workload)
 
 {{TABLE:t02_dec5_ladder}}
 

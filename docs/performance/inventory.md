@@ -41,9 +41,10 @@ Counting units (a single "total" would be misleading — the basis matters):
 
 ## 2. Campaign generations and experiment totals
 
-Six generations with retained measurements (NInfer era, DEC1, DEC4, DEC5,
-DEC7, DEC8) plus two eras documented without retained measurements (Ollama,
-vLLM) and retained side tracks:
+Six eras carry retained measurements — five campaign generations (DEC1,
+DEC4, DEC5, DEC7, DEC8) plus the retained NInfer-era side track (§1
+counting definitions) — plus two eras documented without retained
+measurements (Ollama, vLLM) and the retained side tracks:
 
 | Unit | DEC1 | DEC4 | DEC5 | DEC7 | DEC8 | NInfer | Side | Total |
 |---|---|---|---|---|---|---|---|---|
@@ -111,9 +112,9 @@ DEC7 3,304 + DEC8 ~26,278).
   for stream windows (FC1 gross 432.5 + 122.7 Wh; FC2 dual net 157.2 Wh);
   q4opt/FC2 windows are not summed into any published total. **No
   defensible campaign-total energy figure exists**; benchmark energy figures are
-  GPU-scoped. Separately recovered whole-system electrical telemetry is
-  **pending benchmark correlation and validation** (no preliminary wall-power
-  findings published) — see
+  GPU-scoped. Separately recovered whole-system electrical telemetry
+  (workstation AC input — a boundary distinct from per-card GPU telemetry)
+  is **pending benchmark correlation and validation** (no preliminary wall-power findings published; no current reading applied retrospectively) — see
   [power-and-efficiency.md](power-and-efficiency.md) §1. Electricity cost is
   not estimated (no owner-supplied rate; no campaign-total energy figure).
 - **Telemetry sampling intervals (era-verified from raw timestamps,

@@ -70,8 +70,12 @@ Status legend:
    basis for alert rules; an alert that does not correspond to a
    catalogued failure mode or a stated capacity rule is noise.
 6. **Honest gaps.** Missing telemetry is stated as a gap in dashboards
-   and runbooks, not interpolated. The campaign era's own gaps (clock/
-   throttle records, engine metrics, wall power) are the precedent.
+   and runbooks, not interpolated. The campaign era's own gaps (era-
+   limited clock/throttle records, engine metrics) are the precedent.
+   Wall power is different in kind: whole-system AC-input telemetry
+   (a boundary distinct from per-card GPU telemetry) was recovered
+   separately and is pending benchmark correlation and validation —
+   a pending-attribution boundary, not a never-instrumented one.
 
 ## Illustrative metric-line shape (synthetic)
 

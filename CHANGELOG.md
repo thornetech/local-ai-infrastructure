@@ -15,6 +15,18 @@ schema and README clarity fixes, and doc-drift regression controls.
 
 ### Added
 
+- Phase 6J benchmark recovery and publication: 15 research categories
+  (`docs/performance/categories/`) generated from the canonical dataset —
+  `measurements.csv` grown from the 156-row baseline to 2,584 measurements
+  (2,428 recovered rows + 156 preserved baseline rows; recovered IDs
+  M157+), 126 evidence records, 1,220 repetition rows (DEC7-only), 14
+  telemetry-window rows, 442 historical-reference rows
+  (`historical-references.csv`). Every category table renders FROM the
+  dataset via declarative specs (`table_specs.py`); the generation
+  pipeline (`generate_categories.py`) and the gate's new `table-content`
+  check keep the committed documents byte-identical with no unexpected
+  empty tables.
+
 - Operations worked example (`docs/operations/worked-example.md`): an
   eleven-step operator walkthrough (architecture → GPU allocation →
   capacity math → configuration review → CPU-only validation → fixture
@@ -54,6 +66,29 @@ schema and README clarity fixes, and doc-drift regression controls.
   before any delta. Regression controls 96 → 99.
 
 ### Changed
+- Phase 6J wall-power status and measurement-boundary corrections: the
+  stale "whole-system wall power does not exist" claims are replaced by
+  the accurate status everywhere power/energy content appears —
+  whole-system AC-input telemetry (measured at the wall outlet, inclusive
+  of both GPUs, CPU, motherboard/chipset, system RAM, storage, cooling,
+  PSU conversion losses, and all other powered internal hardware) was
+  recovered through a separate external analysis; benchmark-level
+  correlation and validation are pending; no preliminary findings are
+  published, none are estimated, and no current reading is applied
+  retrospectively to campaign-era results. The GPU-scoped telemetry
+  (NVIDIA monitoring tools, per card) vs whole-system wall-power boundary
+  is now explicit in the power chapter §1 (incl. the gross-vs-incremental
+  -above-idle requirement for any future whole-system result),
+  methodology §12.3, limitations §6, inventory, both READMEs, case
+  studies, chart generator + `gpu-power.csv` scope notes, explorer
+  README, the monitoring-integration contract, and decision record 005.
+  Published energy figures remain GPU-scoped by source (J/token chain =
+  GPU0 telemetry × client wall time; DEC8 Wh records = 1-Hz GPU power
+  integration); "GPU telemetry is never wall power" survives everywhere.
+  The gate's `power-dimensions` check now requires the recovered/pending
+  formulation + boundary tokens and bans non-existence phrasing across
+  the public tree.
+
 - Phase 6H.3 hardware-documentation corrections: tested-memory configuration
   stated as owner-confirmed 128 GB DDR4 ECC quad-channel (4 × 32 GB DIMMs),
   removing the owner-reported / not-independent-verification caveat for the
@@ -208,6 +243,28 @@ schema and README clarity fixes, and doc-drift regression controls.
   doc-drift control (controls 85 → 86).
 
 ### Fixed
+
+- Phase 6J category-table corrections: generation-pipeline metric/
+  workload regex semantics fixed (`q()` performed exact equality on
+  documented regex/substring predicates — every bare-regex spec matched
+  zero rows); anchored decode grid specs now match the DEC4/DEC5
+  workload-suffixed decode metrics (`decode_tps_conv/struct/prose`),
+  populating the eight previously empty tables; cross-era tables no
+  longer double-publish baseline/recovered twins of the same measurement
+  (twin suppression, disclosed in the schema); grid tables gained
+  metric/gpu/quant/config columns, render baseline-era experiment cells
+  as "—" (vocabulary introduced with the 6J recovery), and render range
+  records as the recorded `value_min`–`value_max` band; broad queries
+  that rendered off-title rows were re-scoped (t05_cache, t06_official_
+  packs → DEC7-D official-pack scope with the C26 revision-trap note,
+  t08_dec7, t08_instances → narrative pointer, t10_peak_ladder/slot/
+  bandwidth, t11_correctness/identity/gates, t12_v070/tailloss/ttft_
+  tail/collapse, t13_affinity/nulls/fma/bandwidth, t14_transport/stress
+  → narrative pointers); the DEC7-only rep-level retention boundary and
+  the campaign-generation counting (five campaign generations + the
+  pre-basalt NInfer era = six eras with retained measurements) are
+  documented; templates 09–13/15 carry the platform/P2P non-stock
+  disclosure that 01–08/14 already carried.
 
 - Example UPS telemetry handling, remediated from the first GitHub
   Actions run (shellcheck-optional failure) and independent review:

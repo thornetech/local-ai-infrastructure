@@ -402,8 +402,12 @@ acceptance 14/14 twice after restoration. Decision record:
 - Recorded gate disposition for D (the evidence gap named above).
 - Production workload change: if tool-use ceased to dominate the
   workload class, the gate's precedence would need re-negotiation.
-- New energy instrumentation (whole-system wall power) — the current
-  GPU-scope figures cannot support a whole-system efficiency claim.
+- Whole-system energy analysis — wall-power telemetry (whole-system AC
+  input, a boundary distinct from the GPU-scoped figures above) was
+  recovered separately and is pending benchmark correlation and
+  validation; the current GPU-scope figures cannot support a whole-system
+  efficiency claim, and any future whole-system result must distinguish
+  gross consumption from incremental consumption above idle.
 
 ## Direct evidence references
 

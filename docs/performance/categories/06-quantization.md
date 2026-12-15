@@ -90,9 +90,13 @@ quantization claims.
 ### Three ABBA comparisons (DEC5)
 
 **Three ABBA quantization/KV comparisons**
-_No rows matched this query in the canonical dataset._
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | decode_tps_conv | conv decode, DQ8 (Q8_0 dense) | 262144 | — | NVFP4 experts + Q8_0 dense; KV int8 (signature) | — | 512.5 |  | tok/s |
+| — | decode_tps_conv | conv decode, KV fp16 | 262144 | — | NVFP4 experts + Q6_K dense; KV fp16 | — | 551 |  | tok/s |
+| — | decode_tps_conv | conv decode, calibrated NVFP4 pack | 262144 | — | NVFP4 experts + Q6_K dense; KV int8 (signature) | — | 608 |  | tok/s |
 
-Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-fp16 — ABBA ×2. Acceptance shifts are distribution-change signals, not quality scores (this is not a quantization accuracy study).
+Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-fp16 — ABBA ×2. Acceptance shifts are distribution-change signals, not quality scores (this is not a quantization accuracy study). Rows are the curated comparison averages; per-pass ABBA detail remains in the published case-study narrative.
 
 ### MXFP8 rejection bundle (DEC8)
 
@@ -155,332 +159,53 @@ Mean-decode −24.1% (FC1 context) AND −71.6% (q4opt context) are DIFFERENT co
 
 ### Official-pack deltas and pack revisions
 
-**Official engine-author packs (DEC7-D; DEC8 C/D)**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-| DEC7-TPM-GRID | conv | short | 608.0 | 113.925 | tok/s |
-| DEC7-TPM-GRID | conv | short | 546.9 | 2.05 | tok/s |
-| DEC7-TPM-GRID | conv | short | 588.9 | 0.557 | tok/s |
-| DEC7-TPM-GRID | conv | short | 689.5 | 2.234 | tok/s |
-| DEC7-TPM-GRID | prose | short | 449.1 | 0.839 | tok/s |
-| DEC7-TPM-GRID | prose | short | 388.1 | 0.551 | tok/s |
-| DEC7-TPM-GRID | prose | short | 423.5 | 0.451 | tok/s |
-| DEC7-TPM-GRID | prose | short | 472.8 | 1.05 | tok/s |
-| DEC7-TPM-GRID | struct | short | 570.1 | 2.639 | tok/s |
-| DEC7-TPM-GRID | struct | short | 509.1 | 0.651 | tok/s |
-| DEC7-TPM-GRID | struct | short | 581.9 | 1.735 | tok/s |
-| DEC7-TPM-GRID | struct | short | 608.1 | 7.044 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 723.5 | 34.013 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 17860.0 | 7.572 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 509.6 | 39.907 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 23710.0 | 128.877 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 712.8 | 26.202 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 24259.0 | 64.081 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 747.5 | 30.042 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 38114.0 | 90.666 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 480.9 | 9.147 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 17854.0 | 11.24 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 599.8 | 49.416 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 23638.0 | 65.256 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 474.4 | 7.257 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 24179.0 | 79.008 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 504.2 | 12.371 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 38306.0 | 133.095 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 767.8 | 131.713 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 17858.0 | 8.718 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 541.4 | 26.108 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 23754.0 | 72.597 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 779.4 | 40.258 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 24196.0 | 51.176 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 1085.4 | 95.784 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 38248.0 | 77.022 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 538.8 | 39.76 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 17247.0 | 5.859 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 445.4 | 19.903 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 21509.0 | 72.597 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 574.8 | 31.383 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 22078.0 | 57.274 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 591.5 | 11.6 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 33335.0 | 98.504 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 399.0 | 6.772 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 17240.0 | 5.508 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 530.8 | 57.027 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 20983.0 | 1039.585 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 402.3 | 2.8 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 18651.0 | 685.551 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 444.6 | 16.042 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 27117.0 | 732.373 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 648.0 | 37.63 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 17239.0 | 8.083 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 405.4 | 30.87 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 19260.0 | 1060.729 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 655.4 | 18.293 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 19723.0 | 48.336 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 685.8 | 1.9 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 32545.0 | 2399.224 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 284.6 | 35.229 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 11469.0 | 50.846 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 271.0 | 27.317 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 14923.0 | 22.279 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 309.5 | 44.789 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 19412.0 | 23.516 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 222.4 | 4.202 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 11485.0 | 77.371 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 214.3 | 6.159 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 14945.0 | 19.604 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 231.1 | 8.711 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 19439.0 | 27.062 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 263.8 | 10.155 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 11444.0 | 58.412 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 247.9 | 42.074 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 14929.0 | 32.254 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 261.3 | 5.164 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 19449.0 | 21.008 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 447.4 | 24.484 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 15066.0 | 13.892 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 439.2 | 31.662 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 18310.0 | 560.171 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 495.1 | 17.251 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 26813.0 | 947.26 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 334.1 | 6.86 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 15066.0 | 13.229 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 342.5 | 3.503 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 19217.0 | 33.975 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 368.4 | 6.56 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 27157.0 | 125.742 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 527.4 | 14.839 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 15071.0 | 13.229 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 545.1 | 12.162 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 19228.0 | 37.041 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 555.1 | 62.125 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 27186.0 | 138.699 | tok/s |
-| DEC7-TPM-P2 | conv | short | 606.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | short | 546.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | short | 591.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | short | 685.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 450.7 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 389.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 424.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 473.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 571.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 510.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 582.5 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 596.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 688.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 17168.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 628.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 23764.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 765.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 24326.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 749.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 38234.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 486.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 17884.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 541.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 23730.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 473.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 24228.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 537.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 38419.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 927.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 17900.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 510.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 23761.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 774.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 24236.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 1218.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 38333.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 535.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 17290.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 436.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 21541.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 501.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 22155.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 582.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 33525.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 399.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 17256.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 581.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 19276.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 395.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 19790.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 437.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 28298.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 597.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 17261.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 433.7 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 19254.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 616.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 19813.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 690.0 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 28364.0 | 0.0 | tok/s |
-| DEC8-1M-PROBES | conv | 1000000 | 134.0 |  | tok/s |
-| DEC8-1M-PROBES | conv | 1000000 | 277.3 |  | tok/s |
-| DEC8-1M-PROBES | prose | 1000000 | 223.5 |  | tok/s |
-| DEC8-1M-PROBES | prose | 1000000 | 230.3 |  | tok/s |
-| DEC8-1M-PROBES | struct | 1000000 | 144.6 |  | tok/s |
-| DEC8-1M-PROBES | struct | 1000000 | 146.6 |  | tok/s |
-| DEC8-FC1-LADDER | conv | short | 692.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | short | 565.9 |  | tok/s |
-| DEC8-FC1-LADDER | prose | short | 623.0 |  | tok/s |
-| DEC8-FC1-LADDER | prose | short | 483.6 |  | tok/s |
-| DEC8-FC1-LADDER | struct | short | 748.8 |  | tok/s |
-| DEC8-FC1-LADDER | struct | short | 517.7 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 32768 | 690.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 32768 | 540.25 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 32768 | 559.45 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 32768 | 511.4 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 32768 | 606.5 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 32768 | 503.2 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 250000 | 646.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 250000 | 322.2 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 250000 | 575.6 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 250000 | 428.6 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 250000 | 584.15 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 250000 | 429.1 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 1000000 | 429.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 1000000 | 275.0 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 1000000 | 477.7 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 1000000 | 323.0 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 1000000 | 191.7 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 1000000 | 151.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 8192 | 692.2 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 65536 | 641.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 131072 | 637.6 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 8192 | 522.75 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 65536 | 449.75 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 131072 | 464.4 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 8192 | 611.15 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 65536 | 615.2 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 131072 | 517.05 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 8192 | 462.35 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 65536 | 441.5 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 131072 | 463.35 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 8192 | 714.7 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 65536 | 641.85 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 131072 | 591.15 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 8192 | 529.3 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 65536 | 485.55 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 131072 | 519.35 |  | tok/s |
-| DEC8-FC2-LADDER | conv | short | 186.65 |  | tok/s |
-| DEC8-FC2-LADDER | conv | short | 354.7 |  | tok/s |
-| DEC8-FC2-LADDER | prose | short | 196.2 |  | tok/s |
-| DEC8-FC2-LADDER | prose | short | 314.85 |  | tok/s |
-| DEC8-FC2-LADDER | struct | short | 135.7 |  | tok/s |
-| DEC8-FC2-LADDER | struct | short | 384.7 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 32768 | 232.0 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 32768 | 383.25 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 32768 | 211.0 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 32768 | 284.2 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 32768 | 157.6 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 32768 | 431.9 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 250000 | 215.15 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 250000 | 366.1 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 250000 | 187.0 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 250000 | 300.35 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 250000 | 172.6 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 250000 | 434.2 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 8192 | 226.3 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 65536 | 217.25 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 131072 | 206.05 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 8192 | 415.3 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 65536 | 376.85 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 131072 | 426.15 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 8192 | 203.2 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 65536 | 212.6 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 131072 | 185.6 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 8192 | 312.4 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 65536 | 357.95 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 131072 | 320.8 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 8192 | 192.9 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 65536 | 175.95 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 131072 | 151.7 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 8192 | 441.75 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 65536 | 373.3 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 131072 | 454.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 622.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 632.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 713.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 529.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 529.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 546.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 582.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 470.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 661.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 635.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 671.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 310.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 549.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 541.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 677.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 540.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 525.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 524.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 540.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 472.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 522.45 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 597.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 553.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 457.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 463.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 473.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 578.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 164.3 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 387.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 417.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 486.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 116.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 426.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 599.4 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 715.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 473.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 250.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 511.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 291.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 212.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 379.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 311.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 137.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 21.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 21.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 561.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 587.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 451.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 601.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 660.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 579.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 714.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 662.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 656.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 559.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 515.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 445.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 501.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 443.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 386.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 521.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 486.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 493.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 590.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 555.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 548.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 490.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 450.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 410.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 613.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 513.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 559.4 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 618.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 496.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 519.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 709.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 608.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 591.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 527.45 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 489.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 491.85 |  | tok/s |
+**DEC7-D official engine-author pack (FP8 HC / IQ4_NL) — decode + prefill**
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-TPM-GRID | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 689.5 | 2.234 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 472.8 | 1.05 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 608.1 | 7.044 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 747.5 | 30.042 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38114.0 | 90.666 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 504.2 | 12.371 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38306.0 | 133.095 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1085.4 | 95.784 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38248.0 | 77.022 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 591.5 | 11.6 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 33335.0 | 98.504 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 444.6 | 16.042 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27117.0 | 732.373 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.8 | 1.9 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 32545.0 | 2399.224 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 495.1 | 17.251 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 26813.0 | 947.26 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 368.4 | 6.56 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27157.0 | 125.742 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 555.1 | 62.125 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 27186.0 | 138.699 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 309.5 | 44.789 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19412.0 | 23.516 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 231.1 | 8.711 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19439.0 | 27.062 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 261.3 | 5.164 | tok/s |
+| DEC7-TPM-GRID | prefill_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 19449.0 | 21.008 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 473.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 596.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 749.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38234.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 537.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38419.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1218.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 38333.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 582.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 33525.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 437.1 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 28298.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 690.0 | 0.0 | tok/s |
+| DEC7-TPM-P2 | prefill_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 28364.0 | 0.0 | tok/s |
 
-DEC7-D official pack (FP8 HC / IQ4_NL) vs RadixArk; DEC8 official NVFP4 (09bc931b) / MXFP8 (70435cde). Revision trap: same byte size, different rev across eras (C26).
+Official-pack rows are identified by the recorded pack composition (FP8 HC experts / int8 dense / IQ4_NL n-gram), GPU0 bench arm. Revision trap (C26): DEC7 config D (rev 8d5b2768, sha256 82d6bdee) vs DEC8 q4opt config C (rev 4fb875b2, sha256 09bc931b) — same byte size, different snapshots, never merged (hardware-and-software.md). DEC8 official-pack evaluation: the MXFP8 rejection bundle is t06_mxfp8; DEC8 pack rows are not separable by a data field here.
 
 ### KV precision comparisons
 

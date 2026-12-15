@@ -93,348 +93,112 @@ exploratory: strict batch-identity FAILED on both FlashNext arms
 
 ### DEC5 topologies by context
 
-**DEC5 topology comparison by context (single / dual-peer / split)**
-_No rows matched this query in the canonical dataset._
+**DEC5 topology comparison by context (single vs dual-peer; KV int8 vs fp16)**
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | short | single | kv int8 | drafter=dflash2;spec=8 | 606 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 464 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 425 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | short | single | kv int8 | drafter=dflash2;spec=8 | 499 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 389 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 357 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | short | single | kv int8 | drafter=dflash2;spec=8 | 1174 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 1001 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 941 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 522 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 351 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 367 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 426 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 334 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 337 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 1111 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 943 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 898 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 420 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 362 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 347 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 323 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 288 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 271 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 970 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 846 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 791 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 372 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 299 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 297 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 295 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 257 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 232 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 841 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 735 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 707 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 241 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 242 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 224 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 215 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 212 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 203 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 543 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 601 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 578 |  | tok/s |
 
-Placement-policy confound: expert placement moved with GPU count ("device-planned MoE tail is off") — NOT a clean GPU-count experiment. Expert splitting is NOT tensor parallelism (zero TP measurements exist; DR 002 evaluated-and-rejected).
+Placement-policy confound: expert placement moved with GPU count ("device-planned MoE tail is off") — NOT a clean GPU-count experiment. The gpu column carries the recorded topology (single / dual-peer); the quant column carries KV precision and peer split (the recorded dual variants). Expert splitting is NOT tensor parallelism (zero TP measurements exist; DR 002 evaluated-and-rejected).
 
 ### FC2 FlashNext single vs dual (exploratory, v0.7.3 era)
 
 **DEC8 FC2 FlashNext single (C) vs dual (D)**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-| DEC8-1M-PROBES | conv | 1000000 | 134.0 |  | tok/s |
-| DEC8-1M-PROBES | conv | 1000000 | 277.3 |  | tok/s |
-| DEC8-1M-PROBES | prose | 1000000 | 223.5 |  | tok/s |
-| DEC8-1M-PROBES | prose | 1000000 | 230.3 |  | tok/s |
-| DEC8-1M-PROBES | struct | 1000000 | 144.6 |  | tok/s |
-| DEC8-1M-PROBES | struct | 1000000 | 146.6 |  | tok/s |
-| DEC8-FC1-LADDER | conv | short | 692.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | short | 565.9 |  | tok/s |
-| DEC8-FC1-LADDER | prose | short | 623.0 |  | tok/s |
-| DEC8-FC1-LADDER | prose | short | 483.6 |  | tok/s |
-| DEC8-FC1-LADDER | struct | short | 748.8 |  | tok/s |
-| DEC8-FC1-LADDER | struct | short | 517.7 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 32768 | 690.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 32768 | 540.25 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 32768 | 559.45 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 32768 | 511.4 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 32768 | 606.5 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 32768 | 503.2 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 250000 | 646.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 250000 | 322.2 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 250000 | 575.6 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 250000 | 428.6 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 250000 | 584.15 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 250000 | 429.1 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 8192 | 692.2 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 65536 | 641.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 131072 | 637.6 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 8192 | 522.75 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 65536 | 449.75 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 131072 | 464.4 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 1000000 | 429.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 1000000 | 275.0 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 8192 | 611.15 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 65536 | 615.2 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 131072 | 517.05 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 8192 | 462.35 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 65536 | 441.5 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 131072 | 463.35 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 1000000 | 477.7 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 1000000 | 323.0 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 8192 | 714.7 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 65536 | 641.85 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 131072 | 591.15 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 8192 | 529.3 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 65536 | 485.55 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 131072 | 519.35 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 1000000 | 191.7 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 1000000 | 151.9 |  | tok/s |
-| DEC8-FC2-LADDER | conv | short | 186.65 |  | tok/s |
-| DEC8-FC2-LADDER | conv | short | 354.7 |  | tok/s |
-| DEC8-FC2-LADDER | prose | short | 196.2 |  | tok/s |
-| DEC8-FC2-LADDER | prose | short | 314.85 |  | tok/s |
-| DEC8-FC2-LADDER | struct | short | 135.7 |  | tok/s |
-| DEC8-FC2-LADDER | struct | short | 384.7 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 32768 | 232.0 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 32768 | 383.25 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 32768 | 211.0 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 32768 | 284.2 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 32768 | 157.6 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 32768 | 431.9 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 250000 | 215.15 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 250000 | 366.1 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 250000 | 187.0 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 250000 | 300.35 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 250000 | 172.6 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 250000 | 434.2 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 8192 | 226.3 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 65536 | 217.25 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 131072 | 206.05 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 8192 | 415.3 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 65536 | 376.85 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 131072 | 426.15 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 8192 | 203.2 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 65536 | 212.6 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 131072 | 185.6 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 8192 | 312.4 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 65536 | 357.95 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 131072 | 320.8 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 8192 | 192.9 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 65536 | 175.95 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 131072 | 151.7 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 8192 | 441.75 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 65536 | 373.3 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 131072 | 454.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 622.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 632.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 713.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 529.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 529.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 546.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 582.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 470.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 661.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 635.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 671.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 310.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 549.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 541.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 677.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 540.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 525.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 524.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 540.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 472.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 522.45 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 597.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 553.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 457.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 463.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 473.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 578.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 164.3 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 387.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 417.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 486.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 116.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 426.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 599.4 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 715.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 473.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 561.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 587.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 451.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 601.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 660.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 579.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 714.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 662.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 656.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 559.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 515.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 445.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 250.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 511.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 291.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 501.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 443.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 386.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 521.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 486.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 493.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 590.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 555.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 548.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 490.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 450.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 410.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 212.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 379.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 311.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 613.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 513.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 559.4 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 618.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 496.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 519.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 709.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 608.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 591.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 527.45 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 489.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 491.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 137.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 21.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 21.7 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC8-FC2-LADDER | decode_tps | conv | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 186.65 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 354.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 196.2 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 314.85 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 135.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 384.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 226.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 415.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 203.2 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 312.4 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 192.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 441.75 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 232.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 383.25 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 211.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 284.2 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 157.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 431.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 217.25 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 376.85 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 212.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 357.95 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 175.95 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 373.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 206.05 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 426.15 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 185.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 320.8 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 151.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 454.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 215.15 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 366.1 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 187.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 300.35 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 172.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 434.2 |  | tok/s |
 
 FC2 dual is exploratory — strict batch-identity FAILED both arms (NGC-016), never presented as a correctness pass. Power ≈1.78× for ≈1.82× throughput (≈energy-neutral); verdict: does not justify dedicating either GPU.
 
 ### Instance scaling and 8-slot aggregates
 
 **Instance scaling, 8-slot aggregates, and layer-split**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-|  | simultaneous 128K retrieval instance GPU0 | 128000 | 899.7 |  | tok/s |
-|  | simultaneous 128K retrieval instance GPU1 | 128000 | 791.6 |  | tok/s |
-|  | simultaneous 128K retrieval, 2 independent instances | 128000 | 1691.3 |  | tok/s |
-|  | per-slot KV allocation (fp16) | 262144 | 177860096 |  | B |
-|  | per-slot KV allocation (int8) | 262144 | 138014208 |  | B |
-|  | D8 8-slot active concurrency, short prompts, n=8 | short | 1305.75 |  | tok/s |
-| DEC7-CACHE | concurrent_cached |  | 21.4 |  | tok/s |
-| DEC7-CACHE | concurrent_cached |  | 31.3 |  | tok/s |
-| DEC7-CACHE | concurrent_cached |  | 26.1 |  | tok/s |
-| DEC7-CACHE | concurrent_cached |  | 61.1 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 116.25 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 117.7 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 63.35 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 63.25 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 130.45 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 140.05 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 74.5 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 76.35 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 148.9 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 153.55 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 83.3 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 82.45 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 146.75 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 152.8 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 156.15 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 154.1 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 215.25 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 233.7 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 126.3 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 125.9 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 214.95 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 235.5 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 243.2 |  | tok/s |
-| DEC7-CONC | 32k | 32768 | 235.15 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 65.7 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 65.85 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 34.45 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 34.5 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 73.65 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 75.9 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 40.8 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 40.65 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 80.5 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 81.55 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 42.95 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 42.7 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 80.35 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 80.65 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 78.2 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 76.65 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 116.4 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 121.05 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 65.15 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 64.8 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 118.95 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 121.55 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 113.55 |  | tok/s |
-| DEC7-CONC | 64k | 64k | 110.05 |  | tok/s |
-| DEC7-CONC | short | short | 382.2 |  | tok/s |
-| DEC7-CONC | short | short | 475.7 |  | tok/s |
-| DEC7-CONC | short | short | 426.55 |  | tok/s |
-| DEC7-CONC | short | short | 416.7 |  | tok/s |
-| DEC7-CONC | short | short | 409.65 |  | tok/s |
-| DEC7-CONC | short | short | 582.55 |  | tok/s |
-| DEC7-CONC | short | short | 458.5 |  | tok/s |
-| DEC7-CONC | short | short | 442.65 |  | tok/s |
-| DEC7-CONC | short | short | 359.35 |  | tok/s |
-| DEC7-CONC | short | short | 555.1 |  | tok/s |
-| DEC7-CONC | short | short | 475.7 |  | tok/s |
-| DEC7-CONC | short | short | 467.9 |  | tok/s |
-| DEC7-CONC | short | short | 343.2 |  | tok/s |
-| DEC7-CONC | short | short | 519.4 |  | tok/s |
-| DEC7-CONC | short | short | 699.5 |  | tok/s |
-| DEC7-CONC | short | short | 848.95 |  | tok/s |
-| DEC7-CONC | short | short | 380.25 |  | tok/s |
-| DEC7-CONC | short | short | 668.45 |  | tok/s |
-| DEC7-CONC | short | short | 533.9 |  | tok/s |
-| DEC7-CONC | short | short | 558.2 |  | tok/s |
-| DEC7-CONC | short | short | 383.0 |  | tok/s |
-| DEC7-CONC | short | short | 634.65 |  | tok/s |
-| DEC7-CONC | short | short | 938.2 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 225.95 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 230.5 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 235.5 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 234.65 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 236.05 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 131.75 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 131.25 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 70.3 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 60.6 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 57.6 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 51.75 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 36.45 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 74.75 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 78.05 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 79.7 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 42.2 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 144.2 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 150.1 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 154.75 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 150.25 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 152.3 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 151.6 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 221.8 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 231.75 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 236.7 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 136.25 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 132.5 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 130.55 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 143.65 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 148.6 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 151.95 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 154.1 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 82.65 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 204.9 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 226.4 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 137.5 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 126.05 |  | tok/s |
-| DEC8-CONC-GRIDS | 32k | 32768 | 125.15 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 535.4 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 693.25 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 863.45 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 985.3 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 749.95 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 303.3 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 439.25 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 420.2 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 101.2 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 154.85 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 215.55 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 144.65 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 231.45 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 304.25 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 328.6 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 231.55 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 459.75 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 550.05 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 716.05 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 326.4 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 567.45 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 772.9 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 326.55 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 682.0 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 1032.6 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 348.15 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 446.8 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 654.45 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 341.6 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 531.9 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 633.4 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 720.65 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 563.0 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 382.6 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 665.0 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 577.1 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 523.45 |  | tok/s |
-| DEC8-CONC-GRIDS | short | short | 559.25 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | instance0_decode_tps | simultaneous 128K retrieval instance GPU0 | 128000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 899.7 |  | tok/s |
+| — | instance1_decode_tps | simultaneous 128K retrieval instance GPU1 | 128000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 791.6 |  | tok/s |
+| — | aggregate_decode_tps | simultaneous 128K retrieval, 2 independent instances | 128000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 1691.3 |  | tok/s |
+| — | concurrent_decode_aggregate_tps | D8 8-slot active concurrency, short prompts, n=8 | short | — | FP8 HC / int8 dense | — | 1305.75 |  | tok/s |
 
-Two independent instances (1.93× aggregate) is short-output 128K retrieval scope — NOT continuous batching, NOT sustained long-form. Layer-split ≠ pipeline parallelism (never tested).
+Two independent instances (1.93× aggregate) is short-output 128K retrieval scope — NOT continuous batching, NOT sustained long-form. Layer-split ≠ pipeline parallelism (never tested). The 8-slot aggregate row is the DEC7-D8 concurrency summary; DEC7/DEC8 concurrency-grid aggregates are in category 08; per-slot KV byte accounting is in t05_kv.
 
 Chart: [instance-scaling.svg](../charts/instance-scaling.svg) (isolated
 878.0 vs simultaneous GPU0 899.7 / GPU1 791.6 tok/s; the 1,691.3 aggregate
@@ -443,9 +207,9 @@ as a distinct DERIVED-sum bar; per-instance deltas; batching-scope text).
 ### Expert reads over PCIe
 
 **Expert reads over PCIe (dual/peer decode)**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-|  | decode expert-read placement across dual/peer runs | 32768-1000000 |  |  | % |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | expert_reads_over_pcie_pct | decode expert-read placement across dual/peer runs | 32768-1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | — | 12.6–74.7 |  | % |
 
 12.6–74.7% overall (C7 corrected); plotted final-scaling dual runs 22.8–37.5%; cache-experiment dual 65.7–74.7%. This is the measured mechanism behind the dual-GPU decode cost.
 

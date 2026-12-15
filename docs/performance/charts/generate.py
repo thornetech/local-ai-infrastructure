@@ -1491,8 +1491,12 @@ def chart_power_comparisons():
         "MXFP8 471.4 W (15.6 min, ~8% lower throughput). q4opt (GPU1 "
         "busy power × wall; A = v0.7.1 production baseline, C = v0.7.3): "
         "production baseline A 529.4 W (958.3 s), v0.7.3 official NVFP4 "
-        "C 554.2 W (904.3 s). GPU-telemetry scope only; no "
-        "whole-system wall power exists for these campaigns. The families "
+        "C 554.2 W (904.3 s). GPU-telemetry scope only (NVIDIA monitoring "
+        "tools, per card); whole-system wall power (AC input inclusive of "
+        "both GPUs, CPU, platform, cooling, and PSU conversion losses) is "
+        "a separate boundary — recovered separately, pending benchmark "
+        "correlation and validation, no preliminary findings published. "
+        "The families "
         "differ in model, engine, window, and method — grouped for "
         "comparison, never ranked against one another.",
     )

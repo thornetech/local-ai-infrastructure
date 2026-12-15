@@ -49,18 +49,32 @@ was never measured at all? Watts are the primary metric; energy figures
   No physical hardware changes occurred between benchmark configurations
   (owner-confirmed). Platform-level PCIe P2P was enabled consistently
   throughout benchmarking (owner-confirmed; current bidirectional P2P
-  system-verified). All Qwen4/FlashNext campaigns used basalt
+  system-verified). P2P support is non-stock: the campaign-era 620.70.06
+  module derives from the upstream QuixiAI/open-gpu-kernel-modules fork
+  (Eric Hartford's fork of the NVIDIA open GPU kernel modules, derived
+  from the tinygrad P2P work); the earlier 615.71.09 driver used a
+  separate EKI-INDRADI patch checkout. Third-party work is credited
+  upstream; no stock-versus-patched comparison is claimed and upstream
+  benchmark results are not incorporated. Full detail:
+  [hardware-and-software.md](../hardware-and-software.md).
+  All Qwen4/FlashNext campaigns used basalt
   (owner-confirmed; build stamps retained); the December 1 historical
   record attribution remains UNRESOLVED (C34).
 - **Wall power — separately recovered; pending benchmark correlation and
   validation:** historical whole-system electrical telemetry was recovered
-  through a separate external analysis and is pending correlation with the
-  benchmark runs and validation. No preliminary wall-power findings are
-  published in this phase; this phase modified no monitoring system and
-  performed no correlation. Until wall-power data is correlated, validated,
-  and published with its scope: every power figure in this repository
-  remains **GPU-telemetry scope**, and no wall-power, whole-system-energy,
-  or electricity-cost figure is estimated or published anywhere.
+  through a separate external analysis. Its measurement boundary is AC
+  input at the wall outlet — inclusive of both GPUs, CPU, motherboard,
+  system RAM, storage, cooling, and PSU conversion losses — categorically
+  distinct from the GPU-only telemetry (NVIDIA monitoring tools, per card)
+  every figure in this category uses. Benchmark-level correlation and
+  validation are pending; no preliminary wall-power findings are published
+  in this phase, this phase modified no monitoring system and performed no
+  correlation, and no current reading is applied retrospectively. When
+  whole-system results are published they will distinguish gross system
+  consumption from incremental consumption above idle. Until then: every
+  power figure in this repository remains **GPU-telemetry scope**, and no
+  wall-power, whole-system-energy, or electricity-cost figure is published
+  anywhere.
 
 ## Methodology
 
@@ -85,54 +99,54 @@ taken from campaign labels (C33; methodology §12.3).
 ### Published watt records (all campaigns, GPU-telemetry scope)
 
 **Published GPU-power records (all campaigns, watts)**
-| campaign | experiment | metric | value | gpu_scope | window |
-|---|---:|---:|---:|---:|---:|
-| DEC5-QWEN4 |  | gpu_power_w |  |  | GPU telemetry sampled during single-GPU 1M decode |
-| DEC8-NEXTGEN |  | fc1_avg_gpu_power_w | 567.6 |  | FC1 A-stream (NVFP4, 45.7-min integration window) GPU1 average power (max 603.9 W) |
-| DEC8-NEXTGEN |  | fc2_single_avg_gpu_power_w | 364.0 |  | FC2 FlashNext single (C) GPU1 average power |
-| DEC8-NEXTGEN |  | q4opt_c_busy_power_w | 554.2 |  | q4opt config C GPU1 busy power (Wh/task input) |
-| DEC8-NEXTGEN |  | q4opt_a_busy_power_w | 529.4 |  | q4opt config A GPU1 busy power (Wh/task input) |
-| DEC8-NEXTGEN |  | fc2_dual_avg_gpu_power_w | 647.0 |  | FC2 FlashNext dual (D) combined average GPU power (GPU0+1) |
-| DEC8-NEXTGEN |  | fc1_mxfp8_avg_gpu_power_w | 471.4 |  | FC1 B-stream (MXFP8) average GPU power (GPU1) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 470.2 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 20.2 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 396.5 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 115.7 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 377.9 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 113.1 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 567.0 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 21.2 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 458.4 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 254.4 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 457.2 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 226.9 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 568.0 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 23.1 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 526.6 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 432.7 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 526.6 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 352.9 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 569.2 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 25.1 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 532.1 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 468.4 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 530.6 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 374.6 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 572.2 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 25.9 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 535.1 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 480.2 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 547.9 | gpu0 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 397.4 | gpu1 | peak (summary.txt) |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 570.8 | gpu0 | peak-gpu.txt |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 563.2 | gpu0 | peak-gpu.txt |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 564.8 | gpu0 | peak-gpu.txt |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 570.5 | gpu0 | peak-gpu.txt |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 560.1 | gpu0 | peak-gpu.txt |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 553.2 | gpu0 | peak-gpu.txt |
-| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 558.8 | gpu0 | peak-gpu.txt |
+| campaign | experiment | metric | value | gpu_scope | gpu_scope_note | window |
+|---|---:|---:|---:|---:|---:|---:|
+| DEC5-QWEN4 |  | gpu_power_w | 535–572 |  | GPU-TELEMETRY SCOPE ONLY - not whole-system wall power; power limit 600 W is a CONFIGURED cap, not measured consumption; peak temp 62 C (dual 1M); no clock/voltage fields exist | GPU telemetry sampled during single-GPU 1M decode |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 470.2 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 20.2 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 396.5 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 115.7 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 377.9 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 113.1 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 567.0 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 21.2 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 458.4 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 254.4 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 457.2 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 226.9 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 568.0 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 23.1 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 526.6 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 432.7 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 526.6 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 352.9 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 569.2 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 25.1 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 532.1 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 468.4 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 530.6 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 374.6 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 572.2 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 25.9 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); GPU1 idle in single-GPU topology. non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 535.1 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 480.2 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 547.9 | gpu0 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-FINAL-SCALING | power_peak_w | 397.4 | gpu1 | per-cell peak GPU sample (summary.txt); GPU telemetry scope (not wall power); non-stock LACT tuning applicability unverified. | peak (summary.txt) |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 570.8 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 563.2 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 564.8 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 570.5 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 560.1 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 553.2 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC5-QWEN4 | DEC5-PEAKS | power_peak_w | 558.8 | gpu0 | retained per-run peak (peak-gpu.txt); GPU telemetry scope (not wall power); non-stock tuning applicability unverified. | peak-gpu.txt |
+| DEC8-NEXTGEN |  | fc1_avg_gpu_power_w | 567.6 | gpu1 | GPU1 telemetry scope; GPU0 production power excluded (shared load); nominal 45/15-min labels are rounded; actual integration windows 45.7/15.6 min (18 §7 caveat) | FC1 A-stream (NVFP4, 45.7-min integration window) GPU1 average power (max 603.9 W) |
+| DEC8-NEXTGEN |  | fc2_single_avg_gpu_power_w | 364.0 | gpu1 | GPU telemetry scope; single-arm (C) 1-Hz telemetry lost when the resumed FC2 session overwrote the sampler file (first chain aborted before preservation) - 364 W is campaign-record-quoted; dual averages re-run: 473.70 + 173.26 = 646.96 W matches published 647.0; net 96.8 Wh single vs 157.2 Wh dual; 0.370 vs 0.359 Wh/task; recorded net energies do not reconcile with 20 W idle-floor models (dual: 157.2 vs 155.6 two-card / 160.7 single-floor) - labelled unresolved; see power-and-efficiency.md §2 | FC2 FlashNext single (C) GPU1 average power |
+| DEC8-NEXTGEN |  | q4opt_c_busy_power_w | 554.2 | gpu1 | GPU1 telemetry scope; busy power x wall | q4opt config C GPU1 busy power (Wh/task input) |
+| DEC8-NEXTGEN |  | q4opt_a_busy_power_w | 529.4 | gpu1 | GPU1 telemetry scope; busy power x wall | q4opt config A GPU1 busy power (Wh/task input) |
+| DEC8-NEXTGEN |  | fc2_dual_avg_gpu_power_w | 647.0 | gpu0+1 | GPU-telemetry scope (GPU0+1 combined = 473.7 + 173.3); dual averages re-verified from shipped 1-Hz telemetry (473.70+173.26=646.96≈647.0); single-arm 364 W is campaign-record-quoted (its 1-Hz telemetry lost to a resumed-session overwrite); campaign record quotes 1.77×/1.82× (truncation); never whole-system wall power | FC2 FlashNext dual (D) combined average GPU power (GPU0+1) |
+| DEC8-NEXTGEN |  | fc1_mxfp8_avg_gpu_power_w | 471.4 | gpu1 | GPU1 telemetry scope; owner-shortened 15.6-min window; arms differ in slot count (4 vs 2) and expert placement (limitations §2.22); max 605.6 W; never whole-system wall power | FC1 B-stream (MXFP8) average GPU power (GPU1) |
 
-GPU telemetry scope — NEVER wall power. The 600 W per-card figure is a configured LIMIT, not consumption. Sampled peaks, window averages, and configured limits are distinct.
+GPU telemetry scope — NEVER wall power. The 600 W per-card figure is a configured LIMIT, not consumption. Sampled peaks, window averages, and configured limits are distinct. GPU scope is as recorded per row (derived from the recorded scope statements where baseline rows predate the gpu_scope column); the 535–572 W band row is single-GPU scope for 1M decode runs — per-card attribution is not finer than recorded (power-and-efficiency.md).
 
 Charts: [gpu-power.svg](../charts/gpu-power.svg) (sampled-band range
 plot, scope-labeled) ·
@@ -203,7 +217,7 @@ protocol.
 | w1_energy_per_1m_req_delta_pct | -21.0 | % | DEC8-NEXTGEN | GPU telemetry scope |
 | w1_energy_per_useful_task_delta_pct | -29.2 | % | DEC8-NEXTGEN | GPU telemetry scope |
 
-Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. No wall-power or electricity-cost figure exists.
+Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. Every energy figure in this table is GPU-scoped (GPU telemetry × client wall time), not whole-system: wall power is a separate boundary (AC input at the wall, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion losses), recovered separately and pending benchmark-level correlation and validation — no preliminary wall-power or electricity-cost findings are published, and no current reading is applied retrospectively (GPU telemetry is never wall power).
 
 **Sampling-label correction (C33), stated explicitly:** the DEC7 campaign
 record labels its telemetry "1 Hz" — that is the sampler's *configured*

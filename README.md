@@ -27,7 +27,7 @@ not engine development (see [Attribution](#attribution)).
 | **Hardware tested** | 2× NVIDIA RTX 5090 (32 GiB each, PCIe Gen4 x16 per GPU, **no NVLink**, patched/enabled PCIe P2P — non-stock, current bidirectional P2P independently confirmed; **non-stock LACT VRAM-overclock + fan-curve tuning**, no stock-performance claim); AMD Threadripper PRO 5955WX (16C/32T, Zen 3, no AVX-512); 128 GB DDR4 ECC RDIMM quad-channel (4 × 32 GB, Kingston KSM32RD8/32MFR, **3200 MT/s configured** per current inspection); Supermicro M12SWA-TF; AMI BIOS 2.4a; dedicated NVMe model storage |
 | **Software evaluated** | basalt inference engine across the v0.6.0 → v0.7.3 eras (third-party; production pin v0.7.1); Qwen4-35B-A3B NVFP4 model packs (calibrated RadixArk, standard, DQ8) and a FlashNext model family; Ubuntu 26.04.1, kernel 7.0.0-44-generic, NVIDIA driver 620.70.06, CUDA runtime 13.4 / driver API 13.5 |
 | **What was measured** | decode & prefill throughput vs context depth (short → 1M tokens), single vs dual GPU, independent-instance scaling, speculative decoding, quantization & KV-cache precision, GPU power in watts, energy per task, and production task reliability |
-| **Scale of the evidence** | ~100 experiment directories · ~350+ cells · ~430+ invocations · ≥14,300 token-accounted requests · ≥212M prompt tokens (one campaign, verified) · ~44,460 telemetry samples · 6 campaign generations · 126 evidence records · 2584 measurements · 15 charts · 4 case studies · 6 decision records |
+| **Scale of the evidence** | ~100 experiment directories · ~350+ cells · ~430+ invocations · ≥14,300 token-accounted requests · ≥212M prompt tokens (one campaign, verified) · ~44,460 telemetry samples · 5 campaign generations (+ the pre-basalt NInfer era — six eras with retained measurements) · 126 evidence records · 2584 measurements · 15 charts · 4 case studies · 6 decision records |
 | **Why it matters** | It answers — with measurements, not vibes — whether a second consumer GPU helps local inference, where splitting a model across PCIe hurts, what 1M-token context really costs, how many watts it draws, and why the *fastest* candidate was rejected for production |
 | **Complete research** | [`docs/performance/`](docs/performance/README.md) — the benchmark landing page: findings, case studies, charts, dataset, methodology, power, limitations |
 | **Reproduce without expensive hardware** | `./scripts/check` — the full CPU-only quality gate (no models, no network); details [below](#run-it-today--cpu-only-no-gpu-no-models-no-network) |
@@ -43,7 +43,8 @@ recovered whole-system electrical telemetry is pending benchmark correlation and
 ~100 experiment directories · ~350+ individual cells · ~430+ benchmark
 invocations · ≥14,300 token-accounted measured requests · ≥212M prompt tokens
 and ≥676k completion tokens (one campaign, verified floor) · ~44,460 retained
-telemetry samples · 6 campaign generations with retained measurements ·
+telemetry samples · 5 campaign generations with retained measurements
+(plus the pre-basalt NInfer era — six eras total) ·
 561 inventoried candidate measurement groups.
 
 Dataset: **2584 measurements** · **126 evidence records** · **15 charts** · **20 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **15 research categories**
@@ -215,12 +216,21 @@ interchanged; GPU telemetry is never equated with whole-system wall power.
 | q4opt busy power (DEC8) | C **554.2 W** / A **529.4 W** avg | GPU1 busy power × wall |
 | Configured GPU power limit | 600 W per card | a LIMIT — never presented as consumption |
 
-What does **not** exist for the campaign era, stated rather than estimated:
-whole-system wall power (no wall meter was connected to any benchmark run),
-integrated whole-system energy, and GPU clock/throttle telemetry. These
-figures are GPU telemetry — **do not** use them for PSU sizing, circuit
-loading, or UPS capacity. Net-energy residuals the shipped telemetry cannot
-reconcile are labelled unresolved, not attributed to a mechanism.
+What exists and what does not, stated rather than estimated: the power
+figures in this table are **GPU-scoped telemetry** (NVIDIA monitoring
+tools, per card) — **do not** use them for PSU sizing, circuit loading, or
+UPS capacity. Whole-system wall power is a **separate measurement
+boundary**: AC input at the wall outlet, inclusive of both GPUs, CPU,
+platform, cooling, and PSU conversion losses. Wall-power telemetry of
+that boundary was separately recovered during the publication work;
+benchmark-level correlation and validation are pending, and no
+preliminary wall-power, whole-system-energy, or electricity-cost findings
+are published — none are estimated, and no current reading is applied
+retrospectively to campaign-era results. GPU clock/throttle telemetry is
+era-limited: DEC5 retains no clock/voltage fields (DEC7/DEC8 retain
+SM-clock fields); throttle behavior is recorded in no era. Net-energy
+residuals the shipped GPU telemetry cannot reconcile are labelled
+unresolved, not attributed to a mechanism.
 Full treatment: [power-and-efficiency.md](docs/performance/power-and-efficiency.md)
 · charts: [power-comparisons.svg](docs/performance/charts/power-comparisons.svg)
 · [gpu-power.svg](docs/performance/charts/gpu-power.svg).

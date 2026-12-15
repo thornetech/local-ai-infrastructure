@@ -236,8 +236,13 @@ metric families, campaigns, and scopes — both GPU-scope):
   126.58 → 102.36 → 79.59 J/token (**−37.1%** chain), GPU-level scope.
   The recovered metric definition: "window-avg GPU0 power × wall /
   completion_tokens, 1M-context cells, 1 Hz telemetry" — denominator =
-  generated tokens, window = the full prefill-dominated 1M request. No
-  whole-system wall power exists for the campaign era.
+  generated tokens, window = the full prefill-dominated 1M request. The
+  chain is GPU-scope energy per token by construction (GPU0 telemetry ×
+  client wall time); whole-system wall power — AC input at the wall,
+  inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
+  losses — is a separate boundary: that telemetry was recovered
+  separately and is pending benchmark correlation and validation, and no
+  whole-system figure is published or estimated here.
   (C33: the "1 Hz" in that definition is the sampler's *configured*
   interval; the *observed* median gap in the retained DEC7 telemetry is
   1.825 s. The formula uses client-measured wall time, so the label never
@@ -371,8 +376,12 @@ negative result alongside.
 - A quality/accuracy study with paired statistics at adequate n (the
   current accuracy evidence cannot separate variants).
 - Larger ABBA repeat counts (2 passes/arm supports mean±sd, little more).
-- Whole-system power instrumentation (wall metering) to turn GPU-scope
-  energy figures into system-level efficiency claims.
+- Whole-system energy analysis to turn GPU-scope energy figures into
+  system-level efficiency claims — wall-power telemetry (whole-system
+  AC input, a boundary distinct from the GPU-scoped telemetry above) was
+  recovered separately and is pending benchmark correlation and
+  validation; any future whole-system result must distinguish gross
+  consumption from incremental consumption above idle.
 - A coexistence budget change (256 GiB-class host) re-opening MXFP8-class
   formats — the capacity rejection would need re-derivation, and the
   performance/identity figures re-measured in a single comparison

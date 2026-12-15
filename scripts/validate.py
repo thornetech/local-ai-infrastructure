@@ -1618,9 +1618,11 @@ def check_fixture_runner(root):
 
 
 def check_power_dimensions(root):
-    """Power chapter scope discipline: absence statements present, no
-    positive whole-system wall-power claims with numbers, cost tables
-    labeled illustrative."""
+    """Power chapter scope discipline: the recovered/pending formulation
+    and the wall-power boundary are present; non-existence phrasing about
+    wall power is banned across the public tree; positive whole-system
+    wall-power claims with numbers are forbidden; cost tables stay labeled
+    illustrative."""
     problems = []
     power_doc = os.path.join(root, "docs/performance/power-and-efficiency.md")
     if not os.path.isfile(power_doc):
@@ -1628,7 +1630,9 @@ def check_power_dimensions(root):
                     ["docs/performance/power-and-efficiency.md missing"])
     text = read_text(power_doc)
     required = ["wall", "GPU", "telemetry", "illustrative", "$0.10",
-                "configured"]
+                "configured", "separately recovered",
+                "pending benchmark correlation", "AC input",
+                "incremental consumption"]
     for token in required:
         if token.lower() not in text.lower():
             problems.append(f"power chapter missing required scope token: "
@@ -1639,16 +1643,35 @@ def check_power_dimensions(root):
     # benchmark correlation and validation, not yet correlated to runs)
     bad = re.compile(r"(?:wall power|system draw)[^.|\n]{0,30}?"
                      r"(?:was|is|were|equals|of)\s+[\d]", re.IGNORECASE)
+    # Non-existence phrasing about wall power is banned: whole-system
+    # AC-input telemetry WAS recovered separately (pending benchmark
+    # correlation and validation); only the recovered/pending
+    # formulation is accurate. "GPU telemetry is never wall power" and
+    # "no wall-power figure is published" remain correct and pass.
+    bad_absence = re.compile(
+        r"no[^.\n]{0,40}(?:wall[- ]?power|wall[- ]?meter|whole[- ]system)"
+        r"[^.\n]{0,40}?(?:exist|available|connected|instrumented)"
+        r"|(?:wall[- ]?power|wall[- ]?meter|whole[- ]system)[^.\n]{0,60}?"
+        r"(?:does not exist|do not exist|were not|was not|never measured|"
+        r"never connected|never existed|not available)",
+        re.IGNORECASE)
     for rel in ["docs/performance/power-and-efficiency.md"] + \
                [r for r in repo_files(root, "docs/performance", (".md",))]:
         body = read_text(os.path.join(root, rel))
         for match in bad.finditer(body):
             problems.append(f"{rel}: positive wall-power/system-draw claim "
                             f"with a number: {match.group(0)!r}")
+    for rel in ["README.md"] + \
+               [r for r in repo_files(root, "docs", (".md",))]:
+        body = read_text(os.path.join(root, rel))
+        for match in bad_absence.finditer(body):
+            problems.append(f"{rel}: non-existence phrasing about wall "
+                            f"power: {match.group(0)!r}")
     if problems:
         return fail("power-dimensions", problems)
     return emit("power-dimensions", "PASS",
-                "power scope discipline: absence statements present; no "
+                "power scope discipline: recovered/pending formulation + "
+                "boundary present; no non-existence phrasing; no "
                 "unsourced wall-power claims")
 
 
@@ -2251,10 +2274,42 @@ def check_telemetry_discipline(root):
                 "DEC7 sampling-label correction (C33) travels with every "
                 "1 Hz mention near energy content")
 
+
+def check_table_content(root):
+    """Category-table content guard (C2 regression protection): every
+    category document regenerates byte-identically from the canonical
+    dataset, and no table renders an unexpected empty-state note — each
+    table is populated from the dataset or carries explicit narrative by
+    design (t08_instances, t12_tailloss, t14_transport, t14_stress,
+    t15_published)."""
+    problems = []
+    cat_dir = os.path.join(root, "docs/performance/categories")
+    proc = subprocess.run([sys.executable, "generate_categories.py",
+                           "--check"], cwd=cat_dir, capture_output=True,
+                          text=True)
+    if proc.returncode != 0:
+        detail = (proc.stdout + proc.stderr).strip().replace("\n", " ")
+        problems.append("category documents drifted from generation "
+                        f"(generate_categories.py --check): {detail[:300]}")
+    empty_markers = ("_No rows matched", "_No telemetry rows present.",
+                     "_No historical-reference rows present.")
+    for rel in CATEGORY_FILES:
+        text = read_text(os.path.join(root, rel))
+        for marker in empty_markers:
+            if marker in text:
+                problems.append(f"{rel}: unexpected empty-state marker "
+                                f"{marker!r}")
+    if problems:
+        return fail("table-content", problems)
+    return emit("table-content", "PASS",
+                "category documents regenerate byte-identically; no "
+                "unexpected empty tables")
+
 CHECKS["recovery-tables"] = check_recovery_tables
 CHECKS["research-counts"] = check_research_counts
 CHECKS["category-navigation"] = check_category_navigation
 CHECKS["telemetry-discipline"] = check_telemetry_discipline
+CHECKS["table-content"] = check_table_content
 CHECKS["evidence-dataset"] = check_evidence_dataset
 CHECKS["claim-references"] = check_claim_references
 CHECKS["tp-claims"] = check_tp_claims

@@ -46,7 +46,7 @@ Files:
 | `evidence_id` | Source record (FK to evidence-index.csv). |
 | `campaign` | Copied from the evidence record (denormalized for single-file validation). |
 | `metric` | Machine-readable metric name (e.g. `decode_tps_struct`, `prefill_seconds`, `kv_bytes_per_token`). |
-| `value` | Numeric value at recorded precision. Multi-valued records are split into one row per value; range records use `value_min`/`value_max` columns instead. Exception: a count-style unit may carry a compact non-numeric score string in one row; the validator allowlist `NONNUMERIC_UNITS` currently contains only `unit tests / solved` (the sole unit with non-numeric scores in the data, e.g. `18/18, 3/3`). The other count-style units (`codes (of 3)`, `tasks (of 18)`, `tasks (of 12)`) carry numeric values. |
+| `value` | Numeric value at recorded precision. Multi-valued records are split into one row per value; range records use `value_min`/`value_max` columns instead. Generated category tables render range records as the recorded `value_min`–`value_max` band (never a midpoint). Exception: a count-style unit may carry a compact non-numeric score string in one row; the validator allowlist `NONNUMERIC_UNITS` currently contains only `unit tests / solved` (the sole unit with non-numeric scores in the data, e.g. `18/18, 3/3`). The other count-style units (`codes (of 3)`, `tasks (of 18)`, `tasks (of 12)`) carry numeric values. |
 | `value_min`, `value_max` | Optional range bounds (mutually exclusive with `value`). Every row carries exactly one of `value` or the pair. |
 | `unit` | See the units table below (non-exhaustive; the authoritative vocabulary is `UNIT_VOCAB` in `scripts/validate.py`). |
 | `workload` | Workload class for the value. |
@@ -88,7 +88,7 @@ vocabulary.
 | `comparison_class` | The comparability taxonomy (equivalent-workload / controlled-single-variable / context-scaling / hardware-scaling / different-workload / different-campaign / historical-reference / absolute) so guarded comparisons use the recorded class instead of re-deriving it. Empty for non-comparison rows. |
 | `telemetry_ref` | Sanitized campaign-relative pointer to the retained telemetry window a value derives from (telemetry rows). |
 | `sampling_interval_s` | OBSERVED telemetry sampling interval in seconds for telemetry-derived rows. Era-verified 2026-12-15 from raw timestamps: DEC5 ≈1.001 (per GPU), DEC7 1.825 (the campaign's "1 Hz" label was the CONFIGURED interval; correction C33), DEC8 1.000. A bare "1 Hz" claim near DEC7 energy content is rejected by the `telemetry-discipline` validator. |
-| `experiment_id` | Stable experiment-family slug (e.g. `DEC7-TPM-GRID`, `DEC5-FINAL-SCALING`, `DEC8-CONC-GRIDS`) grouping the rows of one recovered experiment family; the join key between measurement, repetition, and telemetry rows and the private recovery ledger. |
+| `experiment_id` | Stable experiment-family slug (e.g. `DEC7-TPM-GRID`, `DEC5-FINAL-SCALING`, `DEC8-CONC-GRIDS`) grouping the rows of one recovered experiment family; the join key between measurement, repetition, and telemetry rows and the private recovery ledger. Baseline-era rows (pre-6J curation) predate this vocabulary and carry an empty `experiment_id`; generated grid tables render those cells as "—" and suppress a baseline row wherever a labeled recovered twin of the same measurement exists (same campaign/metric/value/context/source_ref), so one measurement is never published twice under two labels. |
 
 ### Phase 6J related tables
 
@@ -101,6 +101,12 @@ vocabulary.
 | `campaign`, `experiment_id`, `rep_label` | Era, family slug, and repetition label (`rep1`, `pass-2`, `A1`, `round1-core9`, …). |
 | `metric`, `value`, `unit` | The per-repetition value at recorded precision. |
 | `source_ref`, `limitations` | Sanitized campaign-relative source and value-level caveats. |
+
+Retained coverage is DEC7-only (1,220 rows — the DEC7 3-rep/cell grid
+structure). Other eras' repetition counts are recorded in row-level
+`limitations`/`sample_count` fields of `measurements.csv` (e.g. DEC8
+"2 reps/cell median"); per-repetition rows for those eras are not part
+of the published set.
 
 `telemetry-summaries.csv` — per-window GPU telemetry aggregates (power in
 watts first; GPU scope on every row; never wall power):

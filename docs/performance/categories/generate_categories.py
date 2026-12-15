@@ -99,6 +99,20 @@ def fmt(v, nd=4):
     return v
 
 
+def vdisp(r):
+    """Value-cell display for measurement rows: the source literal
+    `value`; else the recorded band `value_min`–`value_max` for rows
+    curated as ranges; else empty."""
+    v = (r.get("value") or "").strip()
+    if v:
+        return v
+    lo = (r.get("value_min") or "").strip()
+    hi = (r.get("value_max") or "").strip()
+    if lo or hi:
+        return f"{lo}–{hi}"
+    return ""
+
+
 def _num(v):
     try:
         return float(str(v).replace(",", ""))
@@ -115,7 +129,8 @@ def q(rows=None, campaign=None, experiments=None, metric=None, unit=None,
     (or a compiled regex when passed as a str starting with 're:').
     metric/workload: regex search (substring when no regex markers).
     nonempty: list of field names that must be non-empty.
-    sort_key: field name or callable(row)->sort value.
+    sort_key: field name, tuple/list of field names, or callable(row)->sort
+    value.
     """
     rows = MEAS if rows is None else rows
     out = rows
@@ -158,6 +173,10 @@ def q(rows=None, campaign=None, experiments=None, metric=None, unit=None,
     if sort_key is not None:
         if callable(sort_key):
             out = sorted(out, key=sort_key, reverse=reverse)
+        elif isinstance(sort_key, (list, tuple)):
+            out = sorted(out, key=lambda r: tuple((r.get(k) or "")
+                                                  for k in sort_key),
+                         reverse=reverse)
         else:
             out = sorted(out, key=lambda r: (r.get(sort_key) or ""),
                          reverse=reverse)
@@ -273,7 +292,7 @@ table_specs.register(TABLES, table, {
     "MEAS": MEAS, "EVID": EVID, "REPS": REPS, "TEL": TEL, "HIS": HIS,
     "q": q, "fmt": fmt, "md_table": md_table, "measurement_table":
     measurement_table, "tel_table": tel_table, "his_table": his_table,
-    "stat": stat, "_num": _num,
+    "stat": stat, "_num": _num, "vdisp": vdisp,
 })
 
 # ---------------------------------------------------------------- render

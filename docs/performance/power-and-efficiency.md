@@ -10,7 +10,7 @@ carries its measurement scope; no figure crosses its scope boundary.
 
 | Measurement class | Available for the campaign era? | Notes |
 |---|---|---|
-| Measured complete-system **wall power** (wall meter) | YES — recovered, pending correlation | Separately recovered whole-system electrical telemetry exists and is pending benchmark correlation and validation. No wall-meter figure is in any campaign artifact, and none is estimated or published here; this track's benchmark energy figures remain GPU-scoped. |
+| Measured complete-system **wall power** (wall meter) | YES — recovered, pending correlation | Separately recovered whole-system electrical telemetry exists and is pending benchmark correlation and validation. Its measurement boundary is **AC input at the wall outlet** — inclusive of both GPUs, CPU, motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all other powered internal hardware — categorically distinct from per-card GPU telemetry (NVIDIA monitoring tools). No wall-meter figure is in any campaign artifact, and none is estimated or published here; this track's benchmark energy figures remain GPU-scoped. |
 | **GPU telemetry** power (individual cards) | YES | ~1 s sampling of util/mem/temp/power per card (`gpu-monitor.csv`); peak values per run (`peak-gpu.txt`). |
 | Configured GPU power **limit** | YES (it is a configuration) | 600 W per card; printed in every bench footer. **A limit is not consumption.** |
 | Integrated energy measurements (whole-system kWh counter on the load) | YES — recovered, pending correlation | A separately recovered cumulative whole-system energy counter exists and is pending benchmark correlation and validation. Per-run **GPU** power integration does exist in the campaign artifacts, but only for the later DEC8 campaign (1-Hz telemetry scope — NGC-013/014/015 gross/net Wh per stream and busy-power × wall); earlier campaigns (RC1/DEC7 era) have sampled GPU-telemetry bands and computed J/token records only (sections 2 and 4). |
@@ -34,12 +34,20 @@ Consequences, stated as rules this chapter follows:
 
 **Wall power — separately recovered; pending benchmark correlation and validation.**
 Historical whole-system electrical telemetry was recovered through a separate
-external analysis and is pending correlation with the benchmark runs and
-validation. No preliminary wall-power findings are published in this phase;
-this phase modified no monitoring system and performed no correlation. Until
-wall-power data is correlated, validated, and published with its scope:
-(1) every power figure in this repository remains **GPU-telemetry scope**,
-(2) owner recollection is **not** treated as independently recorded historical
+external analysis. Its measurement boundary is whole-system **AC input at
+the wall outlet** — inclusive of both RTX 5090 GPUs, CPU, motherboard/
+chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all
+other powered internal hardware — categorically distinct from the per-card
+GPU-only telemetry (NVIDIA monitoring tools) behind every published figure
+in this chapter. Benchmark-level correlation and validation are pending. No
+preliminary wall-power findings are published in this phase; this phase
+modified no monitoring system and performed no correlation; no current
+reading is applied retrospectively to campaign-era results. When
+whole-system results are published, they will distinguish **gross system
+consumption** from **incremental consumption above idle**. Until wall-power
+data is correlated, validated, and published with its scope: (1) every
+power figure in this repository remains **GPU-telemetry scope**, (2) owner
+recollection is **not** treated as independently recorded historical
 telemetry, and (3) no wall-power, whole-system-energy, or electricity-cost
 figure is estimated or published anywhere.
 

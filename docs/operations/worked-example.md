@@ -373,10 +373,16 @@ instrumentation, and the label-hygiene/read-only/atomic discipline any
 collector must follow.
 
 The short version for an operator: GPU power, VRAM, and temperature were
-available as read-only telemetry during the campaign era; GPU
-clock/throttle records, engine-level request metrics, and whole-system
-wall power were **not** — those require additional instrumentation and
-are stated as gaps rather than estimated.
+available as read-only telemetry during the campaign era; GPU clock
+records are era-limited (DEC5 retains none; DEC7/DEC8 retain SM-clock
+fields; throttle behavior is recorded in no era), and engine-level request
+metrics are stated as gaps rather than estimated. Whole-system wall power
+is a **separate measurement boundary** — AC input at the wall outlet,
+inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
+losses, not the per-card GPU telemetry above: that telemetry was
+recovered separately and is pending benchmark-level correlation and
+validation. No wall-power figure is published here, none is estimated,
+and no current reading is applied retrospectively.
 
 ---
 

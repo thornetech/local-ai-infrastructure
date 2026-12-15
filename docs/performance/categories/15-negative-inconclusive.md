@@ -44,7 +44,16 @@ Negative results are measurements, not cleanup items.
   investigation — no stock-performance claim). No physical hardware
   changes occurred between benchmark configurations (owner-confirmed).
   Platform-level PCIe P2P was enabled consistently throughout
-  benchmarking (owner-confirmed). All Qwen4/FlashNext campaigns used
+  benchmarking (owner-confirmed). P2P support is non-stock: the
+  campaign-era 620.70.06 module derives from the upstream
+  QuixiAI/open-gpu-kernel-modules fork (Eric Hartford's fork of the
+  NVIDIA open GPU kernel modules, derived from the tinygrad P2P work);
+  the earlier 615.71.09 driver used a separate EKI-INDRADI patch
+  checkout. Third-party work is credited upstream; no stock-versus-
+  patched comparison is claimed and upstream benchmark results are not
+  incorporated. Full detail:
+  [hardware-and-software.md](../hardware-and-software.md).
+  All Qwen4/FlashNext campaigns used
   basalt (owner-confirmed; build stamps retained); the December 1
   historical record attribution remains UNRESOLVED (C34 — engine and
   model identity both unresolved; the measured values stand regardless).
@@ -105,7 +114,7 @@ artifacts.
 |---|---:|---:|---:|---:|
 | DEC4-FLASHNEXT | prefill_tps_collapse | 811.6 | tok/s | UNRESOLVED: vs ~10,400 tok/s in runs 1-5; decode 49.4 ms/window vs ~7; weights load 74 s vs 33 s; acceptance identical to run-1; no engine error; 451 KB post-reboot diagnostics contain no fault evidence; NO causal claim exists |
 
-The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power telemetry is recovered but pending benchmark correlation and validation; GPU tuning applicability under separate investigation.
+The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power telemetry (whole-system AC-input scope, distinct from GPU telemetry) is recovered but pending benchmark correlation and validation; GPU tuning applicability under separate investigation.
 
 The open register, each item labeled with its status: (1) the DEC4 7×
 platform fault — cause UNDIAGNOSED, never reproduced, no causal claim;
@@ -132,7 +141,7 @@ separate investigation** (see the Configuration disclosure).
 
 ### Historical negatives (attributed references)
 
-**Historical-era reference negatives (attributed, separate table)**
+**Historical-era reference values (DEC1 + NInfer; attributed, separate table)**
 | era | model | metric | value | unit | re-verifiable |
 |---|---:|---:|---:|---:|---:|
 | DEC1 (2026-12-01) | UNRESOLVED (C34) | decode_avg_tps | 313.9 | tok/s | no |

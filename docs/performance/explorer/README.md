@@ -90,8 +90,13 @@ Each row is labeled by its verification class: **Measured** (MEASURED),
   [`../power-and-efficiency.md`](../power-and-efficiency.md).
 - 1M-context quality evidence is **retrieval-only**; no million-token reasoning
   evaluation exists.
-- No tensor-parallel, PCIe Gen5, multi-day replication, cross-engine, or
-  wall-power measurements exist on this platform; none are claimed. See
+- No tensor-parallel, PCIe Gen5, multi-day replication, or cross-engine
+  measurements exist on this platform; none are claimed. Wall power is a
+  separate measurement boundary (whole-system AC input — inclusive of
+  both GPUs, CPU, platform, cooling, and PSU conversion losses — distinct
+  from the GPU-scoped telemetry this explorer surfaces): that telemetry
+  was recovered separately and is pending benchmark correlation and
+  validation; no wall-power figure is published here or estimated. See
   [`../limitations.md`](../limitations.md).
 
 ## Regeneration and fidelity

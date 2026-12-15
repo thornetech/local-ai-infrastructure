@@ -24,6 +24,7 @@ def register(TABLES, table, H):
     his_table = H["his_table"]
     fmt = H["fmt"]
     md_table = H["md_table"]
+    vdisp = H["vdisp"]
 
     MEAS = H["MEAS"]
     TEL = H["TEL"]
@@ -35,10 +36,19 @@ def register(TABLES, table, H):
     # comparison is invalid". _derive_campaign resolves a table id to its
     # campaign: an explicit _TID_CAM entry wins, else the era token in the
     # id (dec4/dec5/dec7/dec8) maps to its campaign. Tables whose id carries
-    # neither (t05_depth_matrix "across campaigns", t06_official_packs
-    # "DEC7-D; DEC8", and other disclosed cross-era references) resolve to
-    # None and are intentionally NOT filtered — their experiment/source
-    # columns label every row and the category text carries the era caveat.
+    # neither (t05_depth_matrix "across campaigns", t05_cache, t07_accept,
+    # and other disclosed cross-era references) resolve to None and are
+    # intentionally NOT filtered — their rows carry era labels (campaign /
+    # experiment columns where rendered) and the category text carries the
+    # era caveat.
+    #
+    # Baseline-era rows predate the experiment-family vocabulary
+    # (experiment_id arrived with the 6J recovery). Grid tables render a
+    # "—" experiment cell for those rows, and suppress a blank-experiment
+    # baseline row wherever a labeled recovered twin of the same measurement
+    # exists (same campaign/metric/value/context/source_ref), so one
+    # measurement is never published twice under two labels. Baseline rows
+    # with no recovered twin still render.
     _ERA_CAM = {"dec4": "DEC4-FLASHNEXT", "dec5": "DEC5-QWEN4",
                 "dec7": "DEC7-ENGINE-PACK", "dec8": "DEC8-NEXTGEN"}
     _TID_CAM = {
@@ -50,8 +60,9 @@ def register(TABLES, table, H):
         "t07_mtp": "DEC4-FLASHNEXT",           # DEC4 MTP depth/window/suffix
         "t07_arms": "DEC5-QWEN4",              # DEC5 drafter arms
         "t08_streams": "DEC8-NEXTGEN",         # DEC8 stream absolutes
-        "t08_instances": "DEC8-NEXTGEN",       # 1.93x two-instance (DEC8)
-        "t06_official_packs": ["DEC7-ENGINE-PACK", "DEC8-NEXTGEN"],  # official packs span DEC7-D + DEC8; DEC5 RadixArk excluded
+        "t12_collapse": "DEC8-NEXTGEN",        # v0.7.3-era 1M-struct collapse
+        "t13_affinity": "DEC4-FLASHNEXT",      # DEC4 affinity masks 8-arm
+        "t06_official_packs": "DEC7-ENGINE-PACK",  # DEC7-D official pack rows
     }
     _CUR = {"tid": ""}
 
@@ -77,13 +88,13 @@ def register(TABLES, table, H):
     # Generic single-metric measurement-table builder. Robust to missing
     # columns (uses .get throughout) so it renders an explicit empty-state
     # note on the baseline dataset before the 6J migration adds rows/columns.
-    # Optional sibling joins pull accept %/draft len from rows sharing the
-    # (experiment_id, workload, context_length) cell key. Rows are auto-
-    # filtered to the calling table's era (_derive_campaign) so a grid never
-    # mixes disjoint campaigns; the sibling join uses the filtered rows.
+    # Row labeling: experiment ("—" when the row predates the experiment-
+    # family vocabulary), metric, workload, context, gpu (gpu_config), quant
+    # (quantization), config (spec_config), value (source literal, else the
+    # recorded value_min–value_max band), sd, unit. Twin-suppression per the
+    # policy in the campaign-purity comment above.
     def grid_table(rows, value_metric_re, workload_re=None,
-                   context_order=None, with_accept=False, with_draft=False,
-                   limit=None):
+                   context_order=None, experiment_re=None, limit=None):
         def g(r, f):
             return (r.get(f) or "").strip()
 
@@ -91,46 +102,47 @@ def register(TABLES, table, H):
         if camp:
             camps = camp if isinstance(camp, (list, tuple, set)) else {camp}
             rows = [r for r in rows if g(r, "campaign") in camps]
-        sel = [r for r in rows
-               if re.search(value_metric_re, g(r, "metric"))]
-        if workload_re:
-            sel = [r for r in sel if re.search(workload_re, g(r, "workload"))]
 
-        acc, drf = {}, {}
-        if with_accept or with_draft:
-            for r in rows:
-                k = (g(r, "experiment_id"), g(r, "workload"),
-                     g(r, "context_length"))
-                m = g(r, "metric").lower()
-                if with_accept and "accept" in m and g(r, "unit") == "%":
-                    acc[k] = g(r, "value")
-                if with_draft and "draft" in m:
-                    drf[k] = g(r, "value")
+        # Twin-suppression key set: labeled (recovered) rows only. A
+        # blank-experiment baseline row whose (campaign, metric, value,
+        # context, source) matches a labeled row is the same measurement
+        # curated twice; the labeled copy is canonical for rendering.
+        labeled = {(g(r, "campaign"), g(r, "metric"), g(r, "value"),
+                    g(r, "context_length"), g(r, "source_ref"))
+                   for r in rows if g(r, "experiment_id")}
 
-        headers = ["experiment", "workload", "context", "value", "sd", "unit"]
-        if with_accept:
-            headers.append("accept %")
-        if with_draft:
-            headers.append("draft len")
+        sel = []
+        for r in rows:
+            if not re.search(value_metric_re, g(r, "metric")):
+                continue
+            if workload_re and not re.search(workload_re, g(r, "workload")):
+                continue
+            if experiment_re and not re.search(
+                    experiment_re, g(r, "experiment_id")):
+                continue
+            if not g(r, "experiment_id"):
+                key = (g(r, "campaign"), g(r, "metric"), g(r, "value"),
+                       g(r, "context_length"), g(r, "source_ref"))
+                if key in labeled:
+                    continue
+            sel.append(r)
 
+        headers = ["experiment", "metric", "workload", "context", "gpu",
+                   "quant", "config", "value", "sd", "unit"]
         body = []
         for r in sel:
-            k = (g(r, "experiment_id"), g(r, "workload"),
-                 g(r, "context_length"))
-            row = [g(r, "experiment_id"), g(r, "workload"),
-                   g(r, "context_length"), g(r, "value"),
-                   g(r, "variability_sd"), g(r, "unit")]
-            if with_accept:
-                row.append(acc.get(k, ""))
-            if with_draft:
-                row.append(drf.get(k, ""))
-            body.append(row)
+            body.append([g(r, "experiment_id") or "—", g(r, "metric"),
+                         g(r, "workload"), g(r, "context_length"),
+                         g(r, "gpu_config") or "—",
+                         g(r, "quantization") or "—",
+                         g(r, "spec_config") or "—", vdisp(r),
+                         g(r, "variability_sd"), g(r, "unit")])
 
         if context_order:
             order = {c: i for i, c in enumerate(context_order)}
-            body.sort(key=lambda x: (x[0], order.get(x[2], 99), x[1]))
+            body.sort(key=lambda x: (x[0], order.get(x[3], 99), x[2]))
         else:
-            body.sort(key=lambda x: (x[0], x[2], x[1]))
+            body.sort(key=lambda x: (x[0], x[3], x[2]))
         if limit:
             body = body[:limit]
         if not body:
@@ -144,6 +156,20 @@ def register(TABLES, table, H):
                     except ValueError:
                         pass
         return md_table(headers, body)
+
+    def _gpu_scope(r):
+        # Baseline power rows recorded GPU scope in their workload text
+        # before the gpu_scope column existed; derive it from the recorded
+        # scope statement (workload only — unambiguous for the power rows).
+        s = (r.get("gpu_scope") or "").strip()
+        if s:
+            return s
+        wl = (r.get("workload") or "")
+        if "GPU1" in wl:
+            return "gpu1"
+        if "combined" in wl or "GPU0+1" in wl:
+            return "gpu0+1"
+        return ""
 
     def add(tid, title, note, render_fn):
         def wrapped():
@@ -164,11 +190,10 @@ def register(TABLES, table, H):
         "carried the v0.7.0 tail-loss defect. Official-pack revisions are "
         "byte-size-equal across eras with different hashes — never merged "
         "(C26).",
-        lambda: grid_table(MEAS, r"^decode_tps$",
+        lambda: grid_table(MEAS, r"^decode_tps",
                            workload_re=r"conv",
                            context_order=["32768", "250000", "500000",
-                                          "1000000", "short"],
-                           with_accept=True, with_draft=True))
+                                          "1000000", "short"]))
 
     add("t01_dec8_matrix",
         "DEC8 configuration matrix (stream + short/250K decode, within-era)",
@@ -176,7 +201,7 @@ def register(TABLES, table, H):
         "length (limitations §2.22) — not a clean single-variable comparison. "
         "FC2 FlashNext arms failed strict batch identity (NGC-016; "
         "exploratory). n=1 probes are variance-flagged.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
+        lambda: grid_table(MEAS, r"^decode_tps",
                            workload_re=r"conv|mixed|stream",
                            context_order=["short", "32768", "250000",
                                           "1000000"]))
@@ -186,10 +211,11 @@ def register(TABLES, table, H):
         "ABBA ×2 passes interleaved across the recorded model-file boundary. "
         "The flash-next accuracy cell is triple-confounded (engine build + "
         "topology + drafter) — invalid for quantization claims. n=1 accuracy "
-        "cells are exploratory.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           workload_re=r"conv|struct|prose",
-                           context_order=["short", "32768", "1000000"]))
+        "cells are exploratory. Rows are the curated comparison averages; "
+        "per-pass ABBA detail remains in the published case-study narrative "
+        "(quantization-and-efficiency.md).",
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           workload_re=r"decode, (calibrated|DQ8|KV)"))
 
     # =======================================================================
     # 02 Decode throughput
@@ -197,20 +223,22 @@ def register(TABLES, table, H):
     add("t02_dec5_ladder",
         "DEC5 final-scaling ladder — decode by context × topology × workload",
         "Fixture workloads are synthetic and opaque (workload-conditional "
-        "labels). Do not splice ladders: the final-scaling int8 and "
-        "long-decode DFlash2 series diverge 10–23% at 250K/500K (cause not "
-        "recorded). Acceptance is engine-reported, not externally validated.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
+        "labels); the gpu/quant columns carry the recorded topology × "
+        "KV-precision variants. Do not splice ladders: the final-scaling "
+        "int8 and long-decode DFlash2 series diverge 10–23% at 250K/500K "
+        "(cause not recorded). Acceptance is engine-reported, not externally "
+        "validated; acceptance ladders are in t07_accept.",
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           experiment_re=r"^DEC5-FINAL-SCALING$",
                            context_order=["short", "32768", "250000",
-                                          "500000", "1000000"],
-                           with_accept=True, with_draft=True))
+                                          "500000", "1000000"]))
 
     add("t02_dec7_grid",
         "DEC7 throughput grid — decode medians (single-request cells)",
         "3 reps/cell, median + recorded sd. B omitted 500K/1M by design. "
         "Pass-2 bias cells are n=1 (sd 0.0) and are a measurement-discipline "
         "check, not steady-state throughput.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
+        lambda: grid_table(MEAS, r"^decode_tps",
                            context_order=["short", "32768", "250000",
                                           "500000", "1000000"]))
 
@@ -218,7 +246,7 @@ def register(TABLES, table, H):
         "DEC8 ladder decode medians (short..250K, per config)",
         "2 reps/cell (medians); FlashNext native context is 262,144 — no 1M "
         "cells by design. n=1 1M-probe cells are variance-flagged separately.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
+        lambda: grid_table(MEAS, r"^decode_tps",
                            context_order=["short", "8192", "32768", "65536",
                                           "131072", "250000"]))
 
@@ -226,9 +254,11 @@ def register(TABLES, table, H):
         "DEC4 probe decode (400-token cold, conv/struct/prose)",
         "DEC4 cold 400-token probes are prefill+decode mixed, not "
         "steady-state; era-bounded (FlashNext model, basalt 0.6.0). Flags for "
-        "two sweeps were recorded as directory names only.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           workload_re=r"conv|struct|prose"))
+        "two sweeps were recorded as directory names only. Rows span the "
+        "recovered worker/governor/affinity and MTP-configuration probe "
+        "campaigns plus the recorded spec-width probes; the config column "
+        "carries per-run labels (A1…D2, run-N-mtp-X).",
+        lambda: grid_table(MEAS, r"^decode_tps"))
 
     # =======================================================================
     # 03 Prefill throughput
@@ -263,12 +293,17 @@ def register(TABLES, table, H):
     # 04 Single vs dual GPU
     # =======================================================================
     add("t04_topology",
-        "DEC5 topology comparison by context (single / dual-peer / split)",
+        "DEC5 topology comparison by context (single vs dual-peer; KV int8 "
+        "vs fp16)",
         "Placement-policy confound: expert placement moved with GPU count "
         "(\"device-planned MoE tail is off\") — NOT a clean GPU-count "
-        "experiment. Expert splitting is NOT tensor parallelism (zero TP "
-        "measurements exist; DR 002 evaluated-and-rejected).",
-        lambda: grid_table(MEAS, r"^decode_tps$",
+        "experiment. The gpu column carries the recorded topology "
+        "(single / dual-peer); the quant column carries KV precision and "
+        "peer split (the recorded dual variants). Expert splitting is NOT "
+        "tensor parallelism (zero TP measurements exist; DR 002 "
+        "evaluated-and-rejected).",
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           experiment_re=r"^DEC5-FINAL-SCALING$",
                            context_order=["short", "32768", "250000",
                                           "500000", "1000000"]))
 
@@ -278,15 +313,22 @@ def register(TABLES, table, H):
         "(NGC-016), never presented as a correctness pass. Power ≈1.78× for "
         "≈1.82× throughput (≈energy-neutral); verdict: does not justify "
         "dedicating either GPU.",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           context_order=["short", "32768", "250000"]))
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           experiment_re=r"^DEC8-FC2-LADDER$",
+                           context_order=["short", "8192", "32768", "65536",
+                                          "131072", "250000"]))
 
     add("t04_scaling",
         "Instance scaling, 8-slot aggregates, and layer-split",
         "Two independent instances (1.93× aggregate) is short-output 128K "
         "retrieval scope — NOT continuous batching, NOT sustained long-form. "
-        "Layer-split ≠ pipeline parallelism (never tested).",
-        lambda: grid_table(MEAS, r"aggregate|instance|slot",
+        "Layer-split ≠ pipeline parallelism (never tested). The 8-slot "
+        "aggregate row is the DEC7-D8 concurrency summary; DEC7/DEC8 "
+        "concurrency-grid aggregates are in category 08; per-slot KV byte "
+        "accounting is in t05_kv.",
+        lambda: grid_table(MEAS,
+                           r"aggregate_decode_tps|instance[01]_decode_tps|"
+                           r"concurrent_decode_aggregate_tps",
                            workload_re=None))
 
     add("t04_expert_reads",
@@ -304,7 +346,7 @@ def register(TABLES, table, H):
         "Configured ≠ measured: DEC5 allocates full 1M KV slots in every "
         "batch run regardless of tested depth; FlashNext native context is "
         "262,144 (no 1M cells); the 204,800 fixture set was never used.",
-        lambda: grid_table(MEAS, r"^prefill_tps$|^decode_tps$",
+        lambda: grid_table(MEAS, r"^prefill_tps$|^decode_tps",
                            context_order=["short", "32768", "250000",
                                           "500000", "1000000"]))
 
@@ -324,9 +366,10 @@ def register(TABLES, table, H):
         "Cold 1M 87.744 s (0.000% reuse) vs warm 0.226 s (99.919%) ≈ 388× "
         "TTFT reduction (C6 corrected from ≈390×; C11: warm 0.226 s is ~813 "
         "fresh tokens, NOT a 1M prefill). Warm-path t/s is a cache artifact.",
-        lambda: mt(q(MEAS, metric=r"ttft|reuse",
-                     sort_key=("experiment_id", "workload")),
-                   [("experiment", "experiment_id"),
+        lambda: mt(q(MEAS, metric=r"cold_ttft|warm_ttft|reuse|ttft_reduction",
+                     sort_key=("campaign", "experiment_id", "workload")),
+                   [("campaign", "campaign"),
+                    ("experiment", "experiment_id"),
                     ("workload", "workload"), ("metric", "metric"),
                     ("value", "value"), ("unit", "unit")]))
 
@@ -337,10 +380,11 @@ def register(TABLES, table, H):
         "Three ABBA quantization/KV comparisons",
         "Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-"
         "fp16 — ABBA ×2. Acceptance shifts are distribution-change signals, "
-        "not quality scores (this is not a quantization accuracy study).",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           workload_re=r"conv|struct|prose",
-                           context_order=["short"]))
+        "not quality scores (this is not a quantization accuracy study). "
+        "Rows are the curated comparison averages; per-pass ABBA detail "
+        "remains in the published case-study narrative.",
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           workload_re=r"decode, (calibrated|DQ8|KV)"))
 
     add("t06_mxfp8",
         "MXFP8 rejection bundle",
@@ -355,13 +399,21 @@ def register(TABLES, table, H):
                     ("source", "source_ref")]))
 
     add("t06_official_packs",
-        "Official engine-author packs (DEC7-D; DEC8 C/D)",
-        "DEC7-D official pack (FP8 HC / IQ4_NL) vs RadixArk; DEC8 official "
-        "NVFP4 (09bc931b) / MXFP8 (70435cde). Revision trap: same byte size, "
-        "different rev across eras (C26).",
-        lambda: grid_table(MEAS, r"^decode_tps$|^prefill_tps$",
-                           context_order=["short", "32768", "250000",
-                                          "1000000"]))
+        "DEC7-D official engine-author pack (FP8 HC / IQ4_NL) — decode + "
+        "prefill",
+        "Official-pack rows are identified by the recorded pack composition "
+        "(FP8 HC experts / int8 dense / IQ4_NL n-gram), GPU0 bench arm. "
+        "Revision trap (C26): DEC7 config D (rev 8d5b2768, sha256 82d6bdee) "
+        "vs DEC8 q4opt config C (rev 4fb875b2, sha256 09bc931b) — same byte "
+        "size, different snapshots, never merged (hardware-and-software.md). "
+        "DEC8 official-pack evaluation: the MXFP8 rejection bundle is "
+        "t06_mxfp8; DEC8 pack rows are not separable by a data field here.",
+        lambda: grid_table(
+            [r for r in MEAS
+             if re.search(r"FP8 HC|IQ4_NL", r.get("quantization") or "")],
+            r"^decode_tps|^prefill_tps",
+            context_order=["short", "32768", "250000", "500000",
+                           "1000000"]))
 
     add("t06_kv_prec",
         "KV precision (int8 / fp16 / nvfp4 subtest)",
@@ -380,28 +432,35 @@ def register(TABLES, table, H):
     add("t07_width",
         "DEC4 spec-width sweep (2 / 4 / 6 / 8)",
         "Width is NOT monotonic: width-2 collapsed (conv −38.1 / struct "
-        "−53.4 / prose −31.4, mean −41.0 — C32 exact deficits) into an "
-        "engine auto-tuner trap (mechanism recorded verbatim).",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           workload_re=r"conv|struct|prose"))
+        "−53.4 / prose −31.4, mean −41.0 — C32 exact deficits, "
+        "corrections.md) into an engine auto-tuner trap (mechanism recorded "
+        "verbatim). Recorded rows: the width-2 collapse probe and the "
+        "width-8 comparison anchor (conv); the per-workload deficits are "
+        "the C32 correction record.",
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           workload_re=r"spec width"))
 
     add("t07_mtp",
         "DEC4 MTP depth / window / suffix sweeps",
         "MTP depth 4/6/8; window 8192/32768/65536; suffix 0/3/5 at 131K. "
         "Per-run flags for the last two sweeps were recorded as directory "
         "names only (exact values are inference from naming).",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           workload_re=r"conv|struct|prose"))
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           experiment_re=r"^DEC4-SPEC-SWEEPS$"))
 
     add("t07_arms",
         "DEC5 drafter arms (plain / MTP / DFlash2 / peer-dflash2 0.50-0.50)",
-        "DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance. The "
-        "peer-dflash2 0.50/0.50 family is a third peer-share layout "
-        "(fully unpublished before 6J). 400-token cold probes are not "
-        "steady-state; DMTP is structurally unsupported (never measured).",
-        lambda: grid_table(MEAS, r"^decode_tps$",
-                           workload_re=r"conv|struct|prose",
-                           context_order=["short", "32768", "1000000"]))
+        "DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance "
+        "(engine-reported, not externally validated). Struct fixtures are "
+        "highly draftable — a workload-conditional ceiling, not a general "
+        "decode rate. The peer-dflash2 0.50/0.50 third peer-share layout is "
+        "identified in the campaign records but its sweep is not part of "
+        "the published measurement set. DMTP is structurally unsupported "
+        "(never measured).",
+        lambda: grid_table(MEAS, r"^decode_tps",
+                           workload_re=r"DFlash2 spec-8|plain \(no spec\)|"
+                                       r"single MTP",
+                           context_order=["262144", "1000000"]))
 
     add("t07_accept",
         "Acceptance ladders and production spec-8 acceptance",
@@ -423,7 +482,7 @@ def register(TABLES, table, H):
         "21/24-incomplete history and a 966.5-stale vs 933-valid correction "
         "(C23). Sustained multi-slot long-form curves and >8 slots were "
         "never measured.",
-        lambda: mt(q(MEAS, metric=r"aggregate|concurrent|per_request|ttft",
+        lambda: mt(q(MEAS, metric=r"aggregate|concurrent|per_request",
                      sort_key=("experiment_id", "concurrency")),
                    [("experiment", "experiment_id"),
                     ("concurrency", "concurrency"),
@@ -461,10 +520,13 @@ def register(TABLES, table, H):
         "128K retrieval task — NOT continuous batching, NOT sustained "
         "long-form. The F10 journal window is a 4-request ceiling "
         "(journal-verified observation).",
-        lambda: mt(q(MEAS, metric=r"aggregate|instance", sort_key="metric"),
-                   [("metric", "metric"), ("value", "value"),
-                    ("unit", "unit"), ("baseline", "baseline"),
-                    ("workload", "workload")]))
+        lambda: "_The two-independent-instances records (1.93× aggregate "
+                "decode, short-output 128K retrieval scope) are the "
+                "t04_scaling rows in category 04 — NOT continuous batching, "
+                "NOT sustained long-form. The F10 supplemental concurrency "
+                "window (4-request ceiling) is the journal-verified "
+                "observation published in findings.md (F10); no separate "
+                "measurement rows are retained for it._")
 
     # =======================================================================
     # 09 GPU power (watts-first)
@@ -473,12 +535,17 @@ def register(TABLES, table, H):
         "Published GPU-power records (all campaigns, watts)",
         "GPU telemetry scope — NEVER wall power. The 600 W per-card figure "
         "is a configured LIMIT, not consumption. Sampled peaks, window "
-        "averages, and configured limits are distinct.",
+        "averages, and configured limits are distinct. GPU scope is as "
+        "recorded per row (derived from the recorded scope statements where "
+        "baseline rows predate the gpu_scope column); the 535–572 W band "
+        "row is single-GPU scope for 1M decode runs — per-card attribution "
+        "is not finer than recorded (power-and-efficiency.md).",
         lambda: mt(q(MEAS, unit="W", sort_key=("campaign", "experiment_id")),
                    [("campaign", "campaign"),
                     ("experiment", "experiment_id"),
-                    ("metric", "metric"), ("value", "value"),
-                    ("gpu_scope", "gpu_scope"),
+                    ("metric", "metric"), ("value", vdisp),
+                    ("gpu_scope", lambda r: _gpu_scope(r)),
+                    ("gpu_scope_note", "limitations"),
                     ("window", "workload")]))
 
     add("t09_windows",
@@ -517,8 +584,15 @@ def register(TABLES, table, H):
         "→79.59) uses measured wall time, so the C33 sampling-label error "
         "never entered its arithmetic; the recorded chain is not exactly "
         "reproducible (computation script not retained) but is corroborated "
-        "within ±6%. C31 net-energy residuals are labelled UNRESOLVED. No "
-        "wall-power or electricity-cost figure exists.",
+        "within ±6%. C31 net-energy residuals are labelled UNRESOLVED. "
+        "Every energy figure in this table is GPU-scoped (GPU telemetry × "
+        "client wall time), not whole-system: wall power is a separate "
+        "boundary (AC input at the wall, inclusive of both GPUs, CPU, "
+        "platform, cooling, and PSU conversion losses), recovered "
+        "separately and pending benchmark-level correlation and validation "
+        "— no preliminary wall-power or electricity-cost findings are "
+        "published, and no current reading is applied retrospectively "
+        "(GPU telemetry is never wall power).",
         lambda: mt(q(MEAS, metric=r"energy|j_per|wh", sort_key="metric"),
                    [("metric", "metric"), ("value", "value"),
                     ("unit", "unit"), ("campaign", "campaign"),
@@ -532,10 +606,11 @@ def register(TABLES, table, H):
         "1M peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — "
         "measured, not guaranteed). Allocation ≠ resident ≠ peak. GPU1 VRAM "
         "bandwidth was never measured (documented gap).",
-        lambda: mt(q(MEAS, metric=r"vram|peak", sort_key="context_length"),
+        lambda: mt(q(MEAS, metric=r"peak_vram_mib|vram_peak_mib",
+                     sort_key="context_length"),
                    [("experiment", "experiment_id"),
                     ("context", "context_length"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
+                    ("value", vdisp), ("unit", "unit"),
                     ("gpu_scope", "gpu_scope")]))
 
     add("t10_slot",
@@ -543,29 +618,38 @@ def register(TABLES, table, H):
         "DEC7 8-slot peaks 28,894/30,554/30,432 MiB (C27 exact values); "
         "DEC8 FC1 VRAM 98.1% utilization (MXFP8 saturation). DEC7-D GPU0 "
         "peak 31,704 MiB.",
-        lambda: mt(q(MEAS, metric=r"vram|peak", sort_key="experiment_id"),
+        lambda: mt(q(MEAS, metric=r"peak_vram_mib|vram_peak_mib|mxfp8_vram|"
+                            r"mxfp8_coexistence",
+                     sort_key="experiment_id"),
                    [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
+                    ("value", vdisp), ("unit", "unit"),
                     ("gpu_scope", "gpu_scope")]))
 
     add("t10_ram",
         "System RAM demand, swap, and MemAvailable floors",
-        "ple-io-ram swap storm at 128 GiB (NOT viable; ple-io direct viable); "
-        "MXFP8 114.6 GiB peak demand vs 13.4 GiB MemAvailable floor → "
-        "coexistence infeasible. Two cards are two independent 32 GiB budgets.",
-        lambda: mt(q(MEAS, metric=r"ram|swap|mem|load", sort_key="metric"),
-                   [("metric", "metric"), ("value", "value"),
+        "ple-io-ram swap storm at 128 GiB (NOT viable; ple-io direct "
+        "viable) is published negative-results narrative — the ple-io "
+        "family rows are not part of the published measurement set. MXFP8 "
+        "114.6 GiB peak demand vs the 13.4 GiB MemAvailable floor "
+        "(recorded campaign observation) → coexistence infeasible. Two "
+        "cards are two independent 32 GiB budgets.",
+        lambda: mt(q(MEAS,
+                     metric=r"coexistence_peak_demand|ram_demand|swap|"
+                            r"mem_available",
+                     sort_key="metric"),
+                   [("metric", "metric"), ("value", vdisp),
                     ("unit", "unit"), ("campaign", "campaign"),
                     ("limitations", "limitations")]))
 
     add("t10_bandwidth",
         "Memory / VRAM / PCIe / peer bandwidth probes",
-        "RAM non-temporal 81.91–83.13 GB/s (checksum 11.00); under-load "
-        "66–70 GB/s; VRAM 1,579–1,585 GB/s; PCIe 27.3–28.4 GB/s; peer staged "
-        "24.8–25.1 GB/s. Three RAM methodologies measure different access "
-        "patterns — never compare across them.",
+        "RAM non-temporal 81.9–85.9 GB/s across 93 guard files (checksum "
+        "11.00); under-load 66–70 GB/s; VRAM 1,579–1,585 GB/s; PCIe "
+        "27.3–28.4 GB/s; peer staged 24.8–25.1 GB/s. Band rows render as "
+        "the recorded min–max range. Three RAM methodologies measure "
+        "different access patterns — never compare across them.",
         lambda: mt(q(MEAS, unit="GB/s", sort_key="metric"),
-                   [("metric", "metric"), ("value", "value"),
+                   [("metric", "metric"), ("value", vdisp),
                     ("unit", "unit"), ("campaign", "campaign"),
                     ("workload", "workload")]))
 
@@ -585,24 +669,30 @@ def register(TABLES, table, H):
                     ("value", "value"), ("unit", "unit")]))
 
     add("t11_correctness",
-        "Correctness batteries (tail/burst/cancel/image/tools/followup/"
-        "reasoning/retrieval)",
+        "Correctness batteries (image / tools-call / burst / retrieval "
+        "scores)",
         "Per-config correctness batteries; the v0.7.0 B tail-loss FAIL "
-        "(2048–32768) is published (CMP7-005). Exploratory caveats apply.",
-        lambda: mt(q(MEAS, metric=r"correct|tail|burst|cancel|image|tool|"
-                             r"followup|reasoning|retrieval",
+        "(2048–32768) is published (CMP7-005). Exploratory caveats apply. "
+        "The tail-loss FAIL and the cancel/followup/reasoning battery "
+        "outcomes are published narrative — no separate rows are retained "
+        "for every subtest.",
+        lambda: mt(q(MEAS,
+                     metric=r"correct|burst|cancel|image|tools_call|"
+                            r"followup|reasoning|retrieval",
                      sort_key=("campaign", "experiment_id")),
                    [("campaign", "campaign"),
                     ("experiment", "experiment_id"), ("metric", "metric"),
                     ("value", "value"), ("unit", "unit")]))
 
     add("t11_identity",
-        "Identity batteries and slot aggregates",
-        "BATCH IDENTICAL A/B/C/D at slots 2/4/8 (DEC7); DEC8 MXFP8 FAILED "
-        "identity at sizes 2/4/8; FC2 strict batch-identity FAILED both arms "
-        "(never a pass — NGC-016). 8-slot together-runs aggregates are "
-        "correctness-at-scale evidence.",
-        lambda: mt(q(MEAS, metric=r"identity|batch|slot",
+        "Identity failure records",
+        "DEC8 MXFP8 FAILED identity at sizes 2/4/8 (row below). The DEC7 "
+        "BATCH IDENTICAL A/B/C/D results at slots 2/4/8, the FC2 strict "
+        "batch-identity failures (never a pass — NGC-016), and the "
+        "v0.7.1+RadixArk production size-8 identity failure are published "
+        "correctness-battery narrative (negative-results.md; CMP7). Per-slot "
+        "KV byte accounting is in t05_kv.",
+        lambda: mt(q(MEAS, metric=r"identit",
                      sort_key=("campaign", "experiment_id")),
                    [("campaign", "campaign"),
                     ("experiment", "experiment_id"), ("metric", "metric"),
@@ -615,7 +705,9 @@ def register(TABLES, table, H):
         "0.833 < 0.95; hold-band floor 0.926 is a TOOL-CLASS criterion → "
         "decisive FAIL, not HOLD; overall 0.9333 < 0.95 separately). "
         "Retrieval at depth is the ONLY 1M quality evidence (retrieval-only).",
-        lambda: mt(q(MEAS, metric=r"gate|tool|reliab|retrieval|pass",
+        lambda: mt(q(MEAS,
+                     metric=r"tool_reliability|pass_rate_tool|"
+                            r"class_tool_tasks|retrieval_codes",
                      sort_key=("campaign", "experiment_id")),
                    [("campaign", "campaign"),
                     ("experiment", "experiment_id"), ("metric", "metric"),
@@ -628,8 +720,10 @@ def register(TABLES, table, H):
         "v0.7.0 decode regressions by context/workload",
         "conv/short −10.1%, conv/32K −29.6%, conv/250K −17.3%; prose FASTER "
         "+24.7%/+33.0% at 32K/250K (conv-specific — C28). One build per "
-        "campaign; baseline-conditional A.",
-        lambda: mt(q(MEAS, metric=r"delta|regression|v070|v0_7_0",
+        "campaign; baseline-conditional A. The recorded row carries the "
+        "per-context deltas in its limitations; the prose-faster result is "
+        "the C28 correction narrative.",
+        lambda: mt(q(MEAS, metric=r"v070",
                      sort_key=("context_length", "workload")),
                    [("metric", "metric"), ("value", "value"),
                     ("unit", "unit"), ("context", "context_length"),
@@ -640,18 +734,20 @@ def register(TABLES, table, H):
         "The tail-loss DEFECT was FIXED (intro 8d0062afc / fix 97c10413); "
         "B >2K results are unsuitable for useful-work comparisons. This is a "
         "closed defect, distinct from the OPEN post-1M TTFT tail.",
-        lambda: mt(q(MEAS, metric=r"tail|loss|defect",
-                     sort_key="experiment_id"),
-                   [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
-                    ("limitations", "limitations")]))
+        lambda: "_The tail-loss defect record is published narrative: the "
+                "v0.7.0 B tail-loss FAIL (2048–32768) in the correctness "
+                "batteries (CMP7-005), fixed by intro 8d0062afc / fix "
+                "97c10413. It is a closed defect, distinct from the OPEN "
+                "post-1M TTFT tail (t12_ttft_tail). No separate measurement "
+                "rows: the defect is a correctness-battery outcome, not a "
+                "benchmark metric._")
 
     add("t12_ttft_tail",
         "v0.7.1 post-1M TTFT tail probe rounds",
         "OPEN and reproducible: +5.5 s on the NEXT short request after a 1M "
         "context; −0.01/−0.05 s at 250K; baseline 0.2598 s median. No fix "
         "claim. Probe rounds are replicate-level detail (CMP7-006).",
-        lambda: mt(q(MEAS, metric=r"ttft|tail|probe",
+        lambda: mt(q(MEAS, metric=r"ttft_probe_delay|ttft_tail_after",
                      sort_key="experiment_id"),
                    [("experiment", "experiment_id"), ("metric", "metric"),
                     ("value", "value"), ("unit", "unit"),
@@ -659,61 +755,81 @@ def register(TABLES, table, H):
 
     add("t12_collapse",
         "1M-struct collapse and acceptance ranges",
-        "v0.7.3-era 1M-struct decode collapse 24.1 vs 137.6 tok/s (production "
-        "confirmation 24.1 median n=3; ladder probes n=1 variance-flagged — "
-        "keep scopes attached, D-6I-3). Acceptance ranges 61–72% vs 68–82% "
-        "(C28 exact).",
-        lambda: mt(q(MEAS, metric=r"collapse|struct|accept",
+        "1M-struct decode records (v0.7.3 era): production confirmation "
+        "24.1 tok/s median (n=3) — the collapse value; the n=1 "
+        "variance-flagged probes recorded at 1M-struct span 21.7–191.7 "
+        "tok/s across arms and builds (quant column: FC1 NVFP4 191.7 / "
+        "MXFP8 151.9; 1M-PROBES 144.6 and 146.6 as-recorded; Q4OPT a-arm "
+        "137.6; c-arm 21.7 NVFP4 / d-arm 21.7 MXFP8). Probe values are "
+        "arm- and build-conditional — keep scopes attached, D-6I-3. The "
+        "acceptance ranges (B 61–72% vs A 68–82%) are the DEC7 v0.7.0 "
+        "A/B correction record (C28 exact); DEC7 acceptance rows render "
+        "in t07_accept.",
+        lambda: mt(q(MEAS,
+                     metric=r"struct_1m_decode|^decode_tps$",
+                     workload=r"struct", context=r"1000000",
                      sort_key="experiment_id"),
                    [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
-                    ("limitations", "limitations")]))
+                    ("quant", "quantization"), ("value", "value"),
+                    ("unit", "unit"), ("limitations", "limitations")]))
 
     # =======================================================================
     # 13 CPU & system tuning
     # =======================================================================
     add("t13_nulls",
         "Null-optimization results (CCD / governor / workers)",
-        "Null results are first-class evidence: CCD pinning/grouping verified "
-        "ACTIVE (~0%, ±1%); governor null; CPU expert-pool workers 8→31 zero "
-        "scaling (GPU/prefill-bound). The DEC4 worker duplicate dirs are ONE "
-        "experiment (D-6I-4).",
-        lambda: mt(q(MEAS, metric=r"worker|ccd|governor|affinity|null|"
-                             r"scaling", sort_key="experiment_id"),
-                   [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
-                    ("limitations", "limitations")]))
+        "Null results are first-class evidence. The recorded CPU expert-pool "
+        "workers null (row below): zero scaling 8→31 (spread 0.16%), decode "
+        "224.3–224.4 tok/s across configs — the pipeline is GPU/prefill-"
+        "bound. The CCD pinning/grouping null (~0%, ±1%; activation "
+        "verified in engine logs) and the DEC4 governor comparison null are "
+        "published negative-results narrative (negative-results.md; "
+        "findings.md; limitations.md). The DEC4 worker duplicate dirs are "
+        "ONE experiment (D-6I-4); their configuration-comparison decode "
+        "rows render in the category 02/07 DEC4 probe tables.",
+        lambda: mt(q(MEAS, workload=r"workers|expert-pool",
+                     sort_key="measurement_id", limit=8),
+                   [("campaign", "campaign"),
+                    ("metric", "metric"), ("value", vdisp),
+                    ("unit", "unit"), ("limitations", "limitations")]))
 
     add("t13_affinity",
         "CPU affinity masks and the advanced 8-arm sweep",
-        "Masks A=0-31 / B=0-7,16-23 / C=8-15,24-31 / D=interleaved-16; "
-        "single-CCD −2…−5% struct, interleaved ≈ full machine. The "
-        "affinity-advanced 8-arm repeat is retained-unpublished detail "
-        "(per-arm RAM bandwidth 67–74 GB/s).",
-        lambda: mt(q(MEAS, metric=r"decode|affinity|mask",
-                     sort_key="experiment_id"),
+        "Masks A=0-31 / B=0-7,16-23 / C=8-15,24-31 / D=interleaved-16 "
+        "(config column = arm labels, two passes each); single-CCD −2…−5% "
+        "struct, interleaved ≈ full machine. The per-arm RAM bandwidth "
+        "detail (67–74 GB/s) for the affinity-advanced 8-arm repeat is "
+        "retained campaign detail, not part of the published measurement "
+        "set.",
+        lambda: mt(q(MEAS, experiments=["DEC4-AFFINITY-ADV"],
+                     metric=r"decode|affinity|mask",
+                     sort_key=("workload", "experiment_id")),
                    [("experiment", "experiment_id"), ("workload", "workload"),
-                    ("metric", "metric"), ("value", "value"),
-                    ("unit", "unit")]))
+                    ("metric", "metric"), ("config", "spec_config"),
+                    ("value", "value"), ("unit", "unit")]))
 
     add("t13_bandwidth",
         "Per-arm RAM bandwidth and host memory probes",
-        "Host non-temporal bandwidth 81.91–83.13 GB/s (checksum 11.00); "
-        "under-load 66–70 GB/s. Three RAM methodologies coexist — never "
-        "compare across them. GPU1 VRAM bandwidth never measured.",
+        "Host non-temporal bandwidth 81.9–85.9 GB/s across 93 guard files "
+        "(checksum 11.00); under-load 66–70 GB/s. Three RAM methodologies "
+        "coexist — never compare across them. GPU1 VRAM bandwidth never "
+        "measured.",
         lambda: mt(q(MEAS, unit="GB/s", sort_key="experiment_id"),
                    [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
+                    ("value", vdisp), ("unit", "unit"),
                     ("workload", "workload")]))
 
     add("t13_fma",
         "Per-core FMA sanity (500M-iteration AVX2 loop)",
-        "Summary published (M101/RC1-S10 fma_500m_ms=442.0); 48 per-core rows "
-        "(3 rounds × cores 0–15, 442.0–443.1 ms) are retained detail. No "
-        "AVX-512 (the engine warned AVX-2 every run).",
-        lambda: mt(q(MEAS, metric=r"fma|core", sort_key="experiment_id"),
+        "The summary row records 442.0–445.0 ms across cores 0–15 "
+        "(uniform; published summary figure 442.0, RC1-S10). The 48 "
+        "per-core rows (3 rounds × cores 0–15, 442.0–443.1 ms) are "
+        "retained campaign detail, not part of the published measurement "
+        "set. No AVX-512 (the engine warned AVX-2 every run).",
+        lambda: mt(q(MEAS, metric=r"^fma",
+                     sort_key="experiment_id"),
                    [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
+                    ("value", vdisp), ("unit", "unit"),
                     ("sample_count", "sample_count")]))
 
     # =======================================================================
@@ -737,26 +853,27 @@ def register(TABLES, table, H):
     add("t14_transport",
         "Head-transport A/B and timing distributions",
         "µs distributions (mean/median/p90) per T=0..8 × early/late × 2 "
-        "transports × 2 reps are retained detail (e.g. host early T=0 mean "
-        "3476.989 µs, p90 5361.824). The experimental engine had no build "
-        "stamp (de2c27d1 unstamped).",
-        lambda: mt(q(MEAS, metric=r"transport|timing|window|us|latency",
-                     sort_key="experiment_id"),
-                   [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
-                    ("workload", "workload")]))
+        "transports × 2 reps are retained campaign detail (not part of the "
+        "published measurement set; e.g. host early T=0 mean 3476.989 µs, "
+        "p90 5361.824). The experimental engine had no build stamp "
+        "(de2c27d1 unstamped).",
+        lambda: "_The published transport verdict (direct-vram wins only "
+                "T=1–2; mapped-host wins T≥5 and aggregate wall) is in "
+                "negative-results.md §2; the timing tables add retained "
+                "per-cell context, not new claims._")
 
     add("t14_stress",
         "Peer-transport stress (bitwise parity, no-hang)",
-        "500/2000-window stress runs: no hang, 0 aborted, bitwise equal "
-        "(mapped-host vs direct-vram). Duplicate-dir fact published "
-        "(negative-results item 11). Correctness evidence beyond the "
-        "published summary.",
-        lambda: mt(q(MEAS, metric=r"stress|window|abort|bitwise|parity",
-                     sort_key="experiment_id"),
-                   [("experiment", "experiment_id"), ("metric", "metric"),
-                    ("value", "value"), ("unit", "unit"),
-                    ("limitations", "limitations")]))
+        "Peer-transport stress evidence: no hang, 0 aborted, bitwise equal "
+        "(mapped-host vs direct-vram) across the recorded window modes; the "
+        "duplicate-dir fact is published (negative-results.md item 11). "
+        "Correctness evidence beyond the published summary.",
+        lambda: "_The raw per-window µs rows are not part of the published "
+                "measurement set (a documented recovery-scope boundary, "
+                "not a data gap): the published stress summary — no hang, "
+                "0 aborted, bitwise parity held on both transports — is "
+                "negative-results.md §2, and the duplicate-directory fact "
+                "is item 11. This table carries no rows by design._")
 
     add("t14_pcie",
         "PCIe probes and expert-reads-over-PCIe",
@@ -764,7 +881,7 @@ def register(TABLES, table, H):
         "data (platform ceiling Gen4 x16). Expert-reads-over-PCIe 12.6–74.7% "
         "overall (C7 corrected). H100 APM logs excluded (wrong host).",
         lambda: mt(q(MEAS, metric=r"pcie|expert|reads", sort_key="metric"),
-                   [("metric", "metric"), ("value", "value"),
+                   [("metric", "metric"), ("value", vdisp),
                     ("unit", "unit"), ("campaign", "campaign"),
                     ("workload", "workload")]))
 
@@ -790,8 +907,10 @@ def register(TABLES, table, H):
         "The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 "
         "post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; "
         "cross-ladder divergence cause not recorded; DEC1 attribution "
-        "UNRESOLVED (C34); wall-power telemetry is recovered but pending benchmark "
-        "correlation and validation; GPU tuning applicability under separate investigation.",
+        "UNRESOLVED (C34); wall-power telemetry (whole-system AC-input "
+        "scope, distinct from GPU telemetry) is recovered but pending "
+        "benchmark correlation and validation; GPU tuning applicability "
+        "under separate investigation.",
         lambda: mt(q(MEAS, metric=r"open|unresolved|residual|drift|fault|"
                              r"collapse|undiagnosed",
                      sort_key="campaign"),
@@ -800,7 +919,8 @@ def register(TABLES, table, H):
                     ("limitations", "limitations")]))
 
     add("t15_historical",
-        "Historical-era reference negatives (attributed, separate table)",
+        "Historical-era reference values (DEC1 + NInfer; attributed, "
+        "separate table)",
         "NInfer-era and DEC1 historical values are kept in "
         "historical-references.csv with attribution + re-verifiability "
         "caveats — NOT controlled comparisons against the campaigns. DEC1 "

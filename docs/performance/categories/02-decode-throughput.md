@@ -75,7 +75,7 @@ otherwise ([methodology.md](../methodology.md) §1). Repetition structure
 differs by campaign: DEC5 mostly single-pass (ABBA ×2 in the calibration
 family); DEC7 3 reps/cell with median + recorded sd; DEC8 2 reps/cell
 medians with n=1 probes variance-flagged; DEC4 2 runs/arm
-([methodology.md](../methodology.md) §12.5). DEC4 sweep values are *cold*
+([methodology.md](../methodology.md) §12.5). Rep-level detail rows are published for DEC7 only (repetitions.csv); the other eras' rep counts are recorded in row-level fields (limitations / sample_count) — per-rep rows are not part of the published set. DEC4 sweep values are *cold*
 400-token generations (prefill+decode mixed) — not steady-state decode
 throughput. Acceptance and draft-length instrumentation is engine-reported,
 not externally validated (standing caveat). Generated-token counts vary
@@ -84,12 +84,58 @@ rate comparisons over different output sets.
 
 ## Results
 
-### DEC5 final-scaling ladder — decode, acceptance, draft length (45 cells: context × topology × workload)
+### DEC5 final-scaling ladder — decode (45 cells: context × topology × workload)
 
 **DEC5 final-scaling ladder — decode by context × topology × workload**
-_No rows matched this query in the canonical dataset._
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | short | single | kv int8 | drafter=dflash2;spec=8 | 606 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 464 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 425 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | short | single | kv int8 | drafter=dflash2;spec=8 | 499 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 389 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 357 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | short | single | kv int8 | drafter=dflash2;spec=8 | 1174 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | short | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 1001 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | short | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 941 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 522 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 351 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 367 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 426 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 334 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 337 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 32768 | single | kv int8 | drafter=dflash2;spec=8 | 1111 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 32768 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 943 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 32768 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 898 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 420 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 362 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 347 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 323 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 288 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 271 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 250000 | single | kv int8 | drafter=dflash2;spec=8 | 970 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 250000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 846 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 250000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 791 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 372 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 299 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 297 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 295 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 257 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 232 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 500000 | single | kv int8 | drafter=dflash2;spec=8 | 841 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 500000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 735 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 500000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 707 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 241 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 242 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_conv | conv | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 224 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 215 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 212 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_prose | prose | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 203 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 1000000 | single | kv int8 | drafter=dflash2;spec=8 | 543 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 1000000 | dual-peer | kv int8 (peer 1;1) | drafter=dflash2;spec=8 | 601 |  | tok/s |
+| DEC5-FINAL-SCALING | decode_tps_struct | struct | 1000000 | dual-peer | kv fp16 (peer 3,2) | drafter=dflash2;spec=8 | 578 |  | tok/s |
 
-Fixture workloads are synthetic and opaque (workload-conditional labels). Do not splice ladders: the final-scaling int8 and long-decode DFlash2 series diverge 10–23% at 250K/500K (cause not recorded). Acceptance is engine-reported, not externally validated.
+Fixture workloads are synthetic and opaque (workload-conditional labels); the gpu/quant columns carry the recorded topology × KV-precision variants. Do not splice ladders: the final-scaling int8 and long-decode DFlash2 series diverge 10–23% at 250K/500K (cause not recorded). Acceptance is engine-reported, not externally validated; acceptance ladders are in t07_accept.
 
 Chart: [decode-context.svg](../charts/decode-context.svg) (decode tok/s by
 context depth × GPU config across three workload panels — the published
@@ -99,280 +145,361 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 ### DEC7 grid decode medians — single-request vs pass-2
 
 **DEC7 throughput grid — decode medians (single-request cells)**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-| DEC7-TPM-GRID | conv | short | 608.0 | 113.925 | tok/s |
-| DEC7-TPM-GRID | conv | short | 546.9 | 2.05 | tok/s |
-| DEC7-TPM-GRID | conv | short | 588.9 | 0.557 | tok/s |
-| DEC7-TPM-GRID | conv | short | 689.5 | 2.234 | tok/s |
-| DEC7-TPM-GRID | prose | short | 449.1 | 0.839 | tok/s |
-| DEC7-TPM-GRID | prose | short | 388.1 | 0.551 | tok/s |
-| DEC7-TPM-GRID | prose | short | 423.5 | 0.451 | tok/s |
-| DEC7-TPM-GRID | prose | short | 472.8 | 1.05 | tok/s |
-| DEC7-TPM-GRID | struct | short | 570.1 | 2.639 | tok/s |
-| DEC7-TPM-GRID | struct | short | 509.1 | 0.651 | tok/s |
-| DEC7-TPM-GRID | struct | short | 581.9 | 1.735 | tok/s |
-| DEC7-TPM-GRID | struct | short | 608.1 | 7.044 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 723.5 | 34.013 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 509.6 | 39.907 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 712.8 | 26.202 | tok/s |
-| DEC7-TPM-GRID | conv | 32768 | 747.5 | 30.042 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 480.9 | 9.147 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 599.8 | 49.416 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 474.4 | 7.257 | tok/s |
-| DEC7-TPM-GRID | prose | 32768 | 504.2 | 12.371 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 767.8 | 131.713 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 541.4 | 26.108 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 779.4 | 40.258 | tok/s |
-| DEC7-TPM-GRID | struct | 32768 | 1085.4 | 95.784 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 538.8 | 39.76 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 445.4 | 19.903 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 574.8 | 31.383 | tok/s |
-| DEC7-TPM-GRID | conv | 250000 | 591.5 | 11.6 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 399.0 | 6.772 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 530.8 | 57.027 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 402.3 | 2.8 | tok/s |
-| DEC7-TPM-GRID | prose | 250000 | 444.6 | 16.042 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 648.0 | 37.63 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 405.4 | 30.87 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 655.4 | 18.293 | tok/s |
-| DEC7-TPM-GRID | struct | 250000 | 685.8 | 1.9 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 447.4 | 24.484 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 439.2 | 31.662 | tok/s |
-| DEC7-TPM-GRID | conv | 500000 | 495.1 | 17.251 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 334.1 | 6.86 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 342.5 | 3.503 | tok/s |
-| DEC7-TPM-GRID | prose | 500000 | 368.4 | 6.56 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 527.4 | 14.839 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 545.1 | 12.162 | tok/s |
-| DEC7-TPM-GRID | struct | 500000 | 555.1 | 62.125 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 284.6 | 35.229 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 271.0 | 27.317 | tok/s |
-| DEC7-TPM-GRID | conv | 1000000 | 309.5 | 44.789 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 222.4 | 4.202 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 214.3 | 6.159 | tok/s |
-| DEC7-TPM-GRID | prose | 1000000 | 231.1 | 8.711 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 263.8 | 10.155 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 247.9 | 42.074 | tok/s |
-| DEC7-TPM-GRID | struct | 1000000 | 261.3 | 5.164 | tok/s |
-| DEC7-TPM-P2 | conv | short | 606.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | short | 546.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | short | 591.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | short | 685.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 450.7 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 389.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 424.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | short | 473.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 571.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 510.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 582.5 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | short | 596.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 688.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 628.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 765.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 32768 | 749.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 486.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 541.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 473.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 32768 | 537.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 927.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 510.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 774.6 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 32768 | 1218.3 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 535.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 436.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 501.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | conv | 250000 | 582.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 399.2 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 581.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 395.9 | 0.0 | tok/s |
-| DEC7-TPM-P2 | prose | 250000 | 437.1 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 597.4 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 433.7 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 616.8 | 0.0 | tok/s |
-| DEC7-TPM-P2 | struct | 250000 | 690.0 | 0.0 | tok/s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 608.0 | 113.925 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 546.9 | 2.05 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 588.9 | 0.557 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 689.5 | 2.234 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 449.1 | 0.839 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 388.1 | 0.551 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 423.5 | 0.451 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 472.8 | 1.05 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 570.1 | 2.639 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 509.1 | 0.651 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 581.9 | 1.735 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 608.1 | 7.044 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 723.5 | 34.013 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 509.6 | 39.907 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 712.8 | 26.202 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 747.5 | 30.042 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 480.9 | 9.147 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 599.8 | 49.416 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 474.4 | 7.257 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 504.2 | 12.371 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 767.8 | 131.713 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 541.4 | 26.108 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 779.4 | 40.258 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1085.4 | 95.784 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 538.8 | 39.76 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 445.4 | 19.903 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 574.8 | 31.383 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 591.5 | 11.6 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 399.0 | 6.772 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 530.8 | 57.027 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 402.3 | 2.8 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 444.6 | 16.042 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 648.0 | 37.63 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 405.4 | 30.87 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 655.4 | 18.293 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.8 | 1.9 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 447.4 | 24.484 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 439.2 | 31.662 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 495.1 | 17.251 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 334.1 | 6.86 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 342.5 | 3.503 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 368.4 | 6.56 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 527.4 | 14.839 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 500000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 545.1 | 12.162 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 500000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 555.1 | 62.125 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 284.6 | 35.229 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 271.0 | 27.317 | tok/s |
+| DEC7-TPM-GRID | decode_tps | conv | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 309.5 | 44.789 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 222.4 | 4.202 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 214.3 | 6.159 | tok/s |
+| DEC7-TPM-GRID | decode_tps | prose | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 231.1 | 8.711 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 263.8 | 10.155 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 247.9 | 42.074 | tok/s |
+| DEC7-TPM-GRID | decode_tps | struct | 1000000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 261.3 | 5.164 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 606.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 546.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 591.6 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 450.7 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 389.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 424.1 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 473.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 571.1 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 510.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 582.5 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 596.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 688.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 628.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 765.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 749.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 486.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 541.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 473.6 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 537.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 927.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 510.6 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 774.6 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 32768 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 1218.3 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 535.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 436.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 501.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | conv | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 582.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 399.2 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 581.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 395.9 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | prose | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 437.1 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 597.4 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 433.7 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 616.8 | 0.0 | tok/s |
+| DEC7-TPM-P2 | decode_tps | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | drafter=dflash2;spec=8 | 690.0 | 0.0 | tok/s |
 
 3 reps/cell, median + recorded sd. B omitted 500K/1M by design. Pass-2 bias cells are n=1 (sd 0.0) and are a measurement-discipline check, not steady-state throughput.
 
 ### DEC8 per-config ladders — decode medians, short..250K
 
 **DEC8 ladder decode medians (short..250K, per config)**
-| experiment | workload | context | value | sd | unit |
-|---|---:|---:|---:|---:|---:|
-| DEC8-1M-PROBES | conv | 1000000 | 134.0 |  | tok/s |
-| DEC8-1M-PROBES | conv | 1000000 | 277.3 |  | tok/s |
-| DEC8-1M-PROBES | prose | 1000000 | 223.5 |  | tok/s |
-| DEC8-1M-PROBES | prose | 1000000 | 230.3 |  | tok/s |
-| DEC8-1M-PROBES | struct | 1000000 | 144.6 |  | tok/s |
-| DEC8-1M-PROBES | struct | 1000000 | 146.6 |  | tok/s |
-| DEC8-FC1-LADDER | conv | short | 692.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | short | 565.9 |  | tok/s |
-| DEC8-FC1-LADDER | prose | short | 623.0 |  | tok/s |
-| DEC8-FC1-LADDER | prose | short | 483.6 |  | tok/s |
-| DEC8-FC1-LADDER | struct | short | 748.8 |  | tok/s |
-| DEC8-FC1-LADDER | struct | short | 517.7 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 8192 | 692.2 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 8192 | 522.75 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 8192 | 611.15 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 8192 | 462.35 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 8192 | 714.7 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 8192 | 529.3 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 32768 | 690.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 32768 | 540.25 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 32768 | 559.45 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 32768 | 511.4 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 32768 | 606.5 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 32768 | 503.2 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 65536 | 641.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 65536 | 449.75 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 65536 | 615.2 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 65536 | 441.5 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 65536 | 641.85 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 65536 | 485.55 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 131072 | 637.6 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 131072 | 464.4 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 131072 | 517.05 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 131072 | 463.35 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 131072 | 591.15 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 131072 | 519.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 250000 | 646.35 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 250000 | 322.2 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 250000 | 575.6 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 250000 | 428.6 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 250000 | 584.15 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 250000 | 429.1 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 1000000 | 429.9 |  | tok/s |
-| DEC8-FC1-LADDER | conv | 1000000 | 275.0 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 1000000 | 477.7 |  | tok/s |
-| DEC8-FC1-LADDER | prose | 1000000 | 323.0 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 1000000 | 191.7 |  | tok/s |
-| DEC8-FC1-LADDER | struct | 1000000 | 151.9 |  | tok/s |
-| DEC8-FC2-LADDER | conv | short | 186.65 |  | tok/s |
-| DEC8-FC2-LADDER | conv | short | 354.7 |  | tok/s |
-| DEC8-FC2-LADDER | prose | short | 196.2 |  | tok/s |
-| DEC8-FC2-LADDER | prose | short | 314.85 |  | tok/s |
-| DEC8-FC2-LADDER | struct | short | 135.7 |  | tok/s |
-| DEC8-FC2-LADDER | struct | short | 384.7 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 8192 | 226.3 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 8192 | 415.3 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 8192 | 203.2 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 8192 | 312.4 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 8192 | 192.9 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 8192 | 441.75 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 32768 | 232.0 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 32768 | 383.25 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 32768 | 211.0 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 32768 | 284.2 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 32768 | 157.6 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 32768 | 431.9 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 65536 | 217.25 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 65536 | 376.85 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 65536 | 212.6 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 65536 | 357.95 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 65536 | 175.95 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 65536 | 373.3 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 131072 | 206.05 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 131072 | 426.15 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 131072 | 185.6 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 131072 | 320.8 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 131072 | 151.7 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 131072 | 454.9 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 250000 | 215.15 |  | tok/s |
-| DEC8-FC2-LADDER | conv | 250000 | 366.1 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 250000 | 187.0 |  | tok/s |
-| DEC8-FC2-LADDER | prose | 250000 | 300.35 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 250000 | 172.6 |  | tok/s |
-| DEC8-FC2-LADDER | struct | 250000 | 434.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 622.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 632.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 713.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | short | 529.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 529.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 546.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 582.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | short | 470.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 661.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 635.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 671.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | short | 310.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 561.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 601.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 714.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 8192 | 559.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 501.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 521.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 590.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 8192 | 490.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 613.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 618.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 709.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 8192 | 527.45 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 549.15 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 541.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 677.9 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 32768 | 540.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 525.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 524.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 540.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 32768 | 472.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 522.45 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 597.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 553.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 32768 | 457.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 587.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 660.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 662.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 65536 | 515.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 443.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 486.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 555.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 65536 | 450.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 513.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 496.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 608.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 65536 | 489.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 451.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 579.55 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 656.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 131072 | 445.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 386.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 493.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 548.35 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 131072 | 410.25 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 559.4 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 519.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 591.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 131072 | 491.85 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 463.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 473.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 578.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 250000 | 164.3 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 387.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 417.95 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 486.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 250000 | 116.05 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 426.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 599.4 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 715.65 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 250000 | 473.1 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 250.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 511.5 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | conv | 1000000 | 291.8 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 212.0 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 379.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | prose | 1000000 | 311.2 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 137.6 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 21.7 |  | tok/s |
-| DEC8-Q4OPT-LADDERS | struct | 1000000 | 21.7 |  | tok/s |
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | — | 134.0 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | as recorded | — | 277.3 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | — | 223.5 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | prose | 1000000 | single | as recorded | — | 230.3 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | — | 144.6 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | struct | 1000000 | single | as recorded | — | 146.6 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 692.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 565.9 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 623.0 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 483.6 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 748.8 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 517.7 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 692.2 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 522.75 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 611.15 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 462.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 714.7 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 529.3 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 690.9 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 540.25 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 559.45 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 511.4 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 606.5 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 503.2 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 641.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 449.75 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 615.2 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 441.5 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 641.85 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 485.55 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 637.6 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 464.4 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 517.05 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 463.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 591.15 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 519.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 646.35 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 322.2 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 575.6 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 428.6 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 584.15 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 429.1 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | — | 429.9 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | conv | 1000000 | single | MXFP8 experts | — | 275.0 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | — | 477.7 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | prose | 1000000 | single | MXFP8 experts | — | 323.0 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | — | 191.7 |  | tok/s |
+| DEC8-FC1-LADDER | decode_tps | struct | 1000000 | single | MXFP8 experts | — | 151.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 186.65 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 354.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 196.2 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 314.85 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | short | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 135.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | short | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 384.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 226.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 415.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 203.2 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 312.4 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 8192 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 192.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 441.75 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 232.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 383.25 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 211.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 284.2 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 32768 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 157.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 431.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 217.25 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 376.85 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 212.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 357.95 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 65536 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 175.95 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 65536 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 373.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 206.05 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 426.15 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 185.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 320.8 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 131072 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 151.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 454.9 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 215.15 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 366.1 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 187.0 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 300.35 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 250000 | single | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 172.6 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 250000 | dual-peer | NVFP4 experts + DQ6_K dense | drafter=dflash2;spec=8 | 434.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 622.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 632.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 | drafter=dflash2;spec=8 | 713.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 529.95 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 529.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 546.35 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 | drafter=dflash2;spec=8 | 582.95 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 470.55 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 661.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 635.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 | drafter=dflash2;spec=8 | 671.35 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | MXFP8 experts | drafter=dflash2;spec=8 | 310.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 561.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 601.65 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 | drafter=dflash2;spec=8 | 714.15 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 559.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 501.65 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 521.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 8192 | single | NVFP4 | drafter=dflash2;spec=8 | 590.9 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 490.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 613.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 8192 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 618.55 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 8192 | single | NVFP4 | drafter=dflash2;spec=8 | 709.15 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 8192 | single | MXFP8 experts | drafter=dflash2;spec=8 | 527.45 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 549.15 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 541.25 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 | drafter=dflash2;spec=8 | 677.9 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 540.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 525.55 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 524.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 | drafter=dflash2;spec=8 | 540.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 472.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 522.45 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 597.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 | drafter=dflash2;spec=8 | 553.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | MXFP8 experts | drafter=dflash2;spec=8 | 457.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 587.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 660.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 | drafter=dflash2;spec=8 | 662.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 515.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 443.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 486.0 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 65536 | single | NVFP4 | drafter=dflash2;spec=8 | 555.35 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 450.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 513.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 65536 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 496.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 65536 | single | NVFP4 | drafter=dflash2;spec=8 | 608.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 65536 | single | MXFP8 experts | drafter=dflash2;spec=8 | 489.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 451.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 579.55 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 | drafter=dflash2;spec=8 | 656.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 445.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 386.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 493.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 | drafter=dflash2;spec=8 | 548.35 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 410.25 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 559.4 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 519.65 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 | drafter=dflash2;spec=8 | 591.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | MXFP8 experts | drafter=dflash2;spec=8 | 491.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 463.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 473.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 | drafter=dflash2;spec=8 | 578.0 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 164.3 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 387.65 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 417.95 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 | drafter=dflash2;spec=8 | 486.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 116.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 426.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | drafter=dflash2;spec=8 | 599.4 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 | drafter=dflash2;spec=8 | 715.65 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | MXFP8 experts | drafter=dflash2;spec=8 | 473.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | — | 250.0 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 | — | 511.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | MXFP8 experts | — | 291.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | — | 212.0 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 1000000 | single | NVFP4 | — | 379.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 1000000 | single | MXFP8 experts | — | 311.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | — | 137.6 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 1000000 | single | NVFP4 | — | 21.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 1000000 | single | MXFP8 experts | — | 21.7 |  | tok/s |
 
 2 reps/cell (medians); FlashNext native context is 262,144 — no 1M cells by design. n=1 1M-probe cells are variance-flagged separately.
 
 ### DEC4 sweep probes — 400-token cold decode
 
 **DEC4 probe decode (400-token cold, conv/struct/prose)**
-_No rows matched this query in the canonical dataset._
+| experiment | metric | workload | context | gpu | quant | config | value | sd | unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 397.3 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 392.2 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 385.4 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 383.4 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C1 | 395.3 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C2 | 394.3 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D1 | 391.2 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D2 | 394.2 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 327.5 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 326.6 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 325.7 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 315.3 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C1 | 328.8 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C2 | 332.8 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D1 | 326.5 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D2 | 327.0 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 507.2 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 507.7 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 492.2 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 495.2 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C1 | 509.4 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C2 | 512.9 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D1 | 505.9 |  | tok/s |
+| DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D2 | 511.3 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 393.5 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 406.8 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 388.4 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 392.7 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 407.5 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 393.3 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 328.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 328.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 336.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 336.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 329.2 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 326.8 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-1-mtp-8 | 509.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-2-mtp-4 | 462.0 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-3-mtp-6 | 479.7 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-4-mtp-6 | 479.9 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-5-mtp-4 | 459.6 |  | tok/s |
+| DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | run-6-mtp-8 | 509.9 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 397.3 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 393.6 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 395.5 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 386.5 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 392.5 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 388.2 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 383.5 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 385.4 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C1 | 382.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C2 | 382.0 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D1 | 391.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D2 | 391.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 328.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 330.3 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 324.0 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 326.1 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 318.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 319.1 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 307.2 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 306.9 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C1 | 306.9 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C2 | 306.8 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D1 | 324.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D2 | 323.8 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 508.8 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 509.8 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 490.9 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 503.0 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A1 | 495.8 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | A2 | 495.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B1 | 472.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | B2 | 473.0 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C1 | 471.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | C2 | 468.4 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D1 | 507.7 |  | tok/s |
+| DEC4-WORKER-GOV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | D2 | 506.3 |  | tok/s |
+| — | decode_tps_conv | cold 400-token probe decode, spec width 2 | 262144 | — | NVFP4 + DQ6_K dense | — | 245.7 |  | tok/s |
+| — | decode_tps_conv | cold probe decode, spec width 8 (comparison anchor) | 262144 | — | NVFP4 + DQ6_K dense | — | 398 |  | tok/s |
 
-DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bounded (FlashNext model, basalt 0.6.0). Flags for two sweeps were recorded as directory names only.
+DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bounded (FlashNext model, basalt 0.6.0). Flags for two sweeps were recorded as directory names only. Rows span the recovered worker/governor/affinity and MTP-configuration probe campaigns plus the recorded spec-width probes; the config column carries per-run labels (A1…D2, run-N-mtp-X).
 
 ## Interpretation
 

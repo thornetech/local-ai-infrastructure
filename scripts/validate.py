@@ -1634,7 +1634,9 @@ def check_power_dimensions(root):
             problems.append(f"power chapter missing required scope token: "
                             f"{token!r}")
     # positive whole-system wall-power claims with a numeric value are
-    # forbidden (the campaigns have no wall-meter data)
+    # forbidden (no preliminary wall-power findings are published; the
+    # separately recovered whole-system electrical telemetry is pending
+    # benchmark correlation and validation, not yet correlated to runs)
     bad = re.compile(r"(?:wall power|system draw)[^.|\n]{0,30}?"
                      r"(?:was|is|were|equals|of)\s+[\d]", re.IGNORECASE)
     for rel in ["docs/performance/power-and-efficiency.md"] + \

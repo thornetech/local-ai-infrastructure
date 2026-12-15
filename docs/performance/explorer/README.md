@@ -39,9 +39,13 @@ python3 -m http.server -d docs/performance/explorer 8000
 ### Features
 
 - **Filter** by campaign, verification class, measurement type (unit family),
-  engine era, and context depth (coarse grouping — the raw `context_length`
-  value is always shown per row), plus a free-text search over metric,
-  workload, model, GPU placement, engine, baseline, and source reference.
+  engine era, context depth (coarse grouping — the raw `context_length` value
+  is always shown per row), and GPU configuration (conservative buckets derived
+  from `gpu_placement`: single / dual / independent-instances / unspecified,
+  since most records are per-record/n-a), plus a free-text search over
+  measurement_id, evidence_id, metric, workload, model, GPU placement, engine,
+  baseline, context_length, and source reference. Seven deterministic preset
+  buttons configure these filters and render labeled visual comparisons.
 - **Inspect** any measurement: value (with min/max where recorded), unit,
   context, workload, model, quantization, engine, GPU placement, baseline,
   sample count, verification class/level, evidence ID, source reference,

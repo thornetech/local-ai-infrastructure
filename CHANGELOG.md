@@ -51,7 +51,7 @@ schema and README clarity fixes, and doc-drift regression controls.
   charted power averages are discoverable, plus a regression control proving
   it; EXT-H2 renders range measurements (e.g. 535–572 W) without manufactured
   midpoints; EXT-H3 labels comparison types and lists differing conditions
-  before any delta. Regression controls 96 → 98.
+  before any delta. Regression controls 96 → 99.
 
 ### Changed
 - Root README and benchmark landing page redesigned benchmark-first (hardware,

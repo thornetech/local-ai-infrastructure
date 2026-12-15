@@ -942,6 +942,29 @@ def main():
             skip_control("negative: stale generated explorer output rejected")
             skip_control("positive: explorer fidelity passes on the real tree")
 
+        # positive: all six charted power averages are discoverable in the
+        # canonical dataset and in the generated explorer (EXT-H1 regression).
+        pcsv = os.path.join(real_root, "docs/performance/data/chart-data/power-comparisons.csv")
+        mcsv = os.path.join(real_root, "docs/performance/data/measurements.csv")
+        ehtml = os.path.join(real_root, "docs/performance/explorer/index.html")
+        if os.path.isfile(pcsv) and os.path.isfile(mcsv) and os.path.isfile(ehtml):
+            import csv as _csv6
+            with open(pcsv, encoding="utf-8", newline="") as fh:
+                six = [r["value"] for r in _csv6.DictReader(fh) if r["unit"] == "W"]
+            with open(mcsv, encoding="utf-8", newline="") as fh:
+                mvals = {r["value"] for r in _csv6.DictReader(fh) if r["unit"] == "W"}
+            with open(ehtml, encoding="utf-8") as fh:
+                ehtml_text = fh.read()
+            miss_csv = [v for v in six if v not in mvals]
+            miss_html = [v for v in six if ('"value":"' + v + '"') not in ehtml_text]
+            controls.expect(
+                "positive: all six charted power averages discoverable "
+                f"({len(six)} values in dataset + explorer)",
+                not miss_csv and not miss_html,
+                f"(missing csv={miss_csv} html={miss_html})")
+        else:
+            skip_control("positive: all six charted power averages discoverable")
+
         # fixture runner: sample-output tamper + unlabeled fixture (needs runner)
         runner_real = os.path.join(real_root, "bench/harness/fixture_runner.py")
         sample_dir = os.path.join(real_root, "bench/sample-output")

@@ -12,7 +12,7 @@ hand-maintained here, and no measurement is added, removed, or altered.
 - A single static `index.html` (HTML + CSS + vanilla JavaScript, data embedded
   inline). **No backend, no accounts, no tracking, no analytics, no remote
   scripts, no runtime external dependencies.**
-- Covers the **historical measured research** only: 154 measurement rows
+- Covers the **historical measured research** only: 156 measurement rows
   across the five campaign generations (DEC1, DEC4, DEC5, DEC7, DEC8), joined
   to their 95 evidence records. Synthetic fixture-runner output
   ([`bench/`](../../../bench/README.md)) is strictly separate and is **not**
@@ -64,10 +64,12 @@ Each row is labeled by its verification class: **Measured** (MEASURED),
 
 ## What it deliberately does not do
 
-- **No GPU-configuration dropdown.** `gpu_placement` is free-text and is
-  "per-record"/"n/a" for the majority of evidence records, so a reliable
-  single/dual bucket cannot be formed without misrepresenting configurations.
-  GPU placement is surfaced in the detail pane and is searchable instead.
+- **Does not infer a reliable GPU configuration.** `gpu_placement` is free-text
+  and is "per-record"/"n/a" for the majority of evidence records, so the GPU
+  configuration filter is deliberately conservative: it buckets into single /
+  dual / independent-instances / **unspecified**, and most DEC8 records remain
+  "unspecified" rather than being forced into single/dual. Raw placement is
+  still surfaced in the detail pane and is searchable.
 - **No unguarded comparisons.** Incompatible measurements are never presented
   as a valid head-to-head (see the comparison guard above).
 - **No synthetic data.** The explorer is the historical research view; the

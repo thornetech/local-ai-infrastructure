@@ -16,7 +16,7 @@ live in [`../../bench/README.md`](../../bench/README.md).
 Five campaign generations between 2026-12-01 and 2026-12-13 asked practical
 questions about running ~35B-class mixture-of-experts models on consumer-class
 dual-GPU hardware (2× RTX 5090, PCIe Gen4 x16, no NVLink). The work was
-audited into a machine-readable dataset: **95 evidence records carrying 154
+audited into a machine-readable dataset: **95 evidence records carrying 156
 measurements**, **15 deterministic charts**, **4 case studies**, and **6
 decision records**. Two campaigns carry independent re-derivation of their
 computed fields (DEC7 CMP7-010 — "no inflated or fabricated figures found";

@@ -164,6 +164,40 @@ footer a{color:var(--accent)}
   select,input[type=search]{min-width:0;width:100%}
   th,td{padding:.35rem .4rem}
 }
+/* Overview panel, presets, and visual comparisons (presentation-only). */
+.overview{padding:1rem 1.25rem;border-bottom:1px solid var(--line);background:#fff}
+.overview h2{font-size:1.05rem;margin:0 0 .4rem}
+.overview .note{max-width:72rem}
+.preset-buttons{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+button.preset{font-size:.82rem}
+button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#preset-desc{font-size:.85rem;color:var(--muted);margin:.4rem 0 0;max-width:72rem}
+.visuals{margin:0 1.25rem 1rem;border:1px solid var(--line);border-radius:8px;
+  padding:.9rem 1rem;background:var(--panel)}
+.visuals h2{font-size:1rem;margin:0 0 .5rem}
+.vgroup{margin:0 0 1rem}
+.vgroup h3{font-size:.9rem;margin:0 0 .3rem}
+.vmeta{font-size:.78rem;color:var(--muted);margin:.15rem 0;white-space:normal;
+  word-break:break-word}
+.vbars{list-style:none;margin:.4rem 0;padding:0}
+.vrow{display:grid;grid-template-columns:minmax(12rem,28rem) 1fr;gap:.5rem;
+  align-items:center;margin:.25rem 0}
+.vlabel{font-size:.78rem;white-space:normal}
+.vbar{position:relative;height:.85rem;background:#e2e8f0;border-radius:4px}
+.vfill{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.vfill.vrange{background:#9A3412}
+/* Comparison-type labels (comparison integrity). The text carries the
+   meaning; color is redundant. All inks meet WCAG AA on white. */
+.cmp-kind{display:inline-block;border:1.5px solid;border-radius:999px;
+  padding:.15rem .6rem;font-size:.82rem;font-weight:700;margin:0 0 .4rem}
+.cmp-kind-a{color:#0072B2;border-color:#0072B2}
+.cmp-kind-b{color:#0F766E;border-color:#0F766E}
+.cmp-kind-c{color:#9A3412;border-color:#9A3412}
+.difflist{margin:.2rem 0 .5rem;padding-left:1.2rem;font-size:.82rem}
+.difflist li{margin:.1rem 0;white-space:normal}
+@media (max-width:600px){
+  .vrow{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -174,6 +208,37 @@ footer a{color:var(--accent)}
   every row is a measured / derived / historically-documented record from the
   sanitized dataset; synthetic fixture output is separate and not shown here.</p>
 </header>
+
+<section class="overview" aria-labelledby="ov-title">
+  <div class="wrap">
+    <h2 id="ov-title">Research entry points</h2>
+    <p class="note">Every row below is generated deterministically from the
+    canonical sanitized dataset — measured, derived, and historically-documented
+    research records across five campaign generations (DEC1–DEC8). The results
+    table is the numeric source of truth; the preset visual bars are labeled
+    relative comparisons of those same records, not new data. Background:
+    <a href="../findings.md">findings</a> ·
+    <a href="../methodology.md">methodology</a> ·
+    <a href="../power-and-efficiency.md">power &amp; efficiency</a> ·
+    <a href="../limitations.md">limitations</a>.</p>
+    <p class="note"><strong>Does a second GPU help your workload?</strong> The
+    Single-vs-dual and Power presets surface the recorded tradeoff: in the DEC5
+    records, dual-peer configurations sped up cold prefill but single-stream
+    decode did not improve at matched depths, and dual configurations drew more
+    power; later DEC8 FlashNext dual records report decode gains under their own
+    conditions and engine era. The DEC5 arms also moved expert-placement policy
+    together with GPU count (findings.md F3: not a clean GPU-count experiment),
+    and results are workload- and era-conditional. Nothing here is a
+    hardware-purchase guarantee.</p>
+    <div class="presets" role="group" aria-labelledby="ov-presets-label">
+      <p class="vmeta" id="ov-presets-label">Presets — each sets the filter/search
+      state deterministically and shows its visual comparisons (no randomness)</p>
+      <div id="preset-buttons" class="preset-buttons"></div>
+      <p id="preset-desc" class="note">Select a preset to configure the filters
+      below, or filter manually.</p>
+    </div>
+  </div>
+</section>
 
 <div class="controls" role="search">
   <div class="field"><label for="f-campaign">Campaign</label>
@@ -186,6 +251,14 @@ footer a{color:var(--accent)}
     <select id="f-engine"><option value="">All eras</option></select></div>
   <div class="field"><label for="f-context">Context (coarse)</label>
     <select id="f-context"><option value="">All contexts</option></select></div>
+  <div class="field"><label for="f-gpu">GPU configuration</label>
+    <select id="f-gpu" title="Derived conservatively from the evidence record's gpu_placement free-text. per-record / n-a / ambiguous records are 'unspecified'; the workload text may describe a configuration more precisely (see the detail pane).">
+      <option value="">All configurations</option>
+      <option value="single">single</option>
+      <option value="dual">dual</option>
+      <option value="independent-instances">independent-instances</option>
+      <option value="unspecified">unspecified</option>
+    </select></div>
   <div class="field"><label for="f-search">Search</label>
     <input type="search" id="f-search"
       placeholder="metric, workload, model, gpu, ref…"></div>
@@ -200,6 +273,11 @@ footer a{color:var(--accent)}
 </div>
 
 <p class="status" id="status" aria-live="polite"></p>
+
+<section class="visuals" id="visuals" hidden aria-labelledby="visuals-title">
+  <h2 id="visuals-title">Visual comparison (preset)</h2>
+  <div id="visuals-body"></div>
+</section>
 
 <div class="comparebox" id="comparebox" hidden>
   <h2>Comparison</h2>
@@ -238,9 +316,14 @@ footer a{color:var(--accent)}
   against a fresh regeneration. No benchmark value is hand-maintained here.</p>
   <p class="note"><strong>Comparison guard.</strong> Two rows can be compared
   only when they share the same metric, unit, and campaign; cross-campaign or
-  cross-metric head-to-heads are refused. Context-depth differences are shown
-  as a warning. This mirrors the dataset rule that campaign letters and eras
-  must never be spliced.</p>
+  cross-metric head-to-heads are refused with a reason. Valid pairs are typed
+  before any percentage is shown: equivalent-workload configuration
+  comparisons, context-scaling comparisons (context differs), or
+  different-workload comparisons (not controlled) — with every material
+  condition that differs listed first. Percentage deltas are computed only for
+  simple scalar values; range, compound, and non-numeric values are shown raw.
+  This mirrors the dataset rule that campaign letters and eras must never be
+  spliced.</p>
   <p class="note"><strong>Scope.</strong> Power/energy rows are GPU telemetry
   (never whole-system wall power); the 600 W figure elsewhere in the study is
   a configured limit, not consumption. See
@@ -303,6 +386,76 @@ footer a{color:var(--accent)}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(ch){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch];});}
 
+  // --- EXT-H2: range-aware value formatting (exact strings; no midpoint) --
+  function fmtValue(r){
+    var v=String(r.value==null?"":r.value).trim();
+    var mn=String(r.value_min==null?"":r.value_min).trim();
+    var mx=String(r.value_max==null?"":r.value_max).trim();
+    if(v!=="")return v;
+    if(mn!==""&&mx!=="")return mn+"–"+mx;
+    if(mn!=="")return "≥"+mn;
+    if(mx!=="")return "≤"+mx;
+    return "";
+  }
+  function fmtValueUnit(r){
+    var s=fmtValue(r);
+    if(s==="")return "";
+    var u=String(r.unit==null?"":r.unit).trim();
+    return u===""?s:s+" "+u;
+  }
+  function isRangeRow(r){
+    return String(r.value==null?"":r.value).trim()===""&&
+      (String(r.value_min==null?"":r.value_min).trim()!==""||
+       String(r.value_max==null?"":r.value_max).trim()!=="");
+  }
+  // --- comparison guard: only simple scalar values may feed a % delta -----
+  function isScalar(v){
+    return /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(String(v==null?"":v).trim());
+  }
+  function ratioable(r){
+    return String(r.value==null?"":r.value).trim()!==""&&isScalar(r.value)&&
+      String(r.value_min==null?"":r.value_min).trim()===""&&
+      String(r.value_max==null?"":r.value_max).trim()==="";
+  }
+  // --- GPU-configuration bucket (conservative; from gpu_placement text) ---
+  // per-record / n-a / empty / ambiguous records bucket as "unspecified";
+  // a record mentioning both single and dual/peer does not over-claim.
+  function gpuConfig(r){
+    var g=String(r.gpu_placement==null?"":r.gpu_placement).trim();
+    var gl=g.toLowerCase();
+    if(gl===""||gl==="n/a"||gl==="per-record"||
+       gl.indexOf("not recorded")!==-1||gl.indexOf("unknown")!==-1)return "unspecified";
+    if(gl.indexOf("independent")!==-1)return "independent-instances";
+    var hasDual=/\bdual\b|\bpeer\b/.test(gl);
+    var hasSingle=/\bsingle\b/.test(gl);
+    if(hasDual&&hasSingle)return "unspecified";
+    if(hasDual)return "dual";
+    if(hasSingle)return "single";
+    return "unspecified";
+  }
+  // --- workload family for comparison typing ------------------------------
+  // Conservative normalization: strips parenthetical configuration suffixes,
+  // config/candidate labels, spec-width/strategy tokens, bare context depths,
+  // and filler words. Callers check metric/unit/campaign equality FIRST, so
+  // this never merges across those. Raw workload strings are always shown.
+  function workloadFamily(w){
+    var s=String(w==null?"":w).toLowerCase();
+    s=s.replace(/\([^)]*\)/g," ");
+    s=s.replace(/\bshort-context\b/g," ");
+    s=s.replace(/\bconfig\s+[a-z0-9.]+\b/g," ");
+    s=s.replace(/\bcandidate\s+[a-z0-9]+\b/g," ");
+    s=s.replace(/\bw[12]\b/g," ");
+    s=s.replace(/\bspec\s+width\s+\d+\b/g," ");
+    s=s.replace(/\b(dflash2|mtp|spec-\d+|plain)\b/g," ");
+    s=s.replace(/\b\d+(\.\d+)?\s*(k|m)\b/g," ");
+    s=s.replace(/\b\d+-token\b/g," ");
+    s=s.replace(/\b(short|mixed|stream|window|ladder)\b/g," ");
+    s=s.replace(/\b(at|in|on|of|for|with)\b/g," ");
+    s=s.replace(/[,;:]+/g," ");
+    s=s.replace(/\s+/g," ").trim();
+    return s;
+  }
+
   // --- populate filter options -------------------------------------------
   function fill(id,values){
     var sel=document.getElementById(id);
@@ -322,12 +475,14 @@ footer a{color:var(--accent)}
     unit:document.getElementById("f-unit"),
     engine:document.getElementById("f-engine"),
     context:document.getElementById("f-context"),
+    gpu:document.getElementById("f-gpu"),
     search:document.getElementById("f-search"),
     power:document.getElementById("f-power"),
     tbody:document.getElementById("tbody"),
     status:document.getElementById("status")
   };
   var powerOn=false;
+  var activePreset=null; // id of the active preset button (null = manual)
   var selected=[]; // measurement_ids chosen for comparison (max 2)
   var lastDetailTrigger=null; // row button that opened the detail pane (focus return)
 
@@ -339,14 +494,17 @@ footer a{color:var(--accent)}
       if(els.unit.value&&unitFamily(r.unit)!==els.unit.value)return false;
       if(els.engine.value&&engineEra(r.engine_version)!==els.engine.value)return false;
       if(els.context.value&&contextBucket(r.context_length)!==els.context.value)return false;
+      if(els.gpu.value&&gpuConfig(r)!==els.gpu.value)return false;
       if(powerOn){
         var fam=unitFamily(r.unit);
         if(fam!=="Power (W)"&&fam!=="Energy")return false;
       }
       if(q){
-        var hay=(r.metric+" "+r.workload+" "+r.model+" "+r.quantization+" "+
-          r.engine_version+" "+r.baseline+" "+r.source_ref+" "+r.gpu_placement+" "+
-          r.evidence_purpose+" "+r.campaign+" "+r.unit).toLowerCase();
+        // Search also matches measurement_id and evidence_id (plus context).
+        var hay=(r.measurement_id+" "+r.evidence_id+" "+r.metric+" "+r.workload+" "+
+          r.model+" "+r.quantization+" "+r.engine_version+" "+r.baseline+" "+
+          r.source_ref+" "+r.gpu_placement+" "+r.evidence_purpose+" "+r.campaign+" "+
+          r.unit+" "+r.context_length).toLowerCase();
         if(hay.indexOf(q)===-1)return false;
       }
       return true;
@@ -363,7 +521,7 @@ footer a{color:var(--accent)}
         "<td>"+esc(r.measurement_id)+"</td>"+
         "<td>"+esc(r.campaign)+"</td>"+
         "<td>"+esc(r.metric)+"</td>"+
-        '<td class="num">'+esc(r.value)+"</td>"+
+        '<td class="num"'+(isRangeRow(r)?' title="recorded as a min–max range; no single value"':"")+">"+esc(fmtValue(r))+"</td>"+
         "<td>"+esc(r.unit)+"</td>"+
         "<td>"+esc(r.context_length)+"</td>"+
         "<td>"+esc(r.workload)+"</td>"+
@@ -374,6 +532,7 @@ footer a{color:var(--accent)}
     els.tbody.innerHTML=html;
     els.status.innerHTML="<strong>"+rows.length+"</strong> of "+ROWS.length+
       " measurements shown"+(powerOn?" (power &amp; energy filter on)":"")+
+      (activePreset?(" (preset: "+esc(presetLabel(activePreset))+")"):"")+
       (selected.length?" · "+selected.length+" selected for comparison":"");
   }
 
@@ -385,7 +544,7 @@ footer a{color:var(--accent)}
     var body=document.getElementById("detail-body");
     var fields=[
       ["Campaign",r.campaign],["Metric",r.metric],
-      ["Value",r.value+(r.value_min||r.value_max?(" (min "+r.value_min+" / max "+r.value_max+")"):"")],
+      ["Value",fmtValueUnit(r)],
       ["Unit",r.unit],["Context",r.context_length],["Workload",r.workload],
       ["Model",r.model],["Quantization",r.quantization],
       ["Engine",r.engine_version],["GPU placement",r.gpu_placement],
@@ -396,6 +555,13 @@ footer a{color:var(--accent)}
       ["Source ref",r.source_ref],["Limitations",r.limitations],
       ["Derivation",r.derivation]
     ];
+    if(String(r.value_min==null?"":r.value_min).trim()!==""||
+       String(r.value_max==null?"":r.value_max).trim()!==""){
+      fields.splice(3,0,["Recorded bounds",
+        "min "+(String(r.value_min==null?"":r.value_min).trim()||"—")+
+        " / max "+(String(r.value_max==null?"":r.value_max).trim()||"—")+
+        (isRangeRow(r)?" — no single value recorded; the range is shown, never a midpoint":"")]);
+    }
     body.innerHTML=fields.map(function(f){
       return "<dt>"+esc(f[0])+"</dt><dd>"+(f[0]==="Source ref"||f[0]==="Limitations"||f[0]==="Derivation"||f[0]==="Workload"?
         '<span class="ref">'+esc(f[1])+"</span>":esc(f[1]))+"</dd>";
@@ -418,38 +584,296 @@ footer a{color:var(--accent)}
     var b=ROWS.find(function(x){return x.measurement_id===selected[1];});
     box.hidden=false;
     function refuse(reason){out.innerHTML='<p class="scope">Comparison refused: '+esc(reason)+"</p>";}
+    // Type D: incompatible — refuse (existing behavior preserved).
     if(a.unit!==b.unit)return refuse("different units ("+a.unit+" vs "+b.unit+").");
     if(a.campaign!==b.campaign)return refuse("different campaigns ("+a.campaign+" vs "+b.campaign+") — cross-campaign comparisons are invalid.");
     if(a.metric!==b.metric)return refuse("different metrics ("+a.metric+" vs "+b.metric+").");
-    var na=num(a.value),nb=num(b.value);
-    var diff="";
-    if(!isNaN(na)&&!isNaN(nb)&&nb!==0){
-      var d=na-nb,p=d/nb*100;
-      diff="<p>"+esc(a.measurement_id)+" "+a.value+" vs "+esc(b.measurement_id)+" "+b.value+
-        " "+esc(a.unit)+" — delta "+(d>=0?"+":"")+d.toFixed(2)+" ("+(p>=0?"+":"")+p.toFixed(1)+
-        "%), "+esc(a.measurement_id)+" relative to "+esc(b.measurement_id)+".</p>";
-    }else{diff="<p>(non-numeric value; no ratio computed)</p>";}
-    var warn=(contextBucket(a.context_length)!==contextBucket(b.context_length))?
-      '<p class="scope">Warning: different context depths ('+esc(a.context_length)+" vs "+esc(b.context_length)+").</p>":"";
-    out.innerHTML=diff+warn+
-      '<p class="ref">'+esc(a.measurement_id)+": "+esc(a.workload)+" ["+esc(a.evidence_id)+"]<br>"+
-      esc(b.measurement_id)+": "+esc(b.workload)+" ["+esc(b.evidence_id)+"]</p>";
+    // Types A/B/C: label the comparison kind BEFORE any percentage delta.
+    var famSame=workloadFamily(a.workload)===workloadFamily(b.workload);
+    var ctxDiffers=a.context_length!==b.context_length;
+    var kindLabel,kindCls,kindNote;
+    if(famSame&&!ctxDiffers){
+      kindLabel="Equivalent-workload configuration comparison — controlled";
+      kindCls="cmp-kind cmp-kind-a";
+      kindNote="Same metric, unit, campaign, context, and workload family. Conditions that still differ between the two rows are listed below before any delta.";
+    }else if(famSame&&ctxDiffers){
+      kindLabel="Context-scaling comparison — context differs";
+      kindCls="cmp-kind cmp-kind-b";
+      kindNote="Same metric, unit, campaign, and workload family at different context depths — a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+".";
+    }else{
+      kindLabel="Different-workload comparison — NOT a controlled comparison";
+      kindCls="cmp-kind cmp-kind-c";
+      kindNote="The workload descriptions differ (both shown below); read any delta as indicative only, not as a controlled comparison.";
+    }
+    // Material conditions that differ — listed BEFORE any percentage delta,
+    // so a controlled comparison is never implied when variables changed.
+    var condFields=[["Context",a.context_length,b.context_length],
+      ["Workload",a.workload,b.workload],
+      ["Samples",a.sample_count,b.sample_count],
+      ["Engine",a.engine_version,b.engine_version],
+      ["Campaign",a.campaign,b.campaign],
+      ["Quantization",a.quantization,b.quantization],
+      ["Model",a.model,b.model],
+      ["Hardware",a.hardware,b.hardware]];
+    var diffs=[];
+    condFields.forEach(function(f){
+      var x=String(f[1]==null?"":f[1]),y=String(f[2]==null?"":f[2]);
+      if(x!==y){
+        diffs.push("<li>"+esc(f[0])+': "'+esc(x===""?"(empty)":x)+'" vs "'+esc(y===""?"(empty)":y)+'"</li>');}
+    });
+    var diffHtml=diffs.length?
+      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> — a controlled comparison is implied only when this list is empty:</p><ul class="difflist">'+diffs.join("")+"</ul>":
+      '<p class="vmeta">None of the checked conditions (context, workload, samples, engine, campaign, quantization, model, hardware) differ.</p>';
+    // Delta only for simple scalar values; range/compound/non-numeric → raw.
+    function rawLine(r){
+      return esc(r.measurement_id)+": "+esc(fmtValueUnit(r))+(isRangeRow(r)?" (min–max range)":"")+
+        " · evidence "+esc(r.evidence_id);
+    }
+    var deltaHtml;
+    if(ratioable(a)&&ratioable(b)){
+      var na=num(a.value),nb=num(b.value);
+      if(nb!==0){
+        var d=na-nb,p=d/nb*100;
+        deltaHtml="<p>"+esc(a.measurement_id)+" "+esc(fmtValue(a))+" vs "+esc(b.measurement_id)+" "+esc(fmtValue(b))+
+          " "+esc(a.unit)+" — delta "+(d>=0?"+":"")+d.toFixed(2)+" ("+(p>=0?"+":"")+p.toFixed(1)+
+          "%), "+esc(a.measurement_id)+" relative to "+esc(b.measurement_id)+".</p>";
+      }else{
+        deltaHtml='<p class="scope">No percentage computed — the baseline value is zero.</p><p class="ref">'+rawLine(a)+"<br>"+rawLine(b)+"</p>";
+      }
+    }else{
+      deltaHtml='<p class="scope">No percentage computed — at least one value is a range, compound, or non-numeric. Raw values instead:</p><p class="ref">'+rawLine(a)+"<br>"+rawLine(b)+"</p>";
+    }
+    // Source references and limitations preserved for both rows.
+    function refLine(r){
+      return "<strong>"+esc(r.measurement_id)+"</strong>: "+esc(r.workload)+
+        " · context "+esc(r.context_length||"(unspecified)")+
+        " · evidence <strong>"+esc(r.evidence_id)+"</strong> · source: "+esc(r.source_ref)+
+        (r.limitations?"; limitations: "+esc(r.limitations):"");
+    }
+    out.innerHTML='<p><span class="'+kindCls+'">'+esc(kindLabel)+"</span></p>"+
+      '<p class="vmeta">'+esc(kindNote)+"</p>"+
+      diffHtml+deltaHtml+
+      '<p class="ref">'+refLine(a)+"<br>"+refLine(b)+"</p>";
   }
 
+
+  // --- §4 presets: deterministic filter/search state + visual comparisons --
+  // Key-pair groups are selected by deterministic predicates over the
+  // embedded rows; every bar renders the exact recorded value(s) with unit
+  // and evidence reference. No randomness; no hand-maintained benchmark
+  // numbers. The results table remains the numeric source of truth.
+  var PRESETS=[
+    {id:"single-dual",label:"Single GPU vs dual GPU",
+     desc:"DEC5 fixture-decode records: at short context the single-GPU int8 arm out-decoded both dual arms on all three fixtures, and at 1M the arms were near parity with mixed direction (findings.md F3 — topology and expert-placement policy moved together, so this is not a clean GPU-count experiment). Dual arms also drew more power (see Power preset). Workload- and era-conditional — not a hardware-purchase guarantee.",
+     state:{campaign:"DEC5-QWEN4",unit:"Throughput (tok/s)",search:"fixture decode"},
+     visuals:[
+       {title:"conv decode, short context — three recorded configurations",
+        note:"single-stream fixture decode; exact tok/s per configuration",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.unit==="tok/s"&&r.metric==="decode_tps_conv"&&r.context_length==="short"&&r.workload.indexOf("fixture decode")!==-1;}},
+       {title:"struct decode, short context — three recorded configurations",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.unit==="tok/s"&&r.metric==="decode_tps_struct"&&r.context_length==="short"&&r.workload.indexOf("fixture decode")!==-1;}},
+       {title:"prose decode, short context — three recorded configurations",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.unit==="tok/s"&&r.metric==="decode_tps_prose"&&r.context_length==="short"&&r.workload.indexOf("fixture decode")!==-1;}}
+     ]},
+    {id:"power",label:"Power consumption (watts)",
+     desc:"Every recorded GPU-power row in unit W: scalar average/busy figures across DEC5/DEC8 plus the DEC5 single-GPU 1M min–max range (rendered as a range bar, never as a single value). GPU-telemetry scope — never whole-system wall power; the configured 600 W limit is not consumption.",
+     state:{unit:"Power (W)"},
+     visuals:[
+       {title:"Recorded GPU power rows (unit W) — scalars and one min–max range",
+        note:"GPU telemetry only; not whole-system wall power",
+        match:function(r){return r.unit==="W";}}
+     ]},
+    {id:"context-scaling",label:"Context scaling",
+     desc:"The DEC5 single-int8 context ladder: conv/struct/prose fixture decode from short through 32K, 250K, 500K to 1M. Selecting two rows of the same fixture at different contexts labels the comparison a context-scaling comparison (context differs).",
+     state:{campaign:"DEC5-QWEN4",unit:"Throughput (tok/s)",search:"single-int8"},
+     visuals:[
+       {title:"conv decode — single-int8 ladder across contexts",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="decode_tps_conv"&&r.unit==="tok/s"&&r.workload.indexOf("single-int8")!==-1;}},
+       {title:"struct decode — single-int8 ladder across contexts",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="decode_tps_struct"&&r.unit==="tok/s"&&r.workload.indexOf("single-int8")!==-1;}},
+       {title:"prose decode — single-int8 ladder across contexts",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="decode_tps_prose"&&r.unit==="tok/s"&&r.workload.indexOf("single-int8")!==-1;}}
+     ]},
+    {id:"prefill-decode",label:"Prefill vs decode",
+     desc:"DEC5 cold-prefill records (seconds; lower is better): dual-peer prefill ran 1.5–1.82× single at ≥250K per findings.md F3, while decode — the complementary phase (decode_tps_* metrics, Single-vs-dual preset) did not improve at matched depths in DEC5. The two phases behave differently; neither figure transfers to the other.",
+     state:{campaign:"DEC5-QWEN4",search:"cold prefill"},
+     visuals:[
+       {title:"Cold prefill seconds — single-int8 (lower is better)",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="prefill_seconds"&&r.workload.indexOf("single-int8")!==-1;}},
+       {title:"Cold prefill seconds — dual-int8 (lower is better)",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="prefill_seconds"&&r.workload.indexOf("dual-int8")!==-1;}}
+     ]},
+    {id:"spec-decode",label:"Speculative decoding",
+     desc:"Speculative-decoding records: DFlash2 spec-8 vs plain struct decode (DEC5 at 262144) and DEC4 spec-width probes. The dedicated speedup row (unit x) records the struct speedup; its acceptance instrumentation is engine-reported, not externally validated (findings.md F2).",
+     state:{search:"spec"},
+     visuals:[
+       {title:"struct decode at 262144 — DFlash2 spec-8 vs plain (DEC5)",
+        match:function(r){return r.campaign==="DEC5-QWEN4"&&r.metric==="decode_tps_struct"&&r.context_length==="262144"&&/spec-8|plain \(no spec\)/.test(r.workload);}},
+       {title:"cold probe decode at 262144 — spec width 2 vs width 8 (DEC4)",
+        match:function(r){return r.campaign==="DEC4-FLASHNEXT"&&r.metric==="decode_tps_conv"&&/spec width/.test(r.workload);}}
+     ]},
+    {id:"quantization",label:"Quantization",
+     desc:"KV-precision records: the int8-vs-fp16 KV allocation pairs are controlled comparisons (same metric, campaign, context, and workload — findings.md F5), plus the fp16-KV decode/prefill variants and the calibrated-vs-DQ8 pack comparison. MXFP8-vs-NVFP4 delta rows (DEC8) are one search away ('mxfp8').",
+     state:{search:"kv"},
+     visuals:[
+       {title:"KV bytes per token at full context — int8 vs fp16 (controlled pair)",
+        match:function(r){return r.metric==="kv_bytes_per_token";}},
+       {title:"KV bytes per slot — int8 vs fp16 (controlled pair)",
+        match:function(r){return r.metric==="kv_slot_bytes_per_slot";}}
+     ]},
+    {id:"prod-reliability",label:"Production reliability",
+     desc:"Score, task-count, and capacity records from the reliability/production-gate measurements: retrieval correctness, eval cells, identity checks, useful-tasks-per-hour, the Phase-1 tool-reliability score, and grid validity cells. Historical research records — not a production-service guarantee.",
+     state:{unit:"Reliability / count"},
+     visuals:[]}
+  ];
+  function presetById(id){
+    var f=null;PRESETS.forEach(function(p){if(p.id===id)f=p;});return f;
+  }
+  function presetLabel(id){var p=presetById(id);return p?p.label:id;}
+  function syncPresetButtons(){
+    var host=document.getElementById("preset-buttons");
+    Array.prototype.forEach.call(host.children,function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-preset")===activePreset?"true":"false");});
+    var p=presetById(activePreset);
+    document.getElementById("preset-desc").textContent=p?
+      ("Preset — "+p.label+": "+p.desc):
+      "Select a preset to configure the filters below, or filter manually.";
+  }
+  function clearPreset(){
+    activePreset=null;
+    document.getElementById("visuals").hidden=true;
+    document.getElementById("visuals-body").innerHTML="";
+    syncPresetButtons();
+  }
+  function matchRows(pred){
+    return ROWS.filter(pred).sort(function(x,y){
+      return x.measurement_id<y.measurement_id?-1:(x.measurement_id>y.measurement_id?1:0);});
+  }
+  function renderVisuals(p){
+    var body=document.getElementById("visuals-body");
+    var html=(p.visuals||[]).map(renderGroup).filter(function(s){return s!=="";}).join("");
+    if(html===""){
+      html='<p class="vmeta">No two rows in this view share a metric, so no bar comparison is drawn; the results table below remains the numeric source of truth.</p>';
+    }
+    body.innerHTML=html;
+    document.getElementById("visuals").hidden=false;
+  }
+  function renderGroup(g){
+    var rows=matchRows(g.match);
+    if(rows.length<2)return "";
+    var unit=rows[0].unit;
+    var sameUnit=rows.every(function(r){return r.unit===unit;});
+    var tops=rows.map(function(r){
+      var v=String(r.value==null?"":r.value).trim();
+      if(v!=="")return num(v);
+      var mx=String(r.value_max==null?"":r.value_max).trim();
+      if(mx!=="")return num(mx);
+      var mn=String(r.value_min==null?"":r.value_min).trim();
+      return mn!==""?num(mn):NaN;});
+    var groupMax=Math.max.apply(null,tops.filter(function(n){return isFinite(n)&&n>0;}));
+    if(!(groupMax>0))return "";
+    var ctxs=uniq(rows.map(function(r){return String(r.context_length==null?"":r.context_length).trim();}));
+    var showCtx=ctxs.length>1;
+    var bars=rows.map(function(r){
+      var v=String(r.value==null?"":r.value).trim();
+      var mn=String(r.value_min==null?"":r.value_min).trim();
+      var mx=String(r.value_max==null?"":r.value_max).trim();
+      var bottom,top,isRange=false;
+      if(v!==""&&isFinite(num(v))){bottom=0;top=num(v);}
+      else if(mn!==""&&mx!==""){bottom=num(mn);top=num(mx);isRange=true;}
+      else if(mn!==""){bottom=0;top=num(mn);isRange=true;}
+      else if(mx!==""){bottom=0;top=num(mx);isRange=true;}
+      else return "";
+      if(!(isFinite(bottom)&&isFinite(top)))return "";
+      var left=Math.max(0,bottom)/groupMax*100;
+      var width=Math.max((top-bottom)/groupMax*100,0.75);
+      var label=esc(r.measurement_id)+" · "+esc(r.workload)+
+        (showCtx?" · context "+esc(r.context_length||"(unspecified)"):"")+
+        " · <strong>"+esc(fmtValueUnit(r))+"</strong>"+(isRange?" (range)":"")+
+        " · evidence <strong>"+esc(r.evidence_id)+"</strong>";
+      return '<li class="vrow"><span class="vlabel">'+label+"</span>"+
+        '<span class="vbar" aria-hidden="true"><span class="vfill'+(isRange?" vrange":"")+
+        '" style="left:'+left.toFixed(2)+"%;width:"+width.toFixed(2)+'%"></span></span></li>';
+    }).join("");
+    // Configuration summary: conservative GPU bucket per row + verbatim placement.
+    var byBucket={};
+    rows.forEach(function(r){
+      var b=gpuConfig(r);
+      if(!byBucket[b])byBucket[b]=[];
+      byBucket[b].push(r.measurement_id);});
+    var cfgLine=Object.keys(byBucket).sort().map(function(b){
+      return b+": "+byBucket[b].join(", ");}).join(" · ");
+    var placements=uniq(rows.map(function(r){
+      return String(r.gpu_placement==null?"":r.gpu_placement).trim()||"(none)";}));
+    // Exact hardware/software context line (unique verbatim triples).
+    var triples=uniq(rows.map(function(r){
+      return r.hardware+" · engine "+r.engine_version+" · model "+r.model;}));
+    var evIds=uniq(rows.map(function(r){return r.evidence_id;}));
+    var srcs=uniq(rows.map(function(r){return r.source_ref;}));
+    return '<div class="vgroup"><h3>'+esc(g.title)+"</h3>"+
+      '<p class="vmeta"><strong>GPU configurations</strong> (conservative bucket from evidence gpu_placement text): '+esc(cfgLine)+
+      (byBucket.unspecified?";  \"unspecified\" = per-record / n-a / ambiguous placement text":"")+
+      " · <strong>placement text</strong>: "+esc(placements.join(" · "))+"</p>"+
+      '<p class="vmeta"><strong>Hardware / software context</strong> (exact record strings): '+esc(triples.join("  |  "))+"</p>"+
+      '<p class="vmeta"><strong>Evidence</strong>: '+esc(evIds.join(", "))+" · <strong>sources</strong>: "+esc(srcs.join(" · "))+"</p>"+
+      '<ul class="vbars">'+bars+"</ul>"+
+      '<p class="vmeta">Bar lengths share a 0-based scale within this group (group max '+esc(String(groupMax))+
+      (sameUnit?" "+esc(unit):" (mixed units — see labels)")+")"+
+      (g.note?";  "+esc(g.note):"")+
+      ". The results table below is the numeric source of truth.</p></div>";
+  }
+  function applyPreset(id){
+    var p=presetById(id);
+    if(!p)return;
+    activePreset=id;
+    els.campaign.value=p.state.campaign||"";
+    els.vclass.value=p.state.vclass||"";
+    els.unit.value=p.state.unit||"";
+    els.engine.value=p.state.engine||"";
+    els.context.value=p.state.context||"";
+    els.gpu.value=p.state.gpu||"";
+    els.search.value=p.state.search||"";
+    powerOn=!!p.state.power;
+    els.power.setAttribute("aria-pressed",powerOn?"true":"false");
+    selected=[];
+    document.getElementById("comparebox").hidden=true;
+    document.getElementById("detail").hidden=true;
+    render();
+    renderVisuals(p);
+    syncPresetButtons();
+  }
   // --- events -------------------------------------------------------------
-  ["f-campaign","f-vclass","f-unit","f-engine","f-context"].forEach(function(id){
-    document.getElementById(id).addEventListener("change",render);});
-  els.search.addEventListener("input",render);
+  function manualFilterChange(){
+    if(activePreset)clearPreset();
+    render();
+  }
+  ["f-campaign","f-vclass","f-unit","f-engine","f-context","f-gpu"].forEach(function(id){
+    document.getElementById(id).addEventListener("change",manualFilterChange);});
+  els.search.addEventListener("input",manualFilterChange);
   els.power.addEventListener("click",function(){
     powerOn=!powerOn;
     els.power.setAttribute("aria-pressed",powerOn?"true":"false");
-    render();});
+    manualFilterChange();});
+  var pbHost=document.getElementById("preset-buttons");
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button";b.className="preset";
+    b.setAttribute("data-preset",p.id);
+    b.setAttribute("aria-pressed","false");
+    b.textContent=p.label;
+    b.addEventListener("click",function(){applyPreset(p.id);});
+    pbHost.appendChild(b);
+  });
+  syncPresetButtons();
   document.getElementById("f-reset").addEventListener("click",function(){
     els.campaign.value="";els.vclass.value="";els.unit.value="";
-    els.engine.value="";els.context.value="";els.search.value="";
+    els.engine.value="";els.context.value="";els.gpu.value="";
+    els.search.value="";
     powerOn=false;els.power.setAttribute("aria-pressed","false");
     selected=[];document.getElementById("comparebox").hidden=true;
-    document.getElementById("detail").hidden=true;render();});
+    document.getElementById("detail").hidden=true;
+    clearPreset();render();});
   document.getElementById("detail-close").addEventListener("click",function(){
     document.getElementById("detail").hidden=true;
     if(lastDetailTrigger){lastDetailTrigger.focus();lastDetailTrigger=null;}});
@@ -465,11 +889,11 @@ footer a{color:var(--accent)}
   });
   document.getElementById("f-csv").addEventListener("click",function(){
     var rows=filtered();
-    var cols=Object.keys(ROWS[0]);
+    var cols=Object.keys(ROWS[0]).concat(["value_display"]);
     var lines=[cols.join(",")];
     rows.forEach(function(r){
       lines.push(cols.map(function(c){
-        var v=String(r[c]==null?"":r[c]);
+        var v=(c==="value_display")?fmtValueUnit(r):String(r[c]==null?"":r[c]);
         return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));
     });
     var blob=new Blob([lines.join("\n")+"\n"],{type:"text/csv"});

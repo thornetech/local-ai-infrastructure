@@ -133,8 +133,8 @@ carries a measurement row, and that is by design:
   rows, `CMP7-nnn` engine/pack comparison, `NGC-nnn` next-gen comparison).
   It is the traceability key for every claim, quantitative or not.
 - `measurements.csv` is the **quantitative subset** — one row per individual
-  measured or derived value (154 rows). Each row references an `evidence_id`;
-  those 154 rows reference 57 distinct evidence records. The other 38
+  measured or derived value (156 rows). Each row references an `evidence_id`;
+  those 156 rows reference 57 distinct evidence records. The other 38
   inventory records deliberately carry no measurement row. Their role is
   one of: qualitative findings; negative results; methodology/provenance
   records (identity hashes, build stamps, acceptance and re-derivation

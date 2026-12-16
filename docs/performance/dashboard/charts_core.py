@@ -2,12 +2,21 @@
 """Exemplar chart module (Phase 6M dashboard).
 
 Four reference implementations of the chart-spec contract that every
-chart module follows. Values are read from the canonical CSVs via the
-Ctx predicates — nothing is hardcoded here.
+chart module follows. Chart values are read from the canonical CSVs via
+the Ctx predicates; caveat prose quotes recorded figures with their
+evidence IDs (editorial summaries, labelled as such).
 """
 
 from dashlib import fmt, pct_delta
 
+
+ROLE_LABEL = {
+    "A": "production baseline (A)",
+    "B": "engine-only delta (B)",
+    "C": "candidate C — fastest",
+    "D": "MXFP8 arm (D)",
+    "CAND": "updated RadixArk arm",
+}
 DEPTHS = ["short", "32768", "250000", "500000", "1000000"]
 DEPTH_LABELS = ["short", "32K", "250K", "500K", "1M"]
 
@@ -115,7 +124,7 @@ def gate_useful_per_hour(ctx):
     items = []
     for r in rows:
         items.append({
-            "label": f'candidate {r["config"]}', "value": float(r["value"]),
+            "label": ROLE_LABEL[r["config"]], "value": float(r["value"]),
             "color_key": color.get(r["config"], "neutral"),
             "sub": r["note"],
         })

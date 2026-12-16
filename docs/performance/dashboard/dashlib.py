@@ -2,8 +2,10 @@
 """Shared helpers for the Phase 6M dashboard chart modules.
 
 Every helper is a documented, deterministic derivation or lookup over the
-canonical CSVs. No measured value is hardcoded here or in chart modules:
-chart modules select rows via predicates and read values from them.
+canonical CSVs. Chart series and dataset counts are computed from the
+CSVs; caveat prose quotes recorded figures with their evidence IDs
+(editorial summaries, labelled as such). No measurement is added,
+removed, or altered.
 """
 
 import csv
@@ -90,3 +92,63 @@ def fmt(v, nd=None):
     if abs(v) < 10:
         return f"{v:,.2f}".rstrip("0").rstrip(".")
     return f"{v:,.1f}"
+
+
+def csv_for(spec):
+    """Deterministic CSV export string for a chart spec.
+
+    Schema contract: hbar = label,value,unit,min,max,note (scalar values
+    keep recorded precision; range items carry empty value with min/max;
+    note carries the recorded sub-text). Other types: line/vbar rows begin
+    with the x tick label followed by one field per series; scatter and
+    heat rows carry their coordinates plus label/unit. The download
+    button and the gate's export-schema validation both consume this
+    single source of truth.
+    """
+    import io as _io
+    buf = _io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    t = spec.get("type")
+    unit = spec.get("unit", "")
+    if t == "line":
+        w.writerow([spec["x"]["label"]]
+                   + [f"{s['name']} ({unit})" for s in spec["series"]])
+        for i, tick in enumerate(spec["x"]["ticks"]):
+            row = [tick]
+            for s in spec["series"]:
+                p = next((p for p in s["points"] if p[0] == i), None)
+                row.append(p[1] if p is not None else "")
+            w.writerow(row)
+    elif t == "hbar":
+        w.writerow(["label", "value", "unit", "min", "max", "note"])
+        for it in spec["items"]:
+            v = it.get("value")
+            has_range = (it.get("min") is not None
+                         and it.get("max") is not None
+                         and it.get("min") != it.get("max"))
+            w.writerow([it["label"],
+                        "" if (v is None or has_range) else v,
+                        unit,
+                        "" if it.get("min") is None else it["min"],
+                        "" if it.get("max") is None else it["max"],
+                        it.get("sub", "")])
+    elif t == "vbar":
+        w.writerow([spec["x"]["label"]] + [s["name"] for s in spec["series"]])
+        for i, tick in enumerate(spec["x"]["ticks"]):
+            row = [tick]
+            for s in spec["series"]:
+                v = s["values"][i] if i < len(s["values"]) else None
+                row.append("" if v is None else v)
+            w.writerow(row)
+    elif t == "scatter":
+        w.writerow([spec["x"]["label"], spec["y"]["label"], "label"])
+        for p in spec["points"]:
+            w.writerow([p["x"], p["y"], p["label"]])
+    elif t == "heat":
+        w.writerow(["y", "x", unit])
+        for c in spec.get("cells", []):
+            w.writerow([c["y"], c["x"],
+                        "" if c.get("value") is None else c["value"]])
+    else:
+        return ""
+    return buf.getvalue()

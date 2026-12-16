@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Power, telemetry-scope, and stream-throughput chart specs (Phase 6M).
 
-Provenance routes (hard rule: no measured value is hardcoded here; every
+Provenance routes (hard rule: chart values are not hardcoded; every
 displayed number is read from a canonical CSV via ctx or derived by the
-arithmetic stated in the spec note):
+arithmetic stated in the spec note; caveat prose quotes recorded figures
+with their evidence IDs):
 
 - fc2-split (power-comparisons.csv): the 364.0/647.0 arm averages are the
   ``value`` field of the family=flashnext single/dual rows. The per-card
@@ -187,15 +188,18 @@ def power_band(ctx):
         lo, hi = ctx.bounds(r)
         if r["quantity"].startswith("configured"):
             limit = lo
-            items.append({"label": r["quantity"], "value": lo,
+            items.append({"label": "Configured GPU power limit (per card)",
+                          "value": lo,
                           "color_key": "limit",
-                          "sub": f"a LIMIT, never measured consumption · "
-                                 f"{r['source']}"})
+                          "sub": f"{r['quantity']} — a LIMIT, never measured "
+                                 f"consumption · {r['source']}"})
         else:
             band = (lo, hi)
-            items.append({"label": r["quantity"], "value": None,
+            items.append({"label": "Sampled band, single-GPU 1M decode",
+                          "value": None,
                           "min": lo, "max": hi, "color_key": "fc1",
-                          "sub": f"GPU-telemetry scope · {r['source']}"})
+                          "sub": f"{r['quantity']} · GPU-telemetry scope · "
+                                 f"{r['source']}"})
     caveats = [
         "Sampled maxima are sampled peaks over ~1 s intervals, not "
         "instantaneous electrical peaks.",

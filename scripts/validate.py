@@ -1777,6 +1777,81 @@ def _color_keys(chart):
             yield c["color_key"]
 
 
+def _csv_schema_problems(spec):
+    """Validate one chart spec's embedded CSV export against its schema.
+
+    hbar must export label,value,unit,min,max,note with one unit field per
+    row (the original Phase 6M defect exported five fields under a
+    six-field header); scalar rows carry the value with empty min/max;
+    range rows carry an empty value with min/max; every row's field count
+    equals the header's. Other types keep their documented column sets.
+    """
+    import csv as _csv
+    import io as _io
+    cid = spec.get("id", "?")
+    text = spec.get("csv")
+    if text is None:
+        return [f"{cid}: missing embedded csv"]
+    if text.strip() == "":
+        return []
+    rows = list(_csv.reader(_io.StringIO(text)))
+    if not rows:
+        return [f"{cid}: empty csv"]
+    header = rows[0]
+    n = len(header)
+    problems = []
+    for i, row in enumerate(rows[1:], 2):
+        if len(row) != n:
+            problems.append(
+                f"{cid}: csv row {i} has {len(row)} fields, header {n}")
+    t = spec.get("type")
+    if t == "hbar":
+        if header != ["label", "value", "unit", "min", "max", "note"]:
+            problems.append(
+                f"{cid}: hbar header != label,value,unit,min,max,note")
+        for it, row in zip(spec.get("items", []), rows[1:]):
+            if len(row) != 6:
+                continue
+            if row[2] != spec.get("unit", ""):
+                problems.append(
+                    f"{cid}: csv unit field {row[2]!r} != spec unit")
+            v = it.get("value")
+            has_range = (it.get("min") is not None
+                         and it.get("max") is not None
+                         and it.get("min") != it.get("max"))
+            if has_range:
+                if row[1] != "":
+                    problems.append(
+                        f"{cid}: range row {it['label']} must carry empty value")
+                if row[3] == "" or row[4] == "":
+                    problems.append(
+                        f"{cid}: range row {it['label']} missing bounds")
+            else:
+                if v is not None and row[1] == "":
+                    problems.append(
+                        f"{cid}: scalar row {it['label']} missing value")
+                if v is not None and row[1] != "" and float(row[1]) != float(v):
+                    problems.append(
+                        f"{cid}: scalar value mismatch for {it['label']}")
+                if row[3] != "" or row[4] != "":
+                    problems.append(
+                        f"{cid}: scalar row {it['label']} must have empty bounds")
+    elif t in ("line", "vbar"):
+        expect = 1 + len(spec.get("series", []))
+        if n != expect:
+            problems.append(
+                f"{cid}: header {n} fields != 1 + series "
+                f"{len(spec.get('series', []))}")
+    elif t == "scatter":
+        if header != [spec.get("x", {}).get("label"),
+                      spec.get("y", {}).get("label"), "label"]:
+            problems.append(f"{cid}: scatter header mismatch")
+    elif t == "heat":
+        if header != ["y", "x", spec.get("unit", "")]:
+            problems.append(f"{cid}: heat header mismatch")
+    return problems
+
+
 def check_dashboard_fidelity(root):
     """Phase 6M dashboard contract: the generated single-file dashboard must
     be byte-identical to a fresh deterministic regeneration, and its
@@ -1863,6 +1938,8 @@ def check_dashboard_fidelity(root):
         if bad:
             problems.append("chart spec strings contain '<' (unescaped "
                             f"static surface): {bad[0][:60]}")
+        for c in payload.get("charts", []):
+            problems.extend(_csv_schema_problems(c))
     if problems:
         return fail("dashboard-fidelity", problems)
     return emit("dashboard-fidelity", "PASS",

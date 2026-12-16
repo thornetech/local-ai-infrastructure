@@ -999,6 +999,53 @@ def main():
             skip_control("positive: dashboard fidelity passes on the real "
                          "tree")
 
+        # 6M.1 export-schema controls: the original hbar CSV defect (six-
+        # field header, five-field rows) must be rejected by the pure schema
+        # validator, the corrected embedded exports must pass it, and a
+        # tampered embedded CSV must fail the gate end to end.
+        dash_real2 = os.path.join(real_root, "docs/performance/dashboard")
+        if os.path.isfile(os.path.join(dash_real2, "generate_dashboard.py")):
+            mod = load_validate_module(real_root)
+            if mod is not None and hasattr(mod, "_csv_schema_problems"):
+                bad_spec = {
+                    "id": "orig-bug", "type": "hbar", "unit": "W",
+                    "csv": "label,value,unit,min,max,note\n"
+                           "row,1.5,,,\nrow2\n",
+                }
+                controls.expect(
+                    "negative: original hbar CSV schema (6-field header, "
+                    "5-field rows) rejected by validator",
+                    bool(mod._csv_schema_problems(bad_spec)))
+                good_spec = {
+                    "id": "good", "type": "hbar", "unit": "W",
+                    "csv": "label,value,unit,min,max,note\n"
+                           "row,1.5,W,,,\nrange,,W,2,4,n\n",
+                }
+                controls.expect(
+                    "positive: corrected hbar CSV schema accepted by "
+                    "validator",
+                    mod._csv_schema_problems(good_spec) == [])
+            else:
+                skip_control("negative: original hbar CSV schema (6-field "
+                             "header, 5-field rows) rejected by validator")
+                skip_control("positive: corrected hbar CSV schema accepted "
+                             "by validator")
+            tmp = make_temp_copy(real_root, base)
+            replace_in(
+                os.path.join(tmp, "docs/performance/dashboard", "index.html"),
+                '"csv":"label,value,unit,min,max,note\\n',
+                '"csv":"label,value,unit,min,max,noteX\\n')
+            controls.expect_validate_rejects(
+                tmp, "dashboard-fidelity",
+                "negative: tampered embedded chart CSV rejected")
+            shutil.rmtree(tmp)
+        else:
+            skip_control("negative: original hbar CSV schema (6-field "
+                         "header, 5-field rows) rejected by validator")
+            skip_control("positive: corrected hbar CSV schema accepted "
+                         "by validator")
+            skip_control("negative: tampered embedded chart CSV rejected")
+
         # 6J.1 explorer-semantics contracts: classification precedence,
         # evidence/measurement placement consistency, comparison typing
         # (negative: tampered generator/evidence must be rejected;

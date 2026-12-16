@@ -37,6 +37,27 @@ schema and README clarity fixes, and doc-drift regression controls.
   the workflow header: independently generated, independently
   byte-fidelity-gated artifacts).
 
+- Phase 6M.1 external-review remediation: horizontal-bar CSV exports
+  corrected to a consistent `label,value,unit,min,max,note` schema with
+  server-side generation (`dashlib.csv_for`) embedded in the payload; the
+  gate now validates EVERY embedded export with a real CSV parser
+  (`_csv_schema_problems`), with three controls (original 6-field-header/
+  5-field-row defect rejected; corrected schema accepted; tampered
+  embedded CSV rejected end to end) — registered controls 125 → 128.
+  Mobile horizontal-chart geometry rewritten: narrow mode places labels
+  above bars with word wrapping and a fixed value column, guaranteeing
+  positive plotting widths from 320 px upward (the previous layout
+  computed negative widths for long-label charts at phone widths).
+  Mobile opening polish: redundant dataset-scale line hidden on phones
+  (counts remain in the KPI tiles), top-bar links collapse into the
+  sidebar disclosure menu, hero/KPI compaction brings the flagship chart
+  into the opening viewport. Also: production-gate bars carry the
+  repository's recorded role vocabulary; concurrency table/caveat wording
+  corrected to recorded median-summary rows stratified by engine version
+  and pack (not raw repetitions); SVG/PNG exports resolve theme variables
+  per theme; the "nothing is hardcoded" claim narrowed to chart series
+  and dataset counts with editorial quotations labelled as such.
+
 - Phase 6J.1 explorer-integrity contracts: new `explorer-semantics`
   quality-gate check (GPU-classification precedence — measurement
   `gpu_config` authoritative with the conservative evidence fallback;

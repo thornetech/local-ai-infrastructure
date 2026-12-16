@@ -92,7 +92,7 @@ def _conc_table(stats, median_label):
                      fmt(st["median"]), fmt(st["min"]), fmt(st["max"])])
     return {
         "columns": ["campaign", "workload", "offered concurrency",
-                    "recorded reps (n)", median_label, "min", "max"],
+                    "recorded rows (n)", median_label, "min", "max"],
         "rows": rows,
     }
 
@@ -105,9 +105,13 @@ def _conc_n_caveat(stats):
     dec7 = _nrange(ns("DEC7-ENGINE-PACK", True))
     dec8_tick = _nrange(ns("DEC8-NEXTGEN", True))
     dec8_all = _nrange(ns("DEC8-NEXTGEN", False))
-    return (f"Per-cell recorded repetitions: DEC7 {dec7} rows, DEC8 {dec8_tick} rows "
-            f"on the shared tick set, DEC8 {dec8_all} rows including conc-3 cells; "
-            f"medians computed at generation time.")
+    return (f"Per-cell recorded rows: DEC7 {dec7}, DEC8 {dec8_tick} on the "
+            f"shared tick set, DEC8 {dec8_all} including conc-3 cells. Each "
+            f"row is itself a median summary (recorded stat_summary with "
+            f"sample_count such as \"median-of-2 reps\"), stratified by "
+            f"engine version and pack within the campaign; the cell median "
+            f"pools those strata. Raw per-repetition rows for the DEC7 grid "
+            f"live in repetitions.csv.")
 
 
 # ---------- concurrency ----------
@@ -153,8 +157,9 @@ def _conc_line_spec(ctx, metric, cid, fig, title, question, y_label, unit,
                     "offered-slots concurrency rows)"],
         "interactions": {"legend": True},
         "table": _conc_table(stats, median_label),
-        "note": "Cell values are medians of the recorded repetition rows for "
-                "that campaign, workload, and offered-concurrency cell.",
+        "note": "Cell values are medians of the recorded median-summary rows "
+                "(stratified by engine version and pack) for that campaign, "
+                "workload, and offered-concurrency cell.",
     }
 
 

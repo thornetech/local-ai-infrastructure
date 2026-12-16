@@ -21,11 +21,13 @@ not engine development (see [Attribution](#attribution)).
 > separated from measured results ([reproduction boundary](docs/reproducing.md)).
 
 
-
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
 the chart-first research view of the same dataset (35 visualizations:
 GPU scaling, context scaling, concurrency, power in watts, reliability;
 offline copy in [`docs/performance/dashboard/`](docs/performance/dashboard/README.md)).
+The Pages URL serves the dashboard on the next authorized Pages deploy;
+until then it serves the explorer, and the repository path is the
+authoritative offline copy.
 
 **Interactive explorer:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
 filter, inspect, compare, and download the 2,584-measurement benchmark

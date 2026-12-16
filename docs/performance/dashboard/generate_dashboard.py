@@ -21,7 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from dashlib import Ctx, fmt, pct_delta  # noqa: E402
+from dashlib import Ctx, fmt, pct_delta, csv_for  # noqa: E402
 
 OUT_PATH = os.path.join(HERE, "index.html")
 GH_BASE = "https://github.com/thornetech/local-ai-infrastructure"
@@ -113,6 +113,8 @@ def load_chart_specs(ctx):
     for s in specs:
         if s["id"] == "decode-context":
             s["section"] = "overview"
+    for s in specs:
+        s["csv"] = csv_for(s)
     return specs
 
 
@@ -435,9 +437,9 @@ TEMPLATE = r"""<!doctype html>
 """
 
 CSS = r"""
-# Palette keys: single source of truth; kept in sync with PALETTE_VAR in
-# the JS below and the color-key set in scripts/validate.py
-# (dashboard-fidelity). Deliberate gate duplication, cross-referenced.
+/* Palette keys: single source of truth; kept in sync with PALETTE_VAR in
+   the JS below and the color-key set in scripts/validate.py
+   (dashboard-fidelity). Deliberate gate duplication, cross-referenced. */
 :root{
 --bg:#0e1114;--panel:#151a1f;--panel2:#10151a;--line:#242b33;--ink:#e6e9ec;
 --dim:#9aa4ad;--dim2:#7d8790;--acc:#3fb959;
@@ -592,6 +594,15 @@ border-bottom:1px solid var(--line)}
 .kpis{margin:10px 0 4px}
 .kpi b{font-size:17px}
 }
+@media (max-width:600px){
+.top-links{display:none}
+.scale{display:none}
+.hero{padding:2px 0 0}
+.hero h1{font-size:21px}
+.kpis{gap:8px;margin:8px 0 2px}
+.kpi{padding:8px 10px}
+.kpi b{font-size:16px}
+}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 """
 
@@ -715,60 +726,123 @@ function renderLine(spec, svg, W, H){
     });
   });
 }
+function wrapTrunc(s, maxChars, maxLines){
+  const out = [];
+  let cur = "";
+  for (const w of String(s).split(/\s+/)){
+    const next = cur ? cur + " " + w : w;
+    if (next.length > maxChars && cur){
+      out.push(cur); cur = w;
+      if (out.length === maxLines) break;
+    } else cur = next;
+  }
+  if (out.length < maxLines && cur) out.push(cur);
+  if (out.length === maxLines && out.join(" ").length < String(s).length){
+    out[maxLines - 1] = out[maxLines - 1].slice(0, Math.max(0, maxChars - 1)) + "…";
+  }
+  return out;
+}
+function trunc(s, n){
+  s = String(s);
+  return s.length > n ? s.slice(0, Math.max(0, n - 1)) + "…" : s;
+}
 function renderHbar(spec, svg, W, H){
   const items = spec.items.filter(i => !i.hidden);
-  const padL = Math.min(320, Math.max(150, ...items.map(i => i.label.length * 7.6)) + 16);
-  const padR = 86, rowh = spec.rowsH || 40;
-  const h = rowh * items.length + 12;
+  const narrow = W < 560;
+  let padL, padR, rowh, topPad;
+  if (narrow){
+    padL = 10; padR = 78; rowh = 62; topPad = 14;
+  } else {
+    padL = Math.min(320, Math.max(150, ...items.map(i => i.label.length * 7.6)) + 16);
+    padR = 86; rowh = spec.rowsH || 40; topPad = 0;
+  }
+  const h = rowh * items.length + 12 + topPad;
   svg.setAttribute("viewBox", `0 0 ${W} ${h}`);
   let vmax = spec.x_max || niceMax(Math.max(...items.map(i => i.max || i.value)) * 1.12);
-  const iw = W - padL - padR;
+  const iw = Math.max(40, W - padL - padR);
   (spec.thresholds || []).forEach((t, ti) => {
     const x = padL + iw * (t.value / vmax);
     el("line", {x1: x, y1: 4, x2: x, y2: h - 8, stroke: t.style === "limit" ? "var(--c-neutral)" : "var(--c-cand)",
       "stroke-width": 1.4, "stroke-dasharray": t.style === "limit" ? "2 3" : "5 3"}, svg);
-    const near = x > W - 250;
-    el("text", {x: near ? x - 4 : x + 4, y: 12 + ti * 12,
+    const est = t.label.length * 5.4;
+    const near = x + 4 + est > W - 4;
+    el("text", {x: near ? x - 4 : x + 4, y: (narrow ? 10 : 12) + ti * 12,
       "text-anchor": near ? "end" : "start", fill: "var(--dim2)",
       "font-size": 9.5, "font-family": "var(--mono)"}, svg)
       .textContent = t.label;
   });
   items.forEach((it, k) => {
-    const y = 6 + k * rowh;
-    el("text", {x: padL - 8, y: y + rowh / 2 + 4, "text-anchor": "end",
-      fill: "var(--ink)", "font-size": 11.5, "font-family": "var(--mono)"}, svg)
-      .textContent = it.label;
+    const y = 6 + topPad + k * rowh;
     const hasRange = it.min !== undefined && it.max !== undefined && it.min !== it.max;
     const col = color(it.color_key || "neutral");
+    const vt = hasRange ? `${fmtV(it.min)}–${fmtV(it.max)}` : fmtV(it.value);
+    const unitTxt = vt + (spec.unit ? " " + spec.unit : "");
+    const bar = (bx, by, bw, bh, fill, op) =>
+      el("rect", {x: bx, y: by, width: Math.max(1, bw), height: bh, rx: 2,
+        fill: fill, opacity: op === undefined ? 1 : op}, svg);
+    if (narrow){
+      const maxChars = Math.max(8, Math.floor((W - 24) / 6.4));
+      const lines = wrapTrunc(it.label, maxChars, 2);
+      lines.forEach((ln, li) =>
+        el("text", {x: padL, y: y + 12 + li * 12, fill: "var(--ink)",
+          "font-size": 11, "font-family": "var(--mono)"}, svg).textContent = ln);
+      const subY = y + 12 + lines.length * 12;
+      if (it.sub){
+        const sc = Math.max(8, Math.floor((W - 24) / 5.2));
+        el("text", {x: padL, y: subY, fill: "var(--dim2)", "font-size": 9,
+          "font-family": "var(--mono)"}, svg).textContent = trunc(it.sub, sc);
+      }
+      const barY = subY + 6, barH = 14;
+      if (hasRange){
+        const x0 = padL + iw * (it.min / vmax), x1 = padL + iw * (it.max / vmax);
+        bar(x0, barY, Math.max(2, x1 - x0), barH, col, .8);
+        el("line", {x1: x0, y1: barY - 3, x2: x0, y2: barY + barH + 3, stroke: col, "stroke-width": 2}, svg);
+        el("line", {x1: x1, y1: barY - 3, x2: x1, y2: barY + barH + 3, stroke: col, "stroke-width": 2}, svg);
+      } else if (it.segments){
+        let acc = 0;
+        it.segments.forEach(seg => {
+          bar(padL + iw * (acc / vmax), barY, iw * (seg.value / vmax), barH,
+              color(seg.color_key || "neutral"));
+          acc += seg.value;
+        });
+      } else {
+        bar(padL, barY, iw * (it.value / vmax), barH, col);
+      }
+      el("text", {x: W - 6, y: barY + barH - 3, "text-anchor": "end", fill: "var(--ink)",
+        "font-size": 11, "font-weight": 700, "font-family": "var(--mono)"}, svg)
+        .textContent = unitTxt;
+      bindTip(svg.lastChild, () =>
+        `<b>${it.label}</b><br>${vt} ${spec.unit}${it.sub ? "<br>" + it.sub : ""}`);
+      return;
+    }
+    const maxChars = Math.max(8, Math.floor((padL - 20) / 6.9));
+    el("text", {x: padL - 8, y: y + 7 + (rowh - 24) / 2 + 4, "text-anchor": "end",
+      fill: "var(--ink)", "font-size": 11.5, "font-family": "var(--mono)"}, svg)
+      .textContent = trunc(it.label, maxChars);
     if (hasRange){
       const x0 = padL + iw * (it.min / vmax), x1 = padL + iw * (it.max / vmax);
-      el("rect", {x: x0, y: y + 9, width: Math.max(2, x1 - x0), height: rowh - 22,
-        rx: 2, fill: col, opacity: .8}, svg);
+      bar(x0, y + 7, Math.max(2, x1 - x0), rowh - 24, col, .8);
       el("line", {x1: x0, y1: y + 4, x2: x0, y2: y + rowh - 14, stroke: col, "stroke-width": 2}, svg);
       el("line", {x1: x1, y1: y + 4, x2: x1, y2: y + rowh - 14, stroke: col, "stroke-width": 2}, svg);
     } else if (it.segments){
       let acc = 0;
       it.segments.forEach(seg => {
-        const x = padL + iw * (acc / vmax);
-        const w = iw * (seg.value / vmax);
-        el("rect", {x: x, y: y + 7, width: Math.max(1, w), height: rowh - 20,
-          rx: 1, fill: color(seg.color_key || "neutral")}, svg);
+        bar(padL + iw * (acc / vmax), y + 7, iw * (seg.value / vmax), rowh - 24,
+            color(seg.color_key || "neutral"));
         acc += seg.value;
       });
     } else {
-      const bw = iw * (it.value / vmax);
-      el("rect", {x: padL, y: y + 7, width: Math.max(1.5, bw), height: rowh - 20,
-        rx: 2, fill: col}, svg);
+      bar(padL, y + 7, iw * (it.value / vmax), rowh - 24, col);
     }
-    const vt = hasRange ? `${fmtV(it.min)}–${fmtV(it.max)}` : fmtV(it.value);
-    const vx = hasRange ? padL + iw * (it.max / vmax) + 8 : padL + iw * (it.value / vmax) + 8;
-    el("text", {x: vx, y: y + rowh / 2 + 4, fill: "var(--ink)", "font-size": 11.5,
-      "font-weight": 700, "font-family": "var(--mono)"}, svg).textContent = vt + (spec.unit ? " " + spec.unit : "");
+    const vx = (hasRange ? padL + iw * (it.max / vmax) : padL + iw * (it.value / vmax)) + 8;
+    el("text", {x: vx, y: y + 7 + (rowh - 24) / 2 + 4, fill: "var(--ink)",
+      "font-size": 11.5, "font-weight": 700, "font-family": "var(--mono)"}, svg)
+      .textContent = unitTxt;
     const maxSub = Math.floor((W - padL - 100) / 5.2);
     if (it.sub) el("text", {x: padL, y: y + rowh - 3, fill: "var(--dim2)",
       "font-size": 9, "font-family": "var(--mono)"}, svg)
-      .textContent = it.sub.length > maxSub ? it.sub.slice(0, maxSub) + "…" : it.sub;
-    bindTip(svg.lastChild.previousSibling || svg.lastChild, () =>
+      .textContent = trunc(it.sub, maxSub);
+    bindTip(svg.lastChild, () =>
       `<b>${it.label}</b><br>${vt} ${spec.unit}${it.sub ? "<br>" + it.sub : ""}`);
   });
 }
@@ -961,32 +1035,6 @@ document.querySelectorAll(".chart-mount[data-chart]").forEach(m => {
 });
 
 /* ---------- card tools ---------- */
-function specCSV(spec){
-  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-  const lines = [];
-  if (spec.type === "line"){
-    lines.push([spec.x.label, ...spec.series.map(s => s.name + " (" + spec.unit + ")")].map(q).join(","));
-    spec.x.ticks.forEach((t, i) => {
-      lines.push([t, ...spec.series.map(s => {
-        const p = s.points.find(p => p[0] === i);
-        return p ? p[1] : "";
-      })].map(q).join(","));
-    });
-  } else if (spec.type === "hbar"){
-    lines.push(["label", "value", spec.unit, "min", "max", "note"].map(q).join(","));
-    spec.items.forEach(it => lines.push([it.label, it.value ?? "", it.min ?? "", it.max ?? "", it.sub || ""].map(q).join(",")));
-  } else if (spec.type === "vbar"){
-    lines.push([spec.x.label, ...spec.series.map(s => s.name)].map(q).join(","));
-    spec.x.ticks.forEach((t, i) => lines.push([t, ...spec.series.map(s => s.values[i] ?? "")].map(q).join(",")));
-  } else if (spec.type === "scatter"){
-    lines.push([spec.x.label, spec.y.label, "label"].map(q).join(","));
-    spec.points.forEach(p => lines.push([p.x, p.y, p.label].map(q).join(",")));
-  } else if (spec.type === "heat"){
-    lines.push(["y", "x", spec.unit].map(q).join(","));
-    (spec.cells || []).forEach(c => lines.push([c.y, c.x, c.value ?? ""].map(q).join(",")));
-  }
-  return lines.join("\n");
-}
 function download(name, text, mime){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], {type: mime || "text/plain"}));
@@ -1018,7 +1066,7 @@ document.querySelectorAll(".card-tools").forEach(tools => {
   tools.addEventListener("click", e => {
     const act = e.target.dataset.act;
     if (!act) return;
-    if (act === "csv") download(spec.id + "-series.csv", specCSV(spec), "text/csv");
+    if (act === "csv") download(spec.id + "-series.csv", spec.csv, "text/csv");
     else if (act === "svg") download(spec.id + ".svg", svgSource(card), "image/svg+xml");
     else if (act === "png"){
       try {
@@ -1151,7 +1199,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     history.pushState(null, "", href);
     const mounts = [...document.querySelectorAll(".chart-mount[data-chart]")];
     for (const m of mounts){
-      if (m.closest(".chart-card") === target) break;
+      if (target.contains(m)) break;
       const mid = m.dataset.chart;
       if (!rendered.has(mid)){
         rendered.add(mid);
@@ -1246,6 +1294,8 @@ def nav_html():
     links = []
     for sid, label in SECTION_ORDER:
         links.append(f'<a href="#{sid}">{label}</a>')
+    links.append(f'<a class="ext" href="{GH_BASE}">GitHub</a>')
+    links.append(f'<a class="ext" href="{GH_PERF}/">Research index</a>')
     links.append(f'<a class="ext" href="{PAGES_EXPLORER}">Dataset explorer</a>')
     links.append('<a href="#downloads">Downloads</a>')
     return "\n".join(links)

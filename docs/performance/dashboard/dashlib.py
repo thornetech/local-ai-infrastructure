@@ -100,8 +100,9 @@ def csv_for(spec):
     Schema contract: hbar = label,value,unit,min,max,note (scalar values
     keep recorded precision; range items carry empty value with min/max;
     note carries the recorded sub-text). Other types: line/vbar rows begin
-    with the x tick label followed by one field per series; scatter and
-    heat rows carry their coordinates plus label/unit. The download
+    with the x tick label followed by one field per series; scatter rows
+    carry their coordinates plus label; heat rows carry their coordinates
+    plus unit. The download
     button and the gate's export-schema validation both consume this
     single source of truth.
     """
@@ -133,7 +134,9 @@ def csv_for(spec):
                         "" if it.get("max") is None else it["max"],
                         it.get("sub", "")])
     elif t == "vbar":
-        w.writerow([spec["x"]["label"]] + [s["name"] for s in spec["series"]])
+        w.writerow([spec["x"]["label"] + (f" ({unit})" if unit else "")]
+                   + [f"{s['name']} ({unit})" if unit else s["name"]
+                      for s in spec["series"]])
         for i, tick in enumerate(spec["x"]["ticks"]):
             row = [tick]
             for s in spec["series"]:

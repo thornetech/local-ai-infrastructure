@@ -602,6 +602,12 @@ border-bottom:1px solid var(--line)}
 .kpis{gap:8px;margin:8px 0 2px}
 .kpi{padding:8px 10px}
 .kpi b{font-size:16px}
+ #overview{display:flex;flex-direction:column}
+ #overview .hero{order:1}
+ #overview .chart-card{order:2}
+ #overview .kpis{order:3}
+ #overview .findings-lede{order:4}
+ #overview .findings{order:5}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 """
@@ -668,7 +674,7 @@ function bindTip(node, html){
 
 /* ---------- chart renderers ---------- */
 function renderLine(spec, svg, W, H){
-  const padL = 58, padT = 12, padB = 34;
+  const padL = 58, padT = 16, padB = 34;
   const padR = Math.max(14, Math.ceil(
     Math.max(...(spec.x.ticks || [""]).map(t => String(t).length)) * 3.4)) + 6;
   const iw = W - padL - padR, ih = H - padT - padB;
@@ -751,7 +757,7 @@ function renderHbar(spec, svg, W, H){
   const narrow = W < 560;
   let padL, padR, rowh, topPad;
   if (narrow){
-    padL = 10; padR = 78; rowh = 62; topPad = 14;
+    padL = 10; padR = 78; rowh = 62; topPad = 46;
   } else {
     padL = Math.min(320, Math.max(150, ...items.map(i => i.label.length * 7.6)) + 16);
     padR = 86; rowh = spec.rowsH || 40; topPad = 0;
@@ -764,12 +770,22 @@ function renderHbar(spec, svg, W, H){
     const x = padL + iw * (t.value / vmax);
     el("line", {x1: x, y1: 4, x2: x, y2: h - 8, stroke: t.style === "limit" ? "var(--c-neutral)" : "var(--c-cand)",
       "stroke-width": 1.4, "stroke-dasharray": t.style === "limit" ? "2 3" : "5 3"}, svg);
-    const est = t.label.length * 5.4;
-    const near = x + 4 + est > W - 4;
-    el("text", {x: near ? x - 4 : x + 4, y: (narrow ? 10 : 12) + ti * 12,
-      "text-anchor": near ? "end" : "start", fill: "var(--dim2)",
-      "font-size": 9.5, "font-family": "var(--mono)"}, svg)
-      .textContent = t.label;
+    if (narrow){
+      const maxC = Math.max(8, Math.floor((W - 8) / 5.4));
+      const lines = wrapTrunc(t.label, maxC, 2);
+      const ax = Math.max(2, Math.min(x + 4, W - 4 - maxC * 5.4));
+      lines.forEach((ln, li) =>
+        el("text", {x: ax, y: 10 + ti * 22 + li * 11, fill: "var(--dim2)",
+          "font-size": 9, "font-family": "var(--mono)"}, svg)
+          .textContent = ln);
+    } else {
+      const est = t.label.length * 5.4;
+      const near = x + 4 + est > W - 4;
+      el("text", {x: near ? x - 4 : x + 4, y: 12 + ti * 12,
+        "text-anchor": near ? "end" : "start", fill: "var(--dim2)",
+        "font-size": 9.5, "font-family": "var(--mono)"}, svg)
+        .textContent = t.label;
+    }
   });
   items.forEach((it, k) => {
     const y = 6 + topPad + k * rowh;
@@ -847,7 +863,7 @@ function renderHbar(spec, svg, W, H){
   });
 }
 function renderVbar(spec, svg, W, H){
-  const padL = 54, padR = 10, padT = 12, padB = 34;
+  const padL = 54, padR = 10, padT = 16, padB = 34;
   const iw = W - padL - padR, ih = H - padT - padB;
   const ticks = spec.x.ticks;
   const vis = spec.series.filter(s => !s.hidden);
@@ -1147,6 +1163,7 @@ function openModal(card, spec){
   const close = document.createElement("button");
   close.type = "button"; close.textContent = "close (esc)";
   close.style.cssFloat = "right";
+  close.style.minHeight = "24px";
   close.addEventListener("click", closeModal);
   m.appendChild(close);
   const clone = card.cloneNode(true);
@@ -1182,7 +1199,7 @@ function applyHash(){
       card.classList.add("hl");
       setTimeout(() => card.classList.remove("hl"), 2500);
       const m = card.querySelector(".chart-mount");
-      if (!rendered.has(id)){ rendered.add(id); renderChart(byId[id], m); }
+      if (!rendered.has(figId)){ rendered.add(figId); renderChart(byId[figId], m); }
     }
   }
 }

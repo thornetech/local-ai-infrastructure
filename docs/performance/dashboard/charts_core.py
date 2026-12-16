@@ -67,6 +67,7 @@ def decode_context(ctx):
             "Expert splitting is NOT tensor parallelism; no tensor-parallel measurements exist on this platform.",
             "Dual-GPU decode trails single at every matched depth below 1M on this ladder; at 1M the families are near parity (struct favors dual, 601 vs 543 tok/s).",
             "0.6.2-era Qwen4 campaign; opaque fixture workloads; single night, single boot window.",
+            "The lines plot the int8-KV arms (single/dual); the recorded dual-fp16 arm rows (five, including the documented expert-cache-collapse history) are retained in the underlying table.",
         ],
         "sources": ["RC1-R01…R12", "chart01_decode_context.csv"],
         "interactions": {"legend": True},

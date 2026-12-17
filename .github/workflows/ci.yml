@@ -9,9 +9,11 @@
 # What is verified locally vs on GitHub:
 #   - Locally verified: every check scripts/check runs (validators, example
 #     dry-runs, disclosure audit, negative controls) on a CPU-only host.
-#   - Requires GitHub execution: the workflow itself (runner availability,
-#     pin resolution, action runtime). The first push to a GitHub remote is
-#     the first true CI run; until then this file is reviewed, not proven.
+#   - GitHub execution: this workflow runs on every push to main and on
+#     pull requests; it has executed green on GitHub since the first
+#     publication (run history on the repository's Actions page). Runner
+#     availability, pin resolution, and action runtime are therefore
+#     observed, not merely reviewed.
 #
 # Deliberate absences: no secrets, no deployment permissions, no GPU, no
 # model downloads, no network-dependent steps beyond the checkout itself.

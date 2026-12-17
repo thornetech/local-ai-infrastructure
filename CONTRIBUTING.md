@@ -62,6 +62,6 @@ area of the tree in the subject when it helps (for example `docs: ...`,
 
 ## Publication status
 
-This repository is maintained privately by its owner; public visibility and
-any publication are separate owner decisions. Please do not fork-and-publish
-sanitized copies of derived material without the owner's approval.
+This repository is public. Changes are proposed through pull requests
+like any other public project; please do not fork-and-publish sanitized
+copies of derived material without the owner's approval.

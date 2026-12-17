@@ -241,7 +241,9 @@ The defining platform constraint on the reference workstation was the
 - In expert-split dual-GPU configurations, **12.6–74.7% of decode expert
   reads crossed PCIe** (corrected historical range), producing prefill
   gains up to ~1.8× at ≥250K context (1.82× at 1M) against decode
-  regressions of 2.4–32.8% at 32K–500K.
+  regressions of 2.4–32.8% at 32K–500K (the study-recorded corrected
+  range; the shipped peer ladder's plotted range is 10.8–32.8% —
+  findings F3).
 - Planning rule: on platforms without fast GPU interconnect, treat
   multi-GPU *model placement* as a prefill-oriented option with decode
   costs, and treat independent lanes (the "GPU assignment and lanes"

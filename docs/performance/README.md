@@ -15,11 +15,9 @@ live in [`../../bench/README.md`](../../bench/README.md).
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
 the chart-first view of this research (28 interactive charts + 7 table
 cards over the same dataset; offline copy in
-[`dashboard/`](dashboard/README.md)). The Pages URL serves the dashboard
-on the next authorized Pages deploy; until then it serves the explorer,
-and the repository path is the authoritative offline copy.
+[`dashboard/`](dashboard/README.md)).
 
-**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
+**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/) —
 the filterable, comparable, downloadable view of this dataset (2,584
 measurements · 126 evidence records); a single static page, also usable
 offline from [`explorer/`](explorer/README.md).

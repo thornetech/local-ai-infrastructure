@@ -146,19 +146,22 @@ tampered page is rejected. Output is byte-identical across runs.
 - Responsive layout: filters stack and the table scrolls horizontally on
   phone-width viewports.
 
-## Hosting (GitHub Pages — Phase 6L)
+## Hosting (GitHub Pages)
 
 The page is fully static and self-contained. A dedicated workflow
 ([`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml))
-deploys ONLY the generated `index.html` — an allowlisted single-file
-artifact, inspected before publishing — to GitHub Pages (main branch only;
-validation-gated on the full quality gate; least-privilege OIDC
-deployment; no analytics, no external dependencies):
-https://thornetech.github.io/local-ai-infrastructure/ . The repository
-remains the authoritative data source: the page is regenerated
-deterministically and byte-compared by the gate, never hand-maintained,
-and no second dataset exists. Offline use is unaffected (open the file
-directly — the data is embedded).
+deploys an allowlisted two-file artifact to GitHub Pages — the generated
+dashboard at the site root and this generated explorer under
+`/explorer/` — inspected before publishing (Phase 6L introduced the
+deployment; Phase 6M reshaped the artifact into the two-file allowlist).
+Main branch only; validation-gated on the full quality gate;
+least-privilege OIDC deployment; no analytics, no external dependencies.
+Live explorer:
+https://thornetech.github.io/local-ai-infrastructure/explorer/ . The
+repository remains the authoritative data source: the page is
+regenerated deterministically and byte-compared by the gate, never
+hand-maintained, and no second dataset exists. Offline use is unaffected
+(open the file directly — the data is embedded).
 
 ## Sanitization
 

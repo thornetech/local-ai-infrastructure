@@ -123,10 +123,11 @@ gap — hash pins identity, not route; (8) the DEC1 attribution —
 UNRESOLVED (C34: engine basalt-or-vLLM era; model identity also
 unresolved); (9) GPU1 VRAM bandwidth — never measured; (10) warm-path
 accounting definition-dependence — cite with the recorded definition
-only; (11) **wall-power — separately recovered; pending benchmark correlation
-and validation** (whole-system electrical telemetry recovered through a
-separate external analysis; not yet correlated/validated; no preliminary
-findings published; see [category 09](09-gpu-power-consumption.md)); (12) **exact
+only; (11) **wall-power — recorded continuously 2026-10-27 → 2026-12-17;
+correlation retrospective** (whole-system AC wall telemetry recorded
+continuously; benchmark harnesses did not natively log it; published
+findings live in [category 16](16-whole-system-ac-wall-power.md); see also
+[category 09](09-gpu-power-consumption.md)); (12) **exact
 GPU tuning settings and historical per-campaign applicability — under
 separate investigation** (see the Configuration disclosure).
 
@@ -189,8 +190,9 @@ retained detail and the open-items status.
   attached.
 - Open items stay labeled open: the TTFT tail, the net-energy residuals
   (C31), the cross-ladder divergence, the DEC1 attribution (C34), and
-  the wall-power recovery (pending benchmark correlation and validation) /
-  GPU-tuning investigations are unresolved or pending — none may be
+  the wall-power correlation (recorded continuously 2026-10-27 → 2026-12-17;
+  harnesses did not natively log wall telemetry) / GPU-tuning investigations
+  are unresolved or pending — none may be
   presented as resolved.
 - Historical rows (NInfer era, DEC1) are attributed references with
   re-verifiability caveats (D-6I-6), not controlled comparisons; the
@@ -221,6 +223,7 @@ retained detail and the open-items status.
   comparisons).
 - Canonical narrative: [negative-results.md](../negative-results.md);
   correction history: [corrections.md](../corrections.md) (C4/C7/C31…C34);
-  scope limits: [limitations.md](../limitations.md); wall-power recovery
-  (pending benchmark correlation and validation): [category 09](09-gpu-power-consumption.md).
+  scope limits: [limitations.md](../limitations.md); wall-power findings:
+  [category 09](09-gpu-power-consumption.md) and
+  [category 16](16-whole-system-ac-wall-power.md).
 - Interactive view: [benchmark explorer](../explorer/index.html).

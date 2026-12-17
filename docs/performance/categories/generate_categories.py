@@ -50,6 +50,8 @@ CATEGORIES = [
     ("13-cpu-and-system-tuning.md", "13. CPU and system tuning"),
     ("14-p2p-and-pcie.md", "14. P2P and PCIe experiments"),
     ("15-negative-inconclusive.md", "15. Negative and inconclusive results"),
+    ("16-whole-system-ac-wall-power.md",
+     "16. Whole-system AC wall power"),
 ]
 
 # ------------------------------------------------------------ data loading
@@ -67,6 +69,15 @@ EVID = _read("evidence-index.csv")
 REPS = _read("repetitions.csv")
 TEL = _read("telemetry-summaries.csv")
 HIS = _read("historical-references.csv")
+WS = {
+    "idle": _read("whole-system-idle.csv"),
+    "matched": _read("whole-system-matched-gpu-wall.csv"),
+    "sustained": _read("whole-system-sustained.csv"),
+    "peaks": _read("whole-system-peaks.csv"),
+    "efficiency": _read("whole-system-q4opt-efficiency.csv"),
+    "energy": _read("whole-system-energy-reconciliation.csv"),
+    "ledger": _read("whole-system-gap-ledger.csv"),
+}
 
 # ---------------------------------------------------------------- helpers
 
@@ -290,6 +301,7 @@ def table(tid, title, note=""):
 import table_specs  # noqa: E402  (sibling module, stdlib-only)
 table_specs.register(TABLES, table, {
     "MEAS": MEAS, "EVID": EVID, "REPS": REPS, "TEL": TEL, "HIS": HIS,
+    "WS": WS,
     "q": q, "fmt": fmt, "md_table": md_table, "measurement_table":
     measurement_table, "tel_table": tel_table, "his_table": his_table,
     "stat": stat, "_num": _num, "vdisp": vdisp,

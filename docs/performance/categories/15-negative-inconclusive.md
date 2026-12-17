@@ -114,7 +114,7 @@ artifacts.
 |---|---:|---:|---:|---:|
 | DEC4-FLASHNEXT | prefill_tps_collapse | 811.6 | tok/s | UNRESOLVED: vs ~10,400 tok/s in runs 1-5; decode 49.4 ms/window vs ~7; weights load 74 s vs 33 s; acceptance identical to run-1; no engine error; 451 KB post-reboot diagnostics contain no fault evidence; NO causal claim exists |
 
-The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power telemetry (whole-system AC-input scope, distinct from GPU telemetry) is recovered but pending benchmark correlation and validation; GPU tuning applicability under separate investigation.
+The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power telemetry (whole-system AC-input scope, distinct from GPU telemetry) was recorded continuously 2026-10-27 -> 2026-12-17; wall correlation is retrospective and published findings live in the Whole-system AC wall-power category; GPU tuning applicability under separate investigation.
 
 The open register, each item labeled with its status: (1) the DEC4 7×
 platform fault — cause UNDIAGNOSED, never reproduced, no causal claim;
@@ -134,10 +134,11 @@ gap — hash pins identity, not route; (8) the DEC1 attribution —
 UNRESOLVED (C34: engine basalt-or-vLLM era; model identity also
 unresolved); (9) GPU1 VRAM bandwidth — never measured; (10) warm-path
 accounting definition-dependence — cite with the recorded definition
-only; (11) **wall-power — separately recovered; pending benchmark correlation
-and validation** (whole-system electrical telemetry recovered through a
-separate external analysis; not yet correlated/validated; no preliminary
-findings published; see [category 09](09-gpu-power-consumption.md)); (12) **exact
+only; (11) **wall-power — recorded continuously 2026-10-27 → 2026-12-17;
+correlation retrospective** (whole-system AC wall telemetry recorded
+continuously; benchmark harnesses did not natively log it; published
+findings live in [category 16](16-whole-system-ac-wall-power.md); see also
+[category 09](09-gpu-power-consumption.md)); (12) **exact
 GPU tuning settings and historical per-campaign applicability — under
 separate investigation** (see the Configuration disclosure).
 
@@ -649,8 +650,9 @@ retained detail and the open-items status.
   attached.
 - Open items stay labeled open: the TTFT tail, the net-energy residuals
   (C31), the cross-ladder divergence, the DEC1 attribution (C34), and
-  the wall-power recovery (pending benchmark correlation and validation) /
-  GPU-tuning investigations are unresolved or pending — none may be
+  the wall-power correlation (recorded continuously 2026-10-27 → 2026-12-17;
+  harnesses did not natively log wall telemetry) / GPU-tuning investigations
+  are unresolved or pending — none may be
   presented as resolved.
 - Historical rows (NInfer era, DEC1) are attributed references with
   re-verifiability caveats (D-6I-6), not controlled comparisons; the
@@ -681,6 +683,7 @@ retained detail and the open-items status.
   comparisons).
 - Canonical narrative: [negative-results.md](../negative-results.md);
   correction history: [corrections.md](../corrections.md) (C4/C7/C31…C34);
-  scope limits: [limitations.md](../limitations.md); wall-power recovery
-  (pending benchmark correlation and validation): [category 09](09-gpu-power-consumption.md).
+  scope limits: [limitations.md](../limitations.md); wall-power findings:
+  [category 09](09-gpu-power-consumption.md) and
+  [category 16](16-whole-system-ac-wall-power.md).
 - Interactive view: [benchmark explorer](../explorer/index.html).

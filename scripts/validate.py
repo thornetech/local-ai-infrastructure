@@ -987,6 +987,7 @@ CATEGORY_FILES = [
     "docs/performance/categories/13-cpu-and-system-tuning.md",
     "docs/performance/categories/14-p2p-and-pcie.md",
     "docs/performance/categories/15-negative-inconclusive.md",
+    "docs/performance/categories/16-whole-system-ac-wall-power.md",
 ]
 FIXTURE_SUBCOMMANDS = ["summarize", "compare", "efficiency", "gate",
                        "report", "validate-records"]
@@ -1918,7 +1919,8 @@ def check_dashboard_fidelity(root):
         sections = {"overview", "gpu-scaling", "context-scaling",
                     "concurrency", "engine-packs", "quantization",
                     "spec-decoding", "power", "reliability", "hardware",
-                    "negative-results", "methodology", "limitations"}
+                    "negative-results", "methodology", "limitations",
+                    "whole-system"}
         types = {"line", "hbar", "vbar", "scatter", "heat", "table"}
         colors = {"conv", "struct", "prose", "fn", "fc1", "q4opt", "kv8",
                   "kv16", "dflash", "mtp", "plain", "gpu0", "gpu1", "base",
@@ -2129,22 +2131,21 @@ def check_power_dimensions(root):
                     ["docs/performance/power-and-efficiency.md missing"])
     text = read_text(power_doc)
     required = ["wall", "GPU", "telemetry", "illustrative", "$0.10",
-                "configured", "separately recovered",
-                "pending benchmark correlation", "AC input",
-                "incremental consumption"]
+                "configured", "recorded continuously", "retrospective",
+                "AC input", "incremental consumption"]
     for token in required:
         if token.lower() not in text.lower():
             problems.append(f"power chapter missing required scope token: "
                             f"{token!r}")
     # positive whole-system wall-power claims with a numeric value are
-    # forbidden (no preliminary wall-power findings are published; the
-    # separately recovered whole-system electrical telemetry is pending
-    # benchmark correlation and validation, not yet correlated to runs)
+    # forbidden (whole-system AC wall telemetry was recorded continuously
+    # 2026-10-27 -> 2026-12-17; benchmark harnesses did not natively log
+    # wall telemetry, so correlation is retrospective and published
+    # findings live in the Whole-system AC wall-power category)
     bad = re.compile(r"(?:wall power|system draw)[^.|\n]{0,30}?"
                      r"(?:was|is|were|equals|of)\s+[\d]", re.IGNORECASE)
-    # Non-existence phrasing about wall power is banned: whole-system
-    # AC-input telemetry WAS recovered separately (pending benchmark
-    # correlation and validation); only the recovered/pending
+    # Non-existence phrasing about wall power is banned: telemetry was
+    # recorded continuously (correlation retrospective); only that
     # formulation is accurate. "GPU telemetry is never wall power" and
     # "no wall-power figure is published" remain correct and pass.
     bad_absence = re.compile(
@@ -2842,6 +2843,75 @@ def main():
         print(f"RESULT {args.check} BLOCKED -- validator error: {exc!r}")
         return EXIT_BLOCK
 
+
+
+
+def check_whole_system_datasets(root):
+    """Whole-system AC wall-power dataset/chart consistency + privacy scrub.
+
+    Verifies the curated whole-system datasets exist with the row counts the
+    generated category documents reference, that the four whole-system SVG
+    charts and their chart-data sources exist, and that no public file
+    carries private identifiers (LAN IPs, unrelated host names, local paths,
+    usernames, internal work-tracking labels).
+    """
+    problems = []
+    data_dir = os.path.join(root, "docs", "performance", "data")
+    expected_rows = {
+        "whole-system-idle.csv": 4,
+        "whole-system-matched-gpu-wall.csv": 72,
+        "whole-system-sustained.csv": 6,
+        "whole-system-peaks.csv": 10,
+        "whole-system-q4opt-efficiency.csv": 2,
+        "whole-system-energy-reconciliation.csv": 19,
+        "whole-system-gap-ledger.csv": 18,
+    }
+    for name, want in expected_rows.items():
+        path = os.path.join(data_dir, name)
+        if not os.path.isfile(path):
+            problems.append(f"{name}: missing")
+            continue
+        rows, _fields = _read_csv_rows(path, "whole-system-datasets",
+                                       problems)
+        if len(rows) != want:
+            problems.append(f"{name}: {len(rows)} rows, expected {want}")
+    charts_dir = os.path.join(root, "docs", "performance", "charts")
+    for svg in ("ws-matched.svg", "ws-sustained.svg", "ws-q4opt.svg",
+                "ws-idle.svg"):
+        if not os.path.isfile(os.path.join(charts_dir, svg)):
+            problems.append(f"charts/{svg}: missing")
+    cd_dir = os.path.join(data_dir, "chart-data")
+    for cds in ("ws-matched-gpu-wall.csv", "ws-sustained-thresholds.csv",
+                "ws-q4opt-efficiency.csv", "ws-idle-coverage.csv"):
+        if not os.path.isfile(os.path.join(cd_dir, cds)):
+            problems.append(f"chart-data/{cds}: missing")
+    banned = re.compile(
+        # Fragments concatenate at runtime so no shipped file embeds the
+        # literal prohibited tokens (same technique as
+        # check_editorial_standards).
+        r"10\.0\.0\.\d+|/home/" r"bill|/mnt/" r"ai-storage|chance" r"pc|"
+        r"shelly-5" r"[013]|Tendy" r"man|Dang" r"us|Oh My" r" Pi|\bO"
+        r"MP\b|Phase 7" r"[ABCD](\.\d)?\b|\bP-0" r"[1-8]\b|\bR-0"
+        r"[1-9]\b|\bCA-" r"[1-6]\b|\bCC-" r"[1-6]\b|\bGrade "
+        r"[ABCD]\b|\bje" r"lly\b")
+    for rel in repo_files(root, None, (".md", ".csv", ".svg", ".html",
+                                       ".py", ".yml", ".txt")):
+        path = os.path.join(root, rel)
+        try:
+            text = read_text(path)
+        except (OSError, UnicodeError, ValueError):
+            continue
+        for i, line in enumerate(text.splitlines(), 1):
+            if banned.search(line):
+                problems.append(f"{rel}:{i}: private/internal token present")
+    if problems:
+        return fail("whole-system-datasets", problems[:12])
+    return emit("whole-system-datasets", "PASS",
+                f"{len(expected_rows)} curated datasets + 4 whole-system "
+                "charts present; privacy scrub clean")
+
+
+CHECKS["whole-system-datasets"] = check_whole_system_datasets
 
 if __name__ == "__main__":
     sys.exit(main())

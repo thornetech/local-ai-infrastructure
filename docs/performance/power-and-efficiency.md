@@ -2,7 +2,9 @@
 
 Primary metric: **power consumption in watts**. This chapter leads
 with what was measured in watts and states exactly its scope (benchmark
-energy figures are GPU-scoped; separately recovered whole-system electrical telemetry is pending benchmark correlation and validation), keeps energy figures scoped and defined, and
+energy figures are GPU-scoped; whole-system AC wall telemetry was recorded
+continuously from 2026-10-27 through 2026-12-17 and is published in the
+Whole-system AC wall-power category with explicit scope labels), keeps energy figures scoped and defined, and
 gives illustrative operating costs at configurable rates. Every figure
 carries its measurement scope; no figure crosses its scope boundary.
 
@@ -10,18 +12,19 @@ carries its measurement scope; no figure crosses its scope boundary.
 
 | Measurement class | Available for the campaign era? | Notes |
 |---|---|---|
-| Measured complete-system **wall power** (wall meter) | YES — recovered, pending correlation | Separately recovered whole-system electrical telemetry exists and is pending benchmark correlation and validation. Its measurement boundary is **AC input at the wall outlet** — inclusive of both GPUs, CPU, motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all other powered internal hardware — categorically distinct from per-card GPU telemetry (NVIDIA monitoring tools). No wall-meter figure is in any campaign artifact, and none is estimated or published here; this track's benchmark energy figures remain GPU-scoped. |
+| Measured complete-system **wall power** (wall meter) | YES — recorded continuously 2026-10-27 → 2026-12-17; correlation retrospective | Whole-system electrical telemetry was recorded continuously across the full campaign era; benchmark harnesses did not natively log wall telemetry, so wall correlation is retrospective. Its measurement boundary is **AC input at the wall outlet** — inclusive of both GPUs, CPU, motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all other powered internal hardware — categorically distinct from per-card GPU telemetry (NVIDIA monitoring tools). No wall-meter figure is in any campaign artifact; published whole-system findings live in the [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md) category; this track's benchmark energy figures remain GPU-scoped. |
 | **GPU telemetry** power (individual cards) | YES | ~1 s sampling of util/mem/temp/power per card (`gpu-monitor.csv`); peak values per run (`peak-gpu.txt`). |
 | Configured GPU power **limit** | YES (it is a configuration) | 600 W per card; printed in every bench footer. **A limit is not consumption.** |
-| Integrated energy measurements (whole-system kWh counter on the load) | YES — recovered, pending correlation | A separately recovered cumulative whole-system energy counter exists and is pending benchmark correlation and validation. Per-run **GPU** power integration does exist in the campaign artifacts, but only for the later DEC8 campaign (1-Hz telemetry scope — NGC-013/014/015 gross/net Wh per stream and busy-power × wall); earlier campaigns (RC1/DEC7 era) have sampled GPU-telemetry bands and computed J/token records only (sections 2 and 4). |
+| Integrated energy measurements (whole-system kWh counter on the load) | YES — recorded continuously; internal reconciliation published | A cumulative whole-system energy counter exists; its internal reconciliation against integrated wall power is published in the Whole-system AC wall-power category (aggregate difference 0.241% — internal consistency between two signals from the same meter, not external lab calibration). Per-run **GPU** power integration does exist in the campaign artifacts, but only for the later DEC8 campaign (1-Hz telemetry scope — NGC-013/014/015 gross/net Wh per stream and busy-power × wall); earlier campaigns (RC1/DEC7 era) have sampled GPU-telemetry bands and computed J/token records only (sections 2 and 4). |
 | PSU nameplate / UPS rated capacity | Configuration facts | Planning inputs only — never presented as measured draw. |
 
 Consequences, stated as rules this chapter follows:
 
 - GPU telemetry is **never** equated with total wall power. Campaign
-  instrumentation did not measure whole-system draw; separately recovered
-  whole-system electrical telemetry is pending benchmark correlation and
-  validation and is not folded into any figure here.
+  instrumentation did not measure whole-system draw; continuous
+  whole-system AC wall telemetry (2026-10-27 → 2026-12-17) is published
+  separately in the Whole-system AC wall-power category with scope labels
+  and is never folded into any figure here.
 - A configured 600 W limit is **never** presented as measured GPU
   consumption.
 - Combined GPU limits are **never** presented as measured system draw.
@@ -32,23 +35,23 @@ Consequences, stated as rules this chapter follows:
   denominator are established (section 4's definitional question is
   exactly why).
 
-**Wall power — separately recovered; pending benchmark correlation and validation.**
-Historical whole-system electrical telemetry was recovered through a separate
-external analysis. Its measurement boundary is whole-system **AC input at
-the wall outlet** — inclusive of both RTX 5090 GPUs, CPU, motherboard/
-chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all
-other powered internal hardware — categorically distinct from the per-card
-GPU-only telemetry (NVIDIA monitoring tools) behind every published figure
-in this chapter. Benchmark-level correlation and validation are pending. No
-preliminary wall-power findings are published in this phase; this phase
-modified no monitoring system and performed no correlation; no current
-reading is applied retrospectively to campaign-era results. When
-whole-system results are published, they will distinguish **gross system
-consumption** from **incremental consumption above idle**. Until wall-power
-data is correlated, validated, and published with its scope: (1) every
-power figure in this repository remains **GPU-telemetry scope**, (2) owner
-recollection is **not** treated as independently recorded historical
-telemetry, and (3) no wall-power, whole-system-energy, or electricity-cost
+**Wall power — recorded continuously 2026-10-27 → 2026-12-17; correlation
+retrospective.**
+Historical whole-system electrical telemetry was recorded continuously
+through the campaign era. Its measurement boundary is whole-system **AC
+input at the wall outlet** — inclusive of both RTX 5090 GPUs, CPU,
+motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion
+losses, and all other powered internal hardware — categorically distinct
+from the per-card GPU-only telemetry (NVIDIA monitoring tools) behind every
+published figure in this chapter. Benchmark harnesses did not natively log
+wall telemetry, so wall correlation is retrospective. Published
+whole-system findings (qualified idle power, matched GPU-vs-wall windows,
+sustained runs vs merged clusters, sampled peaks, dual-scope workload
+efficiency, and energy-counter reconciliation) live in the
+[Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
+category, where gross consumption is distinguished from incremental consumption above idle. Rules retained: (1) every power figure in this chapter remains
+**GPU-telemetry scope**, (2) owner recollection is **not** treated as
+independently recorded historical telemetry, and (3) no electricity-cost
 figure is estimated or published anywhere.
 
 ## 2. Measured GPU power (watts, GPU-telemetry scope)
@@ -96,7 +99,7 @@ these campaign-average wattages as grouped bars by measurement family. The
 families differ in model, engine, window, and method, so they are grouped
 for comparison and never ranked against one another; every bar is
 GPU-telemetry scope (GPU1, or GPU0+1 for the FlashNext dual arm). These
-campaign figures exclude whole-system wall power; separately recovered electrical telemetry is pending benchmark correlation and validation.
+campaign figures exclude whole-system wall power; continuous whole-system AC wall telemetry (2026-10-27 → 2026-12-17) is published separately in the Whole-system AC wall-power category with explicit scope labels.
 
 The FlashNext power/throughput relationship is the one within-family
 comparison the chart carries: the dual arm draws ≈1.78× the single-arm
@@ -297,8 +300,9 @@ above differ by orders of magnitude on this platform's workloads).
 they are not the owner's actual utility rates, and no utility-account
 information appears in this repository. **Every figure below is GPU-
 telemetry scope**: it excludes CPU, board, storage, fans, and PSU
-conversion losses (whole-system draw is not part of these figures; separately
-recovered electrical telemetry is pending benchmark correlation and validation — see section 1). They are planning illustrations, not bills.
+conversion losses (whole-system draw is not part of these figures; continuous
+whole-system AC wall telemetry — 2026-10-27 → 2026-12-17 — is published in
+the Whole-system AC wall-power category; see section 1). They are planning illustrations, not bills.
 
 Basis: sampled GPU power band 535–572 W (single-GPU 1M decode runs,
 section 2). Sustained-load scenarios assume the band persists for the
@@ -340,9 +344,9 @@ qualified-electrician territory stays with qualified professionals):
 - **PSU sizing**: size for the sustained load class, not burst — as
   generic guidance only (hardware-reference §8). This repository cannot
   supply the number: every figure here is per-card GPU telemetry and
-  whole-system draw is not part of this repository's figures (separately
-  recovered electrical telemetry is pending benchmark correlation and
-  validation), so PSU headroom must come from your own whole-system
+  whole-system draw is not part of this repository's per-card figures
+  (continuous whole-system AC wall telemetry — 2026-10-27 → 2026-12-17 — is
+  published in the Whole-system AC wall-power category), so PSU headroom must come from your own whole-system
   measurement, not from these charts or the configured 600 W cap.
 - **UPS planning**: runtime scales inversely with sustained draw; the
   platform's UPS-driven shutdown policy (battery-only, two-strike

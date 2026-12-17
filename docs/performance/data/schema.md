@@ -246,3 +246,46 @@ also carry explicit `measurements.csv` rows; the remainder are qualitative,
 negative, provenance, or historical-context records — or quantitative
 records reflected in prose/charts — that anchor the documentation without
 a standalone numeric row.
+
+## Whole-system AC wall-power datasets (curated, December 2026 integration)
+
+Seven curated datasets back the Whole-system AC wall-power research category
+(`categories/16-whole-system-ac-wall-power.md`); every row carries its
+measurement scope and provenance, and no row carries private identifiers:
+
+- `whole-system-idle.csv` — qualified idle 2-hour windows (population,
+  basis, window count, median/q1/q3/quietest tw mean W, GPU-utilization
+  threshold, qualification rule). Scope: AC wall at the metered outlet.
+- `whole-system-matched-gpu-wall.csv` — 72 common-support campaign windows:
+  window boundaries, matched duration/coverage, wall tw mean, GPU0/GPU1/
+  combined tw means, residual W, GPU share %, campaign-side GPU means,
+  classification (matched/unavailable) and residual cause. Wall and GPU
+  scopes are separate columns and never merged.
+- `whole-system-sustained.csv` — threshold rows (500–1400 W) for unbroken
+  qualifying runs vs 300 s merged clusters (runs, samples, supported
+  seconds, tw-in-runs W) plus one cluster-detail row (November high-load
+  cluster: runs and interruptions).
+- `whole-system-peaks.csv` — top sampled wall-power observations with
+  cluster/run structure, interruptions, attribution and attribution basis
+  (serving-lane inference corroborated by server request logs; lane-to-GPU
+  mapping inferred from service configuration; DEC8 FC2 dual-arm window;
+  unattributed retained as unattributed).
+- `whole-system-q4opt-efficiency.csv` — DEC8 q4opt stream records: spans,
+  attempted/successful/failed tasks, completion tokens (attempted and
+  successful totals), tw mean W, gross AC Wh, Wh per attempted/successful
+  task, completion tok/kWh, beside the published GPU-scope net figure in
+  its own column.
+- `whole-system-energy-reconciliation.csv` — 18 gap-free segments plus the
+  aggregate row: nominal/supported seconds, integrated Wh vs counter Wh,
+  diff, counter edge offsets, flag (short-segment cadence quantization /
+  transitional-load sampling error).
+- `whole-system-gap-ledger.csv` — every stored gap >45 s with
+  classification, plus the record-summary row (nominal/supported span,
+  coverage %, ledger sum, counter resets).
+
+Derivation rules: boundary-clamped half-open `[t0, t1)` step integration
+over stored samples; inter-sample intervals >45 s unsupported; unbroken
+runs require gap ≤45 s with reset on any below-threshold sample; idle
+windows require ≥7,080 s supported, max <250 W, GPU utilization <10%,
+VRAM coverage ≥50%. Values keep recorded literals; the display-rounding
+rules above apply to rendered tables.

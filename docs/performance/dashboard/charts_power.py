@@ -214,8 +214,8 @@ def power_band(ctx):
         "DEC7/DEC8 retain SM-clock fields).")
     caveats.append(
         "GPU-telemetry scope only — never whole-system wall power; "
-        "wall-power telemetry is a separate boundary pending validation, and "
-        "no wall-power figure is published here.")
+        "whole-system AC wall telemetry (2026-10-27 → 2026-12-17) is "
+        "published in the Whole-system AC wall-power section.")
     table = {
         "columns": ["quantity", "min", "max", "unit", "scope note",
                     "source"],

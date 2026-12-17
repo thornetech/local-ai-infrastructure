@@ -119,6 +119,35 @@ def scale_strip(stats, measurement_count, evidence_count):
     )
 
 
+
+WHOLE_SYSTEM_DATASETS = [
+    "whole-system-idle.csv",
+    "whole-system-matched-gpu-wall.csv",
+    "whole-system-sustained.csv",
+    "whole-system-peaks.csv",
+    "whole-system-q4opt-efficiency.csv",
+    "whole-system-energy-reconciliation.csv",
+    "whole-system-gap-ledger.csv",
+]
+
+
+def whole_system_panel():
+    """Deterministic inventory of the curated whole-system datasets."""
+    gh = ("https://github.com/thornetech/local-ai-infrastructure/tree/main/"
+          "docs/performance/data/")
+    items = []
+    for name in WHOLE_SYSTEM_DATASETS:
+        with open(os.path.join(DATA_DIR, name), newline="",
+                  encoding="utf-8") as fh:
+            n = sum(1 for _ in csv.DictReader(fh))
+        items.append(f"      <li><a href=\"{gh}{name}\">{name}</a> — {n} rows"
+                     "</li>")
+    return ("    <h3>Whole-system AC wall-power datasets</h3>\n"
+            "    <p class=\"note\">Curated whole-system AC telemetry "
+            "datasets (scope: AC power at the metered wall outlet; GPU-scope "
+            "figures carry separate scope labels and are never merged):</p>\n"
+            "    <ul class=\"note\">\n" + "\n".join(items) + "\n    </ul>")
+
 def build_payload(rows, evidence_count, measurement_count, stats):
     data = {
         "meta": {
@@ -277,6 +306,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   every row is a measured / derived / historically-documented / estimated record from the
   sanitized dataset; synthetic fixture output is separate and not shown here.</p>
   <p class="scale">__SCALE_STRIP__</p>
+  __WS_PANEL__
 </header>
 
 <section class="overview" aria-labelledby="ov-title">
@@ -1224,7 +1254,8 @@ def build_html(rows, evidence_count, measurement_count, stats):
     return (TEMPLATE
             .replace("__EXPLORER_DATA__", payload)
             .replace("__SCALE_STRIP__",
-                     scale_strip(stats, measurement_count, evidence_count)))
+                     scale_strip(stats, measurement_count, evidence_count))
+            .replace("__WS_PANEL__", whole_system_panel()))
 
 
 def main(argv):

@@ -399,6 +399,20 @@ def main():
             "negative: mount-path desynchronization rejected")
         shutil.rmtree(tmp)
 
+        # --- whole-system datasets (scrub + presence) ------------------------
+        tmp = make_temp_copy(real_root, base)
+        replace_in(os.path.join(tmp, "docs/performance/data",
+                                "whole-system-idle.csv"),
+                   "metered wall outlet",
+                   "metered wall outlet 10.0.0." + "54")
+        controls.expect_validate_rejects(
+            tmp, "whole-system-datasets",
+            "negative: private token in curated whole-system dataset rejected")
+        shutil.rmtree(tmp)
+        controls.expect_validate_ok_or_skip(
+            real_root, "whole-system-datasets",
+            "positive: whole-system datasets and privacy scrub pass on real tree")
+
         # --- systemd template ---------------------------------------------------
         tmp = make_temp_copy(real_root, base)
         replace_in(os.path.join(tmp, "examples/systemd/serving-lane@.service"),

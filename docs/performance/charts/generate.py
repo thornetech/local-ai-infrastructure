@@ -18,6 +18,7 @@ Adding a chart = one render function + one entry in CHARTS. Nothing else.
 import argparse
 import csv
 import html
+import math
 import os
 import shutil
 import sys
@@ -1279,8 +1280,9 @@ def chart_gpu_power():
         "sampling), against a dashed line for the configured 600 W power "
         "limit, which is a limit and never measured consumption. Peak sampled "
         "GPU temperature was 62 C in dual 1M runs. Scope: GPU telemetry only "
-        "— not whole-system wall power; separately recovered electrical telemetry "
-        "is pending benchmark correlation and validation.",
+        "— not whole-system wall power; continuous whole-system AC wall "
+        "telemetry (2026-10-27 → 2026-12-17) is published in the "
+        "Whole-system AC wall-power category.",
     )
     add_header(ch, "sampled GPU power band vs configured power limit \u2014 "
                    "watts (W)")
@@ -1494,8 +1496,9 @@ def chart_power_comparisons():
         "C 554.2 W (904.3 s). GPU-telemetry scope only (NVIDIA monitoring "
         "tools, per card); whole-system wall power (AC input inclusive of "
         "both GPUs, CPU, platform, cooling, and PSU conversion losses) is "
-        "a separate boundary — recovered separately, pending benchmark "
-        "correlation and validation, no preliminary findings published. "
+        "a separate boundary — continuous whole-system AC wall telemetry "
+        "(2026-10-27 → 2026-12-17) is published in the Whole-system "
+        "AC wall-power category. "
         "The families "
         "differ in model, engine, window, and method — grouped for "
         "comparison, never ranked against one another.",
@@ -1550,6 +1553,308 @@ def chart_power_comparisons():
                "NGC-026 / NGC-014 / NGC-015 / NGC-007")
     return ch.finish()
 
+def chart_ws_matched():
+    rs = [r for r in rows("ws-matched-gpu-wall.csv")
+          if r["classification"] == "matched" and r["wall_tw_w"]
+          and r["gpu_combined_tw_w"]]
+    if not rs:
+        raise SelfCheckError("ws-matched: no matched rows")
+    ch = Chart(
+        "ws-matched",
+        "Whole-system AC wall power vs combined GPU board power (matched windows)",
+        "Time-weighted means over common-support campaign windows: AC wall "
+        "power at the metered outlet against combined GPU board telemetry on "
+        "the same supported span. Two short dual-int8 windows retain negative "
+        "residuals (30 s wall-source vs 15 s GPU cadence aliasing); windows "
+        "under 60 s are classified unavailable and omitted. Residual watts are "
+        "the unattributed whole-platform remainder (CPU, RAM, motherboard, "
+        "storage, cooling, PSU conversion losses, passive surge strip, "
+        "sampling asynchrony) - never CPU power.",
+    )
+    add_header(ch, "AC wall power (W) vs combined GPU board power (W) - "
+                   "common-support windows")
+    add_notes(ch, [
+        "AC wall = whole-system power at the metered wall outlet "
+        "(30 s meter update cadence)",
+        "GPU = combined per-card board telemetry over the same supported span",
+    ])
+    p = "plot"
+    ch.panel(p, (56, 80, 930, 470))
+    ch.plot_area(p, (110, 120, 914, 430))
+
+    def xpx(v):
+        if not (0 <= v <= 750):
+            raise SelfCheckError(f"ws-matched: {v} W outside x range")
+        return 110 + v / 750 * 804
+
+    def ypx(v):
+        if not (0 <= v <= 1100):
+            raise SelfCheckError(f"ws-matched: {v} W outside y range")
+        return 430 - v / 1100 * 310
+
+    for v in range(0, 751, 150):
+        x = xpx(v)
+        ch.line(x, 120, x, 430, stroke=C_GRID, sw=1)
+        ch.text(p, x, XTICK_Y, f"{v}", fs=9.5, fill=C_AXIS, anchor="middle")
+    for v in range(0, 1001, 200):
+        y = ypx(v)
+        ch.line(110, y, 914, y, stroke=C_GRID, sw=1)
+        ch.text(p, 104, y + 3, f"{v}", fs=9.5, fill=C_AXIS, anchor="end")
+    ch.line(110, 430, 914, 430, stroke=C_AXIS, sw=1.2)
+    ch.line(110, 120, 110, 430, stroke=C_AXIS, sw=1.2)
+    ch.text(p, 512, XTICK2_Y, "combined GPU board power (W)", fs=11,
+            fill=C_AXIS, anchor="middle")
+    ch.line(xpx(0), ypx(0), xpx(750), ypx(750), stroke=C_GRAY, sw=1,
+            dash="6,4")
+    ch.mark(p, xpx(0), ypx(0), xpx(750), ypx(750), "equal-power diagonal")
+    ch.text(p, xpx(560), ypx(660), "AC wall = GPU board power", fs=8.5,
+            fill=C_NOTE)
+    colors = {"DEC5-QWEN4": C_BASE, "DEC7-ENGINE-PACK": C_ALT,
+              "DEC8-NEXTGEN": C_VAR2}
+    for r in rs:
+        x = xpx(float(r["gpu_combined_tw_w"]))
+        y = ypx(float(r["wall_tw_w"]))
+        neg = bool(r["residual_w"]) and float(r["residual_w"]) < 0
+        ch.circle(x, y, 4.5, C_BAD if neg else colors.get(r["campaign"], C_GRAY))
+        ch.mark(p, x - 5, y - 5, x + 5, y + 5, f"point {r['window_ref']}")
+        if neg:
+            ch.text(p, x + 8, y - 8,
+                    f"{float(r['residual_w']):+.1f} W retained "
+                    "(cadence aliasing)", fs=8.5, fill=C_BAD)
+    ch.circle(694, 136, 4, C_BASE)
+    ch.text(p, 700, 140, "DEC5", fs=9, fill=C_AXIS)
+    ch.circle(754, 136, 4, C_ALT)
+    ch.text(p, 760, 140, "DEC7", fs=9, fill=C_AXIS)
+    ch.circle(814, 136, 4, C_VAR2)
+    ch.text(p, 820, 140, "DEC8", fs=9, fill=C_AXIS)
+    add_footer(ch, "ws-matched-gpu-wall.csv",
+               "whole-system AC correlation track")
+    return ch.finish()
+
+
+def chart_ws_sustained():
+    rs = rows("ws-sustained-thresholds.csv")
+    def _unit(sec):
+        if sec < 60:
+            return f"{sec:.0f} s"
+        if sec < 3600:
+            return f"{sec / 60:.1f} min"
+        return f"{sec / 3600:.2f} h"
+
+    if len(rs) != 5:
+        raise SelfCheckError("ws-sustained: expected 5 threshold rows")
+    ch = Chart(
+        "ws-sustained",
+        "Sustained load: unbroken qualifying runs vs 300 s merged clusters",
+        "Log-scale comparison per threshold: the longest UNBROKEN run of "
+        "qualifying samples (inter-sample gap <=45 s, reset on any "
+        "below-threshold sample) against the longest 300 s merged cluster "
+        "span. A merged cluster span is NOT uninterrupted operation; at "
+        ">=1400 W the longest unbroken run is 15 s (two samples - one 30 s "
+        "meter update scraped twice), i.e. peaks, never sustained. Scope: "
+        "whole-system AC power at the metered wall outlet; sampled maxima "
+        "are not instantaneous sub-second electrical transients.",
+    )
+    add_header(ch, "longest unbroken run vs longest merged cluster span "
+                   "(seconds, log scale)")
+    add_notes(ch, [
+        "run = unbroken qualifying samples (gap <=45 s); cluster = 300 s "
+        "merged span (not uninterrupted)",
+        ">=800 W: longest run 3.06 h (736 samples), unattributed "
+        "pre-campaign load",
+    ])
+    p = "plot"
+    ch.panel(p, (56, 80, 930, 470))
+    ch.plot_area(p, (150, 110, 914, 430))
+    lo, hi = math.log10(1), math.log10(40000)
+
+    def xpx(v):
+        if not (1 <= v <= 40000):
+            raise SelfCheckError(f"ws-sustained: {v} s outside axis range")
+        return 150 + (math.log10(v) - lo) / (hi - lo) * (914 - 150)
+
+    for v in (1, 10, 100, 1000, 10000):
+        x = xpx(v)
+        ch.line(x, 110, x, 430, stroke=C_GRID, sw=1)
+        ch.text(p, x, XTICK_Y, f"{v:,}", fs=9.5, fill=C_AXIS,
+                anchor="middle")
+    ch.line(150, 430, 914, 430, stroke=C_AXIS, sw=1.2)
+    ch.text(p, 532, XTICK2_Y, "span (seconds, log scale)", fs=11,
+            fill=C_AXIS, anchor="middle")
+    band = (430 - 110) / 5
+    for i, r in enumerate(rs):
+        yb = 110 + i * band
+        thr = r["threshold_w"]
+        run = float(r["longest_unbroken_run_span_s"])
+        clu = float(r["longest_merged_cluster_span_s"])
+        ch.text(p, 144, yb + 20, f">= {thr} W", fs=10, fill=C_AXIS,
+                anchor="end")
+        ch.rect(xpx(1), yb + 8, xpx(run) - xpx(1), 20, fill=C_BASE)
+        ch.mark(p, xpx(1), yb + 8, xpx(run), yb + 28,
+                f"run {thr} W")
+        rl = f"run {_unit(run)} " \
+             f"({r['longest_unbroken_run_samples']} samples)"
+        if xpx(run) + 6 + est_w(rl, 9) > 925:
+            ch.text(p, xpx(run) - 6, yb + 22, rl, fs=9, fill="#FFFFFF",
+                    anchor="end")
+        else:
+            ch.text(p, xpx(run) + 6, yb + 22, rl, fs=9, fill=C_AXIS)
+        ch.rect(xpx(1), yb + 34, xpx(clu) - xpx(1), 20, fill=C_GRAY)
+        ch.mark(p, xpx(1), yb + 34, xpx(clu), yb + 54, f"cluster {thr} W")
+        clbl = f"merged cluster {_unit(clu)} (not uninterrupted)"
+        if xpx(clu) + 6 + est_w(clbl, 9) > 925:
+            ch.text(p, xpx(clu) - 6, yb + 48, clbl, fs=9, fill="#FFFFFF",
+                    anchor="end")
+        else:
+            ch.text(p, xpx(clu) + 6, yb + 48, clbl, fs=9, fill=C_NOTE)
+    add_footer(ch, "ws-sustained-thresholds.csv",
+               "whole-system AC correlation track")
+    return ch.finish()
+
+
+def chart_ws_q4opt():
+    rs = rows("ws-q4opt-efficiency.csv")
+    if len(rs) != 2:
+        raise SelfCheckError("ws-q4opt: expected 2 stream rows")
+    ch = Chart(
+        "ws-q4opt",
+        "DEC8 q4opt workload efficiency: gross AC vs published GPU-scope net",
+        "Gross whole-system AC energy per task (metered outlet, clamped "
+        "step integration over [first_completion, last_completion)) against "
+        "the published GPU-board net figure (idle floor subtracted). The two "
+        "scopes are reported separately and never compared across scopes; "
+        "no estimated AC idle floor is subtracted from the AC figures.",
+    )
+    add_header(ch, "Wh per task by stream and measurement scope")
+    add_notes(ch, [
+        "AC figures: gross whole-system power at the metered outlet "
+        "(attempted / successful denominators)",
+        "grey: published GPU-board integration (net, idle floor subtracted)"
+        " - different scopes, never compared across scopes",
+    ])
+    p = "plot"
+    ch.panel(p, (56, 80, 930, 470))
+    ch.plot_area(p, (110, 120, 914, 430))
+
+    def ypx(v):
+        if not (0 <= v <= 0.35):
+            raise SelfCheckError(f"ws-q4opt: {v} Wh outside axis range")
+        return 430 - v / 0.35 * 310
+
+    for v in (0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35):
+        y = ypx(v)
+        ch.line(110, y, 914, y, stroke=C_GRID, sw=1)
+        ch.text(p, 104, y + 3, f"{v:.2f}", fs=9.5, fill=C_AXIS, anchor="end")
+    ch.line(110, 430, 914, 430, stroke=C_AXIS, sw=1.2)
+    ch.line(110, 120, 110, 430, stroke=C_AXIS, sw=1.2)
+    ch.text(p, 512, XTICK2_Y, "Wh per task", fs=11, fill=C_AXIS,
+            anchor="middle")
+    keys = [("ac_gross_wh_per_attempted", C_BASE, "AC gross / attempted"),
+            ("ac_gross_wh_per_successful", C_ALT, "AC gross / successful"),
+            ("gpu_scope_net_wh_per_successful_published", C_GRAY,
+             "GPU net / successful (published)")]
+    for i, r in enumerate(rs):
+        cx = 300 + i * 350
+        for j, (key, color, lbl) in enumerate(keys):
+            v = float(r[key])
+            x = cx - 80 + j * 57
+            ch.rect(x, ypx(v), 46, 430 - ypx(v), fill=color)
+            ch.mark(p, x, ypx(v), x + 46, 430, f"bar {r['stream']} {key}")
+            ch.text(p, x + 23, ypx(v) - 6, f"{v:.4f}", fs=9, fill=C_AXIS,
+                    anchor="middle")
+        ch.text(p, cx, XTICK_Y, f"stream {r['stream']} "
+                                f"({float(r['ac_span_s']):.1f} s span)",
+                fs=9.5, fill=C_AXIS, anchor="middle")
+    for k, (lbl, color) in enumerate(
+            [("AC gross / attempted", C_BASE),
+             ("AC gross / successful", C_ALT),
+             ("GPU net / successful (pub)", C_GRAY)]):
+        lx = 495 + k * 140
+        ch.rect(lx, 128, 10, 10, fill=color)
+        ch.text(p, lx + 14, 137, lbl, fs=8, fill=C_AXIS)
+    add_footer(ch, "ws-q4opt-efficiency.csv",
+               "NGC-013/NGC-026 + AC track")
+    return ch.finish()
+
+
+def chart_ws_idle():
+    rs = rows("ws-idle-coverage.csv")
+    quant = [r for r in rs if r["unit"] == "W"]
+    cov = next((r for r in rs if r["unit"] == "%"), None)
+    if len(quant) < 4 or cov is None:
+        raise SelfCheckError("ws-idle: incomplete rows")
+    ch = Chart(
+        "ws-idle",
+        "Whole-system idle power distribution and record support",
+        "Left: quantiles of qualified idle 2-hour windows (model-resident; "
+        ">=7,080 s supported, max <250 W, GPU utilization <10%, VRAM coverage "
+        ">=50%) plus the single non-overlapping bare-VRAM window (indicative "
+        "only - insufficient for equivalence comparison). Right: share of the "
+        "record span supported by stored samples (gap ledger entries >45 s). "
+        "Scope: whole-system AC power at the metered wall outlet.",
+    )
+    add_header(ch, "idle window quantiles (W) and record support (%)")
+    add_notes(ch, [
+        "idle windows qualified on support, load ceiling, GPU utilization "
+        "and VRAM coverage",
+        "bare-VRAM evidence: one non-overlapping window - indicative only",
+    ])
+    p1, p2 = "idle", "cov"
+    ch.panel(p1, (56, 80, 520, 470))
+    ch.plot_area(p1, (110, 120, 520, 430))
+
+    def x1px(v):
+        if not (120 <= v <= 180):
+            raise SelfCheckError(f"ws-idle: {v} W outside idle axis range")
+        return 110 + (v - 120) / 60 * 410
+
+    for v in (120, 130, 140, 150, 160, 170, 180):
+        x = x1px(v)
+        ch.line(x, 120, x, 430, stroke=C_GRID, sw=1)
+        ch.text(p1, x, XTICK_Y, f"{v}", fs=9, fill=C_AXIS,
+                anchor="end" if v == 180 else "middle")
+    ch.line(110, 430, 520, 430, stroke=C_AXIS, sw=1.2)
+    ch.text(p1, 315, XTICK2_Y, "idle power (W)", fs=10.5, fill=C_AXIS,
+            anchor="middle")
+    for i, r in enumerate(quant[:4]):
+        y = 132 + i * 62
+        v = float(r["value_min"])
+        ch.rect(x1px(120), y, x1px(v) - x1px(120), 26,
+                C_BASE if "bare" not in r["quantity"] else C_ALT)
+        ch.mark(p1, x1px(120), y, x1px(v), y + 26, f"idle bar {i}")
+        ch.text(p1, 112, y - 4, r["quantity"].replace("idle ", "")
+                .split(" (")[0], fs=8.5, fill=C_AXIS)
+        ch.text(p1, x1px(v) + 6, y + 17, f"{v:.2f} W", fs=9, fill=C_AXIS)
+    ch.panel(p2, (540, 80, 930, 470))
+    ch.plot_area(p2, (600, 120, 914, 430))
+
+    def x2px(v):
+        if not (99.0 <= v <= 100.0):
+            raise SelfCheckError(f"ws-idle: {v}% outside support axis range")
+        return 600 + (v - 99.0) / 1.0 * 314
+
+    for v in (99.0, 99.5, 100.0):
+        x = x2px(v)
+        ch.line(x, 120, x, 430, stroke=C_GRID, sw=1)
+        ch.text(p2, x, XTICK_Y, f"{v:.1f}", fs=9, fill=C_AXIS,
+                anchor="middle")
+    ch.line(600, 430, 914, 430, stroke=C_AXIS, sw=1.2)
+    ch.text(p2, 757, XTICK2_Y, "record support (% of nominal span)", fs=10.5,
+            fill=C_AXIS, anchor="middle")
+    sup = float(cov["value_min"])
+    ch.rect(x2px(99.0), 200, x2px(sup) - x2px(99.0), 40, fill=C_BASE)
+    ch.mark(p2, x2px(99.0), 200, x2px(sup), 240, "supported share")
+    ch.rect(x2px(sup), 200, x2px(100.0) - x2px(sup), 40, fill=C_BAD)
+    ch.mark(p2, x2px(sup), 200, x2px(100.0), 240, "unsupported share")
+    ch.text(p2, 757, 180, f"supported {sup:.3f}% of nominal span", fs=10,
+            fill=C_AXIS, anchor="middle")
+    ch.text(p2, 757, 262, "unsupported = gap-ledger entries >45 s "
+            "(17 entries, 5,332.7 s)", fs=9, fill=C_NOTE, anchor="middle")
+    add_footer(ch, "ws-idle-coverage.csv",
+               "whole-system AC correlation track")
+    return ch.finish()
+
+
 # ---------------------------------------------------------------- registry ---
 CHARTS = [
     ("decode-context.svg", chart_decode_context),
@@ -1567,6 +1872,10 @@ CHARTS = [
     ("engine-version.svg", chart_engine_version),
     ("production-gate.svg", chart_production_gate),
     ("power-comparisons.svg", chart_power_comparisons),
+    ("ws-matched.svg", chart_ws_matched),
+    ("ws-sustained.svg", chart_ws_sustained),
+    ("ws-q4opt.svg", chart_ws_q4opt),
+    ("ws-idle.svg", chart_ws_idle),
 ]
 
 

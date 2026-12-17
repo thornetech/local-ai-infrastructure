@@ -90,7 +90,7 @@ for id in shell-syntax python-syntax required-files markdown-links \
           dashboard-fidelity \
           gate-reliability arithmetic-notes editorial-standards pages-workflow \
           recovery-tables research-counts category-navigation telemetry-discipline \
-          table-content \
+          table-content whole-system-datasets \
           shellcheck-optional systemd-verify-optional; do
   run_check "$id"
 done

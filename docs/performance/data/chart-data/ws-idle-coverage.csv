@@ -1,0 +1,7 @@
+quantity,value_min,value_max,unit,note,source
+idle model-resident q1 (sliding windows),135.73,,W,"non-overlapping median equals sliding median; qualification: >=7080 s supported, <250 W max, GPU util <10%, VRAM cov >=50%",historical whole-system AC telemetry
+idle model-resident median (sliding windows),136.87,,W,n=4209 sliding / 353 non-overlapping windows,historical whole-system AC telemetry
+idle model-resident q3 (sliding windows),148.45,,W,,historical whole-system AC telemetry
+idle model-resident quietest window,132.21,,W,2026-11-30T23:22:02Z,historical whole-system AC telemetry
+idle bare-VRAM median (non-overlapping),133.26,,W,n=1 non-overlapping window; insufficient for equivalence comparison; indicative only,historical whole-system AC telemetry
+record supported share of nominal span,99.878,,%,supported 4369627.3 s of 4374960.0 s nominal; gap ledger sum 5332.7 s (>45 s entries),historical whole-system AC telemetry

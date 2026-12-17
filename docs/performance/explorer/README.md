@@ -116,9 +116,9 @@ Each row is labeled by its verification class: **Measured** (MEASURED),
   measurements exist on this platform; none are claimed. Wall power is a
   separate measurement boundary (whole-system AC input — inclusive of
   both GPUs, CPU, platform, cooling, and PSU conversion losses — distinct
-  from the GPU-scoped telemetry this explorer surfaces): that telemetry
-  was recovered separately and is pending benchmark correlation and
-  validation; no wall-power figure is published here or estimated. See
+  from the GPU-scoped telemetry this explorer surfaces): continuous
+  whole-system AC wall telemetry was recorded 2026-10-27 → 2026-12-17 and
+  published findings live in the Whole-system AC wall-power category. See
   [`../limitations.md`](../limitations.md).
 
 ## Regeneration and fidelity

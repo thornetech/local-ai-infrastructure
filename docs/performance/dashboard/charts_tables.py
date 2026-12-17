@@ -160,9 +160,9 @@ def extra(ctx):
               "supported precision is carried by the throughput-vs-watts "
               "scatter (defined-metric records only) and the energy-per-task "
               "records above. Whole-system wall power is a separate "
-              "measurement boundary: separately recovered whole-system "
-              "electrical telemetry is pending benchmark correlation and "
-              "validation; no preliminary wall-power findings are published.</p>",
+              "measurement boundary: continuous whole-system AC wall "
+              "telemetry (2026-10-27 → 2026-12-17) is published in the "
+              "Whole-system AC wall-power section.</p>",
               "power-and-efficiency.md §1/§3"),
     ])
     extra["negative-results"] = "".join([

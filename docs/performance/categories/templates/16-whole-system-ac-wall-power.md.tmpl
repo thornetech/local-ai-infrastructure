@@ -1,0 +1,163 @@
+# {{CATEGORY_TITLE}}
+
+[Benchmark research index](../README.md) · [Dataset schema](../data/schema.md) ·
+[Explorer](../explorer/README.md) · [Methodology](../methodology.md) ·
+[Limitations](../limitations.md) · [Power & efficiency](../power-and-efficiency.md)
+
+Every number in this category is generated from the curated whole-system
+datasets ([`../data/whole-system-*.csv`](../data/schema.md)) by
+`generate_categories.py`; float artifacts display rounded to at most 4
+decimals (the datasets keep recorded literals).
+
+## Question
+
+What does the whole workstation actually draw from the AC wall — idle,
+under campaign-matched workloads, at sustained load and at peaks — and how
+do those AC figures relate to per-card GPU board telemetry and to the
+published GPU-scoped energy records? Watts are the primary metric; Wh,
+Wh/task and completion tokens/kWh are secondary and always carry their
+measurement scope.
+
+## Measurement boundary (owner-confirmed)
+
+AC wall outlet → Shelly Plug US Gen 4 meter → UPS surge-only pass-through
+(no battery/inverter path) → workstation PSU (the sole connected load on
+that plug; passive surge-strip circuitry is unmeasured and not assumed
+strictly zero). PSU: Super Flower Leadex Titanium 1700 W (Cybenetics
+Titanium) — documented for hardware transparency only; no PSU efficiency
+curve is assumed and no DC power is back-calculated from residual watts.
+Units published here: watts (W), watt-hours (Wh), Wh/task and completion
+tokens/kWh only — no electricity-cost figures.
+
+AC wall power and GPU board telemetry are categorically distinct
+measurement scopes and are never merged into one interchangeable metric.
+Every figure below carries its scope label.
+
+## Configuration
+
+Platform: reference workstation (see
+[hardware-and-software.md](../hardware-and-software.md)): 2× NVIDIA RTX
+5090 (32,607 MiB recorded capacity each), PCIe Gen4 x16, AMD Threadripper
+PRO 5955WX, 128 GB DDR4 ECC quad-channel. Metering: Shelly Plug US Gen 4 at
+the AC wall outlet, upstream of the UPS surge-only pass-through; the
+workstation is the sole connected load on that plug. The PSU nameplate
+(Super Flower Leadex Titanium 1700 W, Cybenetics Titanium) is documented
+for hardware transparency only; no efficiency curve is assumed and no DC
+power is back-calculated from residual watts.
+
+## Methodology
+
+- Stored telemetry: 15 s scrape cadence (99.99% of inter-sample intervals
+  ≤16 s); the meter updates its active-power value on a 30 s cadence, so
+  two equal consecutive samples represent one source update scraped twice.
+- Integration: boundary-clamped half-open `[t0, t1)` step (forward-hold)
+  integration over stored samples; inter-sample intervals >45 s are
+  unsupported and integrate zero; no integration across gaps.
+- Sustained load: unbroken qualifying runs (inter-sample gap ≤45 s, reset
+  on any below-threshold sample) are reported separately from 300 s merged
+  clusters; a merged cluster span is never described as uninterrupted
+  operation.
+- Idle qualification: 2-hour windows with ≥7,080 s supported time, max
+  <250 W, GPU utilization <10% and ≥50% VRAM coverage on both GPUs;
+  sliding and non-overlapping bases reported separately.
+- Matched GPU-vs-wall comparison: common-support spans (campaign activity
+  ∩ wall ∩ GPU0 ∩ GPU1 supported spans); derived columns are blank on
+  windows classified unavailable; negative residuals are retained and
+  labeled, never removed.
+- Energy reconciliation: integrated stored active power vs the cumulative
+  meter counter over gap-free segments, with counter edges matched to the
+  nearest stored sample (|offset| ≤30 s).
+
+## Results
+
+### Idle power (qualified windows)
+
+{{TABLE:t16_idle}}
+
+Bare-VRAM evidence is a single non-overlapping window (133.26 W); it is
+indicative only and is not compared for equivalence with the
+model-resident distribution.
+
+### Sustained load vs peaks (five thresholds)
+
+{{TABLE:t16_sustained}}
+
+{{TABLE:t16_nov12}}
+
+The ≥1400 W observations are isolated two-sample runs (one 30 s meter
+update scraped twice): peaks, never sustained operation. The highest
+sampled observation (1452.8 W, 2026-12-14 09:07:32 UTC) is owner-confirmed
+concurrent dual serving-lane inference; the highest campaign-associated
+observation (1434.0 W, 2026-12-12 03:50:47 UTC) is verified inside the
+DEC8 FC2 dual-arm execution interval. Sampled maxima are not instantaneous
+sub-second electrical transients.
+
+{{TABLE:t16_peaks}}
+
+### Matched campaign windows: AC wall vs GPU board
+
+{{TABLE:t16_matched}}
+
+Residual watts are the unattributed whole-platform remainder (CPU, RAM,
+motherboard, storage, cooling, PSU conversion losses, passive surge strip,
+sampling asynchrony) — never CPU power, and never a measured PSU
+efficiency figure. Short windows under five minutes are indicative only.
+
+### Workload efficiency (dual scope)
+
+{{TABLE:t16_efficiency}}
+
+### Energy reconciliation and record support
+
+{{TABLE:t16_energy}}
+
+{{TABLE:t16_ledger}}
+
+The reconciliation is internal consistency between two signals from the
+same meter — not external lab calibration. Eight segments with ≥2%
+differences are flagged: seven short (<1 h) cadence-quantization segments
+(up to 23.6%) and one 5,430 s transitional-load segment (−3.775%).
+
+## Interpretation
+
+Idle power is flat with respect to VRAM residency at this resolution; the
+qualified model-resident distribution is the defensible idle baseline and
+the single bare-VRAM window is indicative only. Sustained load separates
+cleanly from peaks: merged-cluster spans overstate uninterrupted operation,
+and the ≥1400 W observations are single meter updates scraped twice.
+Matched campaign windows show GPU board power dominating wall power
+(≈71–79% share on matched busy windows), with the residual carried as an
+unattributed platform remainder — never CPU power. Gross-AC workload
+efficiency and the published GPU-scope net figures answer different
+questions and are reported in separate scopes.
+
+## Evidence
+
+- Curated datasets: [whole-system-idle.csv](../data/whole-system-idle.csv),
+  [whole-system-matched-gpu-wall.csv](../data/whole-system-matched-gpu-wall.csv),
+  [whole-system-sustained.csv](../data/whole-system-sustained.csv),
+  [whole-system-peaks.csv](../data/whole-system-peaks.csv),
+  [whole-system-q4opt-efficiency.csv](../data/whole-system-q4opt-efficiency.csv),
+  [whole-system-energy-reconciliation.csv](../data/whole-system-energy-reconciliation.csv),
+  [whole-system-gap-ledger.csv](../data/whole-system-gap-ledger.csv).
+- Canonical measurement dataset:
+  [measurements.csv](../data/measurements.csv) ·
+  [evidence-index.csv](../data/evidence-index.csv).
+- Campaign evidence references: DEC7 telemetry windows (configurations A
+  and C), DEC8 FC1/FC2/q4opt stream records, and the historical AC wall
+  telemetry record (2026-10-27 → 2026-12-17) behind every figure above.
+
+## Limitations
+
+- The UPS surge-path contribution is unmeasured (not assumed zero); PSU
+  efficiency is not measured; no vendor meter accuracy specification is
+  independently verified.
+- Sampled maxima (30 s source / 15 s scrape cadence) are not instantaneous
+  electrical peaks; sub-second transients are unobservable.
+- FC2 single-arm AC wall reconstruction is unavailable: signature
+  intervals ≤30 s are dominated by system/idle load.
+- Pre-campaign sustained blocks and several high-load events remain
+  unattributed; they are retained as unattributed, not force-assigned.
+- Bare-VRAM idle evidence is n=1 (non-overlapping): indicative only.
+- Short (<5 min) matched windows are indicative; two retain negative
+  residuals from 30 s wall-source vs 15 s GPU cadence aliasing.

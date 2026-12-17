@@ -320,10 +320,12 @@ outlet, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
 losses); the 600 W per-card figure is a configured **limit**, never
 consumption. Sampled peaks, window averages, and configured limits are
 distinct and are never interchanged. Benchmark energy figures are GPU-scoped;
-separately recovered whole-system electrical telemetry is **pending benchmark
-correlation and validation** (no preliminary wall-power findings published,
-and no current reading applied retrospectively) — see
-[`power-and-efficiency.md`](power-and-efficiency.md) §1.
+whole-system AC wall telemetry was recorded continuously from 2026-10-27
+through 2026-12-17 (99.878% of the record span supported); benchmark
+harnesses did not natively log wall telemetry, so wall correlation is
+retrospective — published in the
+[Whole-system AC wall power](categories/16-whole-system-ac-wall-power.md)
+category with explicit scope labels.
 
 ### 12.4 Concurrency semantics (offered vs active vs window vs instances)
 

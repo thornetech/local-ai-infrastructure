@@ -351,7 +351,10 @@ cover" (the placement-policy confound behind case study 1's caveats).
 7. **Monitoring boundary**: the campaign-era telemetry (gpu-monitor.csv:
    util/mem/temp/power at ~1 s) is the campaign-era telemetry source
    itself; it lacks clock/voltage fields, and the repository's current
-   monitoring stack post-dates all campaigns and cannot retro-fill gaps.
+   monitoring stack has recorded continuous whole-system AC wall telemetry
+   since 2026-10-27 (through 2026-12-17; 99.878% of the record span
+   supported); campaign harnesses did not natively log wall telemetry, so
+   wall correlation is retrospective (Whole-system AC wall-power category).
 
 ## Licensing note
 

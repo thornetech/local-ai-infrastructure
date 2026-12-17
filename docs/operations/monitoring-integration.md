@@ -73,9 +73,10 @@ Status legend:
    and runbooks, not interpolated. The campaign era's own gaps (era-
    limited clock/throttle records, engine metrics) are the precedent.
    Wall power is different in kind: whole-system AC-input telemetry
-   (a boundary distinct from per-card GPU telemetry) was recovered
-   separately and is pending benchmark correlation and validation —
-   a pending-attribution boundary, not a never-instrumented one.
+   (a boundary distinct from per-card GPU telemetry) was recorded
+   continuously from 2026-10-27 through 2026-12-17 — benchmark harnesses did
+   not natively log wall telemetry, so correlation is retrospective, not a
+   never-instrumented one.
 
 ## Illustrative metric-line shape (synthetic)
 

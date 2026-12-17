@@ -410,9 +410,11 @@ acceptance 14/14 twice after restoration. Decision record:
   workload class, the gate's precedence would need re-negotiation.
 - Whole-system energy analysis — wall-power telemetry (whole-system AC
   input, a boundary distinct from the GPU-scoped figures above) was
-  recovered separately and is pending benchmark correlation and
-  validation; the current GPU-scope figures cannot support a whole-system
-  efficiency claim, and any future whole-system result must distinguish
+  recorded continuously from 2026-10-27 through 2026-12-17; benchmark
+  harnesses did not natively log wall telemetry, so wall correlation is
+  retrospective (Whole-system AC wall-power category). The GPU-scope
+  figures above cannot support a whole-system efficiency claim, and any
+  whole-system result must distinguish
   gross consumption from incremental consumption above idle.
 
 ## Direct evidence references

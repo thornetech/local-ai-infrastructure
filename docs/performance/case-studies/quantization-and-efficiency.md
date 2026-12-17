@@ -240,9 +240,10 @@ metric families, campaigns, and scopes — both GPU-scope):
   chain is GPU-scope energy per token by construction (GPU0 telemetry ×
   client wall time); whole-system wall power — AC input at the wall,
   inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
-  losses — is a separate boundary: that telemetry was recovered
-  separately and is pending benchmark correlation and validation, and no
-  whole-system figure is published or estimated here.
+  losses — is a separate boundary: that telemetry was recorded
+  continuously from 2026-10-27 through 2026-12-17; benchmark harnesses did
+  not natively log wall telemetry, so wall correlation is retrospective
+  (Whole-system AC wall-power category).
   (C33: the "1 Hz" in that definition is the sampler's *configured*
   interval; the *observed* median gap in the retained DEC7 telemetry is
   1.825 s. The formula uses client-measured wall time, so the label never
@@ -379,8 +380,10 @@ negative result alongside.
 - Whole-system energy analysis to turn GPU-scope energy figures into
   system-level efficiency claims — wall-power telemetry (whole-system
   AC input, a boundary distinct from the GPU-scoped telemetry above) was
-  recovered separately and is pending benchmark correlation and
-  validation; any future whole-system result must distinguish gross
+  recorded continuously from 2026-10-27 through 2026-12-17; benchmark
+  harnesses did not natively log wall telemetry, so wall correlation is
+  retrospective (Whole-system AC wall-power category); whole-system results
+  must distinguish gross
   consumption from incremental consumption above idle.
 - A coexistence budget change (256 GiB-class host) re-opening MXFP8-class
   formats — the capacity rejection would need re-derivation, and the

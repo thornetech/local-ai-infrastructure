@@ -76,8 +76,9 @@ concerns C, the fastest configuration that reached the gate.
   TTFT, energy). The energy range 79.6–126.6 J/token spans packs and
   configurations and is GPU-scope only; no whole-system wall power figure
   is attributed to those runs (wall-power telemetry — whole-system AC
-  input, a boundary distinct from GPU telemetry — was recovered separately
-  and is pending benchmark correlation and validation).
+  input, a boundary distinct from GPU telemetry — was recorded continuously
+  from 2026-10-27 through 2026-12-17, and harnesses did not natively log it,
+  so correlation is retrospective (Whole-system AC wall-power category).
 - measured-historical (earlier in the same campaign chain): engine v0.7.0
   showed a **−29.6% decode regression** (conv/32K) and a long-prompt
   tail-loss bug, both caught by controlled comparison *before* production

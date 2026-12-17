@@ -627,11 +627,12 @@ def register(TABLES, table, H):
         "Every energy figure in this table is GPU-scoped (GPU telemetry × "
         "client wall time), not whole-system: wall power is a separate "
         "boundary (AC input at the wall, inclusive of both GPUs, CPU, "
-        "platform, cooling, and PSU conversion losses), recovered "
-        "separately and pending benchmark-level correlation and validation "
-        "— no preliminary wall-power or electricity-cost findings are "
-        "published, and no current reading is applied retrospectively "
-        "(GPU telemetry is never wall power).",
+        "platform, cooling, and PSU conversion losses), recorded "
+        "continuously from 2026-10-27 through 2026-12-17; benchmark "
+        "harnesses did not natively log wall telemetry, so wall "
+        "correlation is retrospective and published findings live in the "
+        "Whole-system AC wall-power category (GPU telemetry is never wall "
+        "power; no electricity-cost findings).",
         lambda: mt(q(MEAS, metric=r"energy|j_per|wh", sort_key="metric"),
                    [("metric", "metric"), ("value", "value"),
                     ("unit", "unit"), ("campaign", "campaign"),
@@ -952,8 +953,10 @@ def register(TABLES, table, H):
         "post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; "
         "cross-ladder divergence cause not recorded; DEC1 attribution "
         "UNRESOLVED (C34); wall-power telemetry (whole-system AC-input "
-        "scope, distinct from GPU telemetry) is recovered but pending "
-        "benchmark correlation and validation; GPU tuning applicability "
+        "scope, distinct from GPU telemetry) was recorded continuously "
+        "2026-10-27 -> 2026-12-17; wall correlation is retrospective and "
+        "published findings live in the Whole-system AC wall-power "
+        "category; GPU tuning applicability "
         "under separate investigation.",
         lambda: mt(q(MEAS, metric=r"open|unresolved|residual|drift|fault|"
                              r"collapse|undiagnosed",
@@ -989,3 +992,155 @@ def register(TABLES, table, H):
         lambda: "_See [negative-results.md](../negative-results.md) for the "
                 "canonical narrative; the tables above add the retained "
                 "per-cell detail and open-items status._")
+
+    # =======================================================================
+    # 16 Whole-system AC wall power
+    # =======================================================================
+    WS = H["WS"]
+
+    add("t16_idle",
+        "Whole-system idle power (qualified idle windows)",
+        "Qualified idle 2-hour windows: >=7,080 s supported, max <250 W, "
+        "GPU utilization <10%, VRAM coverage >=50%. Sliding and "
+        "non-overlapping bases are reported separately. Scope: whole-system "
+        "AC power at the metered wall outlet. Bare-VRAM evidence is a "
+        "single non-overlapping window - indicative only, never an "
+        "equivalence claim.",
+        lambda: tel_table(WS["idle"],
+                          [("population", "population"),
+                           ("basis", "basis"),
+                           ("windows", "n_windows"),
+                           ("median W", "median_tw_w"),
+                           ("q1 W", "q1_tw_w"), ("q3 W", "q3_tw_w"),
+                           ("quietest W", "quietest_tw_w"),
+                           ("quietest window (UTC)",
+                            "quietest_window_start_utc")],
+                          sort_key=lambda r: (r["population"], r["basis"])))
+
+    add("t16_sustained",
+        "Sustained-load thresholds: unbroken runs vs merged clusters",
+        "Runs are unbroken qualifying samples (inter-sample gap <=45 s, "
+        "reset on any below-threshold sample); clusters are 300 s merged "
+        "spans and are NOT uninterrupted operation. Scope: whole-system AC "
+        "power at the metered wall outlet; sampled maxima are not "
+        "instantaneous sub-second electrical transients.",
+        lambda: tel_table([r for r in WS["sustained"]
+                           if r["kind"] == "threshold_summary"],
+                          [("threshold W", "threshold_w"),
+                           ("clusters", "clusters_300s_merge"),
+                           ("runs", "qualifying_runs"),
+                           ("longest run s", "longest_run_span_s"),
+                           ("run samples", "longest_run_samples"),
+                           ("supported s", "supported_time_s"),
+                           ("tw in runs W", "tw_mean_during_runs_w")],
+                          sort_key=lambda r: float(r["threshold_w"])))
+
+    add("t16_nov12",
+        "November high-load cluster: runs and interruptions",
+        "The 35,475 s merged cluster decomposes into 6 unbroken runs with 5 "
+        "interruptions (45, 225, 45, 195, 60 s); the cluster span is never "
+        "described as uninterrupted operation.",
+        lambda: tel_table([r for r in WS["sustained"]
+                           if r["kind"] == "cluster_detail"],
+                          [("cluster start (UTC)", "cluster_start_utc"),
+                           ("cluster end (UTC)", "cluster_end_utc"),
+                           ("span s", "cluster_span_s"),
+                           ("runs", "qualifying_runs"),
+                           ("interruptions s", "interruptions_s"),
+                           ("supported run s", "supported_time_s")]))
+
+    add("t16_peaks",
+        "Highest sampled wall-power observations",
+        "Top retained observations with attribution basis. Sampled maxima "
+        "(30 s source / 15 s scrape cadence) are NOT instantaneous "
+        "sub-second electrical transients; FC2 single-arm AC reconstruction "
+        "is unavailable (short intervals dominated by system idle).",
+        lambda: tel_table(WS["peaks"],
+                          [("rank", "rank"), ("peak (UTC)", "t_max_utc"),
+                           ("W", "max_w"), ("cluster s", "cluster_span_s"),
+                           ("runs", "n_runs_in_cluster"),
+                           ("longest run s", "longest_run_span_s"),
+                           ("attribution", "attribution")],
+                          sort_key=lambda r: int(r["rank"])))
+
+    add("t16_matched",
+        "Matched campaign windows: AC wall vs combined GPU board (highlights)",
+        "Common-support matched windows (highlights: DEC7 long windows). "
+        "The curated 72-window dataset is "
+        "[whole-system-matched-gpu-wall.csv](../data/"
+        "whole-system-matched-gpu-wall.csv): 62 matched, 10 unavailable "
+        "(<60 s, blank derived columns), 2 short dual-int8 windows retain "
+        "negative residuals (30 s wall-source vs 15 s GPU cadence "
+        "aliasing). Residual watts are the unattributed whole-platform "
+        "remainder - never CPU power.",
+        lambda: tel_table([r for r in WS["matched"]
+                           if r["artifact_ref"].endswith(
+                               ("A-telemetry.jsonl", "C-telemetry.jsonl"))
+                           and r["classification"] == "matched"],
+                          [("campaign", "campaign"),
+                           ("window (UTC)", "window_start_utc"),
+                           ("matched s", "matched_duration_s"),
+                           ("wall tw W", "wall_tw_w"),
+                           ("GPU0 tw W", "gpu0_tw_w"),
+                           ("GPU1 tw W", "gpu1_tw_w"),
+                           ("combined W", "gpu_combined_tw_w"),
+                           ("residual W", "residual_w"),
+                           ("GPU share %", "gpu_share_pct")],
+                          sort_key=lambda r: r["artifact_ref"]))
+
+    add("t16_efficiency",
+        "DEC8 q4opt gross-AC efficiency vs published GPU-scope net",
+        "Gross whole-system AC per task (metered outlet; clamped step "
+        "integration over [first_completion, last_completion)) with "
+        "attempted and successful denominators, beside the published "
+        "GPU-board net figure. The scopes are separate and never compared "
+        "across scopes; no estimated AC idle floor is subtracted.",
+        lambda: tel_table(WS["efficiency"],
+                          [("stream", "stream"), ("span s", "span_s"),
+                           ("attempted", "attempted_tasks"),
+                           ("successful", "successful_tasks"),
+                           ("tokens attempted",
+                            "completion_tokens_attempted_total"),
+                           ("tokens successful",
+                            "completion_tokens_successful_total"),
+                           ("tw mean W", "tw_mean_w"),
+                           ("gross AC Wh", "gross_ac_wh"),
+                           ("Wh/attempted", "wh_per_attempted_task"),
+                           ("Wh/successful", "wh_per_successful_task"),
+                           ("tok/kWh (attempted)",
+                            "completion_tok_per_kwh_attempted_total"),
+                           ("published GPU net Wh/successful",
+                            "published_gpu_scope_net_wh_per_successful_task")],
+                          sort_key=lambda r: r["stream"]))
+
+    add("t16_energy",
+        "Energy-counter reconciliation segments",
+        "Internal consistency between two signals from the same meter "
+        "(integrated stored active power vs cumulative counter), not "
+        "external lab calibration. Segments are gap-free (>45 s split); "
+        "counter edges matched to the nearest stored sample (|offset| <=30 "
+        "s). Segments with >=2% differences are flagged (short-segment "
+        "cadence quantization / transitional-load sampling error).",
+        lambda: tel_table(WS["energy"],
+                          [("segment start (UTC)", "segment_start_utc"),
+                           ("nominal s", "nominal_s"),
+                           ("supported s", "supported_s"),
+                           ("integrated Wh", "integrated_wh"),
+                           ("counter Wh", "counter_delta_wh"),
+                           ("diff %", "diff_pct"),
+                           ("flag", "flag")],
+                          sort_key=lambda r: r["segment_start_utc"]))
+
+    add("t16_ledger",
+        "Gap ledger (>45 s) and record support",
+        "Every stored gap >45 s with classification, plus the record "
+        "summary: supported share of nominal span and the ledger identity "
+        "(sum of gaps == nominal - supported). Counter resets: 0.",
+        lambda: tel_table(WS["ledger"],
+                          [("kind", "kind"), ("start (UTC)", "gap_start_utc"),
+                           ("end (UTC)", "gap_end_utc"),
+                           ("gap s", "gap_s"),
+                           ("classification", "classification"),
+                           ("supported s", "supported_s"),
+                           ("coverage %", "coverage_pct")],
+                          sort_key=lambda r: (r["kind"], r["gap_start_utc"])))

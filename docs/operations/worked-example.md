@@ -379,10 +379,10 @@ fields; throttle behavior is recorded in no era), and engine-level request
 metrics are stated as gaps rather than estimated. Whole-system wall power
 is a **separate measurement boundary** — AC input at the wall outlet,
 inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
-losses, not the per-card GPU telemetry above: that telemetry was
-recovered separately and is pending benchmark-level correlation and
-validation. No wall-power figure is published here, none is estimated,
-and no current reading is applied retrospectively.
+losses, not the per-card GPU telemetry above: that telemetry was recorded
+continuously from 2026-10-27 through 2026-12-17 (99.878% of the record span
+supported); benchmark harnesses did not natively log wall telemetry, so
+wall correlation is retrospective (Whole-system AC wall-power category).
 
 ---
 

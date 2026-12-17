@@ -275,9 +275,11 @@ figure without its limitation counterpart does not ship.
 5. Power figures are **GPU telemetry** (NVIDIA monitoring tools, per card) —
    never whole-system wall power. Wall power is a separate measurement
    boundary: AC input at the wall outlet, inclusive of both GPUs, CPU,
-   platform, cooling, and PSU conversion losses. That telemetry was
-   recovered separately and is pending benchmark correlation and
-   validation; no wall-power figure is published or estimated. The 600 W
-   figure is a configured cap, never measured consumption. Energy figures
+   platform, cooling, and PSU conversion losses. That telemetry was recorded
+   continuously from 2026-10-27 through 2026-12-17 (99.878% of the record
+   span supported); campaign harnesses did not natively log wall telemetry,
+   so wall correlation is retrospective and published findings live in the
+   Whole-system AC wall-power category. The 600 W figure is a configured cap,
+   never measured consumption. Energy figures
    carry their metric definition (see
    [power-and-efficiency.md](power-and-efficiency.md)).

@@ -60,21 +60,18 @@ was never measured at all? Watts are the primary metric; energy figures
   All Qwen4/FlashNext campaigns used basalt
   (owner-confirmed; build stamps retained); the December 1 historical
   record attribution remains UNRESOLVED (C34).
-- **Wall power — separately recovered; pending benchmark correlation and
-  validation:** historical whole-system electrical telemetry was recovered
-  through a separate external analysis. Its measurement boundary is AC
+- **Wall power — recorded continuously 2026-10-27 → 2026-12-17; correlation
+  retrospective:** historical whole-system electrical telemetry was recorded
+  continuously through the campaign era. Its measurement boundary is AC
   input at the wall outlet — inclusive of both GPUs, CPU, motherboard,
   system RAM, storage, cooling, and PSU conversion losses — categorically
   distinct from the GPU-only telemetry (NVIDIA monitoring tools, per card)
-  every figure in this category uses. Benchmark-level correlation and
-  validation are pending; no preliminary wall-power findings are published
-  in this phase, this phase modified no monitoring system and performed no
-  correlation, and no current reading is applied retrospectively. When
-  whole-system results are published they will distinguish gross system
-  consumption from incremental consumption above idle. Until then: every
-  power figure in this repository remains **GPU-telemetry scope**, and no
-  wall-power, whole-system-energy, or electricity-cost figure is published
-  anywhere.
+  every figure in this category uses. Benchmark harnesses did not natively
+  log wall telemetry, so wall correlation is retrospective; published
+  whole-system findings live in [category 16](16-whole-system-ac-wall-power.md)
+  and distinguish gross system consumption from incremental consumption
+  above idle. Every power figure in this category remains **GPU-telemetry
+  scope**, and no electricity-cost figure is published anywhere.
 
 ## Methodology
 
@@ -217,7 +214,7 @@ protocol.
 | w1_energy_per_1m_req_delta_pct | -21.0 | % | DEC8-NEXTGEN | GPU telemetry scope |
 | w1_energy_per_useful_task_delta_pct | -29.2 | % | DEC8-NEXTGEN | GPU telemetry scope |
 
-Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. Every energy figure in this table is GPU-scoped (GPU telemetry × client wall time), not whole-system: wall power is a separate boundary (AC input at the wall, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion losses), recovered separately and pending benchmark-level correlation and validation — no preliminary wall-power or electricity-cost findings are published, and no current reading is applied retrospectively (GPU telemetry is never wall power).
+Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. Every energy figure in this table is GPU-scoped (GPU telemetry × client wall time), not whole-system: wall power is a separate boundary (AC input at the wall, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion losses), recorded continuously from 2026-10-27 through 2026-12-17; benchmark harnesses did not natively log wall telemetry, so wall correlation is retrospective and published findings live in the Whole-system AC wall-power category (GPU telemetry is never wall power; no electricity-cost findings).
 
 **Sampling-label correction (C33), stated explicitly:** the DEC7 campaign
 record labels its telemetry "1 Hz" — that is the sampler's *configured*
@@ -275,9 +272,10 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
 ## Limitations
 
 - **GPU telemetry is never wall power.** Campaign instrumentation did not
-  measure whole-system draw; separately recovered electrical telemetry is
-  pending benchmark correlation and validation. Never use these figures
-  for PSU sizing, circuit loading, or UPS capacity.
+  measure whole-system draw; continuous whole-system AC wall telemetry
+  (2026-10-27 → 2026-12-17) is published in the Whole-system AC wall-power
+  category. Never use these figures for PSU sizing, circuit loading, or
+  UPS capacity.
 - The 600 W figure is a configured limit, never measured consumption;
   combined GPU limits are never presented as measured system draw.
 - Recorded above-cap samples are flagged, not reconciled: the FC1 sampled

@@ -17,8 +17,8 @@ counterpart. The research inventory also preserves earlier historical
 work from the pre-basalt NInfer era.
 
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
-the chart-first research view of the same dataset (35 visualizations: GPU
-scaling, context scaling, concurrency, power in watts, reliability).
+the chart-first research view of the same dataset (39 visualizations: GPU
+scaling, context scaling, concurrency, power in watts, whole-system AC power, reliability).
 Offline copy: [`docs/performance/dashboard/`](docs/performance/dashboard/README.md).
 
 **Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/) —
@@ -85,10 +85,12 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
 - **GPU power is reported in watts, scoped per figure.** Sampled
   single-GPU 1M decode runs: 535–572 W (GPU telemetry, ~1 s sampling); the
   configured 600 W per-card limit is never presented as consumption, and
-  GPU telemetry is never equated with whole-system wall power. Separately
-  recovered whole-system electrical telemetry is pending benchmark
-  correlation and validation; no preliminary wall-power, whole-system-
-  energy, or electricity-cost findings are published.
+  GPU telemetry is never equated with whole-system wall power. Whole-system
+  AC wall telemetry was recorded continuously from 2026-10-27 through
+  2026-12-17 (99.878% of the record span supported); benchmark harnesses did
+  not natively log wall telemetry, so wall correlation is retrospective —
+  published in the Whole-system AC wall-power category with explicit scope
+  labels. No electricity-cost figures are published.
   [Power & efficiency](docs/performance/power-and-efficiency.md)
 
 Negative results are first-class evidence: CPU worker scaling 8→31 and CCD
@@ -145,20 +147,20 @@ illustrative / owner-reported).
   NInfer era — six eras total). Counting units and full extent:
   [`inventory.md`](docs/performance/inventory.md).
 
-Dataset: **2584 measurements** · **126 evidence records** · **15 charts** · **20 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **15 research categories**
+Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(The `research-counts` validator recomputes every number above from the
 canonical CSVs and fails on drift, so the README statistics, the generated
 tables, the charts, and the explorer stay synchronized with the dataset.)*
 
-## The 15 research categories
+## The 16 research categories
 
 Each category is a generated, evidence-backed result table set — question,
 configuration, methodology, tables, charts, interpretation, limitations,
 evidence references, and downloadable sanitized measurements.
 
 <details>
-<summary>All 15 research categories (generated, evidence-backed)</summary>
+<summary>All 16 research categories (generated, evidence-backed)</summary>
 
 [01 model & engine](docs/performance/categories/01-model-engine-comparisons.md) ·
 [02 decode throughput](docs/performance/categories/02-decode-throughput.md) ·
@@ -174,7 +176,8 @@ evidence references, and downloadable sanitized measurements.
 [12 upgrade regressions](docs/performance/categories/12-engine-upgrade-regressions.md) ·
 [13 CPU & system tuning](docs/performance/categories/13-cpu-and-system-tuning.md) ·
 [14 P2P & PCIe](docs/performance/categories/14-p2p-and-pcie.md) ·
-[15 negative & inconclusive](docs/performance/categories/15-negative-inconclusive.md)
+[15 negative & inconclusive](docs/performance/categories/15-negative-inconclusive.md) ·
+[16 whole-system AC wall power](docs/performance/categories/16-whole-system-ac-wall-power.md)
 
 </details>
 

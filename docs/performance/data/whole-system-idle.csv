@@ -1,0 +1,5 @@
+population,basis,n_windows,median_tw_w,q1_tw_w,q3_tw_w,min_tw_w,max_tw_w,quietest_window_start_utc,quietest_tw_w,gpu_util_max_pct,measurement_scope,qualification
+model-resident,sliding-600s,4209,136.87,135.73,148.45,132.21,163.72,2026-11-30T23:22:02Z,132.21,10.0,whole-system AC power at the metered wall outlet,>=7080 s supported; max <250 W; GPU utilization <10%; VRAM coverage >=50%
+model-resident,non-overlapping-7200s,353,136.87,135.74,148.59,132.45,163.72,2026-11-30T22:52:02Z,132.45,10.0,whole-system AC power at the metered wall outlet,>=7080 s supported; max <250 W; GPU utilization <10%; VRAM coverage >=50%
+bare,sliding-600s,3,133.42,133.26,133.53,133.26,133.53,2026-12-05T06:52:02Z,133.26,10.0,whole-system AC power at the metered wall outlet,>=7080 s supported; max <250 W; GPU utilization <10%; VRAM coverage >=50%
+bare,non-overlapping-7200s,1,133.26,133.26,133.26,133.26,133.26,2026-12-05T06:52:02Z,133.26,10.0,whole-system AC power at the metered wall outlet,>=7080 s supported; max <250 W; GPU utilization <10%; VRAM coverage >=50%

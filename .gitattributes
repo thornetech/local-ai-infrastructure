@@ -27,6 +27,7 @@
 *.tsv text eol=lf
 *.txt text eol=lf
 *.ini text eol=lf
+*.html text eol=lf
 bench/sample-output/** text eol=lf
 
 # GitHub Linguist classification for genuinely deterministic generated

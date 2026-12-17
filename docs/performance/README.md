@@ -36,12 +36,12 @@ computed fields (DEC7 CMP7-010 — "no inflated or fabricated figures found";
 DEC8 NGC-012 — 80/80 per-config checks matched). Negative results, rejected
 configs, one undiagnosed fault, and the full correction history are preserved.
 
-Dataset: **2584 measurements** · **126 evidence records** · **15 charts** · **20 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **15 research categories**
+Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(Recomputed from the canonical CSVs by the `research-counts` validator; the
 research extent — ~100 experiment directories, ~350+ cells, ≥14,300
 token-accounted requests, ~44,460 telemetry samples, 561 inventoried candidate
-groups — is on the [research inventory](inventory.md). The 15 result-category
+groups — is on the [research inventory](inventory.md). The 16 result-category
 tables are linked from the repository README.)*
 
 **The headline posture:** measured tradeoffs with their scopes attached —
@@ -138,11 +138,12 @@ measurement; named so readers do not assume coverage):
   engine support and a new campaign.
 - *Multi-day / multi-night replication* — no sustained multi-day runs exist;
   that would require a new long-duration campaign.
-- *Whole-system wall-power correlation* — separately recovered whole-system
-  electrical telemetry (workstation AC input — a boundary distinct from
-  per-card GPU telemetry) is pending benchmark correlation and validation;
-  this track's energy figures remain GPU-scoped and no preliminary
-  wall-power findings are published.
+- *Whole-system wall-power correlation* — whole-system AC wall telemetry was
+  recorded continuously from 2026-10-27 through 2026-12-17 (99.878% of the
+  record span supported); benchmark harnesses did not natively log wall
+  telemetry, so correlation is retrospective. Published findings live in the
+  [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
+  category; this track's energy figures remain GPU-scoped.
 - *1M-token general reasoning* — retrieval-only evidence exists (n=9); a
   long-context reasoning/QA evaluation would require a new campaign.
 - *Cross-engine head-to-head rankings* — no identical-workload data on this
@@ -274,11 +275,12 @@ figure (its telemetry was lost to a resumed-session overwrite).
 **GPU-scoped** — GPU telemetry (NVIDIA monitoring tools, per card), never
 equated with whole-system wall power. Wall power is a separate measurement
 boundary: AC input at the wall outlet, inclusive of both GPUs, CPU,
-platform, cooling, and PSU conversion losses. Separately recovered
-whole-system electrical telemetry (workstation AC input) is pending
-benchmark correlation and validation; no preliminary wall-power findings
-are published, and any future whole-system result will distinguish gross
-consumption from incremental consumption above idle. The 600 W figure is a
+platform, cooling, and PSU conversion losses. Whole-system AC wall telemetry
+was recorded continuously from 2026-10-27 through 2026-12-17 (99.878%
+supported); benchmark harnesses did not natively log wall telemetry, so wall
+correlation is retrospective and published findings live in the
+Whole-system AC wall-power category, where gross consumption is
+distinguished from incremental consumption above idle. The 600 W figure is a
 configured limit, never consumption; **do not** use these figures for PSU
 sizing, circuit loading, or UPS capacity. Net-energy residuals the GPU
 telemetry cannot reconcile are labelled unresolved, not attributed to a
@@ -361,6 +363,7 @@ references, and downloadable-dataset links:
 13. [CPU and system tuning](categories/13-cpu-and-system-tuning.md)
 14. [P2P and PCIe experiments](categories/14-p2p-and-pcie.md)
 15. [Negative and inconclusive results](categories/15-negative-inconclusive.md)
+16. [Whole-system AC wall power](categories/16-whole-system-ac-wall-power.md)
 
 ## Reproduction boundaries
 
@@ -388,9 +391,10 @@ references, and downloadable-dataset links:
   evaluated-and-rejected design reasoning only ([DR 002](../decision-records/002-expert-split-not-tensor-parallel.md)).
 - No PCIe Gen5 comparison exists (the platform is Gen4 x16).
 - No cross-engine head-to-head rankings (no identical-workload data).
-- Whole-system wall-power figures are **not published**: separately recovered
-  electrical telemetry (workstation AC input) is pending benchmark correlation
-  and validation. Power figures in this track are GPU telemetry with explicit scope labels.
+- Whole-system wall-power findings are published in the
+  [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
+  category (recorded continuously 2026-10-27 → 2026-12-17; correlation
+  retrospective). GPU-scoped figures in this track keep their scope labels.
 - No multi-day replication exists.
 - One historical platform fault (a 7× throughput collapse) remains
   **undiagnosed** and is never presented as resolved.

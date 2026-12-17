@@ -12,7 +12,7 @@ artifacts, a bound is given and the reason is stated. Synthetic fixture output
 (`bench/`), mock dry-run data, superseded duplicates, and derived copies are
 excluded from empirical totals and listed separately (§7).
 
-Dataset: **2584 measurements** · **126 evidence records** · **15 charts** · **20 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **15 research categories**
+Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(Counts above are the published-dataset totals; the `research-counts`
 validator recomputes them from the canonical CSVs and fails on drift. The
@@ -112,9 +112,9 @@ DEC7 3,304 + DEC8 ~26,278).
   for stream windows (FC1 gross 432.5 + 122.7 Wh; FC2 dual net 157.2 Wh);
   q4opt/FC2 windows are not summed into any published total. **No
   defensible campaign-total energy figure exists**; benchmark energy figures are
-  GPU-scoped. Separately recovered whole-system electrical telemetry
-  (workstation AC input — a boundary distinct from per-card GPU telemetry)
-  is **pending benchmark correlation and validation** (no preliminary wall-power findings published; no current reading applied retrospectively) — see
+  GPU-scoped. Continuous whole-system AC wall telemetry was recorded from
+  2026-10-27 through 2026-12-17 (99.878% of the record span supported);
+  benchmark harnesses did not natively log wall telemetry, so wall correlation is retrospective and published findings live in the [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md) category — see
   [power-and-efficiency.md](power-and-efficiency.md) §1. Electricity cost is
   not estimated (no owner-supplied rate; no campaign-total energy figure).
 - **Telemetry sampling intervals (era-verified from raw timestamps,

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="ws-matched-title ws-matched-desc">
+<title id="ws-matched-title">Whole-system AC wall power vs combined GPU board power (matched windows)</title>
+<desc id="ws-matched-desc">Time-weighted means over common-support campaign windows: AC wall power at the metered outlet against combined GPU board telemetry on the same supported span. Two short dual-int8 windows retain negative residuals (30 s wall-source vs 15 s GPU cadence aliasing); windows under 60 s are classified unavailable and omitted. Residual watts are the unattributed whole-platform remainder (CPU, RAM, motherboard, storage, cooling, PSU conversion losses, passive surge strip, sampling asynchrony) - never CPU power.</desc>
+<rect width="960" height="540" fill="#FFFFFF"/>
+<text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Whole-system AC wall power vs combined GPU board power (matched windows)</text>
+<text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">AC wall power (W) vs combined GPU board power (W) - common-support windows</text>
+<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">AC wall = whole-system power at the metered wall outlet (30 s meter update cadence)</text>
+<text x="40" y="84" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">GPU = combined per-card board telemetry over the same supported span</text>
+<line x1="110" y1="120" x2="110" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="110" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">0</text>
+<line x1="270.8" y1="120" x2="270.8" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="270.8" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">150</text>
+<line x1="431.6" y1="120" x2="431.6" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="431.6" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">300</text>
+<line x1="592.4" y1="120" x2="592.4" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="592.4" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">450</text>
+<line x1="753.2" y1="120" x2="753.2" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="753.2" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">600</text>
+<line x1="914" y1="120" x2="914" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="914" y="446" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">750</text>
+<line x1="110" y1="430" x2="914" y2="430" stroke="#e5e7eb" stroke-width="1"/>
+<text x="104" y="433" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">0</text>
+<line x1="110" y1="373.636" x2="914" y2="373.636" stroke="#e5e7eb" stroke-width="1"/>
+<text x="104" y="376.636" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">200</text>
+<line x1="110" y1="317.273" x2="914" y2="317.273" stroke="#e5e7eb" stroke-width="1"/>
+<text x="104" y="320.273" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">400</text>
+<line x1="110" y1="260.909" x2="914" y2="260.909" stroke="#e5e7eb" stroke-width="1"/>
+<text x="104" y="263.909" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">600</text>
+<line x1="110" y1="204.545" x2="914" y2="204.545" stroke="#e5e7eb" stroke-width="1"/>
+<text x="104" y="207.545" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">800</text>
+<line x1="110" y1="148.182" x2="914" y2="148.182" stroke="#e5e7eb" stroke-width="1"/>
+<text x="104" y="151.182" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#374151" text-anchor="end">1000</text>
+<line x1="110" y1="430" x2="914" y2="430" stroke="#374151" stroke-width="1.2"/>
+<line x1="110" y1="120" x2="110" y2="430" stroke="#374151" stroke-width="1.2"/>
+<text x="512" y="462" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#374151" text-anchor="middle">combined GPU board power (W)</text>
+<line x1="110" y1="430" x2="914" y2="218.636" stroke="#6b7280" stroke-width="1" stroke-dasharray="6,4"/>
+<text x="710.32" y="244" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#475569" text-anchor="start">AC wall = GPU board power</text>
+<circle cx="814.819" cy="179.28" r="4.5" fill="#0072B2"/>
+<circle cx="785.875" cy="229.698" r="4.5" fill="#0072B2"/>
+<circle cx="547.644" cy="264.209" r="4.5" fill="#0072B2"/>
+<circle cx="476.828" cy="324.699" r="4.5" fill="#0072B2"/>
+<circle cx="614.151" cy="261.092" r="4.5" fill="#0072B2"/>
+<circle cx="607.086" cy="233.454" r="4.5" fill="#0072B2"/>
+<circle cx="641.637" cy="238.753" r="4.5" fill="#0072B2"/>
+<circle cx="490.11" cy="279.402" r="4.5" fill="#0072B2"/>
+<circle cx="740.197" cy="199.659" r="4.5" fill="#0072B2"/>
+<circle cx="704.006" cy="265.193" r="4.5" fill="#0072B2"/>
+<circle cx="844.309" cy="208.488" r="4.5" fill="#0072B2"/>
+<circle cx="609.681" cy="263.367" r="4.5" fill="#0072B2"/>
+<circle cx="320.766" cy="327.762" r="4.5" fill="#0072B2"/>
+<circle cx="463.01" cy="334.92" r="4.5" fill="#0072B2"/>
+<circle cx="249.414" cy="352.162" r="4.5" fill="#0072B2"/>
+<circle cx="615.609" cy="185.836" r="4.5" fill="#0072B2"/>
+<circle cx="542.359" cy="283.984" r="4.5" fill="#0072B2"/>
+<circle cx="796.97" cy="235.965" r="4.5" fill="#0072B2"/>
+<circle cx="848.415" cy="137.946" r="4.5" fill="#0072B2"/>
+<circle cx="596.924" cy="251.107" r="4.5" fill="#0072B2"/>
+<circle cx="312.093" cy="337.276" r="4.5" fill="#0072B2"/>
+<circle cx="444.089" cy="358.066" r="4.5" fill="#D55E00"/>
+<text x="452.089" y="350.066" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#D55E00" text-anchor="start">-56.4 W retained (cadence aliasing)</text>
+<circle cx="434.419" cy="277.559" r="4.5" fill="#0072B2"/>
+<circle cx="709.977" cy="241.027" r="4.5" fill="#0072B2"/>
+<circle cx="661.651" cy="317.969" r="4.5" fill="#D55E00"/>
+<text x="669.651" y="309.969" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="8.5" fill="#D55E00" text-anchor="start">-117.1 W retained (cadence aliasing)</text>
+<circle cx="520.651" cy="255.197" r="4.5" fill="#0072B2"/>
+<circle cx="501.376" cy="280.538" r="4.5" fill="#0072B2"/>
+<circle cx="610.377" cy="217.45" r="4.5" fill="#0072B2"/>
+<circle cx="613.004" cy="289.781" r="4.5" fill="#0072B2"/>
+<circle cx="526.536" cy="289.635" r="4.5" fill="#0072B2"/>
+<circle cx="605.253" cy="282.601" r="4.5" fill="#0072B2"/>
+<circle cx="471.446" cy="280.194" r="4.5" fill="#0072B2"/>
+<circle cx="443.499" cy="308.429" r="4.5" fill="#0072B2"/>
+<circle cx="651.714" cy="239.034" r="4.5" fill="#0072B2"/>
+<circle cx="495.534" cy="284.638" r="4.5" fill="#0072B2"/>
+<circle cx="619.018" cy="259.424" r="4.5" fill="#0072B2"/>
+<circle cx="448.527" cy="317.462" r="4.5" fill="#0072B2"/>
+<circle cx="499.865" cy="267.329" r="4.5" fill="#0072B2"/>
+<circle cx="516.267" cy="254.92" r="4.5" fill="#0072B2"/>
+<circle cx="187.731" cy="328.692" r="4.5" fill="#0072B2"/>
+<circle cx="531.135" cy="274.38" r="4.5" fill="#0072B2"/>
+<circle cx="634.819" cy="243.949" r="4.5" fill="#0072B2"/>
+<circle cx="844.749" cy="167.517" r="4.5" fill="#0072B2"/>
+<circle cx="615.362" cy="262.49" r="4.5" fill="#0072B2"/>
+<circle cx="700.297" cy="216.728" r="4.5" fill="#E69F00"/>
+<circle cx="635.72" cy="253.072" r="4.5" fill="#E69F00"/>
+<circle cx="689.802" cy="223.554" r="4.5" fill="#E69F00"/>
+<circle cx="728.737" cy="211.749" r="4.5" fill="#E69F00"/>
+<circle cx="670.752" cy="243.698" r="4.5" fill="#E69F00"/>
+<circle cx="695.033" cy="223.033" r="4.5" fill="#E69F00"/>
+<circle cx="653.525" cy="264.652" r="4.5" fill="#E69F00"/>
+<circle cx="673.615" cy="230.016" r="4.5" fill="#CC79A7"/>
+<circle cx="489.467" cy="284.041" r="4.5" fill="#CC79A7"/>
+<circle cx="418.575" cy="305.414" r="4.5" fill="#CC79A7"/>
+<circle cx="546.647" cy="270.936" r="4.5" fill="#CC79A7"/>
+<circle cx="508.495" cy="281.583" r="4.5" fill="#CC79A7"/>
+<circle cx="636.384" cy="244.454" r="4.5" fill="#CC79A7"/>
+<circle cx="265.129" cy="343.82" r="4.5" fill="#CC79A7"/>
+<circle cx="697.767" cy="227.449" r="4.5" fill="#CC79A7"/>
+<circle cx="178.908" cy="374.947" r="4.5" fill="#CC79A7"/>
+<circle cx="509.32" cy="280.267" r="4.5" fill="#CC79A7"/>
+<circle cx="174.888" cy="372.588" r="4.5" fill="#CC79A7"/>
+<circle cx="694" cy="136" r="4" fill="#0072B2"/>
+<text x="700" y="140" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#374151" text-anchor="start">DEC5</text>
+<circle cx="754" cy="136" r="4" fill="#E69F00"/>
+<text x="760" y="140" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#374151" text-anchor="start">DEC7</text>
+<circle cx="814" cy="136" r="4" fill="#CC79A7"/>
+<text x="820" y="140" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9" fill="#374151" text-anchor="start">DEC8</text>
+<text x="40" y="505" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">Thorne Tech — local-ai-infrastructure · benchmark evidence track · evidence era: December 2026</text>
+<text x="40" y="521" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569" text-anchor="start">source: data/chart-data/ws-matched-gpu-wall.csv · evidence: whole-system AC correlation track · regenerated by docs/performance/charts/generate.py</text>
+</svg>

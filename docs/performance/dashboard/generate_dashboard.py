@@ -34,9 +34,10 @@ import charts_scaling  # noqa: E402
 import charts_load  # noqa: E402
 import charts_power  # noqa: E402
 import charts_tables  # noqa: E402
+import charts_wholesystem  # noqa: E402
 
 MODULES = [charts_core, charts_scaling, charts_load, charts_power,
-           charts_tables]
+           charts_wholesystem, charts_tables]
 
 SECTION_ORDER = [
     ("overview", "Overview"),
@@ -47,6 +48,7 @@ SECTION_ORDER = [
     ("quantization", "Quantization"),
     ("spec-decoding", "Speculative decoding"),
     ("power", "Power & efficiency"),
+    ("whole-system", "Whole-system AC power"),
     ("reliability", "Reliability & production"),
     ("hardware", "Hardware & platform"),
     ("negative-results", "Negative & inconclusive"),
@@ -84,7 +86,12 @@ SECTION_LEDES = {
     "power": "Watts first. GPU-telemetry scope on every figure; the "
              "configured per-card limit is never consumption; sampled "
              "maxima are not instantaneous electrical peaks; whole-system "
-             "wall power is a separate, unpublished boundary.",
+             "wall power is a separate measurement scope, published in the "
+             "Whole-system AC power section with explicit scope labels.",
+    "whole-system": "Whole-system AC power at the metered wall outlet: "
+                    "idle, matched GPU-vs-wall windows, sustained runs vs "
+                    "merged clusters, peaks and dual-scope workload "
+                    "efficiency; AC and GPU scopes are never merged.",
     "reliability": "The production gate: useful completed work, tool-class "
                    "reliability, and the decision that rejected the fastest "
                    "configuration.",

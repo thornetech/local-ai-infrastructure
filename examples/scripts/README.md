@@ -98,7 +98,40 @@ any file-level backups you maintain separately.
   capacity, your load's runtime-at-discharge curve, and your tolerance for
   false positives. The two-strike pattern exists so a transient power
   event does not trigger a shutdown recommendation; it deliberately trades
-  speed for confirmation.
+  speed for confirmation. Precisely: only *consecutive* below-threshold
+  on-battery observations confirm, and any reset event (utility power,
+  bypass, unknown or contradictory status, or an invalid power-status
+  observation) returns the count to zero — recovery therefore requires
+  the full confirmation count again, and recurring telemetry loss can
+  delay a recommendation indefinitely. The deliberate tradeoff is never
+  acting on stale evidence. Numeric telemetry is handled separately: an
+  unavailable field is unknown (never zero, never headroom); when no
+  valid below-threshold reading exists the decision never claims
+  headroom — and ONE valid below-threshold reading still confirms while
+  the other field is unavailable (a warning is emitted). Status parsing
+  follows the RFC 9271 (NUT) section 5.1 token set with an exact
+  classification policy: genuinely contradictory primary power-source
+  information (OL/ON_LINE with OB; OL/ON_LINE with DISCHRG; OB with
+  BYPASS; DISCHRG with BYPASS; CHRG with DISCHRG) classifies UNKNOWN
+  with an explicit warning — contradictory sources never establish
+  confirmed battery operation — while legitimate unambiguous
+  combinations are preserved (OB with DISCHRG or CHRG; OL/ON_LINE with
+  CHRG; OL/ON_LINE with BYPASS). This conservative reference requires
+  explicit OB evidence before an observation can contribute a battery
+  confirmation: DISCHRG alone (or with BYPASS) classifies UNKNOWN with
+  an explicit warning — discharge-only evidence never confirms.
+  Recognized critical indicators (LB, FSD,
+  ALARM, OVER, RB) are reported as warnings but never silently become
+  independent shutdown triggers — that would be a policy change, so
+  decide it deliberately. An online status carrying condition
+  indicators gets the narrow advisory categories (ALL_CLEAR_WITH_ADVISORY
+  / MONITOR_ADVISORY) instead of an unqualified all-clear.
+  `shutdown-decision.sh` persists strike state atomically (temp file in
+  the destination directory + rename with -T, mode 600); its documented
+  invocation model is a single sequential polling loop — atomicity
+  protects readers from torn state, it does not serialize overlapping
+  invocations (serialize the invoker if your deployment can overlap
+  polls).
 
 ## Failure cases and limitations
 
@@ -117,14 +150,27 @@ any file-level backups you maintain separately.
 - **Apparent sizes**: `du -cb` reports apparent bytes; plans based on them
   underestimate sparse-file or compression effects on real storage.
 - **Power fixtures are static samples**: real UPS telemetry varies; the
-  parsers handle the documented `upsc` key: value format only, treat
-  unrecognized statuses as UNKNOWN, and treat non-numeric charge/runtime
-  telemetry as unknown as well (never act on unknown state; unknown
-  numeric fields are never treated as zero).
+  parsers handle the documented `upsc` key: value format with literal
+  field-name matching (a decoy `ups-status:` line never satisfies the
+  `ups.status` key), treat unrecognized tokens as UNKNOWN and list them
+  in the warning (never silently dropped, never healthy), treat
+  contradictory primary-source information as UNKNOWN with an explicit
+  warning, treat missing, blank, non-numeric, or out-of-range
+  charge/runtime telemetry as unknown (never act on unknown state;
+  unknown fields are never treated as zero and never claimed as
+  headroom), treat conflicting duplicate fields as unknown with a
+  warning, and treat an invalid power-status observation
+  (missing/unreadable/unparseable status) as sequence-breaking with a
+  best-effort state reset and exit 1 — when the state location itself
+  is inaccessible the failed reset is reported loudly and any prior
+  confirmation must be treated as unverified.
 - **Not a policy engine**: the decision script models one confirmation
-  pattern. Real UPS policies involve load state, time-of-day, operator
-  presence, and coordination across multiple hosts — design those
-  deliberately if you need them.
+  pattern (consecutive confirmations; unknown or healthy telemetry
+  resets them). Real UPS policies involve load state, time-of-day,
+  operator presence, and coordination across multiple hosts — and
+  indicator-driven triggers (e.g., treating LB or FSD as an immediate
+  shutdown condition) are policy choices, not parser details; design
+  those deliberately if you need them.
 - **No encryption, no off-site logic**: this repository's examples stop at
   planning, inventory, verification, and rehearsal patterns. Encryption at
   rest, off-site copies, and credential handling are deployment decisions

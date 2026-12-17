@@ -14,6 +14,60 @@ audit: operational worked example, monitoring integration contract,
 schema and README clarity fixes, and doc-drift regression controls.
 
 ### Added
+- Phase 6R.1 discharge-indicator regression coverage: 1 new control
+  (registered controls 164 → 165) — an exact table over 13 synthetic
+  statuses x 2 telemetry regimes with a seeded confirmation count:
+  DISCHRG alone, DISCHRG+LB (both token orders), DISCHRG+BYPASS
+  (both orders), OB / OB DISCHRG / OB LB battery confirmations,
+  OL DISCHRG, CHRG DISCHRG, and unchanged online handling (OL,
+  OL CHRG, OL LB advisory). Demonstrated to fail against the
+  pre-6R.1 implementation (3 controls failing there: the 6G.2
+  matrix row, the Q-05b combination, and the Q-09 table).
+
+- Phase 6Q.2 final-source-verified corrections regression coverage:
+  9 new controls (registered controls 155 → 164) — contradictory
+  power-source exact UNKNOWN behavior with explicit warnings and
+  seeded-confirmation resets (9 combinations x 2 telemetry regimes),
+  legitimate unambiguous combination exact behavior (8 combinations),
+  invalid-status observations breaking the confirmation sequence (6
+  invalid types; confirms-required 2 and 3), CLI-misuse
+  non-mutation, loud failure reporting when the state location is
+  inaccessible, GNU mv -f vs -fT directory-destination semantics, a
+  deterministic injection regression for the destination-becomes-a-
+  directory case, and the narrow advisory guidance categories on both
+  scripts (7 cases).
+
+- Phase 6Q.1 review-remediation regression coverage: 5 new controls
+  (registered controls 150 → 155) — OL LB utility-source semantics
+  (seeded strikes reset; LB never confirms a battery shutdown; both
+  telemetry regimes; both scripts), LB-alone never establishing battery
+  operation, contradictory/unknown primary-source combinations never
+  classifying healthy with cross-script state agreement, validation
+  isolation (simulated sentinels preserved, suite default-runs
+  disposable, failure-path cleanup), and recurring-telemetry-loss
+  confirmation sequences including a non-default confirms-required 3.
+
+- Phase 6O/6P UPS-example hardening: RFC 9271 (NUT) section 5.1 status
+  token coverage in `power-monitor.sh` and `shutdown-decision.sh` (OB LB
+  now classifies as on-battery with a low-battery warning; LB, FSD,
+  ALARM, OVER, RB, NOCOMM, OFF, CAL, TEST, BOOST, TRIM, COMM, TICK, TOCK
+  are recognized; unsupported tokens are listed in a warning and never
+  silently dropped); atomic strike-state persistence (temp file in the
+  destination directory + rename, mode 600, read-back verification,
+  interruption cleanup, non-regular-destination refusal); a shared
+  telemetry classifier (missing/blank/non-numeric/out-of-range is
+  unknown — never zero, never headroom); literal field-name matching
+  with duplicate-field ambiguity detection; 22 new regression controls
+  (registered controls 128 → 150), 17 of them verified to fail against
+  the pre-hardening implementation.
+- `.gitattributes`: `linguist-generated=true` narrowly scoped to
+  genuinely deterministic generated artifacts (dashboard/explorer
+  generated HTML, generated category Markdown, generated chart SVGs,
+  fixture-runner sample captures) — each with a committed generator and
+  a byte-fidelity gate. Hand-authored docs, canonical datasets,
+  generator sources, and the architecture diagram are not classified;
+  no `-diff` attributes; LF normalization unchanged.
+
 - Phase 6M interactive benchmark dashboard
   (`docs/performance/dashboard/`): a chart-first, static, single-file
   dashboard generated deterministically from the canonical CSVs — 35
@@ -145,6 +199,110 @@ schema and README clarity fixes, and doc-drift regression controls.
   before any delta. Regression controls 96 → 99.
 
 ### Changed
+- Phase 6R.1 (Q-09): discharge-indicator classification — this
+  conservative recommendation-only reference implementation requires
+  explicit OB evidence before an observation can contribute a battery
+  confirmation. DISCHRG is a discharge indicator (RFC 9271: usually
+  implies OB, with a documented OFF exception), not a primary source:
+  DISCHRG alone (or with BYPASS) classifies UNKNOWN with an explicit
+  insufficient-primary-source / contradictory-status warning and never
+  confirms. OB, OB DISCHRG, OB LB, and all online/bypass/advisory/
+  OFF/NOCOMM/unsupported-token handling, numeric thresholds, and the
+  consecutive-confirmation policy are preserved. Both scripts share
+  the identical classifier (byte-identity parity control).
+- Phase 6R.1 (Q-10): README opening campaign attribution corrected —
+  five benchmark campaign generations (DEC1-HISTORICAL,
+  DEC4-FLASHNEXT, DEC5-QWEN4, DEC7-ENGINE-PACK, DEC8-NEXTGEN)
+  produced the canonical 2,584 measurements (grouping verified
+  independently from the shipped CSVs: 1 + 89 + 352 + 1,123 + 1,019);
+  pre-basalt NInfer-era work is preserved as a retained historical
+  side track within the broader research inventory (inventory.md §2),
+  not as part of the canonical measurement population. No underlying
+  data changed.
+
+- Phase 6Q.2 (Q-05): UPS classification policy corrected — genuinely
+  contradictory primary power-source information (OL/ON_LINE with OB;
+  OL/ON_LINE with DISCHRG; OB with BYPASS; CHRG with DISCHRG) now
+  classifies UNKNOWN with an explicit contradictory-status warning in
+  both scripts; contradictory sources can never establish confirmed
+  battery operation. Legitimate unambiguous combinations are preserved
+  exactly (OB with DISCHRG or CHRG; DISCHRG alone; OL/ON_LINE with
+  CHRG; OL/ON_LINE with BYPASS). Pinned expectations that had
+  permitted contradictory-source confirmations were replaced with
+  stronger exact assertions (evidence recorded in the controls).
+- Phase 6Q.2 (Q-08): an online status carrying condition indicators
+  (LB/RB/ALARM/OVER/FSD) now yields narrow advisory guidance
+  (ALL_CLEAR_WITH_ADVISORY / MONITOR_ADVISORY) instead of an
+  unqualified all-clear; ordinary healthy OL and OL CHRG behavior is
+  unchanged; zero battery confirmations preserved.
+- Phase 6Q.2 (Q-06): documentation now states the telemetry semantics
+  precisely — ONE valid below-threshold reading confirms while the
+  other field is unavailable; when no valid below-threshold reading
+  exists, missing or unusable evidence never implies adequate
+  headroom; the threshold policy is unchanged.
+- Phase 6Q.2: README opening restructured for first impressions
+  (platform/purpose + research scale → prominent dashboard/explorer
+  links → architecture → findings); the "what this is not" boundary
+  content moved into the research-scope section; the four-facets
+  overview moved into the documentation section; the 15-category
+  navigation now sits in a GitHub-compatible details/summary block
+  (all links and validation requirements preserved). No dataset,
+  dashboard, explorer, generator, or SVG changed.
+
+- Phase 6Q.1 (Q-02): automatic validation isolation —
+  `scripts/validate.py` gains `isolated_state_dir()`; the dry-run
+  validator and the negative-controls suite now route example-script
+  default state resolution (XDG_STATE_HOME) to a disposable directory.
+  `./scripts/check` (and either entrypoint run directly) no longer
+  writes synthetic state into the invoking user's real state directory.
+  HOME/PATH stay intact (tool discovery, git functionality); explicit
+  `--state-file` arguments are unaffected; example scripts are
+  unchanged outside validation; cleanup runs on normal and failed
+  exits.
+- Phase 6Q.1 (Q-03/Q-04): documentation precision — the confirmation
+  policy now states that recovery requires the full fresh consecutive
+  confirmation count and that recurring telemetry loss can delay a
+  recommendation indefinitely (the deliberate tradeoff: never act on
+  stale evidence); the atomic-persistence description now distinguishes
+  a lost confirmation (delays a later recommendation) from a lost reset
+  (can leave a stale-high count), documents the rename-based success
+  semantics, and states the state-directory trust model (parent
+  components, TMPDIR fallback caution).
+
+- Phase 6O: the root README is restructured as a concise engineering
+  landing page (~29.8 KB → ~15.4 KB) that keeps every validator-
+  enforced element (single-line dataset marker, links to all 15
+  research categories, scoped findings with their qualifications,
+  attribution, CPU-only validation instructions) and states the local
+  prerequisites explicitly: bash, Python 3 standard library only, git;
+  optional tooling reports an honest SKIPPED.
+- Phase 6O navigation/publication cleanup: the explorer link now
+  points at the live /explorer/ path; obsolete "next authorized Pages
+  deploy", "privately maintained", and "CI awaiting its first
+  execution" statements are corrected (root and performance READMEs,
+  explorer hosting section, CONTRIBUTING, ci.yml header, serving-lane
+  unit Documentation comment). Historical changelog and decision
+  records are deliberately left untouched.
+- Phase 6O: serving-lane@.service comment corrections — the
+  RequiresMountsFor sync statement now names MODEL_MOUNT_POINT (the
+  enforced contract; MODEL_STORAGE_DIR may be the mount point or a
+  subdirectory beneath it); historical debugging detail is condensed
+  (examples/systemd/README.md already carries it); the legacy-service
+  mutex guard is documented as a deliberate refusal (do not convert to
+  Conflicts=, which would stop a possibly-intentional competing
+  service).
+- Phase 6O: the broader historical decode-regression range (2.4–32.8%)
+  in docs/architecture.md and docs/hardware-reference.md is now
+  scope-labeled against the shipped peer-ladder range (10.8–32.8%,
+  findings F3). Headline ranges are unchanged.
+- Phase 6P: the UPS scripts pass numeric comparisons to awk via -v
+  variables (no interpolation into program source); missing option
+  values fail with a prefixed message and exit 2 (consistent with
+  unknown-argument handling); the invocation-model assumption is
+  documented (a single sequential poller; atomic visibility is not
+  crash durability and not serialization of overlapping
+  read-modify-write cycles).
+
 - Phase 6J wall-power status and measurement-boundary corrections: the
   stale "whole-system wall power does not exist" claims are replaced by
   the accurate status everywhere power/energy content appears —
@@ -322,6 +480,54 @@ schema and README clarity fixes, and doc-drift regression controls.
   doc-drift control (controls 85 → 86).
 
 ### Fixed
+
+- Phase 6R.1 (Q-09): DISCHRG alone could establish a confirmed
+  battery operation — and DISCHRG+BYPASS classified as ON_BATTERY
+  because the contradiction check tested only OB x BYPASS — so a
+  seeded strike plus below-threshold telemetry could reach
+  SHUTDOWN_NOW_RECOMMENDED from discharge-only evidence, despite the
+  RFC 9271 distinction between discharge indicators and primary
+  power-source identification. Corrected to require explicit OB
+  evidence (see Changed above); pinned expectations that had
+  permitted discharge-only confirmations (the 6G.2 matrix row and the
+  Q-05b combination) were replaced with stronger exact assertions.
+
+- Phase 6Q.2 (Q-05): contradictory primary power-source combinations
+  (e.g. OL OB) could establish battery confirmations — a seeded
+  strike plus below-threshold telemetry reached
+  SHUTDOWN_NOW_RECOMMENDED despite documentation stating that
+  contradictory status resets confirmations. Now: UNKNOWN + warning +
+  reset, never a recommendation from contradictory sources.
+- Phase 6Q.2 (Q-06): an invalid power-status observation (missing /
+  unreadable / unparseable / ambiguous-duplicate status) exited
+  before state handling, preserving a previous confirmation — LOW ->
+  INVALID -> LOW could satisfy the two-strike requirement. Now such
+  an observation exits 1 AND breaks the sequence via a best-effort
+  reset; an inaccessible state location reports the failed reset
+  loudly (never a false success claim).
+- Phase 6Q.2 (Q-07): the atomic strike-state replacement used
+  `mv -f`, which GNU mv resolves by moving the temp file INSIDE an
+  existing directory destination while returning success (verified:
+  coreutils 9.7) — contradicting the published success guarantee. Now
+  `mv -fT`: a directory destination fails the replacement, the
+  failure propagates, and the temp file is cleaned up.
+
+- Phase 6P (examples/scripts): three confirmed operational defects
+  fixed. (1) Missing telemetry bypassed the non-numeric warning and
+  could print an "above thresholds" headroom claim without evidence —
+  missing/blank/unreadable telemetry is now unknown: it warns, resets
+  confirmations, and never claims headroom. (2) The displayed
+  confirmation-strike count could disagree with the persisted state
+  file after a reset branch — the displayed count now always reflects
+  the successfully persisted state. (3) Strike-state persistence was a
+  direct redirection (non-atomic; a FIFO destination could block
+  forever; success could be claimed around a failed write) — replaced
+  with a verified atomic replacement that preserves the previous valid
+  state on failure and propagates the failure. Also: field-name
+  matching no longer treats the "." in key names as a regex
+  metacharacter (a decoy "ups-status:" line can no longer satisfy the
+  "ups.status" key), and conflicting duplicate fields are treated as
+  unknown with a warning.
 
 - Phase 6J.1 (external-review remediation): explorer GPU classification
   now prefers the measurement's own `gpu_config` (authoritative) with the

@@ -210,7 +210,19 @@ def main():
     controls = Controls()
     print("negative controls (synthetic defects must be rejected):")
 
-    with tempfile.TemporaryDirectory() as base:
+    with tempfile.TemporaryDirectory() as base, \
+            validate.isolated_state_dir() as (_iso_env, iso_root):
+        # Validation isolation (Phase 6Q.1 Q-02): the suite (and the
+        # validators it invokes) must never write synthetic operational
+        # state into the invoking user's real state directory. Point
+        # XDG_STATE_HOME - the example scripts' preferred default-state
+        # location - at the disposable root for the whole process; every
+        # child inherits it. HOME/PATH stay intact (tool discovery, git
+        # functionality). Controls that manage their own environment pop
+        # or override this value as before, and explicit --state-file
+        # arguments are unaffected. Cleanup runs on normal exit AND on
+        # failure (context-manager semantics).
+        os.environ["XDG_STATE_HOME"] = iso_root
         # --- positive controls ------------------------------------------------
         code, _ = run_audit(real_root)
         controls.expect("positive: disclosure audit clean on the real tree",
@@ -1474,19 +1486,31 @@ def main():
             ("CHRG OL", "ON_LINE"),
             ("CHRG OB", "ON_BATTERY"),
             ("OB CHRG", "ON_BATTERY"),
-            ("CHRG DISCHRG", "ON_BATTERY"),
+            # Phase 6Q.2 Q-05 correction (evidence: contradictory primary
+            # power-source information must never establish confirmed
+            # battery operation. The previous expectations permitted
+            # contradictory-source confirmations - a seeded strike plus
+            # below-threshold telemetry reached SHUTDOWN_NOW_RECOMMENDED
+            # on OL OB / OB OL / OL DISCHRG / DISCHRG OL / CHRG DISCHRG /
+            # OB BYPASS). Contradictory combinations now classify
+            # UNKNOWN with an explicit warning; the legitimate,
+            # unambiguous combinations are preserved unchanged below.
+            ("CHRG DISCHRG", "UNKNOWN"),
             ("OB", "ON_BATTERY"),
             ("OB DISCHRG", "ON_BATTERY"),
-            ("DISCHRG", "ON_BATTERY"),
-            ("DISCHRG OL", "ON_BATTERY"),
-            ("OL DISCHRG", "ON_BATTERY"),
+            # Phase 6R.1 Q-09: DISCHRG alone no longer establishes
+            # battery operation - explicit OB evidence is required for a
+            # battery confirmation (conservative reference policy).
+            ("DISCHRG", "UNKNOWN"),
+            ("DISCHRG OL", "UNKNOWN"),
+            ("OL DISCHRG", "UNKNOWN"),
             ("BYPASS", "BYPASS"),
             ("OL BYPASS", "BYPASS"),
             ("BYPASS OL", "BYPASS"),
-            ("OB BYPASS", "ON_BATTERY"),
-            ("OL OB", "ON_BATTERY"),
-            ("OB OL", "ON_BATTERY"),
-            ("OL CHRG OB DISCHRG BYPASS", "ON_BATTERY"),
+            ("OB BYPASS", "UNKNOWN"),
+            ("OL OB", "UNKNOWN"),
+            ("OB OL", "UNKNOWN"),
+            ("OL CHRG OB DISCHRG BYPASS", "UNKNOWN"),
             ("OL  CHRG", "ON_LINE"),
             ("CONTROL", "UNKNOWN"),
             ("COOLING", "UNKNOWN"),
@@ -1521,25 +1545,42 @@ def main():
             f"({len(matrix)} synthetic statuses)",
             matrix_ok, "; ".join(matrix_detail[:3]))
 
-        # conflicting battery+online telemetry never classifies healthy
+        # Phase 6Q.2 Q-05: contradictory battery+online status now
+        # classifies UNKNOWN explicitly - an exact replacement of the
+        # former permissive membership assertion (which tolerated the
+        # contradictory-source battery classification and its
+        # confirmations). The confirmation sequence must break: a seeded
+        # strike resets, the persisted count is 0, and no shutdown
+        # recommendation is ever produced.
         conflict = os.path.join(ups_dir, "conflict.txt")
         write(conflict, "ups.status: OL OB\nbattery.charge: 5\n"
                         "battery.runtime: 60\n")
+        conflict_state = os.path.join(ups_dir, "conflict-state")
+        write(conflict_state, "1\n")
         sd_c = subprocess.run(
             ["bash", sd_script, "--status-file", conflict,
-             "--state-file", os.path.join(ups_dir, "conflict-state")],
+             "--state-file", conflict_state],
             capture_output=True, text=True, timeout=60)
         pm_c = subprocess.run(["bash", pm_script, "--status-file", conflict],
                               capture_output=True, text=True, timeout=60)
-        sd_dec = parse_line(sd_c.stdout, "DECISION: ")
-        pm_rec = parse_line(pm_c.stdout, "recommendation: ")
+        with open(conflict_state, encoding="utf-8") as fh:
+            conflict_after = fh.read()
+        sd_c_dec = parse_line(sd_c.stdout, "DECISION: ")
+        pm_c_rec = parse_line(pm_c.stdout, "recommendation: ")
         controls.expect(
-            "negative: conflicting battery+online status never classifies healthy",
+            "negative: contradictory battery+online status classifies "
+            "UNKNOWN exactly, warns in both scripts, and resets seeded "
+            "confirmations to a persisted 0",
             sd_c.returncode == 0 and pm_c.returncode == 0
-            and sd_dec in ("MONITOR_BATTERY", "WAIT_AND_RECHECK",
-                           "SHUTDOWN_NOW_RECOMMENDED")
-            and pm_rec in ("MONITOR_BATTERY", "PREPARE_SHUTDOWN"),
-            f"(sd={sd_dec!r} pm={pm_rec!r})")
+            and parse_line(sd_c.stdout, "power-state: ") == "UNKNOWN"
+            and parse_line(pm_c.stdout, "POWER-STATE: ") == "UNKNOWN"
+            and sd_c_dec == "NO_ACTION_ON_UNKNOWN"
+            and pm_c_rec == "NO_ACTION_ON_UNKNOWN"
+            and "confirmation-strikes: 0/2" in sd_c.stdout
+            and conflict_after == "0\n"
+            and "contradictory status" in sd_c.stderr
+            and "contradictory status" in pm_c.stderr,
+            f"(sd={sd_c_dec!r} pm={pm_c_rec!r} state={conflict_after!r})")
 
         # unknown status never acts; pre-seeded strikes are reset, not used
         unk = os.path.join(ups_dir, "unknown.txt")
@@ -1694,6 +1735,1486 @@ def main():
             proc3.returncode == 1
             and "refusing to use a symlinked state file" in proc3.stderr,
             f"(rc={proc3.returncode})")
+
+        # --- Phase 6O/6P: UPS hardening regressions -----------------------------
+        # RFC 9271 (NUT) section 5.1 token coverage (OB LB and friends),
+        # atomic strike-state replacement, telemetry-unknown handling,
+        # strike-display consistency, literal field matching, duplicate
+        # field ambiguity, CLI contracts, and confirmation-sequence
+        # evidence. Synthetic fixtures and disposable state paths only;
+        # no UPS device or production state is ever touched.
+        ups6p = os.path.join(base, "ups-6p")
+        os.makedirs(ups6p, exist_ok=True)
+
+        # 1. Extended classification matrix: RFC 9271 section 5.1 tokens
+        #    and combinations beyond the original supported set. Both
+        #    scripts must agree on every synthetic status.
+        matrix6p = [
+            ("OB LB", "ON_BATTERY"),
+            ("LB OB DISCHRG", "ON_BATTERY"),
+            ("OL LB", "ON_LINE"),
+            ("BYPASS LB", "BYPASS"),
+            ("LB", "UNKNOWN"),
+            ("FSD OB", "ON_BATTERY"),
+            ("FSD", "UNKNOWN"),
+            ("ALARM OB", "ON_BATTERY"),
+            ("OVER OB", "ON_BATTERY"),
+            ("RB OL", "ON_LINE"),
+            ("CAL OB", "ON_BATTERY"),
+            ("BOOST OL", "ON_LINE"),
+            ("TRIM OL", "ON_LINE"),
+            ("TEST OB", "ON_BATTERY"),
+            ("COMM OL", "ON_LINE"),
+            ("COMM", "UNKNOWN"),
+            ("TICK OL", "ON_LINE"),
+            ("NOCOMM", "UNKNOWN"),
+            ("NOCOMM OL", "UNKNOWN"),
+            ("OFF", "UNKNOWN"),
+            ("OFF OL", "UNKNOWN"),
+            ("OFF CHRG", "UNKNOWN"),
+            ("OB LB FSD ALARM OVER RB", "ON_BATTERY"),
+            ("FOO BAR BAZ", "UNKNOWN"),
+        ]
+        m6p_ok = True
+        m6p_detail = []
+        for idx, (status, expected) in enumerate(matrix6p):
+            sfile = os.path.join(ups6p, f"m6p-{idx}.txt")
+            write(sfile, f"ups.status: {status}\n"
+                         "battery.charge: 50\nbattery.runtime: 600\n")
+            st = os.path.join(ups6p, f"m6p-state-{idx}")
+            pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                capture_output=True, text=True, timeout=60)
+            sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                 "--state-file", st],
+                                capture_output=True, text=True, timeout=60)
+            pm_state = parse_line(pm.stdout, "POWER-STATE: ")
+            sd_state = parse_line(sd.stdout, "power-state: ")
+            if (pm.returncode != 0 or sd.returncode != 0
+                    or pm_state != expected or sd_state != expected):
+                m6p_ok = False
+                m6p_detail.append(
+                    f"{status!r}: expected {expected}, pm={pm_state!r} "
+                    f"(rc {pm.returncode}), sd={sd_state!r} (rc {sd.returncode})")
+        controls.expect(
+            "positive: extended UPS token matrix agrees across both scripts "
+            f"({len(matrix6p)} RFC 9271 synthetic statuses)",
+            m6p_ok, "; ".join(m6p_detail[:3]))
+
+        # 2. Indicator-warning parity: recognized critical indicators and
+        #    unsupported tokens must be reported (never silently dropped)
+        #    and reported by both scripts.
+        warn6p_cases = [
+            ("ups.status: OB LB\nbattery.charge: 50\nbattery.runtime: 600\n",
+             "low-battery"),
+            ("ups.status: FSD OB\nbattery.charge: 50\nbattery.runtime: 600\n",
+             "forced-shutdown"),
+            ("ups.status: NOCOMM OL\n", "NOCOMM"),
+            ("ups.status: OFF\n", "OFF"),
+            ("ups.status: OL FOO BAR\n",
+             "unsupported status token(s): FOO, BAR"),
+        ]
+        w6p_ok = True
+        w6p_detail = []
+        for idx, (content, needle) in enumerate(warn6p_cases):
+            sfile = os.path.join(ups6p, f"w6p-{idx}.txt")
+            write(sfile, content)
+            pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                capture_output=True, text=True, timeout=60)
+            sd = subprocess.run(
+                ["bash", sd_script, "--status-file", sfile,
+                 "--state-file", os.path.join(ups6p, f"w6p-state-{idx}")],
+                capture_output=True, text=True, timeout=60)
+            if needle not in pm.stderr or needle not in sd.stderr:
+                w6p_ok = False
+                w6p_detail.append(
+                    f"{needle!r}: pm={needle in pm.stderr} "
+                    f"sd={needle in sd.stderr}")
+        controls.expect(
+            "positive: indicator/unsupported-token warnings reported by "
+            f"both scripts ({len(warn6p_cases)} cases)",
+            w6p_ok, "; ".join(w6p_detail[:3]))
+
+        # 3. Missing telemetry: unknown, never zero; never a headroom
+        #    claim; strikes reset (the documented consecutive-confirmation
+        #    policy: unknown telemetry does not hold confirmations).
+        notel = os.path.join(ups6p, "notel.txt")
+        write(notel, "ups.status: OB DISCHRG\n")
+        st3 = os.path.join(ups6p, "notel-state")
+        write(st3, "1\n")
+        sd3 = subprocess.run(["bash", sd_script, "--status-file", notel,
+                              "--state-file", st3],
+                             capture_output=True, text=True, timeout=60)
+        pm3 = subprocess.run(["bash", pm_script, "--status-file", notel],
+                             capture_output=True, text=True, timeout=60)
+        with open(st3, encoding="utf-8") as fh:
+            st3_after = fh.read()
+        controls.expect(
+            "negative: missing telemetry never claims headroom and resets "
+            "strikes (unavailable is unknown, not zero)",
+            sd3.returncode == 0 and pm3.returncode == 0
+            and "MONITOR_BATTERY" in sd3.stdout
+            and "telemetry unknown" in sd3.stdout
+            and "above thresholds" not in sd3.stdout
+            and "confirmation-strikes: 0/2" in sd3.stdout
+            and "charge telemetry unavailable" in sd3.stderr
+            and "runtime telemetry unavailable" in sd3.stderr
+            and st3_after == "0\n"
+            and "MONITOR_BATTERY" in pm3.stdout
+            and "unavailable" in pm3.stderr,
+            f"(sd={sd3.returncode} pm={pm3.returncode} state={st3_after!r})")
+
+        # 4. Blank telemetry values are unknown, not zero.
+        blank = os.path.join(ups6p, "blank.txt")
+        write(blank, "ups.status: OB DISCHRG\nbattery.charge:   \n"
+                     "battery.runtime:\n")
+        sd4 = subprocess.run(
+            ["bash", sd_script, "--status-file", blank,
+             "--state-file", os.path.join(ups6p, "blank-state")],
+            capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: blank telemetry values are unknown, not zero",
+            sd4.returncode == 0
+            and "MONITOR_BATTERY" in sd4.stdout
+            and "above thresholds" not in sd4.stdout
+            and "unavailable" in sd4.stderr,
+            f"(rc={sd4.returncode})")
+
+        # 5. Threshold boundaries: equality counts as low (existing
+        #    semantics, pinned); just-above does not. Decimal values
+        #    honored.
+        eq = os.path.join(ups6p, "eq.txt")
+        write(eq, "ups.status: OB DISCHRG\nbattery.charge: 20\n"
+                  "battery.runtime: 600\n")
+        st5a = os.path.join(ups6p, "eq-state")
+        sd5a = subprocess.run(["bash", sd_script, "--status-file", eq,
+                               "--state-file", st5a],
+                              capture_output=True, text=True, timeout=60)
+        above = os.path.join(ups6p, "above.txt")
+        write(above, "ups.status: OB DISCHRG\nbattery.charge: 20.5\n"
+                     "battery.runtime: 300.5\n")
+        st5b = os.path.join(ups6p, "above-state")
+        sd5b = subprocess.run(["bash", sd_script, "--status-file", above,
+                               "--state-file", st5b],
+                              capture_output=True, text=True, timeout=60)
+        with open(st5a, encoding="utf-8") as fh:
+            st5a_after = fh.read()
+        with open(st5b, encoding="utf-8") as fh:
+            st5b_after = fh.read()
+        controls.expect(
+            "positive: threshold equality counts as low; just-above does "
+            "not (decimal values honored)",
+            sd5a.returncode == 0 and "WAIT_AND_RECHECK" in sd5a.stdout
+            and st5a_after == "1\n"
+            and sd5b.returncode == 0 and "MONITOR_BATTERY" in sd5b.stdout
+            and "above thresholds" in sd5b.stdout
+            and st5b_after == "0\n",
+            f"(eq rc={sd5a.returncode} above rc={sd5b.returncode})")
+
+        # 6. Valid zero readings and threshold-equal runtime count as
+        #    low (never treated as missing).
+        zero = os.path.join(ups6p, "zero.txt")
+        write(zero, "ups.status: OB DISCHRG\nbattery.charge: 0\n"
+                    "battery.runtime: 300\n")
+        st6 = os.path.join(ups6p, "zero-state")
+        sd6 = subprocess.run(["bash", sd_script, "--status-file", zero,
+                              "--state-file", st6],
+                             capture_output=True, text=True, timeout=60)
+        with open(st6, encoding="utf-8") as fh:
+            st6_after = fh.read()
+        controls.expect(
+            "positive: valid zero readings and threshold-equal runtime "
+            "count as low (never treated as missing)",
+            sd6.returncode == 0 and "WAIT_AND_RECHECK" in sd6.stdout
+            and st6_after == "1\n",
+            f"(rc={sd6.returncode} state={st6_after!r})")
+
+        # 7. One valid low reading confirms even when the other field is
+        #    unavailable (the unavailable field warns).
+        lowmiss = os.path.join(ups6p, "lowmiss.txt")
+        write(lowmiss, "ups.status: OB DISCHRG\nbattery.charge: 5\n")
+        st7 = os.path.join(ups6p, "lowmiss-state")
+        sd7 = subprocess.run(["bash", sd_script, "--status-file", lowmiss,
+                              "--state-file", st7],
+                             capture_output=True, text=True, timeout=60)
+        with open(st7, encoding="utf-8") as fh:
+            st7_after = fh.read()
+        controls.expect(
+            "positive: one valid low reading confirms even when the other "
+            "field is unavailable (warning emitted)",
+            sd7.returncode == 0 and "WAIT_AND_RECHECK" in sd7.stdout
+            and st7_after == "1\n"
+            and "runtime telemetry unavailable" in sd7.stderr,
+            f"(rc={sd7.returncode} state={st7_after!r})")
+
+        # 8. One valid above-threshold reading plus one missing reading
+        #    confirms nothing and claims no headroom.
+        okmiss = os.path.join(ups6p, "okmiss.txt")
+        write(okmiss, "ups.status: OB DISCHRG\nbattery.charge: 50\n")
+        st8 = os.path.join(ups6p, "okmiss-state")
+        sd8 = subprocess.run(["bash", sd_script, "--status-file", okmiss,
+                              "--state-file", st8],
+                             capture_output=True, text=True, timeout=60)
+        with open(st8, encoding="utf-8") as fh:
+            st8_after = fh.read()
+        controls.expect(
+            "negative: one valid above-threshold reading plus one missing "
+            "reading confirms nothing and claims no headroom",
+            sd8.returncode == 0 and "MONITOR_BATTERY" in sd8.stdout
+            and "telemetry unknown" in sd8.stdout
+            and "above thresholds" not in sd8.stdout
+            and st8_after == "0\n",
+            f"(rc={sd8.returncode} state={st8_after!r})")
+
+        # 9. The displayed confirmation line must reflect the persisted
+        #    state: after a reset branch the count is 0 (pre-fix, the
+        #    in-memory count could disagree with the file).
+        disp_state = os.path.join(ups6p, "disp-state")
+        ol_file = os.path.join(ups6p, "ol-line.txt")
+        write(ol_file, "ups.status: OL\nbattery.charge: 100\n"
+                       "battery.runtime: 1800\n")
+        write(disp_state, "1\n")
+        sd9a = subprocess.run(["bash", sd_script, "--status-file", ol_file,
+                               "--state-file", disp_state],
+                              capture_output=True, text=True, timeout=60)
+        with open(disp_state, encoding="utf-8") as fh:
+            disp_after = fh.read()
+        healthy_batt = os.path.join(ups6p, "healthy-batt.txt")
+        write(healthy_batt, "ups.status: OB DISCHRG\nbattery.charge: 50\n"
+                            "battery.runtime: 600\n")
+        write(disp_state, "2\n")
+        sd9b = subprocess.run(["bash", sd_script, "--status-file", healthy_batt,
+                               "--state-file", disp_state],
+                              capture_output=True, text=True, timeout=60)
+        with open(disp_state, encoding="utf-8") as fh:
+            disp_after2 = fh.read()
+        controls.expect(
+            "negative: displayed strike count matches persisted state after "
+            "reset branches (no stale in-memory count)",
+            sd9a.returncode == 0 and "confirmation-strikes: 0/2" in sd9a.stdout
+            and disp_after == "0\n"
+            and sd9b.returncode == 0
+            and "confirmation-strikes: 0/2" in sd9b.stdout
+            and disp_after2 == "0\n",
+            f"(rc={sd9a.returncode}/{sd9b.returncode} "
+            f"files={disp_after!r}/{disp_after2!r})")
+
+        # 10. Atomic-replacement properties: restrictive permissions,
+        #     canonical content, no temporary leftovers.
+        atom_state = os.path.join(ups6p, "atom-state")
+        sd10 = subprocess.run(
+            ["bash", sd_script, "--status-file", critical_fixture,
+             "--state-file", atom_state],
+            capture_output=True, text=True, timeout=60)
+        mode10 = os.stat(atom_state).st_mode & 0o777
+        leftovers = [n for n in os.listdir(ups6p)
+                     if n.startswith(".shutdown-decision.state.")]
+        controls.expect(
+            "positive: persisted state is mode 600, canonical, with no "
+            "temporary leftovers",
+            sd10.returncode == 0 and mode10 == 0o600 and not leftovers,
+            f"(mode={oct(mode10)} leftovers={leftovers})")
+
+        # 11. Non-regular state destinations are refused (a FIFO would
+        #     block forever on a direct write; a directory is not a
+        #     replaceable file).
+        dir_dest = os.path.join(ups6p, "dir-dest")
+        os.makedirs(dir_dest, exist_ok=True)
+        sd11a = subprocess.run(["bash", sd_script, "--status-file", ol_file,
+                                "--state-file", dir_dest],
+                               capture_output=True, text=True, timeout=60)
+        fifo_dest = os.path.join(ups6p, "fifo-dest")
+        os.mkfifo(fifo_dest)
+        fifo_hung = False
+        sd11b = None
+        try:
+            sd11b = subprocess.run(
+                ["bash", sd_script, "--status-file", ol_file,
+                 "--state-file", fifo_dest],
+                capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            fifo_hung = True
+        controls.expect(
+            "negative: non-regular state destinations refused (directory "
+            "and FIFO; no hang)",
+            sd11a.returncode == 1 and "non-regular" in sd11a.stderr
+            and not fifo_hung and sd11b is not None
+            and sd11b.returncode == 1 and "non-regular" in sd11b.stderr,
+            f"(dir rc={sd11a.returncode} fifo_hung={fifo_hung})")
+
+        # 12. Persistence failure propagates: a failing rename leaves the
+        #     previous valid state intact, reports the failure, and
+        #     cleans up the temporary file.
+        fakebin = os.path.join(ups6p, "fakebin-mv")
+        os.makedirs(fakebin, exist_ok=True)
+        fake_mv = os.path.join(fakebin, "mv")
+        write(fake_mv, "#!/bin/sh\nexit 1\n")
+        os.chmod(fake_mv, 0o755)
+        mv_state = os.path.join(ups6p, "mv-state")
+        write(mv_state, "1\n")
+        env12 = dict(os.environ)
+        env12["PATH"] = fakebin + os.pathsep + env12.get("PATH", "")
+        sd12 = subprocess.run(
+            ["bash", sd_script, "--status-file", critical_fixture,
+             "--state-file", mv_state],
+            capture_output=True, text=True, env=env12, timeout=60)
+        with open(mv_state, encoding="utf-8") as fh:
+            mv_after = fh.read()
+        leftovers12 = [n for n in os.listdir(ups6p)
+                       if n.startswith(".shutdown-decision.state.")]
+        controls.expect(
+            "negative: failed atomic replacement propagates, preserves the "
+            "previous state, and leaves no temporary file",
+            sd12.returncode == 1
+            and "failed to atomically replace" in sd12.stderr
+            and mv_after == "1\n"
+            and not leftovers12,
+            f"(rc={sd12.returncode} state={mv_after!r} "
+            f"leftovers={leftovers12})")
+
+        # 13. An unwritable state directory fails loudly and preserves the
+        #     previous state (honest skip under root, where the permission
+        #     bit does not apply).
+        ro_dir = os.path.join(ups6p, "ro-dir")
+        os.makedirs(ro_dir, exist_ok=True)
+        ro_state = os.path.join(ro_dir, "shutdown-decision.state")
+        write(ro_state, "1\n")
+        os.chmod(ro_dir, 0o555)
+        try:
+            if os.geteuid() == 0:
+                controls.total += 1
+                controls.skipped += 1
+                print("  [SKIP] negative: unwritable state directory fails "
+                      "loudly (running as root; permission bit not enforced)")
+            else:
+                sd13 = subprocess.run(
+                    ["bash", sd_script, "--status-file", critical_fixture,
+                     "--state-file", ro_state],
+                    capture_output=True, text=True, timeout=60)
+                with open(ro_state, encoding="utf-8") as fh:
+                    ro_after = fh.read()
+                controls.expect(
+                    "negative: unwritable state directory fails loudly and "
+                    "preserves the previous state",
+                    sd13.returncode == 1
+                    and "not writable" in sd13.stderr
+                    and ro_after == "1\n",
+                    f"(rc={sd13.returncode} state={ro_after!r})")
+        finally:
+            os.chmod(ro_dir, 0o755)
+
+        # 14. Concurrent invocations: atomic visibility holds (every run
+        #     exits 0, the final file is canonical, no leftovers). This
+        #     does NOT claim serialization: overlapping read-modify-write
+        #     cycles can still lose a confirmation (documented
+        #     assumption: a single sequential poller).
+        conc_state = os.path.join(ups6p, "conc-state")
+        procs = [subprocess.Popen(
+            ["bash", sd_script, "--status-file", critical_fixture,
+             "--state-file", conc_state],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for _ in range(6)]
+        rc14 = [p.wait(timeout=60) for p in procs]
+        with open(conc_state, encoding="utf-8") as fh:
+            conc_after = fh.read()
+        leftovers14 = [n for n in os.listdir(ups6p)
+                       if n.startswith(".shutdown-decision.state.")]
+        controls.expect(
+            "positive: concurrent invocations never corrupt the state file "
+            "(atomic visibility; serialization not claimed)",
+            all(rc == 0 for rc in rc14)
+            and conc_after.endswith("\n")
+            and conc_after.strip().isdigit()
+            and len(conc_after.splitlines()) == 1
+            and not leftovers14,
+            f"(rcs={rc14} state={conc_after!r})")
+
+        # 15. Shared-parser parity: the duplicated helper bodies must be
+        #     byte-identical across the two scripts (the duplication is
+        #     deliberate - standalone usability - and this control is the
+        #     drift guard).
+        def func6p(text, name):
+            out = []
+            inside = False
+            for line in text.splitlines():
+                if not inside and line.startswith(name + "() {"):
+                    inside = True
+                if inside:
+                    out.append(line)
+                    if line == "}":
+                        break
+            return "\n".join(out)
+
+        with open(sd_script, encoding="utf-8") as fh:
+            sd_text = fh.read()
+        with open(pm_script, encoding="utf-8") as fh:
+            pm_text = fh.read()
+        parity6p = []
+        for fname in ("classify_ups_status", "getval", "is_number",
+                      "classify_telemetry"):
+            sd_body = func6p(sd_text, fname)
+            pm_body = func6p(pm_text, fname)
+            parity6p.append((fname, bool(sd_body) and sd_body == pm_body))
+        controls.expect(
+            "positive: shared parser bodies byte-identical across both "
+            "scripts (4 functions)",
+            all(ok for _, ok in parity6p),
+            f"(mismatched: {[n for n, ok in parity6p if not ok]})")
+
+        # 16. Literal field matching: regex metacharacters in key names
+        #     must not create decoy matches ("ups-status:" is not
+        #     "ups.status"; "batteryXcharge:" is not "battery.charge").
+        decoy = os.path.join(ups6p, "decoy.txt")
+        write(decoy, "ups-status: OL\nups.status: OB DISCHRG\n"
+                     "batteryXcharge: 100\nbattery.charge: 5\n"
+                     "battery.runtime: 60\n")
+        sd16 = subprocess.run(
+            ["bash", sd_script, "--status-file", decoy,
+             "--state-file", os.path.join(ups6p, "decoy-state")],
+            capture_output=True, text=True, timeout=60)
+        pm16 = subprocess.run(["bash", pm_script, "--status-file", decoy],
+                              capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "negative: decoy field names never satisfy a real key (literal "
+            "prefix matching)",
+            sd16.returncode == 0 and pm16.returncode == 0
+            and "ON_BATTERY" in sd16.stdout and "ON_BATTERY" in pm16.stdout
+            and "WAIT_AND_RECHECK" in sd16.stdout
+            and "charge=5," in sd16.stdout,
+            f"(sd rc={sd16.returncode} pm rc={pm16.returncode})")
+
+        # 17. Duplicate fields: identical values collapse; conflicting
+        #     values are ambiguous -> unknown with a warning.
+        dup_same = os.path.join(ups6p, "dup-same.txt")
+        write(dup_same, "ups.status: OL\nbattery.charge: 50\n"
+                        "battery.charge: 50\nbattery.runtime: 600\n")
+        sd17a = subprocess.run(
+            ["bash", sd_script, "--status-file", dup_same,
+             "--state-file", os.path.join(ups6p, "dupa-state")],
+            capture_output=True, text=True, timeout=60)
+        dup_conf = os.path.join(ups6p, "dup-conf.txt")
+        write(dup_conf, "ups.status: OL\nbattery.charge: 50\n"
+                        "battery.charge: 10\nbattery.runtime: 600\n")
+        sd17b = subprocess.run(
+            ["bash", sd_script, "--status-file", dup_conf,
+             "--state-file", os.path.join(ups6p, "dupb-state")],
+            capture_output=True, text=True, timeout=60)
+        controls.expect(
+            "positive: duplicate fields - identical collapse, conflicting "
+            "become unknown with a warning",
+            sd17a.returncode == 0 and "charge=50" in sd17a.stdout
+            and sd17b.returncode == 0 and "charge=unknown" in sd17b.stdout
+            and "ambiguous duplicate" in sd17b.stderr,
+            f"(a rc={sd17a.returncode} b rc={sd17b.returncode})")
+
+        # 18. CLI contracts: help exits 0; unknown arguments and missing
+        #     option values fail loudly with a prefixed message (exit 2).
+        cli_ok = True
+        cli_detail = []
+        for script, name in ((sd_script, "shutdown-decision"),
+                             (pm_script, "power-monitor")):
+            h = subprocess.run(["bash", script, "--help"],
+                               capture_output=True, text=True, timeout=60)
+            u = subprocess.run(["bash", script, "--bogus"],
+                               capture_output=True, text=True, timeout=60)
+            m = subprocess.run(["bash", script, "--status-file"],
+                               capture_output=True, text=True, timeout=60)
+            if not (h.returncode == 0 and "Usage:" in h.stdout
+                    and u.returncode == 2
+                    and f"{name}: unknown argument: --bogus" in u.stderr
+                    and m.returncode == 2
+                    and f"{name}: --status-file requires a value" in m.stderr):
+                cli_ok = False
+                cli_detail.append(name)
+        controls.expect(
+            "positive: CLI contracts (help 0; unknown argument 2; missing "
+            "value 2 with prefixed message)",
+            cli_ok, f"(failed: {cli_detail})")
+
+        # 19. Output consistency: every decision branch prints the full
+        #     five-line output contract.
+        out_states = [
+            "ups.status: OL\nbattery.charge: 100\nbattery.runtime: 1800\n",
+            "ups.status: OB DISCHRG\nbattery.charge: 12\n"
+            "battery.runtime: 90\n",
+            "ups.status: BYPASS\n",
+            "ups.status: CONTROL\n",
+        ]
+        out_ok = True
+        prefixes = ("DECISION: ", "power-state: ", "confirmation-strikes: ",
+                    "recommended-operator-action: ", "[invariant]")
+        for idx, content in enumerate(out_states):
+            sfile = os.path.join(ups6p, f"out-{idx}.txt")
+            write(sfile, content)
+            proc = subprocess.run(
+                ["bash", sd_script, "--status-file", sfile,
+                 "--state-file", os.path.join(ups6p, f"out-state-{idx}")],
+                capture_output=True, text=True, timeout=60)
+            if proc.returncode != 0 or not all(
+                    p in proc.stdout for p in prefixes):
+                out_ok = False
+        controls.expect(
+            "positive: all decision branches print the complete output "
+            "contract (4 states)",
+            out_ok, "")
+
+        # 20. Confirmation-sequence evidence (current consecutive policy:
+        #     unknown/healthy telemetry resets confirmations - holding or
+        #     time-bounded retention would be a separate, owner-approved
+        #     policy change and is NOT implemented here).
+        seq_low = ("ups.status: OB DISCHRG\nbattery.charge: 5\n"
+                   "battery.runtime: 60\n")
+        seq_online = ("ups.status: OL\nbattery.charge: 100\n"
+                      "battery.runtime: 1800\n")
+        seq_healthy = ("ups.status: OB DISCHRG\nbattery.charge: 50\n"
+                       "battery.runtime: 600\n")
+        seq_unknown = ("ups.status: CONTROL\nbattery.charge: 5\n"
+                       "battery.runtime: 60\n")
+        sequences = [
+            ([seq_low, seq_unknown, seq_low, seq_low],
+             ["WAIT_AND_RECHECK", "NO_ACTION_ON_UNKNOWN",
+              "WAIT_AND_RECHECK", "SHUTDOWN_NOW_RECOMMENDED"], "2\n"),
+            ([seq_low, seq_online, seq_low],
+             ["WAIT_AND_RECHECK", "ALL_CLEAR", "WAIT_AND_RECHECK"], "1\n"),
+            ([seq_low, seq_healthy, seq_low],
+             ["WAIT_AND_RECHECK", "MONITOR_BATTERY", "WAIT_AND_RECHECK"],
+             "1\n"),
+            ([seq_low, seq_unknown, seq_unknown, seq_low],
+             ["WAIT_AND_RECHECK", "NO_ACTION_ON_UNKNOWN",
+              "NO_ACTION_ON_UNKNOWN", "WAIT_AND_RECHECK"], "1\n"),
+        ]
+        seq_ok = True
+        seq_detail = []
+        for sidx, (steps, expected_decisions, expected_state) in \
+                enumerate(sequences):
+            st = os.path.join(ups6p, f"seq-state-{sidx}")
+            decisions = []
+            rc_ok = True
+            for step_idx, content in enumerate(steps):
+                sfile = os.path.join(ups6p, f"seq-{sidx}-{step_idx}.txt")
+                write(sfile, content)
+                proc = subprocess.run(
+                    ["bash", sd_script, "--status-file", sfile,
+                     "--state-file", st],
+                    capture_output=True, text=True, timeout=60)
+                if proc.returncode != 0:
+                    rc_ok = False
+                decisions.append(parse_line(proc.stdout, "DECISION: "))
+            with open(st, encoding="utf-8") as fh:
+                final = fh.read()
+            if not rc_ok or decisions != expected_decisions \
+                    or final != expected_state:
+                seq_ok = False
+                seq_detail.append(f"seq{sidx}: {decisions} state={final!r}")
+        controls.expect(
+            "positive: confirmation sequences follow the documented "
+            "consecutive policy (4 synthetic sequences)",
+            seq_ok, "; ".join(seq_detail[:2]))
+
+        # 21. OB LB with unavailable telemetry: on-battery low-battery
+        #     condition, critical warning, no strike from LB alone (the
+        #     threshold policy is unchanged; an LB-as-trigger policy would
+        #     be a separate owner decision).
+        obl_notel = os.path.join(ups6p, "obl-notel.txt")
+        write(obl_notel, "ups.status: OB LB\n")
+        st21 = os.path.join(ups6p, "obl-notel-state")
+        write(st21, "1\n")
+        sd21 = subprocess.run(["bash", sd_script, "--status-file", obl_notel,
+                               "--state-file", st21],
+                              capture_output=True, text=True, timeout=60)
+        with open(st21, encoding="utf-8") as fh:
+            st21_after = fh.read()
+        controls.expect(
+            "negative: OB LB with unavailable telemetry warns, confirms "
+            "nothing from LB alone, and claims no headroom",
+            sd21.returncode == 0 and "MONITOR_BATTERY" in sd21.stdout
+            and "low-battery" in sd21.stderr
+            and "telemetry unknown" in sd21.stdout
+            and "above thresholds" not in sd21.stdout
+            and st21_after == "0\n",
+            f"(rc={sd21.returncode} state={st21_after!r})")
+
+        # 22. OB LB with valid below-threshold telemetry: the threshold
+        #     logic confirms normally and the low-battery warning travels
+        #     with it.
+        obl_low = os.path.join(ups6p, "obl-low.txt")
+        write(obl_low, "ups.status: OB LB\nbattery.charge: 10\n"
+                       "battery.runtime: 60\n")
+        st22 = os.path.join(ups6p, "obl-low-state")
+        sd22 = subprocess.run(["bash", sd_script, "--status-file", obl_low,
+                               "--state-file", st22],
+                              capture_output=True, text=True, timeout=60)
+        with open(st22, encoding="utf-8") as fh:
+            st22_after = fh.read()
+        controls.expect(
+            "positive: OB LB with below-threshold telemetry confirms via "
+            "the threshold logic with the low-battery warning",
+            sd22.returncode == 0 and "WAIT_AND_RECHECK" in sd22.stdout
+            and "low-battery" in sd22.stderr
+            and st22_after == "1\n",
+            f"(rc={sd22.returncode} state={st22_after!r})")
+
+        # --- Phase 6Q.1: review-remediation regressions ------------------------
+        # Q-01: OL LB utility-source semantics (no battery confirmations
+        # from LB), LB-alone never establishing battery operation, and a
+        # contradictory-combination sweep (never unqualified healthy).
+        # Q-02: validation isolation keeps default example-script state
+        # runs disposable (simulated sentinels preserved).
+        # Q-03: recurring telemetry loss delays the recommendation
+        # indefinitely under the consecutive-confirmation policy; recovery
+        # needs fresh consecutive confirmations.
+
+        # Q-01a: OL LB / LB OL keep utility-source semantics - seeded
+        # strikes reset and LB alone never creates a battery confirmation,
+        # in both telemetry regimes, with the low-battery warning on both
+        # scripts. Phase 6Q.2 Q-08: the online+condition-indicator path
+        # is now the narrow advisory category on both scripts, asserted
+        # exactly (ALL_CLEAR_WITH_ADVISORY / MONITOR_ADVISORY).
+        q1_states = {"normal": ("50", "600"), "low": ("5", "60")}
+        q1a_ok = True
+        q1a_detail = []
+        for aidx, status in enumerate(("OL LB", "LB OL")):
+            for regime, (ch, ru) in q1_states.items():
+                stem = f"q1a-{aidx}-{regime}"
+                sfile = os.path.join(base, f"{stem}.txt")
+                write(sfile, f"ups.status: {status}\nbattery.charge: {ch}\n"
+                             f"battery.runtime: {ru}\n")
+                st = os.path.join(base, f"{stem}-state")
+                write(st, "1\n")
+                sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                     "--state-file", st],
+                                    capture_output=True, text=True, timeout=60)
+                pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                    capture_output=True, text=True, timeout=60)
+                with open(st, encoding="utf-8") as fh:
+                    after = fh.read()
+                if not (sd.returncode == 0 and pm.returncode == 0
+                        and parse_line(sd.stdout, "DECISION: ")
+                        == "ALL_CLEAR_WITH_ADVISORY"
+                        and "confirmation-strikes: 0/2" in sd.stdout
+                        and after == "0\n"
+                        and parse_line(pm.stdout, "recommendation: ")
+                        == "MONITOR_ADVISORY"
+                        and "low-battery" in sd.stderr
+                        and "low-battery" in pm.stderr):
+                    q1a_ok = False
+                    q1a_detail.append(f"{status}/{regime}")
+        controls.expect(
+            "positive: OL LB keeps utility-source semantics - seeded strikes "
+            "reset and LB never confirms a battery shutdown (2 statuses x 2 "
+            "telemetry regimes, both scripts)",
+            q1a_ok, f"(failed cases: {q1a_detail})")
+
+        # Q-01b: LB alone never establishes battery operation - the primary
+        # source is ambiguous (RFC 9271: LB may coexist with OL or OB), so
+        # the status stays UNKNOWN with the low-battery warning preserved.
+        q1b_ok = True
+        q1b_detail = []
+        for bidx, (regime, (ch, ru)) in enumerate(q1_states.items()):
+            sfile = os.path.join(base, f"q1b-{bidx}.txt")
+            write(sfile, f"ups.status: LB\nbattery.charge: {ch}\n"
+                         f"battery.runtime: {ru}\n")
+            st = os.path.join(base, f"q1b-state-{bidx}")
+            write(st, "1\n")
+            sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                 "--state-file", st],
+                                capture_output=True, text=True, timeout=60)
+            pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                capture_output=True, text=True, timeout=60)
+            with open(st, encoding="utf-8") as fh:
+                after = fh.read()
+            if not (sd.returncode == 0 and pm.returncode == 0
+                    and "NO_ACTION_ON_UNKNOWN" in sd.stdout
+                    and "NO_ACTION_ON_UNKNOWN" in pm.stdout
+                    and "ON_BATTERY" not in sd.stdout
+                    and "ON_BATTERY" not in pm.stdout
+                    and after == "0\n"
+                    and "low-battery" in sd.stderr
+                    and "low-battery" in pm.stderr):
+                q1b_ok = False
+                q1b_detail.append(regime)
+        controls.expect(
+            "positive: LB alone never establishes battery operation (UNKNOWN "
+            "+ preserved warning, both regimes, both scripts)",
+            q1b_ok, f"(failed: {q1b_detail})")
+
+        # Q-01c: contradictory/unknown primary-source information never
+        # yields an unqualified healthy recommendation, and both scripts
+        # always agree on the classified state.
+        q1c_pairs = [
+            "OL OB", "OB OL", "OL BYPASS", "BYPASS OL", "OB BYPASS",
+            "OL DISCHRG", "DISCHRG OL", "OFF OB", "NOCOMM OL",
+            "OL CONTROL", "OB CONTROL",
+        ]
+        q1c_ok = True
+        q1c_detail = []
+        for cidx, status in enumerate(q1c_pairs):
+            for regime, (ch, ru) in q1_states.items():
+                sfile = os.path.join(base, f"q1c-{cidx}-{regime}.txt")
+                write(sfile, f"ups.status: {status}\nbattery.charge: {ch}\n"
+                             f"battery.runtime: {ru}\n")
+                st = os.path.join(base, f"q1c-state-{cidx}-{regime}")
+                sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                     "--state-file", st],
+                                    capture_output=True, text=True, timeout=60)
+                pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                    capture_output=True, text=True, timeout=60)
+                sd_state = parse_line(sd.stdout, "power-state: ")
+                pm_state = parse_line(pm.stdout, "POWER-STATE: ")
+                sd_dec = parse_line(sd.stdout, "DECISION: ")
+                pm_rec = parse_line(pm.stdout, "recommendation: ")
+                if (sd.returncode != 0 or pm.returncode != 0
+                        or sd_state != pm_state
+                        or sd_dec == "ALL_CLEAR"
+                        or pm_rec == "NO_ACTION"):
+                    q1c_ok = False
+                    q1c_detail.append(f"{status}/{regime}: sd={sd_dec} "
+                                      f"pm={pm_rec}")
+        controls.expect(
+            "positive: contradictory/unknown primary-source information never "
+            "classifies healthy and both scripts always agree "
+            f"({len(q1c_pairs)} combinations x 2 regimes)",
+            q1c_ok, "; ".join(q1c_detail[:3]))
+
+        # Q-02: validation isolation. A simulated user home and a simulated
+        # XDG state directory carry pre-existing sentinel state. (1) The
+        # original validation path (example scripts executed under the
+        # invoking environment) can modify the sentinel; (2) the corrected
+        # validation path preserves it; (3) no unexpected files appear in
+        # the simulated operational-state locations; (4) default runs
+        # inside the suite land in the suite's disposable root; (5) the
+        # isolation helper cleans up on failure.
+        copy6q = make_temp_copy(real_root, base)
+        simhome = os.path.join(base, "simhome-6q")
+        simxdg = os.path.join(base, "simxdg-6q")
+        simhome_state = os.path.join(simhome, ".local", "state", "local-ai")
+        simxdg_state = os.path.join(simxdg, "local-ai")
+        os.makedirs(simhome_state, exist_ok=True)
+        os.makedirs(simxdg_state, exist_ok=True)
+        sentinel = "7\n"
+        write(os.path.join(simhome_state, "shutdown-decision.state"), sentinel)
+        write(os.path.join(simxdg_state, "shutdown-decision.state"), sentinel)
+        copy_sd = os.path.join(copy6q, "examples", "scripts",
+                               "shutdown-decision.sh")
+
+        # (1) original path: a default run under the invoking (simulated)
+        # environment writes through to the sentinel - the exact mechanism
+        # the pre-fix validation path had.
+        env_orig = dict(os.environ)
+        env_orig["HOME"] = simhome
+        env_orig.pop("XDG_STATE_HOME", None)
+        p1 = subprocess.run(["bash", copy_sd], capture_output=True, text=True,
+                            env=env_orig, timeout=60)
+        with open(os.path.join(simhome_state, "shutdown-decision.state"),
+                  encoding="utf-8") as fh:
+            sentinel_after_orig = fh.read()
+        # restore the sentinel for the corrected-path check
+        write(os.path.join(simhome_state, "shutdown-decision.state"), sentinel)
+
+        # (2) corrected path: the dry-run validator under the same
+        # simulated environment must not touch either sentinel.
+        env_corr = dict(os.environ)
+        env_corr["HOME"] = simhome
+        env_corr["XDG_STATE_HOME"] = simxdg
+        p2 = subprocess.run(
+            [sys.executable, os.path.join(copy6q, "scripts", "validate.py"),
+             "dry-run-behavior", "--root", copy6q],
+            capture_output=True, text=True, env=env_corr, timeout=120)
+
+        # (3) no unexpected files in the simulated operational-state
+        # locations; both sentinels intact.
+        home_files = sorted(os.listdir(simhome_state))
+        xdg_files = sorted(os.listdir(simxdg_state))
+        with open(os.path.join(simhome_state, "shutdown-decision.state"),
+                  encoding="utf-8") as fh:
+            sentinel_home = fh.read()
+        with open(os.path.join(simxdg_state, "shutdown-decision.state"),
+                  encoding="utf-8") as fh:
+            sentinel_xdg = fh.read()
+
+        # (4) suite-level isolation: a default run inside the suite lands
+        # in the suite's disposable XDG_STATE_HOME root, never elsewhere.
+        suite_root = os.environ["XDG_STATE_HOME"]
+        p4 = subprocess.run(["bash", sd_script], capture_output=True,
+                            text=True, timeout=60)
+        suite_state_file = os.path.join(suite_root, "local-ai",
+                                        "shutdown-decision.state")
+        suite_state_content = ""
+        if os.path.isfile(suite_state_file):
+            with open(suite_state_file, encoding="utf-8") as fh:
+                suite_state_content = fh.read()
+        p4_ok = p4.returncode == 0 and suite_state_content == "0\n"
+
+        # (5) failure-path cleanup of the isolation helper.
+        cleanup_root = None
+        try:
+            with validate.isolated_state_dir() as (_iso_e, _iso_r):
+                cleanup_root = _iso_r
+                write(os.path.join(_iso_r, "marker"), "x")
+                raise RuntimeError("induced failure")
+        except RuntimeError:
+            pass
+        cleanup_ok = (cleanup_root is not None
+                      and not os.path.exists(cleanup_root))
+
+        q2_ok = (p1.returncode == 0
+                 and sentinel_after_orig == "0\n"
+                 and p2.returncode == 0
+                 and sentinel_home == sentinel
+                 and sentinel_xdg == sentinel
+                 and home_files == ["shutdown-decision.state"]
+                 and xdg_files == ["shutdown-decision.state"]
+                 and p4_ok
+                 and cleanup_ok)
+        controls.expect(
+            "positive: validation isolation - original path leaks the "
+            "sentinel, corrected path preserves it, simulated state stays "
+            "clean, suite default-runs are disposable, failure cleanup works",
+            q2_ok,
+            f"(orig={sentinel_after_orig!r} validator_rc={p2.returncode} "
+            f"home={sentinel_home!r} xdg={sentinel_xdg!r} "
+            f"home_files={home_files} xdg_files={xdg_files} "
+            f"suite={suite_state_content!r} cleanup={cleanup_ok})")
+
+        # Q-03: the consecutive-confirmation policy under recurring loss.
+        # Recovery requires fresh consecutive below-threshold observations;
+        # alternating telemetry loss delays the recommendation indefinitely
+        # (never acting on stale evidence). A non-default confirmation
+        # count needs that many fresh consecutive confirmations.
+        seq_low6q = ("ups.status: OB DISCHRG\nbattery.charge: 5\n"
+                     "battery.runtime: 60\n")
+        seq_unk6q = ("ups.status: CONTROL\nbattery.charge: 5\n"
+                     "battery.runtime: 60\n")
+        seq_online6q = ("ups.status: OL\nbattery.charge: 100\n"
+                        "battery.runtime: 1800\n")
+        q3_cases = [
+            # ends on UNKNOWN: the count resets on every unknown step, so
+            # the final persisted state is 0 - under alternating telemetry
+            # loss the recommendation never arrives.
+            (2, [seq_low6q, seq_unk6q, seq_low6q, seq_unk6q,
+                 seq_low6q, seq_unk6q],
+             ["WAIT_AND_RECHECK", "NO_ACTION_ON_UNKNOWN"] * 3, "0\n"),
+            (2, [seq_low6q, seq_unk6q, seq_low6q, seq_low6q],
+             ["WAIT_AND_RECHECK", "NO_ACTION_ON_UNKNOWN",
+              "WAIT_AND_RECHECK", "SHUTDOWN_NOW_RECOMMENDED"], "2\n"),
+            (3, [seq_low6q, seq_unk6q, seq_low6q, seq_low6q, seq_low6q],
+             ["WAIT_AND_RECHECK", "NO_ACTION_ON_UNKNOWN",
+              "WAIT_AND_RECHECK", "WAIT_AND_RECHECK",
+              "SHUTDOWN_NOW_RECOMMENDED"], "3\n"),
+            (2, [seq_low6q, seq_online6q, seq_low6q, seq_low6q],
+             ["WAIT_AND_RECHECK", "ALL_CLEAR",
+              "WAIT_AND_RECHECK", "SHUTDOWN_NOW_RECOMMENDED"], "2\n"),
+        ]
+        q3_ok = True
+        q3_detail = []
+        for didx, (confirms, steps, expected, expected_state) in \
+                enumerate(q3_cases):
+            st = os.path.join(base, f"q3-state-{didx}")
+            decisions = []
+            rc_ok = True
+            for step_idx, content in enumerate(steps):
+                sfile = os.path.join(base, f"q3-{didx}-{step_idx}.txt")
+                write(sfile, content)
+                proc = subprocess.run(
+                    ["bash", sd_script, "--status-file", sfile,
+                     "--state-file", st, "--confirms-required", str(confirms)],
+                    capture_output=True, text=True, timeout=60)
+                if proc.returncode != 0:
+                    rc_ok = False
+                decisions.append(parse_line(proc.stdout, "DECISION: "))
+            with open(st, encoding="utf-8") as fh:
+                final = fh.read()
+            if not rc_ok or decisions != expected or final != expected_state:
+                q3_ok = False
+                q3_detail.append(f"case{didx}: {decisions} state={final!r}")
+        controls.expect(
+            "positive: recurring telemetry loss delays the recommendation "
+            "indefinitely; recovery needs fresh consecutive confirms "
+            "(4 synthetic sequences incl. confirms-required 3)",
+            q3_ok, "; ".join(q3_detail[:2]))
+
+        # --- Phase 6Q.2: final source-verified corrections ----------------------
+        # Q-05: contradictory primary power-source information classifies
+        # UNKNOWN with an explicit warning and never establishes battery
+        # confirmations; legitimate unambiguous combinations keep their
+        # exact behavior. Q-06: invalid status observations break the
+        # confirmation sequence with a best-effort reset and exit 1, while
+        # CLI misuse never mutates state. Q-07: the atomic replacement
+        # uses mv -fT so a directory destination can never fake success.
+        # Q-08: online+condition-indicator statuses carry narrow advisory
+        # guidance on both scripts; ordinary healthy OL is unchanged.
+
+        # Q-05a: contradictory combinations - exact UNKNOWN behavior,
+        # explicit warning, seeded confirmations reset (both regimes).
+        q5_contradictions = [
+            ("OL OB", "online (OL/ON_LINE) with on-battery (OB)"),
+            ("OB OL", "online (OL/ON_LINE) with on-battery (OB)"),
+            ("ON_LINE OB", "online (OL/ON_LINE) with on-battery (OB)"),
+            ("OB ON_LINE", "online (OL/ON_LINE) with on-battery (OB)"),
+            ("OL OB LB", "online (OL/ON_LINE) with on-battery (OB)"),
+            ("OL DISCHRG", "online (OL/ON_LINE) with discharging (DISCHRG)"),
+            ("DISCHRG OL", "online (OL/ON_LINE) with discharging (DISCHRG)"),
+            ("CHRG DISCHRG", "charging (CHRG) with discharging (DISCHRG)"),
+            ("OB BYPASS", "on-battery (OB) with bypass"),
+        ]
+        q5a_ok = True
+        q5a_detail = []
+        for aidx, (status, needle) in enumerate(q5_contradictions):
+            for regime, (ch, ru) in (("low", ("5", "60")),
+                                     ("normal", ("50", "600"))):
+                sfile = os.path.join(base, f"q5a-{aidx}-{regime}.txt")
+                write(sfile, f"ups.status: {status}\nbattery.charge: {ch}\n"
+                             f"battery.runtime: {ru}\n")
+                st = os.path.join(base, f"q5a-state-{aidx}-{regime}")
+                write(st, "1\n")
+                sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                     "--state-file", st],
+                                    capture_output=True, text=True, timeout=60)
+                pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                    capture_output=True, text=True, timeout=60)
+                with open(st, encoding="utf-8") as fh:
+                    after = fh.read()
+                if not (sd.returncode == 0 and pm.returncode == 0
+                        and parse_line(sd.stdout, "power-state: ") == "UNKNOWN"
+                        and parse_line(pm.stdout, "POWER-STATE: ") == "UNKNOWN"
+                        and parse_line(sd.stdout, "DECISION: ")
+                        == "NO_ACTION_ON_UNKNOWN"
+                        and parse_line(pm.stdout, "recommendation: ")
+                        == "NO_ACTION_ON_UNKNOWN"
+                        and "confirmation-strikes: 0/2" in sd.stdout
+                        and after == "0\n"
+                        and needle in sd.stderr
+                        and needle in pm.stderr):
+                    q5a_ok = False
+                    q5a_detail.append(f"{status}/{regime}")
+        controls.expect(
+            "negative: contradictory primary-source combinations classify "
+            "UNKNOWN exactly, warn explicitly, and reset seeded "
+            f"confirmations ({len(q5_contradictions)} combinations x 2 "
+            "regimes, both scripts)",
+            q5a_ok, "; ".join(q5a_detail[:3]))
+
+        # Q-05b: legitimate unambiguous combinations keep their exact
+        # behavior - battery sources still confirm via the threshold
+        # logic (seeded 1 + low telemetry = confirmed), online sources
+        # still reset, bypass still monitors. Phase 6R.1 Q-09: DISCHRG
+        # alone is no longer a battery source - explicit OB evidence is
+        # required for a confirmation.
+        q5_legit = [
+            ("DISCHRG", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN", "0\n"),
+            ("OB DISCHRG", "ON_BATTERY", "SHUTDOWN_NOW_RECOMMENDED",
+             "PREPARE_SHUTDOWN", "2\n"),
+            ("OB LB", "ON_BATTERY", "SHUTDOWN_NOW_RECOMMENDED",
+             "PREPARE_SHUTDOWN", "2\n"),
+            ("OB CHRG", "ON_BATTERY", "SHUTDOWN_NOW_RECOMMENDED",
+             "PREPARE_SHUTDOWN", "2\n"),
+            ("CHRG OB", "ON_BATTERY", "SHUTDOWN_NOW_RECOMMENDED",
+             "PREPARE_SHUTDOWN", "2\n"),
+            ("OL LB", "ON_LINE", "ALL_CLEAR_WITH_ADVISORY",
+             "MONITOR_ADVISORY", "0\n"),
+            ("OL CHRG", "ON_LINE", "ALL_CLEAR", "NO_ACTION", "0\n"),
+            ("BYPASS OL", "BYPASS", "MONITOR_BYPASS", "MONITOR_BYPASS",
+             "0\n"),
+        ]
+        q5b_ok = True
+        q5b_detail = []
+        for bidx, (status, exp_state, exp_dec, exp_rec, exp_after) in \
+                enumerate(q5_legit):
+            sfile = os.path.join(base, f"q5b-{bidx}.txt")
+            write(sfile, f"ups.status: {status}\nbattery.charge: 5\n"
+                         "battery.runtime: 60\n")
+            st = os.path.join(base, f"q5b-state-{bidx}")
+            write(st, "1\n")
+            sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                 "--state-file", st],
+                                capture_output=True, text=True, timeout=60)
+            pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                capture_output=True, text=True, timeout=60)
+            with open(st, encoding="utf-8") as fh:
+                after = fh.read()
+            if not (sd.returncode == 0 and pm.returncode == 0
+                    and parse_line(sd.stdout, "power-state: ") == exp_state
+                    and parse_line(pm.stdout, "POWER-STATE: ") == exp_state
+                    and parse_line(sd.stdout, "DECISION: ") == exp_dec
+                    and parse_line(pm.stdout, "recommendation: ") == exp_rec
+                    and after == exp_after):
+                q5b_ok = False
+                q5b_detail.append(
+                    f"{status}: sd={parse_line(sd.stdout, 'DECISION: ')!r} "
+                    f"pm={parse_line(pm.stdout, 'recommendation: ')!r} "
+                    f"state={after!r}")
+        controls.expect(
+            "positive: legitimate unambiguous combinations keep exact "
+            f"behavior - battery confirmations preserved, online resets "
+            f"preserved ({len(q5_legit)} combinations, seeded 1 + low "
+            "telemetry, both scripts)",
+            q5b_ok, "; ".join(q5b_detail[:3]))
+
+        # Q-06a: invalid status observations break the confirmation
+        # sequence: LOW -> INVALID -> LOW must never reach a shutdown
+        # recommendation (it did before 6Q.2: the invalid observation
+        # exited before state handling, preserving the prior
+        # confirmation). Exit stays 1; the reset is best-effort and is
+        # reported exactly.
+        q6_low = ("ups.status: OB DISCHRG\nbattery.charge: 5\n"
+                  "battery.runtime: 60\n")
+        q6_invalid = [
+            ("missing-file", None),
+            ("no-status-line", "battery.charge: 50\n"),
+            ("blank-value", "ups.status:\nbattery.charge: 50\n"),
+            ("whitespace-only", "ups.status:   \nbattery.charge: 50\n"),
+            ("conflicting-duplicates",
+             "ups.status: OL\nups.status: OB\nbattery.charge: 50\n"),
+        ]
+        if os.geteuid() != 0:
+            q6_invalid.append(("unreadable-file", "UNREADABLE"))
+        q6a_ok = True
+        q6a_detail = []
+        for cidx, (label, content) in enumerate(q6_invalid):
+            st = os.path.join(base, f"q6a-state-{cidx}")
+            lowfile = os.path.join(base, f"q6a-low-{cidx}.txt")
+            write(lowfile, q6_low)
+            p_low1 = subprocess.run(
+                ["bash", sd_script, "--status-file", lowfile,
+                 "--state-file", st],
+                capture_output=True, text=True, timeout=60)
+            if label == "missing-file":
+                invalid_path = os.path.join(base, "q6a-nonexistent.txt")
+            elif label == "unreadable-file":
+                invalid_path = os.path.join(base, f"q6a-unread-{cidx}.txt")
+                write(invalid_path, "ups.status: OL\n")
+                os.chmod(invalid_path, 0o000)
+            else:
+                invalid_path = os.path.join(base, f"q6a-invalid-{cidx}.txt")
+                write(invalid_path, content)
+            p_inv = subprocess.run(
+                ["bash", sd_script, "--status-file", invalid_path,
+                 "--state-file", st],
+                capture_output=True, text=True, timeout=60)
+            if label == "unreadable-file":
+                os.chmod(invalid_path, 0o644)
+            with open(st, encoding="utf-8") as fh:
+                after_inv = fh.read()
+            p_low2 = subprocess.run(
+                ["bash", sd_script, "--status-file", lowfile,
+                 "--state-file", st],
+                capture_output=True, text=True, timeout=60)
+            with open(st, encoding="utf-8") as fh:
+                after_low2 = fh.read()
+            if not (p_low1.returncode == 0
+                    and "WAIT_AND_RECHECK" in p_low1.stdout
+                    and p_inv.returncode == 1
+                    and "invalid power-status observation" in p_inv.stderr
+                    and "confirmation sequence broken" in p_inv.stderr
+                    and after_inv == "0\n"
+                    and p_low2.returncode == 0
+                    and "WAIT_AND_RECHECK" in p_low2.stdout
+                    and "SHUTDOWN_NOW_RECOMMENDED" not in p_low2.stdout
+                    and after_low2 == "1\n"):
+                q6a_ok = False
+                q6a_detail.append(
+                    f"{label}: low1={p_low1.returncode} "
+                    f"inv={p_inv.returncode}/{after_inv!r} "
+                    f"low2={p_low2.returncode}/{after_low2!r}")
+        controls.expect(
+            "negative: invalid status observations break the confirmation "
+            f"sequence with a best-effort reset and exit 1 ({len(q6_invalid)} "
+            "invalid types; LOW->INVALID->LOW never recommends)",
+            q6a_ok, "; ".join(q6a_detail[:3]))
+
+        # Q-06b: the same guarantee for a non-default confirmation count.
+        q6b_ok = True
+        q6b_detail = []
+        st = os.path.join(base, "q6b-state")
+        lowfile = os.path.join(base, "q6b-low.txt")
+        write(lowfile, q6_low)
+        invfile = os.path.join(base, "q6b-invalid.txt")
+        write(invfile, "battery.charge: 50\n")
+        rcs = []
+        got = []
+        for step in range(5):
+            sf = invfile if step == 2 else lowfile
+            p = subprocess.run(
+                ["bash", sd_script, "--status-file", sf, "--state-file", st,
+                 "--confirms-required", "3"],
+                capture_output=True, text=True, timeout=60)
+            rcs.append(p.returncode)
+            got.append(parse_line(p.stdout, "DECISION: "))
+        with open(st, encoding="utf-8") as fh:
+            final = fh.read()
+        if not (rcs[2] == 1
+                and all(r == 0 for i, r in enumerate(rcs) if i != 2)
+                and got[:2] == ["WAIT_AND_RECHECK", "WAIT_AND_RECHECK"]
+                and got[3:] == ["WAIT_AND_RECHECK", "WAIT_AND_RECHECK"]
+                and final == "2\n"):
+            q6b_ok = False
+            q6b_detail.append(f"rcs={rcs} decisions={got} final={final!r}")
+        controls.expect(
+            "negative: invalid observations also break confirms-required 3 "
+            "sequences (LOW LOW INVALID LOW LOW never recommends)",
+            q6b_ok, "; ".join(q6b_detail))
+
+        # Q-06c: CLI misuse and help never mutate state; the exit-code
+        # distinction (0 help / 2 misuse / 1 failed observation) holds.
+        q6c_ok = True
+        q6c_detail = []
+        st = os.path.join(base, "q6c-state")
+        write(st, "1\n")
+        h = subprocess.run(["bash", sd_script, "--help"],
+                           capture_output=True, text=True, timeout=60)
+        u = subprocess.run(["bash", sd_script, "--bogus"],
+                           capture_output=True, text=True, timeout=60)
+        m = subprocess.run(["bash", sd_script, "--runtime-floor"],
+                           capture_output=True, text=True, timeout=60)
+        bad = subprocess.run(["bash", sd_script, "--confirms-required", "abc",
+                              "--state-file", st],
+                             capture_output=True, text=True, timeout=60)
+        with open(st, encoding="utf-8") as fh:
+            after = fh.read()
+        if not (h.returncode == 0 and u.returncode == 2
+                and m.returncode == 2 and bad.returncode == 2
+                and after == "1\n"):
+            q6c_ok = False
+            q6c_detail.append(
+                f"rc={h.returncode}/{u.returncode}/{m.returncode}/"
+                f"{bad.returncode} state={after!r}")
+        controls.expect(
+            "positive: help and CLI misuse never mutate strike state "
+            "(exit 0/2 distinction preserved)",
+            q6c_ok, "; ".join(q6c_detail))
+
+        # Q-06d: the documented remaining limitation - when the state
+        # location itself is inaccessible, the best-effort reset fails
+        # LOUDLY (never a false success claim); the symlink refusal still
+        # precedes everything.
+        q6d_ok = True
+        q6d_detail = []
+        ro = os.path.join(base, "q6d-ro")
+        os.makedirs(ro)
+        ro_state = os.path.join(ro, "shutdown-decision.state")
+        write(ro_state, "1\n")
+        os.chmod(ro, 0o555)
+        try:
+            if os.geteuid() == 0:
+                pass  # permission bit not enforced under root; variant skipped
+            else:
+                inv = os.path.join(base, "q6d-invalid.txt")
+                write(inv, "battery.charge: 50\n")
+                p = subprocess.run(
+                    ["bash", sd_script, "--status-file", inv,
+                     "--state-file", ro_state],
+                    capture_output=True, text=True, timeout=60)
+                with open(ro_state, encoding="utf-8") as fh:
+                    after = fh.read()
+                if not (p.returncode == 1
+                        and "could NOT be reset" in p.stderr
+                        and "confirmation sequence broken" not in p.stderr
+                        and after == "1\n"):
+                    q6d_ok = False
+                    q6d_detail.append(
+                        f"inaccessible: rc={p.returncode} state={after!r}")
+        finally:
+            os.chmod(ro, 0o755)
+        link_dir = os.path.join(base, "q6d-link")
+        os.makedirs(link_dir)
+        real_target = os.path.join(link_dir, "real.state")
+        write(real_target, "1\n")
+        link = os.path.join(link_dir, "link.state")
+        os.symlink(real_target, link)
+        inv2 = os.path.join(base, "q6d-invalid2.txt")
+        write(inv2, "battery.charge: 50\n")
+        p2 = subprocess.run(["bash", sd_script, "--status-file", inv2,
+                             "--state-file", link],
+                            capture_output=True, text=True, timeout=60)
+        with open(real_target, encoding="utf-8") as fh:
+            real_after = fh.read()
+        if not (p2.returncode == 1
+                and "refusing to use a symlinked state file" in p2.stderr
+                and real_after == "1\n"):
+            q6d_ok = False
+            q6d_detail.append(
+                f"symlink: rc={p2.returncode} target={real_after!r}")
+        controls.expect(
+            "negative: invalid observation with an inaccessible state "
+            "location reports the failed reset loudly; symlink refusal "
+            "still precedes everything",
+            q6d_ok, "; ".join(q6d_detail))
+
+        # Q-07a: GNU mv semantics that motivate the fix (verified
+        # against coreutils 9.7 on the gate host): plain -f moves into
+        # an existing directory destination and returns success; -fT
+        # refuses and fails.
+        q7_mech = os.path.join(base, "q7-mech")
+        os.makedirs(q7_mech)
+        q7_dir = os.path.join(q7_mech, "destdir")
+        os.makedirs(q7_dir)
+        q7_s1 = os.path.join(q7_mech, "src1")
+        write(q7_s1, "x\n")
+        p_old = subprocess.run(["mv", "-f", q7_s1, q7_dir],
+                               capture_output=True, text=True, timeout=60)
+        moved_inside = os.path.isfile(os.path.join(q7_dir, "src1"))
+        q7_s2 = os.path.join(q7_mech, "src2")
+        write(q7_s2, "x\n")
+        p_new = subprocess.run(["mv", "-fT", q7_s2, q7_dir],
+                               capture_output=True, text=True, timeout=60)
+        not_moved = not os.path.exists(os.path.join(q7_dir, "src2"))
+        controls.expect(
+            "positive: mv -f vs mv -fT directory-destination semantics "
+            "verified (the old false-success mechanism vs the fix)",
+            p_old.returncode == 0 and moved_inside
+            and p_new.returncode != 0 and not_moved,
+            f"(old rc={p_old.returncode} inside={moved_inside} "
+            f"new rc={p_new.returncode} absent={not_moved})")
+
+        # Q-07b: deterministic injection - the destination becomes a
+        # directory between validation and replacement (a fake mktemp on
+        # PATH creates it right after the temp file is made; no timing
+        # dependence). The run must fail: no false success, no file at
+        # the destination, temp cleaned up.
+        q7_inj = os.path.join(base, "q7-inj")
+        os.makedirs(os.path.join(q7_inj, "fakebin"))
+        os.makedirs(os.path.join(q7_inj, "target"))
+        real_mktemp = shutil.which("mktemp")
+        fake_mktemp = os.path.join(q7_inj, "fakebin", "mktemp")
+        write(fake_mktemp,
+              f'#!/bin/sh\n{real_mktemp} "$@"\nmkdir "$INJECT_DEST"\n')
+        os.chmod(fake_mktemp, 0o755)
+        q7_low = os.path.join(base, "q7b-low.txt")
+        write(q7_low, "ups.status: OB DISCHRG\nbattery.charge: 5\n"
+                      "battery.runtime: 60\n")
+        q7_dest = os.path.join(q7_inj, "target", "decision.state")
+        env7 = dict(os.environ)
+        env7["PATH"] = (os.path.join(q7_inj, "fakebin")
+                        + os.pathsep + env7.get("PATH", ""))
+        env7["INJECT_DEST"] = q7_dest
+        p7 = subprocess.run(["bash", sd_script, "--status-file", q7_low,
+                             "--state-file", q7_dest],
+                            capture_output=True, text=True, env=env7,
+                            timeout=60)
+        q7_dest_dir = os.path.isdir(q7_dest)
+        q7_dest_file = os.path.isfile(q7_dest)
+        q7_leftovers = [n for n in os.listdir(os.path.join(q7_inj, "target"))
+                        if n.startswith(".shutdown-decision.state.")]
+        controls.expect(
+            "negative: destination becoming a directory at replacement "
+            "time fails the run - no false success, no file at the "
+            "destination, temp cleaned up (mv -fT)",
+            p7.returncode == 1
+            and "failed to atomically replace" in p7.stderr
+            and "DECISION:" not in p7.stdout
+            and "confirmation-strikes:" not in p7.stdout
+            and q7_dest_dir and not q7_dest_file
+            and not q7_leftovers,
+            f"(rc={p7.returncode} dir={q7_dest_dir} file={q7_dest_file} "
+            f"leftovers={q7_leftovers})")
+
+        # Q-08: online + condition indicators -> narrow advisory
+        # guidance on both scripts; ordinary healthy OL and OL CHRG are
+        # unchanged; seeded strikes still reset (zero confirmations).
+        q8_cases = [
+            ("OL LB", "ALL_CLEAR_WITH_ADVISORY", "MONITOR_ADVISORY",
+             "low-battery"),
+            ("OL RB", "ALL_CLEAR_WITH_ADVISORY", "MONITOR_ADVISORY",
+             "RB: the UPS reports"),
+            ("OL ALARM", "ALL_CLEAR_WITH_ADVISORY", "MONITOR_ADVISORY",
+             "ALARM: the UPS reports"),
+            ("OL OVER", "ALL_CLEAR_WITH_ADVISORY", "MONITOR_ADVISORY",
+             "OVER: load beyond"),
+            ("OL FSD", "ALL_CLEAR_WITH_ADVISORY", "MONITOR_ADVISORY",
+             "forced-shutdown"),
+            ("OL CHRG", "ALL_CLEAR", "NO_ACTION", None),
+            ("OL", "ALL_CLEAR", "NO_ACTION", None),
+        ]
+        q8_ok = True
+        q8_detail = []
+        for fidx, (status, exp_dec, exp_rec, needle) in enumerate(q8_cases):
+            sfile = os.path.join(base, f"q8-{fidx}.txt")
+            write(sfile, f"ups.status: {status}\nbattery.charge: 100\n"
+                         "battery.runtime: 1800\n")
+            st = os.path.join(base, f"q8-state-{fidx}")
+            write(st, "1\n")
+            sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                 "--state-file", st],
+                                capture_output=True, text=True, timeout=60)
+            pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                capture_output=True, text=True, timeout=60)
+            with open(st, encoding="utf-8") as fh:
+                after = fh.read()
+            advisory = exp_dec == "ALL_CLEAR_WITH_ADVISORY"
+            warn_ok = ((needle is None and not sd.stderr.strip()
+                        and not pm.stderr.strip())
+                       or (needle is not None
+                           and needle in sd.stderr and needle in pm.stderr))
+            if not (sd.returncode == 0 and pm.returncode == 0
+                    and parse_line(sd.stdout, "DECISION: ") == exp_dec
+                    and parse_line(pm.stdout, "recommendation: ") == exp_rec
+                    and parse_line(pm.stdout, "POWER-STATE: ") == "ON_LINE"
+                    and after == "0\n"
+                    and "confirmation-strikes: 0/2" in sd.stdout
+                    and (("investigate" in sd.stdout) == advisory)
+                    and warn_ok):
+                q8_ok = False
+                q8_detail.append(
+                    f"{status}: sd={parse_line(sd.stdout, 'DECISION: ')!r} "
+                    f"pm={parse_line(pm.stdout, 'recommendation: ')!r} "
+                    f"state={after!r}")
+        controls.expect(
+            "positive: online+condition-indicator statuses carry narrow "
+            f"advisory guidance on both scripts; ordinary healthy OL and "
+            f"OL CHRG unchanged ({len(q8_cases)} cases, seeded strikes "
+            "reset)",
+            q8_ok, "; ".join(q8_detail[:3]))
+
+        # --- Phase 6R.1: discharge-indicator classification (Q-09) --------------
+        # Explicit OB evidence is required before an observation can
+        # contribute a battery confirmation in this conservative
+        # recommendation-only reference implementation. DISCHRG is a
+        # discharge indicator (RFC 9271: usually implies OB, with a
+        # documented OFF exception) - never by itself a primary source.
+        # Exact table over synthetic statuses x both telemetry regimes
+        # with a seeded confirmation count; both scripts must agree on
+        # classification, decision/recommendation, warnings, persisted
+        # and displayed confirmation counts.
+        q9_scenarios = [
+            # (status, expected state, expected sd decision, expected pm
+            #  recommendation, warning needles, expected persisted state)
+            ("DISCHRG", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN", ("insufficient primary source",), "0\n"),
+            ("DISCHRG LB", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN",
+             ("insufficient primary source", "low-battery"), "0\n"),
+            ("LB DISCHRG", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN",
+             ("insufficient primary source", "low-battery"), "0\n"),
+            ("DISCHRG BYPASS", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN", ("contradictory status",), "0\n"),
+            ("BYPASS DISCHRG", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN", ("contradictory status",), "0\n"),
+            ("OL DISCHRG", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN", ("contradictory status",), "0\n"),
+            ("CHRG DISCHRG", "UNKNOWN", "NO_ACTION_ON_UNKNOWN",
+             "NO_ACTION_ON_UNKNOWN", ("contradictory status",), "0\n"),
+            ("OL", "ON_LINE", "ALL_CLEAR", "NO_ACTION", (), "0\n"),
+            ("OL CHRG", "ON_LINE", "ALL_CLEAR", "NO_ACTION", (), "0\n"),
+            ("OL LB", "ON_LINE", "ALL_CLEAR_WITH_ADVISORY",
+             "MONITOR_ADVISORY", ("low-battery",), "0\n"),
+        ]
+        # OB-family cases: regime-dependent confirmation behavior with a
+        # seeded strike of 1.
+        q9_ob_cases = [
+            ("OB", ()),
+            ("OB DISCHRG", ()),
+            ("OB LB", ("low-battery",)),
+        ]
+        q9_ok = True
+        q9_detail = []
+        for gidx, (status, exp_state, exp_dec, exp_rec, needles,
+                 exp_persisted) in enumerate(q9_scenarios):
+            for regime, (ch, ru) in (("low", ("5", "60")),
+                                     ("normal", ("50", "600"))):
+                sfile = os.path.join(base, f"q9-{gidx}-{regime}.txt")
+                write(sfile, f"ups.status: {status}\nbattery.charge: {ch}\n"
+                             f"battery.runtime: {ru}\n")
+                st = os.path.join(base, f"q9-state-{gidx}-{regime}")
+                write(st, "1\n")
+                sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                     "--state-file", st],
+                                    capture_output=True, text=True, timeout=60)
+                pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                    capture_output=True, text=True, timeout=60)
+                with open(st, encoding="utf-8") as fh:
+                    after = fh.read()
+                if not (sd.returncode == 0 and pm.returncode == 0
+                        and parse_line(sd.stdout, "power-state: ") == exp_state
+                        and parse_line(pm.stdout, "POWER-STATE: ") == exp_state
+                        and parse_line(sd.stdout, "DECISION: ") == exp_dec
+                        and parse_line(pm.stdout, "recommendation: ") == exp_rec
+                        and "confirmation-strikes: 0/2" in sd.stdout
+                        and after == exp_persisted
+                        and all(n in sd.stderr for n in needles)
+                        and all(n in pm.stderr for n in needles)):
+                    q9_ok = False
+                    q9_detail.append(
+                        f"{status}/{regime}: "
+                        f"sd={parse_line(sd.stdout, 'DECISION: ')!r} "
+                        f"pm={parse_line(pm.stdout, 'recommendation: ')!r} "
+                        f"state={after!r}")
+        for gidx, (status, needles) in enumerate(q9_ob_cases):
+            for regime, (ch, ru) in (("low", ("5", "60")),
+                                     ("normal", ("50", "600"))):
+                sfile = os.path.join(base, f"q9ob-{gidx}-{regime}.txt")
+                write(sfile, f"ups.status: {status}\nbattery.charge: {ch}\n"
+                             f"battery.runtime: {ru}\n")
+                st = os.path.join(base, f"q9ob-state-{gidx}-{regime}")
+                write(st, "1\n")
+                sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                                     "--state-file", st],
+                                    capture_output=True, text=True, timeout=60)
+                pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                                    capture_output=True, text=True, timeout=60)
+                with open(st, encoding="utf-8") as fh:
+                    after = fh.read()
+                if regime == "low":
+                    exp_dec, exp_rec, exp_persisted = (
+                        "SHUTDOWN_NOW_RECOMMENDED", "PREPARE_SHUTDOWN", "2\n")
+                    disp = "confirmation-strikes: 2/2"
+                else:
+                    exp_dec, exp_rec, exp_persisted = (
+                        "MONITOR_BATTERY", "MONITOR_BATTERY", "0\n")
+                    disp = "confirmation-strikes: 0/2"
+                if not (sd.returncode == 0 and pm.returncode == 0
+                        and parse_line(sd.stdout, "power-state: ") == "ON_BATTERY"
+                        and parse_line(pm.stdout, "POWER-STATE: ") == "ON_BATTERY"
+                        and parse_line(sd.stdout, "DECISION: ") == exp_dec
+                        and parse_line(pm.stdout, "recommendation: ") == exp_rec
+                        and disp in sd.stdout
+                        and after == exp_persisted
+                        and all(n in sd.stderr for n in needles)
+                        and all(n in pm.stderr for n in needles)):
+                    q9_ok = False
+                    q9_detail.append(
+                        f"{status}/{regime}: "
+                        f"sd={parse_line(sd.stdout, 'DECISION: ')!r} "
+                        f"state={after!r}")
+        # Q-09 wording: the DISCHRG-with-BYPASS contradiction warning must
+        # describe the conflict without claiming OB absence when OB is
+        # simultaneously present (OB DISCHRG BYPASS).
+        sfile = os.path.join(base, "q9-wording.txt")
+        write(sfile, "ups.status: OB DISCHRG BYPASS\nbattery.charge: 5\n"
+                     "battery.runtime: 60\n")
+        st = os.path.join(base, "q9-wording-state")
+        write(st, "1\n")
+        sd = subprocess.run(["bash", sd_script, "--status-file", sfile,
+                             "--state-file", st],
+                            capture_output=True, text=True, timeout=60)
+        pm = subprocess.run(["bash", pm_script, "--status-file", sfile],
+                            capture_output=True, text=True, timeout=60)
+        with open(st, encoding="utf-8") as fh:
+            after = fh.read()
+        wording_ok = (sd.returncode == 0 and pm.returncode == 0
+                      and parse_line(sd.stdout, "power-state: ") == "UNKNOWN"
+                      and parse_line(pm.stdout, "POWER-STATE: ") == "UNKNOWN"
+                      and parse_line(sd.stdout, "DECISION: ")
+                      == "NO_ACTION_ON_UNKNOWN"
+                      and after == "0\n"
+                      and "contradictory status: discharging (DISCHRG) "
+                          "with bypass (BYPASS)" in sd.stderr
+                      and "contradictory status: on-battery (OB) with "
+                          "bypass" in sd.stderr
+                      and "no explicit on-battery" not in sd.stderr
+                      and "contradictory status: discharging (DISCHRG) "
+                          "with bypass (BYPASS)" in pm.stderr
+                      and "no explicit on-battery" not in pm.stderr)
+        if not wording_ok:
+            q9_ok = False
+            q9_detail.append("OB DISCHRG BYPASS wording")
+        controls.expect(
+            "negative: discharge-only evidence never confirms a battery "
+            "shutdown - explicit OB required; DISCHRG-alone and "
+            "DISCHRG-with-bypass classify UNKNOWN with explicit warnings "
+            "(wording never claims OB absence when OB is present) "
+            f"(13 synthetic statuses x 2 regimes, seeded 1, both scripts)",
+            q9_ok, "; ".join(q9_detail[:3]))
 
         # --- negative: the gate refuses to run from the wrong directory ----
         # scripts/check resolves its repository root from its own location and

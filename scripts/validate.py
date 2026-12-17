@@ -14,6 +14,7 @@ Python standard library only. Deterministic and CPU-only.
 
 import argparse
 import configparser
+import contextlib
 import hashlib
 import os
 import re
@@ -159,6 +160,27 @@ def fail(check_id, details):
 
 def fail_one(check_id, message):
     return emit(check_id, "FAIL", message, [message])
+
+
+@contextlib.contextmanager
+def isolated_state_dir():
+    """Yield ``(env, root)`` for running validation subprocesses safely.
+
+    The example scripts resolve their DEFAULT strike-state location from
+    XDG_STATE_HOME (fallbacks: HOME/.local/state, then TMPDIR). Executing
+    them with default arguments under the invoking user's environment
+    would write synthetic state into that user's real state directory.
+    This context manager creates a disposable directory and yields an
+    environment COPY with XDG_STATE_HOME pointed at it: HOME and PATH
+    stay intact so tool discovery and git functionality keep working,
+    explicit --state-file arguments are unaffected by design, and the
+    caller's own environment is never mutated. Cleanup happens on normal
+    exit AND on exception (TemporaryDirectory semantics).
+    """
+    with tempfile.TemporaryDirectory(prefix="lai-validate-state-") as root:
+        env = dict(os.environ)
+        env["XDG_STATE_HOME"] = root
+        yield env, root
 
 
 # ---------------------------------------------------------------- checks
@@ -598,15 +620,20 @@ def check_dry_run_behavior(root):
         "power-monitor.sh": ["POWER-STATE: ON_LINE"],
         "shutdown-decision.sh": ["DECISION: ALL_CLEAR"],
     }
-    for name, markers in expectations.items():
-        proc = subprocess.run([os.path.join(scripts_dir, name)],
-                              capture_output=True, text=True, cwd=root)
-        if proc.returncode != 0:
-            problems.append(f"{name}: exit {proc.returncode} in default dry-run mode")
-            continue
-        for marker in markers:
-            if marker not in proc.stdout:
-                problems.append(f"{name}: expected marker missing: {marker!r}")
+    # Validation isolation (Phase 6Q.1 Q-02): default example-script runs
+    # must never touch the invoking user's real state directory; route
+    # their default XDG_STATE_HOME resolution to a disposable directory.
+    with isolated_state_dir() as (iso_env, _iso_root):
+        for name, markers in expectations.items():
+            proc = subprocess.run([os.path.join(scripts_dir, name)],
+                                  capture_output=True, text=True, cwd=root,
+                                  env=iso_env)
+            if proc.returncode != 0:
+                problems.append(f"{name}: exit {proc.returncode} in default dry-run mode")
+                continue
+            for marker in markers:
+                if marker not in proc.stdout:
+                    problems.append(f"{name}: expected marker missing: {marker!r}")
 
     # Two-strike decision scenario (transient state file; fixtures untouched).
     with tempfile.TemporaryDirectory() as tmp:

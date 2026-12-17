@@ -65,13 +65,26 @@ Power events are a capacity-planning input, not a surprise:
   runtime, input transfer reason) sampled on an interval; classification
   (on-line / on-battery / bypass / unknown); thresholds that map state to
   action categories. `examples/scripts/power-monitor.sh` implements the
-  observe-and-classify pattern against synthetic fixtures.
+  observe-and-classify pattern against synthetic fixtures. Status
+  classification follows the RFC 9271 (NUT) section 5.1 token set;
+  recognized critical indicators (low battery, forced shutdown, alarm,
+  overload) are reported as warnings, never silently becoming independent
+  action triggers.
 - **Controlled shutdown decision logic**: two-strike confirmation — act
   (recommend action) only on *confirmed* battery state below thresholds,
-  never on line power, never on unknown state. `examples/scripts/shutdown-decision.sh`
-  implements the decision pattern and **never executes shutdown in any
-  mode**; wiring a decision into actual shutdown automation is a
-  deliberate, separately-authored step with its own failure analysis.
+  never on line power, never on unknown state. Missing or unreadable
+  telemetry is unknown (never zero, never headroom): with no valid
+  below-threshold reading the decision claims no headroom, while ONE
+  valid below-threshold reading confirms with the other field
+  unavailable. Genuinely contradictory primary power-source information
+  classifies UNKNOWN, and an invalid power-status observation breaks the
+  confirmation sequence (best-effort reset, exit 1).
+  `examples/scripts/shutdown-decision.sh`
+  implements the decision pattern, **never executes shutdown in any
+  mode**, and persists its strike state atomically (documented
+  invocation model: a single sequential poller). Wiring a decision into
+  actual shutdown automation is a deliberate, separately-authored step
+  with its own failure analysis.
 - **Thresholds are workload facts**: estimated runtime at discharge
   depends on load; measure it (or use the UPS's modeled runtime) rather
   than inheriting defaults.

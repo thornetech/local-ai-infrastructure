@@ -1,22 +1,20 @@
-# Minimal UI-layer example (reference configuration).
-#
-# ONE optional container: a chat UI in front of loopback-only serving
-# lanes. Serving itself runs as hardened systemd units
-# (../systemd/) - that asymmetry is a deliberate, documented decision.
+# Minimal UI-layer example (reference configuration): one optional chat
+# UI in front of loopback-only serving lanes. Serving itself runs as
+# hardened systemd units (../systemd/).
 #
 # Network model: host networking WITH an explicitly loopback-bound UI.
 # The serving lanes bind 127.0.0.1 only, and a bridge-networked container
-# CANNOT reach host loopback services; with network_mode: host the
+# cannot reach host loopback services; with network_mode: host the
 # container shares the host network stack, so the endpoint URL in .env
 # (http://127.0.0.1:<lane port>) resolves to the host's serving lanes.
-# The UI itself binds loopback only (HOST env, upstream-supported at the
-# pinned tag), so it is not reachable on non-loopback host interfaces.
-# See README "Network model" before running this anywhere but a trusted
+# The UI binds loopback only (HOST env, upstream-supported at the pinned
+# tag), so it is not reachable on non-loopback host interfaces. See
+# README "Network model" before running this anywhere but a trusted
 # single-user machine.
 #
-# No credentials are embedded. No ports are published (host networking
-# leaves none applicable). The image reference is version-pinned via .env;
-# :latest is deliberately not used.
+# No embedded credentials; no published ports (host networking leaves
+# none applicable); version-pinned image via .env (never :latest).
+# Full rationale: README.md.
 
 name: local-ai-ui-example
 
@@ -33,7 +31,7 @@ services:
     network_mode: host
 
     # Survive daemon restarts and host reboots (after the serving lanes
-    # are up); do NOT resurrect a UI that was deliberately stopped.
+    # are up); do not resurrect a UI that was deliberately stopped.
     restart: unless-stopped
 
     environment:

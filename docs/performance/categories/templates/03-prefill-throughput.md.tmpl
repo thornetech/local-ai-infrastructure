@@ -13,84 +13,58 @@ decimals (the dataset keeps recorded literals).
 ## Question
 
 How does cold prompt processing (prefill) scale with prompt length, GPU
-topology, and engine/pack era — and what measurement discipline separates
-genuine prefill throughput from cache-hit artifacts?
+topology, and engine/pack era? The tables keep genuine prefill
+throughput separate from cache-hit artifacts (see the cache-artifact
+rule in Methodology).
 
 ## Configuration
 
-- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
-  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
-  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
-  configured at **3200 MT/s** per current system inspection; campaign
-  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
-  independent budgets — GPU0 MSI, GPU1 PNY); PCIe Gen4 x16 per GPU, **no
-  NVLink**. Full detail:
-  [hardware-and-software.md](../hardware-and-software.md).
-- **Non-stock GPU tuning (disclosed):** both RTX 5090 cards run
-  owner-configured LACT VRAM overclocking + custom fan curves for reduced
-  operating temperatures. Current memory-clock readings are inspection spot
-  readings, NOT sustained benchmark clocks; exact overclock offsets must not
-  be inferred from them, and historical per-campaign tuning applicability is
-  under separate investigation and not retained in artifacts. No
-  stock-performance claim is made: every temperature/power/VRAM figure
-  reflects the platform **as configured at measurement time**.
-- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
-  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
-  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
-  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
-  tinygrad P2P work (source commit
-  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
-  and the installed module are SHA-256-identical, so installed-module
-  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
-  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
-  620.70.06 driver must NOT be attributed to campaigns that predate its
-  installation. Third-party work is credited upstream; **no stock-versus-
-  patched comparison is claimed** and **upstream benchmark results are not
-  incorporated**. Current bidirectional P2P read/write is system-verified;
-  the owner confirms P2P was enabled throughout benchmarking.
-- **Configuration provenance discipline:** current system inspection,
-  owner-confirmed historical configuration, and campaign-retained
-  configuration are three distinct evidence classes and are NOT collapsed.
-  No physical hardware changes occurred between benchmark configurations
-  (owner-confirmed). All Qwen4 and FlashNext campaigns used the basalt
-  engine (owner-confirmed; build stamps retained); the separate December 1
-  historical record remains unresolved (C34).
-- **Campaigns in this category:** DEC5 (Qwen4-35B-A3B, basalt 0.6.2 —
+Platform: reference workstation: 2× NVIDIA RTX 5090 (two independent
+32 GiB budgets, GPU0 MSI / GPU1 PNY), PCIe Gen4 x16 per GPU, no NVLink;
+AMD Threadripper PRO 5955WX; 128 GB DDR4 ECC quad-channel. The platform
+runs non-stock GPU tuning (owner-configured LACT VRAM overclock + custom
+fan curves) and non-stock PCIe P2P (patched campaign-era driver,
+credited upstream, enabled throughout benchmarking); figures reflect the
+platform as configured at measurement time, not stock. Full platform
+detail, the tuning/P2P disclosures, and the three provenance classes
+(current inspection / owner-confirmed history / campaign-retained):
+[hardware-and-software.md](../hardware-and-software.md).
+- **Campaigns in this category:** DEC5 (Qwen4-35B-A3B, basalt 0.6.2:
   prefill ladder with best-of-3 serve lines per cell), DEC7 (engine×pack
   grid prefill medians + the 1M TTFT chain), DEC8 (ladders short..250K; 1M
   TTFT campaign record).
 - **Prompt-depth vocabulary:** exact token counts are preserved per row and
   approximately equivalent labels are never merged. DEC5 tested 32,768 /
   250,000 / 500,000 / 1,000,000 (exact 10⁶-token fixtures) plus a
-  996,223-token reproduction prompt — distinct from the exact 10⁶ prompt.
+  996,223-token reproduction prompt, distinct from the exact 10⁶ prompt.
   DEC7 cells record actual prompt tokens per cell (e.g. 249,839 @250K,
   999,862 @1M); DEC7-B omitted 500K/1M by design. DEC8 ladders run
   short..250K with n=1 1M probes (variance-flagged); FlashNext native
-  context is 262,144 — no 1M cells for that family by design.
+  context is 262,144: no 1M cells for that family by design.
 - **Inputs:** synthetic fixtures (opaque token-ID fixtures / generated
   filler records), not natural text.
 
 ## Methodology
 
 Two published measurement classes apply ([methodology.md](../methodology.md)
-§1): **peak throughput** (highest instantaneous rate recorded in a run —
+§1): **peak throughput** (highest instantaneous rate recorded in a run:
 the DEC5 prefill convention is best-of-3, with per-pass values retained)
-and **sustained throughput** (engine-reported rate over a full request —
+and **sustained throughput** (engine-reported rate over a full request:
 serve lines). Cold status is proven per row (serve lines log `0 reused`;
 validation logs `cached_tokens: 0`). TTFT is time-to-first-token; DEC7
 chain values are CSV medians of 3-rep cells.
 
-**The cache-artifact rule:** warm-path "t/s over total prompt" is NEVER
+**The cache-artifact rule:** warm-path "t/s over total prompt" is not
 published as throughput. Warm rows computed over total prompt length
-including reused tokens yield 4.9k–5.5k "tok/s" on the DEC5 ladder — cache-
-hit artifacts; the recorded bounds are definition-dependent and must be
-cited with their recorded definition, not recomputed from chart geometry.
-Publish TTFT reduction + reuse ratio instead (methodology §1;
+including reused tokens yield 4.9k–5.5k "tok/s" on the DEC5 ladder:
+cache-hit artifacts; the recorded bounds are definition-dependent and
+must be cited with their recorded definition, not recomputed from chart
+geometry. Publish TTFT reduction + reuse ratio instead (methodology §1;
 [negative-results.md](../negative-results.md) §6).
 
 ## Results
 
-### DEC5 prefill ladder — best-of-3 serve lines per cell
+### DEC5 prefill ladder: best-of-3 serve lines per cell
 
 {{TABLE:t03_dec5_prefill}}
 
@@ -111,7 +85,7 @@ first-request effects).
 - Cold prefill rate decays with depth (DEC5 single-int8 serve lines):
   ≈16.8–17.9k tok/s at 32,768 down to ≈11.54–11.56k at 1,000,000 (per-depth
   ranges in the ladder table above). The published 1M figures: 11.4–11.6k
-  tok/s across the two reproduction directories — RC1-R05 serve lines
+  tok/s across the two reproduction directories: RC1-R05 serve lines
   11,556.6 tok/s on the exact 10⁶-token prompt; RC1-R21 11,483.7 tok/s on a
   996,223-token prompt (the distinction is recorded in that measurement
   row's limitations). Engine-reported 1M prefill ran 86.53–86.69 s; client
@@ -122,18 +96,18 @@ first-request effects).
   87.744 s; serve-line rates 20,860–20,938 vs 11,536–11,556 tok/s = 1.81×).
   The range spans recorded dual layouts (17.1k tok/s for the 0.60/0.40
   worker-sweep config to 20.9k for the 1;1 cache/final-scaling config at 1M
-  — C9); it is not one dual layout. At 32K parity — and dual 32K carries a
+  ; C9); it is not one dual layout. At 32K parity; dual 32K carries a
   first-request warm-up artifact. Full treatment:
   [category 04](04-single-vs-dual-gpu.md).
 - The DEC7 1M TTFT chain: **A 88.237 s → C 69.22 s → D 53.468 s** (−39%
-  combined, CMP7-002) — engine-era gain (A→C) plus pack gain (C→D). The
+  combined, CMP7-002): engine-era gain (A→C) plus pack gain (C→D). The
   chain is baseline-conditional: A is 0.6.2-DEV (+618 commits over tagged
-  v0.6.2 — CMP7-013). DEC8 q4opt recorded 1M TTFT 70.2 → 42.6 s for
+  v0.6.2; CMP7-013). DEC8 q4opt recorded 1M TTFT 70.2 → 42.6 s for
   candidate C (campaign-record scope).
 - Cache discipline at 1M (DEC5): cold 87.744 s (0.000% reuse) vs warm
   0.226 s (99.919% reuse) = ≈388× TTFT reduction (C6 corrected the study's
   early ≈390×); the warm 0.226 s is engine processing of the ~813 fresh
-  tokens after the prefix hit — NOT a prefill of 1M tokens (C11). The
+  tokens after the prefix hit, not a prefill of 1M tokens (C11). The
   cache-ladder table is in
   [category 05](05-context-length-scaling.md).
 - Recovered probe rounds complete the v0.7.1 post-1M TTFT-tail record: a
@@ -149,12 +123,13 @@ first-request effects).
   generated filler records). Natural-text prefill behavior (KV locality,
   attention-sparsity effects on real corpora) is untested (limitations
   §2.15).
-- The 996,223-vs-exact-10⁶ prompt distinction must travel with any 1M
+- The 996,223-vs-exact-10⁶ prompt distinction must accompany any 1M
   prefill figure: RC1-R21's reproduction used a 996,223-token prompt;
-  RC1-R05 used the exact 10⁶ fixture. Never merge the two prompt identities.
+  RC1-R05 used the exact 10⁶ fixture. Do not merge the two prompt
+  identities.
 - Warm-path "t/s over total prompt" is a cache artifact, never throughput
   (methodology §1); the 4.9k–5.5k recorded bounds are definition-dependent.
-- Dual 32K-cold lacked the harness calibration warm-up — first-request
+- Dual 32K-cold lacked the harness calibration warm-up: first-request
   effects contaminate dual-int8 32K numbers (limitations §2.10).
 - DEC7-B omitted 500K/1M cells by design and carried the v0.7.0 tail-loss
   defect; B results above 2K prompts are unsuitable for useful-work
@@ -173,7 +148,7 @@ first-request effects).
 
 - Evidence records: RC1-R05/R17/R18/R21 (DEC5 prefill + cache),
   CMP7-001…016 (DEC7: TTFT chain CMP7-002; tail CMP7-006), NGC-001…026
-  (DEC8), plus Phase 6J recovery records (REC5/REC7/REC8 schemes in
+  (DEC8), plus recovery records (REC5/REC7/REC8 schemes in
   [`../data/evidence-index.csv`](../data/evidence-index.csv)).
 - Downloadable sanitized measurements:
   [`../data/measurements.csv`](../data/measurements.csv) ·
@@ -183,7 +158,7 @@ first-request effects).
   by campaign, engine, quantization, context, workload).
 - Historical references (pre-basalt eras, separate table):
   [`../data/historical-references.csv`](../data/historical-references.csv)
-  — the DEC1 warm-cache references (100k–560k tok/s) are a different
+  The DEC1 warm-cache references (100k–560k tok/s) are a different
   campaign and metric family (cache-hit latency, not throughput); NInfer-
-  era rows are attributed references, NOT controlled comparisons; the
+  era rows are attributed references, not controlled comparisons; the
   December 1 record's engine/model attribution is unresolved (C34).

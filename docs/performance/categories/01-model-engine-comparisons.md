@@ -13,41 +13,21 @@ decimals (the dataset keeps recorded literals).
 ## Question
 
 Which engine versions, model packs, and quantization configurations were
-measured on this platform, and how do they compare — within era boundaries
-and recorded confounders?
+measured on this platform? The comparisons below are within-era; each
+table states its recorded confounders.
 
 ## Configuration
 
-- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
-  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
-  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
-  configured at **3200 MT/s** per current system inspection; campaign
-  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
-  independent budgets — GPU0 MSI / GPU1 PNY); PCIe Gen4 x16 per GPU, **no
-  NVLink**. Full detail:
-  [hardware-and-software.md](../hardware-and-software.md).
-- **Non-stock configuration (disclosed):** both RTX 5090 cards run
-  owner-configured LACT VRAM overclocking + custom fan curves (current
-  memory-clock readings are inspection spot readings, not sustained benchmark
-  clocks; exact offsets/historical applicability under separate investigation
-  — no stock-performance claim).
-- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
-  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
-  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
-  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
-  tinygrad P2P work (source commit
-  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
-  and the installed module are SHA-256-identical, so installed-module
-  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
-  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
-  620.70.06 driver must NOT be attributed to campaigns that predate its
-  installation. Third-party work is credited upstream; **no stock-versus-
-  patched comparison is claimed** and **upstream benchmark results are not
-  incorporated**. Current bidirectional P2P read/write is system-verified;
-  the owner confirms P2P was enabled throughout benchmarking.
-- **Configuration provenance discipline:** current system inspection,
-  owner-confirmed historical configuration, and campaign-retained
-  configuration are three distinct evidence classes and are NOT collapsed.
+Platform: reference workstation: 2× NVIDIA RTX 5090 (two independent
+32 GiB budgets, GPU0 MSI / GPU1 PNY), PCIe Gen4 x16 per GPU, no NVLink;
+AMD Threadripper PRO 5955WX; 128 GB DDR4 ECC quad-channel. The platform
+runs non-stock GPU tuning (owner-configured LACT VRAM overclock + custom
+fan curves) and non-stock PCIe P2P (patched campaign-era driver,
+credited upstream, enabled throughout benchmarking); figures reflect the
+platform as configured at measurement time, not stock. Full platform
+detail, the tuning/P2P disclosures, and the three provenance classes
+(current inspection / owner-confirmed history / campaign-retained):
+[hardware-and-software.md](../hardware-and-software.md).
 - **Engines (basalt family, third-party):** 0.6.0 (DEC4) → 0.6.2/0.6.2-dev
   (DEC5, DEC7-A) → v0.7.0 (DEC7-B) → v0.7.1 (DEC7-C/D, DEC8 production pin)
   → v0.7.2 (DEC8 FC1) → v0.7.3 (DEC8 FC2/q4opt candidate era).
@@ -69,7 +49,7 @@ variance-flagged; DEC5: ABBA ×2 families, single-pass elsewhere, prefill
 best-of-3). Concurrency and stream semantics differ per campaign and are
 labeled per row (`concurrency_semantics`). Acceptance figures are
 engine-reported, not externally validated (standing caveat). Verification:
-recovered rows carry `verification_level=script-verified` — a deterministic
+recovered rows carry `verification_level=script-verified`: a deterministic
 parser extracted them from the retained source artifacts with an
 independent-transcription crosscheck (private recovery ledger).
 
@@ -111,7 +91,7 @@ independent-transcription crosscheck (private recovery ledger).
 | DEC7-TPM-P2 | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 591.6 | 0.0 | tok/s |
 | DEC7-TPM-P2 | decode_tps | conv | short | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 685.2 | 0.0 | tok/s |
 
-Baseline-conditional: DEC7-A is a 0.6.2-DEV build (+618 commits over tagged v0.6.2 — CMP7-013). DEC7-B omitted 500K/1M by design and carried the v0.7.0 tail-loss defect. Official-pack revisions are byte-size-equal across eras with different hashes — never merged (C26). Campaign-local config letters map to recorded fields: A = 0.6.2-dev @ 0b31983148e9; B = v0.7.0 @ bf55f01d0fca; C = v0.7.1 @ 7f065b409ba3 + RadixArk NVFP4 (d8766aa8); D = v0.7.1 + official engine-author pack (82d6bdee, FP8 HC / IQ4_NL) — the engine/quant columns carry them; letters are campaign-local, never spliced.
+Baseline-conditional: DEC7-A is a 0.6.2-DEV build (+618 commits over tagged v0.6.2; CMP7-013). DEC7-B omitted 500K/1M by design and carried the v0.7.0 tail-loss defect. Official-pack revisions are byte-size-equal across eras with different hashes; never merged (C26). Campaign-local config letters map to recorded fields: A = 0.6.2-dev @ 0b31983148e9; B = v0.7.0 @ bf55f01d0fca; C = v0.7.1 @ 7f065b409ba3 + RadixArk NVFP4 (d8766aa8); D = v0.7.1 + official engine-author pack (82d6bdee, FP8 HC / IQ4_NL): the engine/quant columns carry them; letters are campaign-local, never spliced.
 
 ### DEC8 configuration matrix (within-era, 2026-12-08→13)
 
@@ -174,7 +154,7 @@ Baseline-conditional: DEC7-A is a 0.6.2-DEV build (+618 commits over tagged v0.6
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 515.85 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 445.05 |  | tok/s |
 
-FC1 A-vs-B arms differ in slot count, expert placement, and window length (limitations §2.22) — not a clean single-variable comparison. FC2 FlashNext arms failed strict batch identity (NGC-016; exploratory). n=1 probes are variance-flagged.
+FC1 A-vs-B arms differ in slot count, expert placement, and window length (limitations §2.22); not a clean single-variable comparison. FC2 FlashNext arms failed strict batch identity (NGC-016; exploratory). n=1 probes are variance-flagged.
 
 ### DEC5 pack comparisons (ABBA-designed, within-era, 2026-12-05)
 
@@ -185,7 +165,7 @@ FC1 A-vs-B arms differ in slot count, expert placement, and window length (limit
 | — | decode_tps_conv | conv decode, KV fp16 | 262144 | — | NVFP4 experts + Q6_K dense; KV fp16 | basalt 0.6.2 @ 0b31983148 | — | 551 |  | tok/s |
 | — | decode_tps_conv | conv decode, calibrated NVFP4 pack | 262144 | — | NVFP4 experts + Q6_K dense; KV int8 (signature) | basalt 0.6.2 @ 0b31983148 | — | 608 |  | tok/s |
 
-ABBA ×2 passes interleaved across the recorded model-file boundary. The flash-next accuracy cell is triple-confounded (engine build + topology + drafter) — invalid for quantization claims. n=1 accuracy cells are exploratory. Rows are the curated comparison averages; per-pass ABBA detail remains in the published case-study narrative (quantization-and-efficiency.md).
+ABBA ×2 passes interleaved across the recorded model-file boundary. The flash-next accuracy cell is triple-confounded (engine build + topology + drafter); invalid for quantization claims. n=1 accuracy cells are exploratory. Rows are the curated comparison averages; per-pass ABBA detail remains in the published case-study narrative (quantization-and-efficiency.md).
 
 Chart: [engine-version.svg](../charts/engine-version.svg) (published
 baseline chain).
@@ -197,10 +177,10 @@ baseline chain).
   3 workloads × 5 contexts with per-cell sd. TTFT improved monotonically
   down the chain at 1M; the pack change (C → D) carries the official-pack
   revision-trap caveat (same byte size as the DEC8 NVFP4 pack, different
-  revision; hashes never merged — C26).
+  revision; hashes never merged (C26).
 - DEC8 compares production-era configurations on identical stream
   workloads; the fastest candidate was rejected at the production gate
-  (see [category 11](11-quality-and-reliability.md)) — raw throughput did
+  (see [category 11](11-quality-and-reliability.md)); raw throughput did
   not decide the production choice.
 - DEC5 ABBA families isolate pack/quantization effects by interleaving
   passes across the recorded model-file boundary; n=1 accuracy cells are
@@ -209,24 +189,24 @@ baseline chain).
 ## Limitations
 
 - Baseline-conditional: DEC7-A ran a 0.6.2-DEV build (+618 commits over
-  tagged v0.6.2 — CMP7-013); its "baseline" status is era-internal.
+  tagged v0.6.2; CMP7-013); its "baseline" status is era-internal.
 - DEC7-B omitted 500K/1M cells by design and carried the v0.7.0
   tail-loss defect; B >2K results are unsuitable for useful-work
   comparisons (CMP7-005).
 - FC1 A-vs-B arms differ in slot count (4 vs 2), expert placement, and
-  window length (45.7 vs 15.6 min, owner-shortened) — not a clean
+  window length (45.7 vs 15.6 min, owner-shortened); not a clean
   single-variable comparison (limitations §2.22).
 - FC2 FlashNext arms failed strict batch identity (owner-approved
-  exploratory amendment; NGC-016) — never presented as a correctness pass.
+  exploratory amendment; NGC-016); never presented as a correctness pass.
 - Official-pack revisions are byte-size-equal across eras with different
   hashes; never merge them (C26).
 - The standard Qwen4 pack has a provenance gap (no conversion record at
-  conversion time; audit recomputation only — RC1-R25).
+  conversion time; audit recomputation only (RC1-R25).
 
 ## Evidence
 
 - Evidence records: CMP7-001…016 (DEC7), NGC-001…026 (DEC8),
-  RC1-Rnn/RC1-Snn (DEC5 study rows), plus Phase 6J recovery records
+  RC1-Rnn/RC1-Snn (DEC5 study rows), plus recovery records
   (REC5/REC7/REC8 schemes in
   [`../data/evidence-index.csv`](../data/evidence-index.csv)).
 - Downloadable sanitized measurements:
@@ -238,4 +218,4 @@ baseline chain).
   by campaign, engine, quantization, context, workload).
 - Historical references (pre-basalt eras, separate table):
   [`../data/historical-references.csv`](../data/historical-references.csv)
-  — NInfer-era rows are attributed references, NOT controlled comparisons.
+  NInfer-era rows are attributed references, not controlled comparisons.

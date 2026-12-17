@@ -15,18 +15,16 @@ Description=Local AI serving lane (%i)
 # Public repository documentation URL for this example.
 Documentation=https://github.com/thornetech/local-ai-infrastructure/blob/main/examples/systemd/README.md
 
-# The model storage mount point must be mounted before this lane starts.
-# Keep this path in sync with MODEL_MOUNT_POINT in common.env and with the
-# mount guard below (scripts/check enforces the synchronization).
-# MODEL_STORAGE_DIR may be the mount point itself or a subdirectory
-# beneath it; the guard checks that it exists at or beneath the mount
-# point.
+# The model storage mount must be mounted before this lane starts. Keep
+# this path in sync with MODEL_MOUNT_POINT in common.env and the mount
+# guard below (scripts/check enforces the synchronization).
+# MODEL_STORAGE_DIR may be the mount point or a subdirectory beneath it.
 RequiresMountsFor=/srv/local-ai/models
 
-# Bounded restart behavior: at most 3 starts (the initial start plus up to
-# 2 restarts) within 600 seconds; the burst limit counts all kinds of
-# start. After the limit the unit stays failed and waits for operator
-# intervention instead of crash-looping.
+# Bounded restarts: at most 3 starts (the initial start plus up to 2
+# restarts) within 600 seconds; the burst limit counts all kinds of
+# start. After the limit the unit stays failed and waits for an operator
+# instead of crash-looping.
 StartLimitIntervalSec=600
 StartLimitBurst=3
 
@@ -39,7 +37,7 @@ User=local-ai
 Group=local-ai
 
 # Shared configuration first, then the per-lane definition (%i expands to
-# the instance name: lane-a, lane-b, ...). Both files are REQUIRED: no "-"
+# the instance name: lane-a, lane-b, ...). Both files are required: no "-"
 # prefix on either, so a missing configuration fails the unit start loudly
 # instead of exec-ing an engine with empty lane variables.
 EnvironmentFile=/etc/local-ai/serving-lanes/common.env
@@ -59,49 +57,44 @@ UMask=0077
 NoNewPrivileges=true
 
 # Guard 1 (mountpoint + model directory): refuse to start unless the
-# dedicated storage mount point is ACTUALLY MOUNTED (mountpoint -q) and
-# the model directory exists at or beneath it. A plain directory-
-# existence test would pass against a root-filesystem directory when the
-# storage mount is absent, which is exactly the silent wrong-storage
-# failure mode this guard exists to prevent. MODEL_MOUNT_POINT must equal
-# the RequiresMountsFor= path; MODEL_STORAGE_DIR may be the mount point
-# itself or a subdirectory beneath it (scripts/check enforces both
-# synchronizations). PERCENT RULE: this directive contains NO literal
-# percent signs - systemd expands % specifiers in Exec* lines, so a
-# literal percent must be written %% and %m would be replaced by the
-# machine ID before the shell runs. The README's ExecStartPre guard
-# explanation carries the rule's full history; mountpoint -q avoids the
-# problem entirely.
+# storage mount point is actually mounted (mountpoint -q) and
+# MODEL_STORAGE_DIR exists at or beneath it - a plain directory-existence
+# test would pass against a root-filesystem directory when the storage
+# mount is absent, the silent wrong-storage failure this guard prevents.
+# MODEL_MOUNT_POINT must equal the RequiresMountsFor= path; scripts/check
+# enforces both synchronizations. Percent rule: no literal percent signs
+# in Exec* lines - systemd expands % specifiers, so a literal percent
+# must be written %%. mountpoint -q avoids the problem entirely; full
+# rationale and history: examples/systemd/README.md
+# ("Directive-by-directive").
 ExecStartPre=/bin/sh -c 'mountpoint -q "$MODEL_MOUNT_POINT" || { echo "serving-lane@%i: model mount point $MODEL_MOUNT_POINT is missing or is not a mount point - is dedicated storage mounted? refusing to start the lane" >&2; exit 1; }; test -d "$MODEL_STORAGE_DIR" || { echo "serving-lane@%i: model directory $MODEL_STORAGE_DIR is missing beneath the mount point - refusing to start the lane" >&2; exit 1; }'
 
-# Guard 2 (mutex pattern): refuse to start while a known competing unit is
-# active. Replace "serving-legacy.service" with the name of any previous-
-# generation or mutually exclusive server in YOUR deployment, or remove this
-# guard if none exists. The historical reference deployment used this pattern
-# to prevent an old dual-GPU server from starting alongside new per-GPU
-# lanes that claim the same GPUs. The refusal is deliberate: do NOT replace
-# it with Conflicts=, which would stop the competing unit (possibly a
-# service intentionally still running) instead of refusing this lane.
+# Guard 2 (mutex): refuse to start while a known competing unit is active.
+# Replace "serving-legacy.service" with your deployment's competing unit,
+# or remove this guard if none exists. The historical reference deployment
+# used this pattern to keep a retired dual-GPU server from starting
+# alongside per-GPU lanes claiming the same GPUs. Do not replace it with
+# Conflicts=, which would stop the competing unit (possibly a service
+# intentionally still running) instead of refusing this lane. Rationale:
+# examples/systemd/README.md ("Directive-by-directive").
 ExecStartPre=/bin/sh -c 'if systemctl is-active --quiet serving-legacy.service; then echo "serving-lane@%i: serving-legacy.service is active - stop the competing unit before starting this lane" >&2; exit 1; fi'
 
-# Engine invocation. The program-path position must be a literal path:
-# systemd does not allow a variable there (systemd.service(5), "Command
-# lines"), so the engine binary path is a placeholder to edit for your
-# deployment. Argument positions MAY use variables, and the two forms
-# differ: "${FOO}" (any braced form) is replaced by the exact value and is
-# always exactly one argument, while $FOO as a separate word splits at
-# whitespace into zero or more arguments. Therefore every scalar is
-# braced/quoted and the multi-flag LANE_ENGINE_EXTRA_ARGS uses the
-# unbraced form so its flags split. The command shape (subcommand +
-# positional model path + flags) follows the reference engine's documented
-# serve invocation; adapt it to your engine. The README's ExecStart
-# explanation carries the full manual quotes.
+# Engine invocation. The program-path position must be a literal path
+# (systemd does not allow a variable there); edit the engine binary path
+# for your deployment. Braced "${FOO}" is replaced by the exact value and
+# is always exactly one argument; an unbraced $FOO as a separate word
+# splits at whitespace into zero or more arguments, so every scalar is
+# braced/quoted and the multi-flag LANE_ENGINE_EXTRA_ARGS is unbraced.
+# The command shape (subcommand + positional model path + flags) follows
+# the reference engine's documented serve invocation; adapt it to your
+# engine. Full manual quotes: examples/systemd/README.md
+# ("Directive-by-directive").
 ExecStart=/opt/local-ai/engine/bin/serving-engine serve "${LANE_MODEL_PATH}" --host "${LANE_HOST}" --port "${LANE_PORT}" --gpu "${LANE_GPU}" --max-running "${LANE_MAX_RUNNING}" $LANE_ENGINE_EXTRA_ARGS
 
-# Restart behavior: restart on non-zero exit or fatal signal, with a 15 s
-# pause between attempts (bounded by StartLimitBurst above). Note:
-# systemd's on-failure does NOT restart on SIGHUP, SIGINT, SIGTERM, or
-# SIGPIPE deaths - those count as clean exits by design.
+# Restart on non-zero exit or fatal signal, with a 15 s pause between
+# attempts (bounded by StartLimitBurst above). Note: systemd's on-failure
+# does not restart on SIGHUP, SIGINT, SIGTERM, or SIGPIPE deaths - those
+# count as clean exits by design.
 Restart=on-failure
 RestartSec=15
 

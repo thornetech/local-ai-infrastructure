@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="cold-warm-ttft-title cold-warm-ttft-desc">
 <title id="cold-warm-ttft-title">Cold vs warm prefill by depth — log scale</title>
-<desc id="cold-warm-ttft-desc">Grouped bars show recorded prefill seconds for cold (0% cache reuse) and two warm repeat requests at four context depths, on a logarithmic scale with bars measured from the 0.1 s axis floor; reuse percent is annotated above every bar. Warm requests with 97.5–99.9% prompt-cache reuse complete in 0.15–0.23 s versus 1.78–87.7 s cold. Scope: the warm-path tokens-per-second over total prompt is a cache artifact and is never published as throughput.</desc>
+<desc id="cold-warm-ttft-desc">Grouped bars show recorded prefill seconds for cold (0% cache reuse) and two warm repeat requests at four context depths, on a logarithmic scale with bars measured from the 0.1 s axis floor; reuse percent is annotated above every bar. Warm requests with 97.5–99.9% prompt-cache reuse complete in 0.15–0.23 s versus 1.78–87.7 s cold.</desc>
 <rect width="960" height="540" fill="#FFFFFF"/>
 <text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Cold vs warm prefill by depth — log scale</text>
 <text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">prefill seconds (s) · LOG SCALE — bars from the 0.1 s floor · reuse % above bars</text>
@@ -10,7 +10,7 @@
 <text x="800" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">warm 1</text>
 <rect x="860" y="43.8" width="10" height="10" fill="#CC79A7"/>
 <text x="874" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start">warm 2</text>
-<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start" font-weight="bold">warm-path tok/s over the total prompt is a cache artifact — never published as throughput (study rule)</text>
+<text x="40" y="68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#374151" text-anchor="start" font-weight="bold">warm-path tok/s over the total prompt is a cache artifact — never published as throughput</text>
 <text x="40" y="84" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="start">reuse % = cached tokens / prompt tokens; cold = 0.0% by construction; prefill s = TTFT for isolated runs</text>
 <line x1="110" y1="430" x2="914" y2="430" stroke="#e5e7eb" stroke-width="1"/>
 <line x1="110" y1="377.517" x2="914" y2="377.517" stroke="#e5e7eb" stroke-width="1"/>

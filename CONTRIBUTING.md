@@ -1,9 +1,9 @@
 # Contributing
 
-Thanks for your interest in improving this repository. It is a reference
-architecture and evidence-discipline project for self-hosted AI inference
-infrastructure, so contributions are held to a higher bar on honesty and
-generality than on feature volume.
+Thanks for your interest in improving this repository. It documents a
+reference architecture and the measured evidence behind it for self-hosted
+AI inference, so contributions are expected to be precise and general
+rather than numerous.
 
 ## Ground rules
 
@@ -53,6 +53,9 @@ generality than on feature volume.
   `docs/architecture.md`).
 - If you add or change an executable example, add or update its dry-run
   coverage and a negative control where practical.
+- The `Dataset:` statistics marker in `README.md` is recomputed from the
+  canonical CSVs by the quality gate (`research-counts`); update it in
+  the same change as any dataset edit.
 
 ## Commit style
 

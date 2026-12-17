@@ -17,8 +17,7 @@ Before the first lane starts:
 2. **Decide the boot-recovery policy explicitly.** Enablement at boot or
    manual start are both defensible; an *undocumented* choice is not. The
    historical reference deployment ran boot-disabled for a period and
-   recorded the gap (a reboot left serving down); the lesson is the
-   decision, not the setting.
+   recorded the gap (a reboot left serving down).
 3. **Create the service user and directory layout** per
    `examples/systemd/README.md` (dedicated unprivileged user;
    configuration directory group-restricted; model storage read-accessible).
@@ -109,8 +108,8 @@ one-command answer.
   restore-rehearsal script pattern (`examples/scripts/restore-rehearsal.sh`)
   is the rehearsal habit.
 - For engine builds: keep the previous build tree and its metadata
-  (commit, flags, binary hashes) outside the serving path — the historical
-  reference deployment kept driver rollback kits the same way.
+  (commit, flags, binary hashes) outside the serving path. The
+  historical reference deployment kept driver rollback kits the same way.
 - **Destructive-operation warning**: rollback that deletes state (clearing
   caches, removing failed builds) must be labeled in the runbook and
   tested against copies first. The examples in this repository never do.

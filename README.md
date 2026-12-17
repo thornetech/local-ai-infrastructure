@@ -2,7 +2,7 @@
 
 A dual-GPU Linux inference platform built to evaluate how hardware
 configuration, model optimization, concurrency, and operational
-safeguards affect inference workloads — documented as a deployable
+safeguards affect inference workloads, documented as a deployable
 two-lane serving reference architecture plus the measured evidence
 behind every choice.
 
@@ -10,18 +10,18 @@ This project documents the architecture, deployment practices, and
 engineering decisions behind a self-hosted inference environment using
 two RTX 5090 GPUs. Five benchmark campaign generations produced 2,584
 measurements covering throughput, time-to-first-token latency, memory
-capacity, GPU power in watts, and production task reliability —
+capacity, GPU power in watts, and production task reliability,
 reconciled into a machine-readable dataset where each headline number
-traces to a cited artifact with its scope, derivation, and limitation
-counterpart. The research inventory also preserves earlier historical
-work from the pre-basalt NInfer era.
+traces to a cited artifact with its scope, derivation, and limits. The
+research inventory also preserves earlier historical work from the
+pre-basalt NInfer era.
 
-**Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
+**Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/):
 the chart-first research view of the same dataset (39 visualizations: GPU
 scaling, context scaling, concurrency, power in watts, whole-system AC power, reliability).
 Offline copy: [`docs/performance/dashboard/`](docs/performance/dashboard/README.md).
 
-**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/) —
+**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer):
 filter, inspect, compare, and download the 2,584-measurement benchmark
 dataset (single static page). Offline copy: [`docs/performance/explorer/`](docs/performance/explorer/README.md).
 
@@ -35,10 +35,9 @@ NVMe model storage; a dashed box marks the separate monitoring boundary.
 
 One serving lane per GPU: a separate process tree with its own service
 user, sandboxing, restart policy, concurrency budget, model pack, and VRAM
-budget. Lanes fail, restart, and upgrade independently. GPUs are never
-pooled — consumer cards in this class have no NVLink, and the measured
-evidence shows that splitting a model across PCIe is a tradeoff with a
-measured decode cost, not free capacity. Full explanation:
+budget. Lanes fail, restart, and upgrade independently. GPUs are not
+pooled: consumer cards in this class have no NVLink, and splitting a
+model across PCIe has a measured decode cost. Full explanation:
 [`docs/architecture.md`](docs/architecture.md).
 
 ## Selected engineering findings
@@ -46,7 +45,7 @@ measured decode cost, not free capacity. Full explanation:
 Scopes are historical and single-host; full statements and per-number
 evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.md).
 
-- **Production reliability beat peak throughput — the defining decision.**
+- **Production reliability beat peak throughput.**
   The fastest candidate to reach the reliability gate measured **+10%
   useful tasks/hour** over the production baseline (3,089.2 vs 2,810.0,
   same 900-second mixed-tool stream) and was **rejected** at the gate:
@@ -56,25 +55,25 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
   the conservative configuration and re-verified acceptance 14/14, twice.
   [Case study](docs/performance/case-studies/production-gate-case-study.md) ·
   [record 005](docs/decision-records/005-production-gate-beats-peak-throughput.md)
-- **Dual-GPU expert splitting is a prefill-oriented PCIe tradeoff, not free
-  capacity.** Up to ~1.8× prefill at ≥250K context against decode
-  regressions of 10.8–32.8% on the shipped peer ladder at 32K–500K (the
-  study-recorded corrected range is 2.4–32.8% config-dependent; its 2.4%
-  floor is not itemized in the shipped dataset — findings F3). Mechanism
-  measured: 12.6–74.7% of decode expert reads cross PCIe. Placement-policy
-  confound disclosed; expert splitting is **not** tensor parallelism — no
-  tensor-parallel measurements exist on this platform and none are claimed.
+- **Dual-GPU expert splitting is a prefill-oriented PCIe tradeoff.** Up to
+  ~1.8× prefill at ≥250K context against decode regressions of 10.8–32.8%
+  on the shipped peer ladder at 32K–500K (the study-recorded corrected
+  range is 2.4–32.8% config-dependent; its 2.4% floor is not itemized in
+  the shipped dataset, findings F3). Mechanism measured: 12.6–74.7% of
+  decode expert reads cross PCIe. A placement-policy confound is
+  disclosed; expert splitting is **not** tensor parallelism, and no
+  tensor-parallel measurements exist on this platform or are claimed.
   [Case study](docs/performance/case-studies/dual-gpu-pcie-tradeoff.md) ·
   [record 002](docs/decision-records/002-expert-split-not-tensor-parallel.md)
 - **Two independent instances beat one big model for the measured
   workload:** 1.93× aggregate decode (1,691.3 vs 878.0 tok/s) on a
-  short-output 128K retrieval task — not continuous batching, not sustained
-  long-form generation.
+  short-output 128K retrieval task (not continuous batching, not sustained
+  long-form generation).
   [Record 001](docs/decision-records/001-two-lanes-one-gpu-each.md)
 - **1M-token context fits one 32 GiB card.** ~11.5k tok/s cold prefill
   (87.3 s client wall, cache-miss verified), int8 KV at 12,189 B/token,
-  peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — measured, not
-  guaranteed). Quality at 1M is **retrieval only**; no million-token
+  peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom at measurement
+  time). Quality at 1M is **retrieval only**; no million-token
   reasoning evaluation exists.
   [Case study](docs/performance/case-studies/one-million-context-single-gpu.md)
 - **Speculative decoding is workload-conditional.** Up to 3.42× on highly
@@ -88,15 +87,15 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
   GPU telemetry is never equated with whole-system wall power. Whole-system
   AC wall telemetry was recorded continuously from 2026-10-27 through
   2026-12-17 (99.878% of the record span supported); benchmark harnesses did
-  not natively log wall telemetry, so wall correlation is retrospective —
-  published in the Whole-system AC wall-power category with explicit scope
-  labels. No electricity-cost figures are published.
+  not natively log wall telemetry, so wall correlation is retrospective;
+  the results are published in the Whole-system AC wall-power category
+  with explicit scope labels. No electricity-cost figures are published.
   [Power & efficiency](docs/performance/power-and-efficiency.md)
 
-Negative results are first-class evidence: CPU worker scaling 8→31 and CCD
-pinning had zero measured effect; P2P head transport gained ~2× at the
-microbenchmark but **zero** end-to-end; one 7× throughput collapse remains
-**undiagnosed** and is recorded as such
+Negative results are published alongside the findings: CPU worker scaling
+8→31 and CCD pinning had zero measured effect; P2P head transport gained
+~2× at the microbenchmark but **zero** end-to-end; one 7× throughput
+collapse remains **undiagnosed**
 ([negative-results.md](docs/performance/negative-results.md)).
 
 ## The tradeoff in one chart
@@ -105,7 +104,7 @@ microbenchmark but **zero** end-to-end; one 7× throughput collapse remains
 (conv/struct/prose fixtures, 2026-12-05 campaign era). Dual-GPU trails
 single-GPU decode at matched depths below 1M; at 1M the families are near
 parity and struct favors dual (242/601/212 dual vs 241/543/215 single); the
-placement-policy confound travels with this chart.](docs/performance/charts/decode-context.svg)
+placement-policy confound applies to this comparison.](docs/performance/charts/decode-context.svg)
 
 Below 1M, splitting one model across both GPUs over PCIe Gen4 x16 (no
 NVLink) usually **costs** decode throughput while helping prefill at long
@@ -115,12 +114,12 @@ aggregate, short-output scope).
 
 ## Reference hardware and research scope
 
-The reference platform is a **worked example, not a recommendation**: not
-a product, not a hosted service, and not a claim that any configuration
-here is universally optimal. The historical evidence is single-host,
-campaign-era, and engine-specific. Every figure carries its evidence
-class (measured-historical / verified-at-assessment / theoretical /
-illustrative / owner-reported).
+The reference platform is a **worked example, not a recommendation**. It
+is not a product or a hosted service, and no configuration here is claimed
+to be universally optimal. The historical evidence is single-host,
+campaign-era, and engine-specific. Every figure carries an evidence class:
+measured-historical, verified-at-assessment, theoretical, illustrative, or
+owner-reported.
 
 - **Platform:** Supermicro M12SWA-TF; AMD Threadripper PRO 5955WX (16C/32T,
   Zen 3, no AVX-512); 128 GB DDR4 ECC RDIMM quad-channel (4 × 32 GB
@@ -128,13 +127,12 @@ illustrative / owner-reported).
   2× NVIDIA RTX 5090, 32 GiB each, PCIe Gen4 x16 per GPU, **no NVLink**.
   Two cards are two independent 32 GiB budgets, not a unified 64 GiB pool.
 - **Non-stock configuration:** patched/enabled PCIe P2P between the two
-  cards (campaign-era driver is an upstream credited open-kernel-module
-  fork; installed-module provenance strongly established) and LACT
-  VRAM-overclock + custom fan-curve tuning (inspection spot readings, not
-  sustained benchmark clocks). Current inspection and owner-confirmed
-  history are kept distinct from campaign-era evidence, which is never
-  retro-inferred. No stock-performance claim is made; results may differ on
-  an unmodified installation. Full provenance and era boundaries:
+  cards and LACT VRAM-overclock plus custom fan-curve tuning. Inspection
+  clock readings are spot values, not sustained benchmark clocks; no
+  stock-performance claim is made, and results may differ on an
+  unmodified installation. Current inspection, owner-confirmed history,
+  and campaign-era evidence are kept distinct. Full provenance and era
+  boundaries:
   [`hardware-and-software.md`](docs/performance/hardware-and-software.md).
 - **Software evaluated:** basalt engine v0.6.0 → v0.7.3 eras (third-party;
   production pin v0.7.1); Qwen4-35B-A3B NVFP4 packs (calibrated RadixArk,
@@ -144,18 +142,14 @@ illustrative / owner-reported).
   invocations · ≥14,300 token-accounted requests · ≥212M prompt tokens
   (one campaign, verified floor) · ~44,460 retained telemetry samples ·
   five campaign generations with retained measurements (plus the pre-basalt
-  NInfer era — six eras total). Counting units and full extent:
+  NInfer era; six eras total). Counting units and full extent:
   [`inventory.md`](docs/performance/inventory.md).
 
 Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
-*(The `research-counts` validator recomputes every number above from the
-canonical CSVs and fails on drift, so the README statistics, the generated
-tables, the charts, and the explorer stay synchronized with the dataset.)*
-
 ## The 16 research categories
 
-Each category is a generated, evidence-backed result table set — question,
+Each category is a generated, evidence-backed result table set: question,
 configuration, methodology, tables, charts, interpretation, limitations,
 evidence references, and downloadable sanitized measurements.
 
@@ -181,12 +175,12 @@ evidence references, and downloadable sanitized measurements.
 
 </details>
 
-## Validate the repository — CPU-only, no GPU, no models, no network
+## Validate the repository (CPU-only: no GPU, no models, no network)
 
-Prerequisites: **bash, Python 3 (standard library only — no third-party
+Prerequisites: **bash, Python 3 (standard library only; no third-party
 packages), git**. Optional tooling (shellcheck, systemd-analyze, docker
-compose) upgrades specific checks; when missing, the gate reports an honest
-SKIPPED with a stated reason — never a silent pass.
+compose) upgrades specific checks; when missing, the gate reports
+`SKIPPED` with the reason.
 
 ```sh
 git clone https://github.com/thornetech/local-ai-infrastructure.git
@@ -196,16 +190,15 @@ cd local-ai-infrastructure
 
 One command: structural validators, example dry-runs against synthetic
 fixtures, the disclosure audit, and negative controls that prove the
-validators reject synthetic defects — a green gate means the checks work,
-not merely that files exist. Exit code 0 on success.
+validators reject synthetic defects. Exit code 0 on success.
 
 The CPU-only [fixture runner](bench/harness/README.md) demonstrates the
 benchmark-result pipeline (throughput, percentage changes, efficiency, a
 reliability gate that rejects a faster candidate) on clearly labeled
 **synthetic** data: `python3 bench/harness/fixture_runner.py report`. It is
-new repository functionality, not the historical harness, and **does not
-reproduce the historical GPU experiments**, which required the reference-
-era stack ([reproduction boundary](docs/reproducing.md)).
+new repository functionality and **does not reproduce the historical GPU
+experiments**, which required the reference-era stack
+([reproduction boundary](docs/reproducing.md)).
 
 ## Documentation and operational examples
 
@@ -225,26 +218,22 @@ evidence-based engineering decision records:
 
 ## Attribution
 
-- The inference engine (basalt) is third-party work:
+- The inference engine (basalt) is third-party software:
   [jesdga95/basalt](https://github.com/jesdga95/basalt), a fork of
-  [Strata](https://github.com/Niko1221/Strata) by its respective authors.
-  The repository owner did not author the engine; the owner's contributions
-  are deployment, configuration, measurement, integration, administration,
-  and operations.
-- The non-stock PCIe peer-to-peer support is enabled by upstream
-  third-party work, credited here: the campaign-era NVIDIA open kernel
-  module (620.70.06) is
-  [QuixiAI/open-gpu-kernel-modules](https://github.com/QuixiAI/open-gpu-kernel-modules)
-  — Eric Hartford's fork derived from the tinygrad P2P work; the historical
-  615.71.09 driver used a separate
+  [Strata](https://github.com/Niko1221/Strata). This repository covers
+  deployment, configuration, measurement, and operations; it does not
+  redistribute engine source code or model files.
+- The non-stock PCIe peer-to-peer support uses upstream third-party work:
+  the campaign-era NVIDIA open kernel module (620.70.06) is
+  [QuixiAI/open-gpu-kernel-modules](https://github.com/QuixiAI/open-gpu-kernel-modules),
+  Eric Hartford's fork derived from the tinygrad P2P work; the historical
+  615.71.09 driver used an
   [EKI-INDRADI/open-gpu-kernel-module-ai-patch](https://github.com/EKI-INDRADI/open-gpu-kernel-module-ai-patch)
-  checkout. The owner did not author the kernel module. No
-  stock-versus-patched comparison is claimed, and upstream benchmark
-  results are not incorporated into this repository's dataset.
+  checkout. No stock-versus-patched comparison is claimed, and upstream
+  benchmark results are not incorporated into this repository's dataset.
 - Upstream model checkpoints and drafter artifacts are referenced by public
-  identifier with attribution; no engine source code or model files are
-  redistributed here. Third-party project names and trademarks belong to
-  their respective owners.
+  identifier with attribution. Third-party project names and trademarks
+  belong to their respective owners.
 
 ## License
 
@@ -252,9 +241,8 @@ MIT. Copyright (c) 2026 Austin Thorne. See [LICENSE](LICENSE).
 
 ## Authorship and AI assistance
 
-Documentation and code in this repository were developed with AI assistance
-under the direction of the repository owner. All engineering decisions,
-acceptance gates, rejections, and priorities are the owner's and are recorded
-as such. Every published number traces to a cited artifact; negative results,
-self-corrections, and unresolved faults are preserved rather than polished
-away.
+Documentation and code in this repository were developed with AI assistance;
+the repository owner directs the work and owns all engineering decisions,
+acceptance gates, rejections, and priorities. Every published number traces
+to a cited artifact, and negative results, corrections, and unresolved
+faults are included as recorded.

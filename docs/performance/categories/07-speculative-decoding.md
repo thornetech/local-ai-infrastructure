@@ -12,64 +12,37 @@ decimals (the dataset keeps recorded literals).
 
 ## Question
 
-What does speculative decoding buy on this platform — by drafter, width,
-depth, window, and workload class — and where does the configuration space
+What does speculative decoding buy on this platform, by drafter, width,
+depth, window, and workload class? Where does the configuration space
 turn pathological?
 
 ## Configuration
 
-- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
-  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
-  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
-  configured at **3200 MT/s** per current system inspection; campaign
-  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
-  independent budgets — GPU0 MSI, GPU1 PNY); PCIe Gen4 x16 per GPU, **no
-  NVLink**. Full detail:
-  [hardware-and-software.md](../hardware-and-software.md).
-- **Non-stock GPU tuning (disclosed):** both RTX 5090 cards run
-  owner-configured LACT VRAM overclocking + custom fan curves for reduced
-  operating temperatures. Current memory-clock readings are inspection spot
-  readings, NOT sustained benchmark clocks; exact overclock offsets must not
-  be inferred from them, and historical per-campaign tuning applicability is
-  under separate investigation and not retained in artifacts. No
-  stock-performance claim is made: every temperature/power/VRAM figure
-  reflects the platform **as configured at measurement time**.
-- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
-  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
-  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
-  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
-  tinygrad P2P work (source commit
-  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
-  and the installed module are SHA-256-identical, so installed-module
-  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
-  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
-  620.70.06 driver must NOT be attributed to campaigns that predate its
-  installation. Third-party work is credited upstream; **no stock-versus-
-  patched comparison is claimed** and **upstream benchmark results are not
-  incorporated**. Current bidirectional P2P read/write is system-verified;
-  the owner confirms P2P was enabled throughout benchmarking.
-- **Configuration provenance discipline:** current system inspection,
-  owner-confirmed historical configuration, and campaign-retained
-  configuration are three distinct evidence classes and are NOT collapsed.
-  No physical hardware changes occurred between benchmark configurations
-  (owner-confirmed). All Qwen4 and FlashNext campaigns used the basalt
-  engine (owner-confirmed; build stamps retained); the separate December 1
-  historical record remains unresolved (C34).
+Platform: reference workstation: 2× NVIDIA RTX 5090 (two independent
+32 GiB budgets, GPU0 MSI / GPU1 PNY), PCIe Gen4 x16 per GPU, no NVLink;
+AMD Threadripper PRO 5955WX; 128 GB DDR4 ECC quad-channel. The platform
+runs non-stock GPU tuning (owner-configured LACT VRAM overclock + custom
+fan curves) and non-stock PCIe P2P (patched campaign-era driver,
+credited upstream, enabled throughout benchmarking); figures reflect the
+platform as configured at measurement time, not stock. Full platform
+detail, the tuning/P2P disclosures, and the three provenance classes
+(current inspection / owner-confirmed history / campaign-retained):
+[hardware-and-software.md](../hardware-and-software.md).
 - **Drafters:** plain (no speculation); built-in MTP (1-layer drafter from
-  the pack — "draft layer loaded, 571 MiB of VRAM"); external DFlash2
+  the pack: "draft layer loaded, 571 MiB of VRAM"); external DFlash2
   (395M-parameter draft model; 5 layers, block_size 8; **no sha256 recorded
   for the checkpoint**). DMTP is **structurally unsupported**: no pack
   carries a `dmtp` section (official 20 sections; RadixArk/CAND 18) and
-  `--drafter dmtp` is an engine fatal — DMTP was NEVER measured; affected
+  `--drafter dmtp` is an engine fatal; DMTP was never measured; affected
   cells were deferred with skip records (NGC-020).
 - **DEC4 sweeps (FlashNext campaign, basalt 0.6.0):** spec width 2/4/6/8;
   MTP depth 4/6/8; MTP window 8192/32768/65536 at 131,072 context; suffix
   drafting 0/3/5 at 131K. The window and suffix sweeps recorded per-run
-  flags **only as directory names** — exact flag values are inference from
+  flags **only as directory names**; exact flag values are inference from
   naming, labeled as such wherever used.
 - **DEC5 arms:** plain / built-in MTP / DFlash2 spec-8 on identical
   fixtures within each directory. Peer-share layouts recorded: 1;1 and
-  0.60/0.40 (published) plus 0.50/0.50 (recovered — a third peer-share
+  0.60/0.40 (published) plus 0.50/0.50 (recovered, a third peer-share
   layout, previously zero published evidence). MTP-on-peer was never
   measured (the engine refused the launch configuration; later peer runs
   used DFlash2).
@@ -77,16 +50,16 @@ turn pathological?
 ## Methodology
 
 The DEC4 probe harness measures **cold 400-token generations**
-(prefill+decode mixed) — deltas in the depth/window/suffix sweeps are small
-(±5%) and are NOT steady-state throughput; the width-2 arm is the recorded
-exception (engine auto-tuner collapse —
+(prefill+decode mixed); deltas in the depth/window/suffix sweeps are
+small (±5%) and are not steady-state throughput; the width-2 arm is the
+recorded exception (engine auto-tuner collapse;
 [negative-results.md](../negative-results.md) §1), not a probe artifact.
 DEC5 short-context arms are 2-pass means ± recorded sd on identical
 fixtures/harness within a directory; draft telemetry logs alternate temp
 0.6/0 per test. Acceptance and draft-length instrumentation is
 **engine-reported, not externally validated** (standing caveat;
 [limitations.md](../limitations.md) §5.3). Depth-resolved decode figures
-are directory-specific; the do-not-splice rule travels with them (findings
+are directory-specific; the do-not-splice rule accompanies them (findings
 F2).
 
 ## Results
@@ -99,7 +72,7 @@ F2).
 | — | decode_tps_conv | cold 400-token probe decode, spec width 2 | 262144 | — | NVFP4 + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | — | 245.7 |  | tok/s |
 | — | decode_tps_conv | cold probe decode, spec width 8 (comparison anchor) | 262144 | — | NVFP4 + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | — | 398 |  | tok/s |
 
-Width is NOT monotonic: width-2 collapsed (conv −38.1 / struct −53.4 / prose −31.4, mean −41.0 — C32 exact deficits, corrections.md) into an engine auto-tuner trap (mechanism recorded verbatim). Recorded rows: the width-2 collapse probe and the width-8 comparison anchor (conv); the per-workload deficits are the C32 correction record.
+Width is not monotonic: width-2 collapsed (conv −38.1 / struct −53.4 / prose −31.4, mean −41.0; C32 exact deficits, corrections.md) into an engine auto-tuner trap (mechanism recorded verbatim). Recorded rows: the width-2 collapse probe and the width-8 comparison anchor (conv); the per-workload deficits are the C32 correction record.
 
 Chart: [spec-width.svg](../charts/spec-width.svg) (width 2/4/6/8 × workload,
 2-run means; the width-2 group carries the collapse annotation with the
@@ -140,7 +113,7 @@ MTP depth 4/6/8; window 8192/32768/65536; suffix 0/3/5 at 131K. Per-run flags fo
 | — | decode_tps_struct | struct fixture short-context decode, plain (no spec) | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | — | 338 |  | tok/s |
 | — | decode_tps_struct | struct decode at 1M, single MTP | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | basalt 0.6.2 @ 0b31983148 | — | 315 |  | tok/s |
 
-DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance (engine-reported, not externally validated). Struct fixtures are highly draftable — a workload-conditional ceiling, not a general decode rate. The peer-dflash2 0.50/0.50 third peer-share layout is identified in the campaign records but its sweep is not part of the published measurement set. DMTP is structurally unsupported (never measured).
+DFlash2 spec-8 struct 3.42× plain at 95.4% acceptance (engine-reported, not externally validated). Struct fixtures are highly draftable: a workload-conditional ceiling, not a general decode rate. The peer-dflash2 0.50/0.50 third peer-share layout is identified in the campaign records but its sweep is not part of the published measurement set. DMTP is structurally unsupported (never measured).
 
 Chart: [spec-decode-short.svg](../charts/spec-decode-short.svg) (short-
 context decode by drafter with ±sd whiskers; acceptance % and draft length
@@ -287,14 +260,14 @@ above the spec bars; struct 3.42× derived).
 | DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | short | 58 | drafter=dflash2;spec=8 |
 
-Acceptance is engine-reported, NOT externally validated (standing caveat). Rendered DEC5 struct cells span 94.0–96.1% across ladder scopes; findings.md F2 quotes 94.0–95.2% for the long-decode single series vs MTP 70.9–78.1% (evidence RC1-R05..R09/R12/R14 — MTP acceptance rows are not retained in the published set). CAND supersession 69.5%→75.0% stream-phase (C24 correction recorded; campaign-record narrative).
+Acceptance is engine-reported, not externally validated (standing caveat). Rendered DEC5 struct cells span 94.0–96.1% across ladder scopes; findings.md F2 quotes 94.0–95.2% for the long-decode single series vs MTP 70.9–78.1% (evidence RC1-R05..R09/R12/R14; MTP acceptance rows are not retained in the published set). CAND supersession 69.5%→75.0% stream-phase (C24 correction recorded; campaign-record narrative).
 
 ## Interpretation
 
-- **Width is NOT monotonic.** Width 2 collapsed: 245.7/235.9/225.9 tok/s
+- **Width is not monotonic.** Width 2 collapsed: 245.7/235.9/225.9 tok/s
   (conv/struct/prose) vs ~398/507/329 at width 8. Exact 2-run-mean deficits
   vs width 8: conv −38.1%, struct −53.4%, prose −31.4% (mean −41.0%; the
-  study's −40% headline is a rounded characterization — C32). Mechanism
+  study's −40% headline is a rounded characterization; C32). Mechanism
   recorded verbatim in the run's engine log: the auto-tuner chose a GDN-
   mixer split at T=2 windows ("saves 0.33 ms per 2.0-token window, costs
   0.26 (1.00 GB of experts off the peer, read as decode misses) -> split"),
@@ -303,7 +276,7 @@ Acceptance is engine-reported, NOT externally validated (standing caveat). Rende
   conv/prose (406–410); width 8 best for struct (506–508); production
   avoided width 2 (RC1-R32; decision record 004).
 - **DFlash2 spec-8 on short-context struct: 3.42× plain at 95.4%
-  acceptance** (draft length 6.44) — a **workload-conditional ceiling** on
+  acceptance** (draft length 6.44): a **workload-conditional ceiling** on
   highly-draftable structured prompts, not a general decode rate; conv/prose
   gains are 1.4–1.6×; the workload-conditional range across pairings runs
   1.41× (prose/plain) to 3.42× (struct/plain) (RC1-R13/R14/R15; findings
@@ -318,7 +291,7 @@ Acceptance is engine-reported, NOT externally validated (standing caveat). Rende
   524/1155/474.
 - **Acceptance supersession (DEC8):** 69.5% was a subset-traffic artifact
   (13 lines); the stream-phase 75.0% (858 lines) is the acceptance-
-  comparable number — the correction is recorded, not silently applied
+  comparable number; the correction is recorded, not silently applied
   (C24).
 - The recovered peer-dflash2 0.50/0.50 sweep is a third peer-share layout
   beyond the published 1;1 and 0.60/0.40; it joins the topology record in
@@ -335,19 +308,19 @@ Acceptance is engine-reported, NOT externally validated (standing caveat). Rende
   per width agreed; the mechanism line is verbatim in engine.log), not a
   probe artifact.
 - The suffix and MTP-window sweeps recorded per-run flags only as directory
-  names — exact flag values are inference from naming (limitations §3.7).
+  names; exact flag values are inference from naming (limitations §3.7).
 - DMTP is structurally unsupported (no pack carries a `dmtp` section;
-  engine fatal) — it was never measured; skip records are preserved
+  engine fatal); it was never measured; skip records are preserved
   (NGC-020).
 - Drafter boundary: plain/MTP (early DEC5) vs DFlash2 (all RadixArk-era
   serving configs); the DFlash2 checkpoint has no recorded sha256; upstream
-  acceptance tables were measured on different hardware — not this machine
+  acceptance tables were measured on different hardware, not this machine
   (limitations §4.3).
 - Depth-resolved ladders are directory-specific; the do-not-splice rule
-  (10–23% cross-ladder divergence at 250K/500K) travels with every depth
+  (10–23% cross-ladder divergence at 250K/500K) accompanies every depth
   claim (findings F2; limitations §3.16).
-- Fixture workloads are synthetic and opaque; "struct" is highly draftable
-  — 3.4× is a workload-conditional ceiling, never a general decode rate.
+- Fixture workloads are synthetic and opaque; "struct" is highly draftable:
+  3.4× is a workload-conditional ceiling, never a general decode rate.
 - Whether other engine versions fixed the width-2 auto-tuner trap is
   unknown ([negative-results.md](../negative-results.md) §1).
 - The DEC5 short-context arm means carry ±sd over only 2 passes
@@ -359,7 +332,7 @@ Acceptance is engine-reported, NOT externally validated (standing caveat). Rende
 - Evidence records: RC1-R13/R14/R15 (DEC5 short-context arms),
   RC1-R32 (DEC4 width sweep), RC1-R05…R09/R12 (depth-resolved),
   NGC-020 (DMTP skip records), CMP7-001…016 (DEC7 acceptance context),
-  plus Phase 6J recovery records (REC5/REC7/REC8 schemes in
+  plus recovery records (REC5/REC7/REC8 schemes in
   [`../data/evidence-index.csv`](../data/evidence-index.csv)).
 - Case study: [quantization and efficiency](../case-studies/quantization-and-efficiency.md)
   (drafter arms, KV precision, pack calibration). Related categories:
@@ -374,6 +347,6 @@ Acceptance is engine-reported, NOT externally validated (standing caveat). Rende
   by campaign, engine, quantization, context, workload).
 - Historical references (pre-basalt eras, separate table):
   [`../data/historical-references.csv`](../data/historical-references.csv)
-  — NInfer-era acceptance rows are attributed upstream references (raw
-  report dirs absent), NOT controlled comparisons; the December 1 record's
+  NInfer-era acceptance rows are attributed upstream references (raw
+  report dirs absent), not controlled comparisons; the December 1 record's
   engine/model attribution is unresolved (C34).

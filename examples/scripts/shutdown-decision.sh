@@ -5,46 +5,21 @@
 # confirmation pattern, generalized from a historical UPS watchdog design:
 # act only on confirmed battery state below thresholds, never on line
 # power, never on unknown state.
+# Safety invariant (hard, by construction): this script never shuts the
+# host down, powers it off, reboots it, or stops services - in any mode.
+# It prints the decision and the recommended operator action only. The
+# static "safety-invariants" check in scripts/check enforces that no
+# example script invokes shutdown commands.
 #
-# SAFETY INVARIANT (hard, by construction): this script NEVER shuts the
-# host down, powers it off, reboots it, or stops services - in ANY mode.
-# It prints the decision and the recommended operator action only.
-# Automatic host shutdown is deliberately out of scope for this
-# repository's examples. The static "safety-invariants" check in
-# scripts/check enforces that no example script invokes shutdown commands.
-#
-# UPS status tokens follow RFC 9271 (the NUT UPS management protocol)
-# section 5.1; see classify_ups_status for the full token table and the
-# exact classification policy. Recognized critical indicators (LB, FSD,
-# ALARM, OVER) are reported as warnings - they never silently replace the
-# threshold-based decision policy, and no automatic shutdown behavior is
-# introduced by recognizing them. An online status carrying condition
-# indicators (e.g. OL LB) yields the narrow ALL_CLEAR_WITH_ADVISORY
-# decision - never an unqualified all-clear while the UPS reports a
-# condition that requires investigation.
-#
-# Confirmation accounting (consecutive policy): only consecutive
-# below-threshold on-battery observations confirm. Any reset event
-# (utility power, bypass, unknown or contradictory status, or an invalid
-# power-status observation) returns the count to zero. An invalid
-# observation (missing/unreadable/unparseable status) exits non-zero AND
-# best-effort resets the sequence where the state can be safely
-# persisted; if the state location itself is inaccessible, the failure is
-# reported loudly and any prior confirmation must be treated as
-# unverified. Numeric telemetry is separate: a missing/unreadable field
-# is unknown (never zero, never headroom); when no valid below-threshold
-# reading exists the decision never claims headroom, and ONE valid
-# below-threshold reading still confirms while the other field is
-# unavailable (a warning is emitted). Recovery after any reset requires
-# the full fresh consecutive count, so recurring telemetry loss can
-# delay a recommendation indefinitely - the deliberate tradeoff is never
-# acting on stale evidence.
-#
-# Strike state is persisted atomically (restrictive temp file in the
-# destination directory + rename with -T). The documented invocation
-# model is a single sequential polling loop: atomicity protects readers
-# from torn state; it does not serialize overlapping read-modify-write
-# invocations.
+# Status tokens follow RFC 9271 (the NUT UPS management protocol) section
+# 5.1. The exact classification and confirmation policy (token table,
+# contradiction pairs, indicator warnings, strike accounting, invalid-
+# observation handling, state persistence) is documented in
+# docs/operations/backup-and-power.md and examples/scripts/README.md.
+# Critical indicators (LB, FSD, ALARM, OVER, RB) are warnings only; an
+# online status carrying condition indicators (e.g. OL LB) yields the
+# narrow ALL_CLEAR_WITH_ADVISORY decision rather than an unqualified
+# all-clear.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -108,59 +83,24 @@ is_number() {
 }
 norm_num() { if is_number "${1:-}"; then printf '%s' "$1"; else printf 'unknown'; fi; }
 
-# Token-aware UPS status classification. The status is split into
-# whitespace-separated NUT tokens. Identical logic in power-monitor.sh;
-# the regression-control matrix pins both copies (callers MUST invoke this
-# as a plain function call - the globals do not survive a subshell).
+# Token-aware UPS status classification; identical logic in
+# power-monitor.sh (the negative-controls suite checks that the two
+# copies stay in sync; callers must invoke this as a plain function call -
+# the globals do not survive a subshell).
 #
-# Supported tokens: the RFC 9271 (NUT) section 5.1 status symbols
-#   ALARM BOOST BYPASS CAL CHRG COMM DISCHRG FSD LB NOCOMM OB OFF OL
-#   OVER RB TEST TICK TOCK TRIM
-# plus the legacy ON_LINE alias this repository's examples have always
-# accepted (RFC 9271's spelling is OL; ON_LINE maps to the same online
-# semantics and is kept for compatibility).
-#
-# Sets two globals:
+# Supported tokens: the RFC 9271 (NUT) section 5.1 status symbols plus
+# the legacy ON_LINE alias (same online semantics as OL). Sets two
+# globals:
 #   UPS_STATE  ON_LINE | ON_BATTERY | BYPASS | UNKNOWN
 #   UPS_WARN   indicator/contradiction/unsupported-token warnings ("" when none)
 #
-# Policy (exact rules, in evaluation order):
-#   1. ANY unsupported token -> UNKNOWN, token(s) listed in the warning
-#      (never silently discarded, never healthy).
-#   2. NOCOMM (no effective contact) or OFF (UPS off; does not react to
-#      public-power failure) -> UNKNOWN: telemetry or protection cannot
-#      be trusted, whatever else the status claims.
-#   3. Contradictory primary power-source information -> UNKNOWN with an
-#      explicit contradictory-status warning. Contradictory sources must
-#      never establish confirmed battery operation - in particular never
-#      a battery confirmation:
-#        OL/ON_LINE with OB      (mutually exclusive primary states)
-#        OL/ON_LINE with DISCHRG (discharge implies a battery source)
-#        OB with BYPASS          (bypass disconnects the backup)
-#        DISCHRG with BYPASS     (discharge implies a battery source;
-#                                 bypass disconnects the backup)
-#        CHRG with DISCHRG       (mutually exclusive indicators)
-#      Legitimate, unambiguous combinations are preserved: OB with
-#      DISCHRG or CHRG; OL/ON_LINE with CHRG; OL/ON_LINE with BYPASS
-#      (mains-derived in both - the unprotected-bypass semantics still
-#      win the classification).
-#   4. Conservative priority: battery (explicit OB only) > bypass >
-#      online (OL, ON_LINE). DISCHRG is a discharge indicator, not a
-#      primary source: RFC 9271 says it usually implies OB (with a
-#      documented OFF exception), but this conservative
-#      recommendation-only reference requires explicit OB evidence
-#      before an observation can contribute a battery confirmation.
-#      DISCHRG without OB classifies UNKNOWN with an
-#      insufficient-primary-source warning - no confirmation. CHRG,
-#      COMM, BOOST, TRIM, CAL, TEST, TICK, TOCK and RB are indicators,
-#      never a state by themselves; indicator-only statuses are
-#      UNKNOWN.
-#   5. LB (low battery), FSD (forced-shutdown sequence begun), ALARM
-#      (intervention required), OVER (overloaded) and RB (replace
-#      battery) are reported as warnings. Treating any of them as an
-#      independent shutdown trigger would change the confirmation
-#      policy; that is a deliberate owner decision, not a silent
-#      behavior change of this example.
+# Classification policy (exact rules and evaluation order): see
+# docs/operations/backup-and-power.md ("UPS status classification policy")
+# and examples/scripts/README.md. In short: an unsupported token,
+# NOCOMM/OFF, or contradictory primary power-source information -> UNKNOWN
+# with a warning; priority battery (explicit OB only) > bypass > online;
+# DISCHRG without OB -> UNKNOWN; LB/FSD/ALARM/OVER/RB are warnings only,
+# never independent triggers.
 classify_ups_status() {
   local status="$1" token
   UPS_STATE="UNKNOWN"
@@ -208,11 +148,11 @@ classify_ups_status() {
     UPS_WARN="${UPS_WARN:+$UPS_WARN; }OFF: the UPS is off and does not react to public-power failure (exact meaning is model-dependent)"
     return
   fi
-  # Contradictory primary power-source information (Phase 6Q.2 Q-05):
-  # never establish a confirmed source - in particular never a battery
-  # confirmation. UNKNOWN + an explicit warning; the comment block above
-  # documents the exact contradiction pairs and the preserved legitimate
-  # combinations.
+  # Contradictory primary power-source information never establishes a
+  # confirmed source - in particular never a battery confirmation:
+  # UNKNOWN + an explicit warning. The contradiction pairs and the
+  # preserved legitimate combinations are documented in
+  # docs/operations/backup-and-power.md.
   conflicts=""
   if [ "$saw_online" -eq 1 ] && [ "$saw_ob" -eq 1 ]; then
     conflicts="${conflicts:+$conflicts; }contradictory status: online (OL/ON_LINE) with on-battery (OB)"
@@ -233,10 +173,10 @@ classify_ups_status() {
     UPS_WARN="${UPS_WARN:+$UPS_WARN; }$conflicts"
     return
   fi
-  # Phase 6R.1 Q-09: a discharge indicator without explicit OB evidence
-  # never establishes battery operation in this conservative
-  # recommendation-only reference implementation - UNKNOWN with an
-  # explicit insufficient-primary-source warning, no confirmation.
+  # A discharge indicator without explicit OB evidence never establishes
+  # battery operation in this conservative recommendation-only reference:
+  # UNKNOWN + an explicit insufficient-primary-source warning, no
+  # confirmation.
   if [ "$saw_dischg" -eq 1 ] && [ "$saw_ob" -eq 0 ]; then
     UPS_WARN="${UPS_WARN:+$UPS_WARN; }insufficient primary source: DISCHRG indicates discharge but no explicit OB on-battery status is present; discharge-only evidence never confirms a battery shutdown"
     return
@@ -251,12 +191,13 @@ classify_ups_status() {
 }
 
 # getval KEY FILE - value of a "KEY: value" line (NUT upsc format),
-# trimmed. Identical logic in power-monitor.sh; pinned by the regression
-# controls. The key match is a LITERAL prefix (no regex metacharacters:
-# a decoy "ups-status:" line never satisfies the "ups.status" key, and
-# "batteryXcharge:" never satisfies "battery.charge"). Duplicate KEY
-# lines: identical values collapse to that value; conflicting values are
-# ambiguous and yield an empty (unknown) value with a warning.
+# trimmed. Identical logic in power-monitor.sh (the negative-controls
+# suite checks parity). The key match is a literal prefix (no regex
+# metacharacters: a decoy "ups-status:" line never satisfies the
+# "ups.status" key, and "batteryXcharge:" never satisfies
+# "battery.charge"). Duplicate KEY lines: identical values collapse to
+# that value; conflicting values are ambiguous and yield an empty
+# (unknown) value with a warning.
 getval() {
   awk -v key="$1" '
     index($0, key ":") == 1 {
@@ -284,10 +225,10 @@ getval() {
 #   missing      absent or blank
 #   nonnumeric   present but not a valid number (e.g. NUT "NaN")
 #   out-of-range numeric but outside the field's documented range
-# Identical logic in power-monitor.sh; pinned by the regression controls.
-# Unavailable information is never interpreted as zero. Comparisons use
-# awk -v variable passing; values are never interpolated into awk
-# program source.
+# Identical logic in power-monitor.sh; the negative-controls suite checks
+# parity. Unavailable information is never interpreted as zero.
+# Comparisons use awk -v variable passing; values are never interpolated
+# into awk program source.
 classify_telemetry() {
   # $1 = raw value ("" when absent), $2 = floor, $3 = documented maximum
   # ("" = no maximum; charge is 0-100%, runtime seconds have no ceiling)
@@ -392,51 +333,40 @@ trap _state_tmp_cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# save_strikes VALUE - atomically persist the strike count.
+# save_strikes VALUE - atomically persist the strike count: a restrictive
+# (600) temporary file in the DESTINATION directory (mktemp), canonical
+# content written and read back for verification, then an atomic rename
+# (mv -T) over the destination. Readers never observe a partial state
+# file; a failure before the rename leaves the previous valid state
+# intact; failures propagate with a readable message and a non-zero exit,
+# and success is never claimed after a failure. On success the in-memory
+# counter is synced.
 #
-# Mechanism: a restrictive (600) temporary file in the DESTINATION
-# directory (mktemp), canonical content written and read back for
-# verification, then an atomic rename over the destination. Readers
-# therefore never observe a partial state file, and a replacement that
-# fails before the rename leaves the previous valid state intact.
-# Failures propagate with a readable message and a non-zero exit (via
-# set -e); success is never claimed after a failure. On success the
-# in-memory counter is synced, so the operator-facing confirmation line
-# always reflects the successfully persisted state.
-#
-# Scope, stated plainly:
-#   - atomic VISIBILITY, not crash durability: no fsync is performed.
-#     After sudden power loss the destination may hold the last renamed
-#     value, an older value, or invalid content. Invalid content is
-#     rejected by the read path (strikes reset to 0). A lost
-#     confirmation delays a later recommendation; a lost RESET can
-#     leave a stale-high count that would advance a subsequent
-#     recommendation earlier than a fully durable record would justify.
-#     Full crash durability (fsync of file and directory) is
-#     deliberately not implemented.
-#   - the rename uses mv -T: GNU mv without -T treats an existing
-#     directory destination as a target DIRECTORY and would move the
-#     temp file inside it while returning success (verified against GNU
-#     coreutils 9.7) - contradicting the guarantee below. With -T the
-#     destination is treated strictly as a file: a destination that
-#     became a directory between validation and replacement fails the
-#     replacement, the failure propagates, and the temp file is cleaned
-#     up. rename(2) within the destination directory has no copy
-#     fallback, so a zero exit from mv -T means the destination entry
-#     is the verified temp file - successful persistence always refers
-#     to the intended destination file.
+# Scope limits:
+#   - atomic VISIBILITY, not crash durability: no fsync. After sudden
+#     power loss the destination may hold the last renamed value, an
+#     older value, or invalid content; invalid content is rejected by the
+#     read path (strikes reset to 0). A lost confirmation delays a later
+#     recommendation; a lost RESET can leave a stale-high count that
+#     would advance a subsequent recommendation earlier than a fully
+#     durable record would justify. Full crash durability (fsync of file
+#     and directory) is deliberately not implemented.
+#   - mv -T, not plain mv: without -T, GNU mv treats an existing directory
+#     destination as a target DIRECTORY and would move the temp file
+#     inside it while returning success (verified against GNU coreutils
+#     9.7). With -T the destination is treated strictly as a file, and
+#     rename(2) within the destination directory has no copy fallback, so
+#     a zero exit means the destination entry is the verified temp file.
 #   - trust model: the state directory and its parent path components
 #     must be private and trusted. rename() never follows a symlink at
-#     the destination path itself, but a directory an attacker can
-#     write to is outside this protection - hence the --state-file
-#     guidance for multi-user hosts (the TMPDIR fallback for
-#     home-less environments shares the same world-writable caution).
-#   - the documented invocation model is a single sequential polling loop
-#     (interval timer or cron). Atomic replacement does not serialize
-#     overlapping read-modify-write invocations: concurrent invocations
-#     cannot tear or corrupt the state file, but a confirmation from an
-#     overlapping cycle can be lost. Serialize the invoker if your
-#     deployment can overlap polls.
+#     the destination path itself, but a directory an attacker can write
+#     to is outside this protection - hence the --state-file guidance for
+#     multi-user hosts.
+#   - invocation model: a single sequential polling loop. Atomic
+#     replacement does not serialize overlapping read-modify-write
+#     invocations: concurrent runs cannot tear or corrupt the state file,
+#     but a confirmation from an overlapping cycle can be lost. Serialize
+#     the invoker if your deployment can overlap polls.
 save_strikes() {
   local dest="$STATE_FILE" dir value="$1" verified
   dir="$(dirname -- "$dest")"
@@ -485,12 +415,11 @@ save_strikes() {
 }
 
 # invalid_observation - an attempted observation that fails to establish
-# a valid power-source state breaks the consecutive-confirmation
-# sequence (Phase 6Q.2 Q-06). The reset is best-effort: where the state
-# location itself is inaccessible the failure is reported loudly and any
-# prior confirmation must be treated as unverified - success is never
-# claimed falsely. Exit status stays 1 (unparseable/unavailable status
-# source), distinct from CLI misuse (exit 2, no state mutation).
+# a valid power-source state breaks the consecutive-confirmation sequence.
+# The reset is best-effort: where the state location itself is inaccessible
+# the failure is reported loudly and any prior confirmation must be
+# treated as unverified. Exit status stays 1 (unparseable/unavailable
+# status source), distinct from CLI misuse (exit 2, no state mutation).
 invalid_observation() {
   if save_strikes 0; then
     echo "shutdown-decision: invalid power-status observation; confirmation sequence broken (strikes reset)" >&2
@@ -540,9 +469,8 @@ if [ -f "$STATE_FILE" ]; then
 fi
 
 # --- classify ---------------------------------------------------------------
-# Token-aware classification with the exact policy documented above (see
-# classify_ups_status; identical logic in power-monitor.sh, pinned by the
-# regression-control matrix). Plain function call, not a command
+# Classification policy: see classify_ups_status and
+# docs/operations/backup-and-power.md. Plain function call, not a command
 # substitution: the globals must survive into this shell.
 classify_ups_status "$status"
 state="$UPS_STATE"
@@ -556,9 +484,9 @@ case "$state" in
   ON_LINE)
     save_strikes 0
     if [ -n "$UPS_WARN" ]; then
-      # Q-08: the power source is healthy, but condition indicators
-      # (LB/FSD/ALARM/OVER/RB) demand investigation - never an
-      # unqualified all-clear. No confirmation is ever created here.
+      # The power source is healthy, but condition indicators
+      # (LB/FSD/ALARM/OVER/RB) demand investigation: never an
+      # unqualified all-clear. No confirmation is created here.
       decision="ALL_CLEAR_WITH_ADVISORY"
       action="utility power is online, but the UPS reports condition indicator(s) - investigate the warning(s) rather than treat this as an all-clear; the power source alone indicates no shutdown"
     else

@@ -1,6 +1,6 @@
 # Sample outputs — synthetic demonstration only
 
-**These files contain NO measured results.** Every file here is a verbatim
+**These files contain no measured results.** Every file here is a verbatim
 capture of `bench/harness/fixture_runner.py` stdout run against the
 synthetic fixture file [`../fixtures/measurements.jsonl`](../fixtures/measurements.jsonl),
 whose records are explicitly labeled `campaign=SYNTHETIC-FIXTURE`. The
@@ -22,7 +22,7 @@ any hardware, and they must never be cited as performance evidence.
 
 The two `summarize` captures are deliberately separated: `summarize.txt`
 is the human-readable summary alone, and `summarize.json` is valid
-standalone JSON (it parses with `json.load`) — the machine-readable form,
+standalone JSON (it parses with `json.load`): the machine-readable form,
 not human text with an embedded JSON block. The runner's `summarize`
 command takes `--format {text,json,both}`; the default `both` emits the
 human section, a `== machine-readable JSON ==` separator, then the JSON.

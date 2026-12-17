@@ -74,49 +74,49 @@ directories) access to the model storage root and the engine binary.
 
 ### `[Unit]`
 
-- **`Description=... (%i)`** — `%i` is the instance name (lane-a, ...), so
+- **`Description=... (%i)`**: `%i` is the instance name (lane-a, ...), so
   each lane gets a distinct journal identity.
-- **`RequiresMountsFor=/srv/local-ai/models`** — hard dependency on the model
+- **`RequiresMountsFor=/srv/local-ai/models`**: hard dependency on the model
   storage mount. If the filesystem is not mounted, systemd refuses to start
   the unit instead of letting the engine fail obscurely (or worse, start
   against a wrong/empty directory). The mount-point path must match
   `MODEL_MOUNT_POINT`, and the guard checks `MODEL_STORAGE_DIR` beneath
-  it — `scripts/check` enforces both synchronizations.
-- **`StartLimitIntervalSec=600` / `StartLimitBurst=3`** — bounded restart
+  it; `scripts/check` enforces both synchronizations.
+- **`StartLimitIntervalSec=600` / `StartLimitBurst=3`**: bounded restart
   behavior: 3 starts per 600 s window, then the unit stays failed. This is
   the loop guard: a crash-looping engine stops consuming restart cycles and
   waits for a human.
 
 ### `[Service]`
 
-- **`Type=exec`** — the engine stays in the foreground; systemd tracks the
+- **`Type=exec`**: the engine stays in the foreground; systemd tracks the
   main process directly (cleaner signal handling than `Type=simple` + fork
   wrappers). If your engine requires a supervisor wrapper process, keep
   `Type=exec` and let the wrapper `exec` the engine, or use `Type=simple`
   and account for the wrapper in shutdown behavior.
-- **`User=` / `Group=`** — dedicated unprivileged service user (above).
-- **`EnvironmentFile=`** — `common.env` first, then `%i.env` (`%i` expands
+- **`User=` / `Group=`**: dedicated unprivileged service user (above).
+- **`EnvironmentFile=`**: `common.env` first, then `%i.env` (`%i` expands
   to the instance name, so one template serves all lanes). Neither line
-  carries the `-` prefix: both files are REQUIRED, and a missing file fails
+  carries the `-` prefix: both files are required, and a missing file fails
   the unit start loudly instead of exec-ing an engine with empty lane
   variables. Environment files are read immediately before exec, after any
   previous unit state has terminated.
-- **`PrivateTmp=true`** — private `/tmp` per lane; prevents cross-lane
+- **`PrivateTmp=true`**: private `/tmp` per lane; prevents cross-lane
   temp-file collisions and leakage.
-- **`ProtectHome=true` / `ProtectSystem=full`** — `/home` inaccessible;
+- **`ProtectHome=true` / `ProtectSystem=full`**: `/home` inaccessible;
   `/usr`, `/boot`, `/etc` read-only. Engines that write caches or logs
   elsewhere need review (next section).
-- **`UMask=0077`** — owner-only files by default.
-- **`NoNewPrivileges=true`** — the process tree cannot gain privileges
+- **`UMask=0077`**: owner-only files by default.
+- **`NoNewPrivileges=true`**: the process tree cannot gain privileges
   (setuid/setgid/file capabilities ineffective). Standard for services that
   do not need them.
-- **`ExecStartPre=` guards** — two reference guards, both printing readable
+- **`ExecStartPre=` guards**: two reference guards, both printing readable
   messages to stderr (which lands in the journal):
   1. *Mountpoint + model-directory guard*: refuses to start unless
-     `MODEL_MOUNT_POINT` is actually a mount point — checked with
+     `MODEL_MOUNT_POINT` is actually a mount point (checked with
      `mountpoint -q`, because a directory-existence test would pass
      against a root-filesystem directory when the storage mount is
-     absent — and `MODEL_STORAGE_DIR` exists at or beneath it. The
+     absent), and `MODEL_STORAGE_DIR` exists at or beneath it. The
      message names which of the two failed. The mount point may differ
      from the model directory: this example keeps them equal, while the
      historical reference deployment mounted storage at a parent directory
@@ -125,7 +125,7 @@ directories) access to the model storage root and the engine binary.
      systemd expands `%` specifiers in `Exec*` lines (systemd.unit(5)
      SPECIFIERS; systemd.service(5)), so a literal percent must be
      written `%%` and `%m` would be replaced by the machine ID before
-     the shell runs — an earlier `stat -c %m` form of this guard was
+     the shell runs. An earlier `stat -c %m` form of this guard was
      wrong for exactly that reason. `mountpoint -q` avoids the problem;
      `scripts/check` rejects stray percent sequences in `Exec*` and
      `Description` lines (only `%%` and `%i` are permitted here).
@@ -134,35 +134,35 @@ directories) access to the model storage root and the engine binary.
      reference deployment used this pattern so a retired dual-GPU server
      could never start alongside per-GPU lanes claiming the same GPUs.
      Rename to your deployment's competing unit, or delete the guard.
-- **`ExecStart=`** — engine invocation. The program-path position must be
+- **`ExecStart=`**: engine invocation. The program-path position must be
   a literal path: systemd does not allow a variable there ("the first
-  argument (i.e. the program to execute) may not be a variable" —
+  argument (i.e. the program to execute) may not be a variable",
   systemd.service(5), "Command lines"), so the engine binary path is a
-  placeholder you edit in the unit. Argument positions MAY use variables,
+  placeholder you edit in the unit. Argument positions may use variables,
   but the two forms differ (systemd.service(5), "Command lines"): the
   braced `"${VAR}"` (or any braced form) is replaced by the exact value
   "always resulting in exactly a single argument", while `$VAR` as a
   separate word is "replaced by the value of the environment variable
   split at whitespace, resulting in zero or more arguments". Therefore
   every scalar is braced/quoted (one argument each) and the multi-flag
-  `LANE_ENGINE_EXTRA_ARGS` is the UNBRACED separate-word form so its
+  `LANE_ENGINE_EXTRA_ARGS` is the unbraced separate-word form so its
   flags split into separate arguments. A literal dollar sign in an
   argument must be written `$$`.
-- **`Restart=on-failure` / `RestartSec=15`** — restart on non-zero exit or
+- **`Restart=on-failure` / `RestartSec=15`**: restart on non-zero exit or
   fatal signal, after a 15 s pause. Clean exits (code 0) are not restarted,
-  and systemd's `on-failure` additionally does NOT restart on SIGHUP,
+  and systemd's `on-failure` additionally does not restart on SIGHUP,
   SIGINT, SIGTERM, or SIGPIPE deaths (they count as clean exits). A
   cleanly-exiting hang or intentional stop stays stopped. Pair with the
   start-limit above; consider `Restart=always` only if your engine can
   exit 0 spuriously (document why if you do).
-- **`TimeoutStopSec=60` / `KillMode=control-group`** — graceful shutdown:
+- **`TimeoutStopSec=60` / `KillMode=control-group`**: graceful shutdown:
   the whole unit cgroup receives SIGTERM and gets 60 s to drain in-flight
   requests before SIGKILL escalation. Tune the budget to your engine's
   drain behavior; too short truncates generations, too long delays reboots.
 
 ### `[Install]`
 
-- **`WantedBy=multi-user.target`** — enables the lane at boot *when you
+- **`WantedBy=multi-user.target`**: enables the lane at boot *when you
   explicitly enable it*. Enablement is a policy decision, not a default:
   the historical reference deployment kept its serving units
   boot-disabled for a period and recorded that as a known gap (a reboot
@@ -195,21 +195,21 @@ not a guarantee. Before production use, check what your engine writes:
 ## Adapting to your engine
 
 1. Edit the engine binary path in the unit's `ExecStart=` program position
-   (a literal path — variables are not allowed there), and set
+   (a literal path; variables are not allowed there), and set
    `MODEL_MOUNT_POINT` and `MODEL_STORAGE_DIR` in `common.env` (keep the
    mount-point path in sync with `RequiresMountsFor=` and the guard).
 2. Per lane: GPU index, loopback port, model path, concurrency budget.
 3. Replace `LANE_ENGINE_EXTRA_ARGS` with your engine's documented flags.
    The shipped values are historical reference values (engine v0.7.1 era)
-   kept for traceability only — **do not copy flags across engine versions
+   kept for traceability only. **Do not copy flags across engine versions
    or vendors without checking that version's documentation**. The command
    shape in `ExecStart=` (subcommand + positional model path + flags)
    follows the reference engine's documented serve invocation; restructure
    it for yours.
 4. Scale `--pool-workers`-style CPU worker counts to your core count.
 5. Re-run `./scripts/check` from the repository root after edits (it
-   validates the example tree, not your installed copies — but keeping the
-   tree consistent keeps the docs honest).
+   validates the example tree, not your installed copies; keeping the
+   tree consistent keeps the documentation accurate).
 
 You can syntax-check an adapted unit without installing it:
 
@@ -219,25 +219,25 @@ systemd-analyze verify /path/to/your/unit.service
 
 ## Safe adaptation and rollback
 
-Change control for serving units (the same discipline the historical
-deployment used, generalized):
+The full change-control discipline (snapshot, one-class-at-a-time
+changes, pre-change verification, post-change acceptance, recording) is
+in `docs/operations/service-management.md`. The systemd-specific loop:
 
 1. **Snapshot before change.** Copy the unit and env files with a dated
-   suffix (for example `lane-a.env.pre-2026-12-14`) beside the
-   live files, or into a dated backup directory outside the live tree.
-2. **Change one thing at a time.** Unit, env, and engine build changes are
-   separate changes; bundling them makes rollback ambiguous.
+   suffix (for example `lane-a.env.pre-2026-12-14`) into a dated backup
+   directory outside the live tree.
+2. **Change one thing at a time.** Unit, env, and engine build changes
+   are separate changes; bundling them makes rollback ambiguous.
 3. **Apply and verify.** `systemctl daemon-reload` after unit edits;
    restart the lane; check `systemctl status`, journal output, the
    loopback endpoint (`ss -tlnp`), and a smoke inference request if your
    workflow allows.
-4. **Accept or roll back.** Acceptance = the checks in step 3 pass.
-   Rollback = restore the dated copies, `daemon-reload`, restart, re-verify.
-   Keep at least one known-good snapshot set; the rollback procedure is
-   only real if it has been exercised.
-5. **Record the change.** What changed, why, when, verification results,
-   and the rollback artifact location. See
-   `docs/operations/service-management.md`.
+4. **Accept or roll back.** Acceptance = the step-3 checks pass.
+   Rollback = restore the dated copies, `daemon-reload`, restart,
+   re-verify. Keep at least one known-good snapshot set; a rollback
+   procedure is only real once exercised.
+5. **Record the change.** What changed, why, when, verification
+   results, and the rollback artifact location.
 
 Destructive-operation note: none of the procedures above deletes state. If
 you add cleanup steps (cache eviction, old-snapshot pruning), label them

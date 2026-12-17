@@ -5,14 +5,14 @@
 # suite. Outcomes per check: PASS / FAIL / SKIPPED / BLOCKED.
 #
 # Exit codes:
-#   0 - no failures (SKIPPED optional checks are reported, not hidden)
+#   0 - no failures (SKIPPED optional checks are reported with reasons)
 #   1 - at least one FAIL
 #   2 - BLOCKED: the environment cannot run required checks
 #       (for example python3 missing)
 #
 # Missing optional tooling (shellcheck, systemd-analyze, docker compose,
-# a YAML parser) produces an honest SKIPPED with a stated reason. It is
-# never converted into a pass.
+# a YAML parser) produces a SKIPPED with a stated reason; a skip is not
+# counted as a pass.
 set -uo pipefail
 run_validator() {
   python3 scripts/validate.py "$1" --root "$ROOT"

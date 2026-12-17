@@ -2,18 +2,24 @@
 
 One minimal, optional container: a chat UI in front of your serving lanes.
 This is a **reference configuration**, deliberately small. Serving itself is
-NOT containerized here — the reference architecture runs serving as hardened
-systemd units (`../systemd/`). That asymmetry is a decision, not an
-oversight:
+not containerized here; the reference architecture runs serving as hardened
+systemd units (`../systemd/`). The asymmetry is a decision:
 
 - Serving lanes need GPU pinning, dedicated service users, mount
-  dependencies, bounded restarts, and sandboxing — all first-class systemd
+  dependencies, bounded restarts, and sandboxing, all first-class systemd
   features on a single host.
 - The UI is stateless apart from its own database; a container with a named
   volume is the simplest correct packaging for it.
 
+Scope of the example: no GPU device requests (the UI does not need a GPU;
+serving does, and it runs outside this container), no credentials, tokens,
+or secret mounts, no orchestration beyond a single compose project (no
+swarm, no k8s), and no production endpoints: the default URL points at the
+example lane-a port, and nothing in this repository starts or probes a
+real serving lane.
+
 If your deployment is fully containerized, the same compose file pattern
-applies — point `LLM_API_BASE_URL` at whatever network path reaches your
+applies: point `LLM_API_BASE_URL` at whatever network path reaches your
 serving endpoint.
 
 ## Network model (read this first)
@@ -22,15 +28,15 @@ serving endpoint.
 bound to `127.0.0.1` on the host accepts connections only from processes in
 the host's network namespace. A container on a bridge network has its own
 network namespace: its `127.0.0.1` is the container, not the host, and its
-traffic to the host arrives via the bridge gateway address — which a
+traffic to the host arrives via the bridge gateway address, which a
 loopback-only bind does not accept.
 
 Consequences for a loopback-only serving architecture:
 
 | Model | UI reaches loopback-only backend? | Published ports | Verdict |
 |---|---|---|---|
-| Bridge network (default) | **No** — the host bind refuses bridge traffic | `127.0.0.1:3000:8080` style works for the UI itself | Not viable with loopback-only backends |
-| Host networking (`network_mode: host`) | **Yes** — the container shares the host stack, so `http://127.0.0.1:<port>` is the host's loopback service | none applicable (no NAT, no port publishing) | **Shipped design** — with `HOST=127.0.0.1` the UI binds loopback only |
+| Bridge network (default) | **No**: the host bind refuses bridge traffic | `127.0.0.1:3000:8080` style works for the UI itself | Not viable with loopback-only backends |
+| Host networking (`network_mode: host`) | **Yes**: the container shares the host stack, so `http://127.0.0.1:<port>` is the host's loopback service | none applicable (no NAT, no port publishing) | **Shipped design**: with `HOST=127.0.0.1` the UI binds loopback only |
 | Backend bound to a non-loopback interface | Yes | as desired | Violates loopback-only endpoint discipline; deliberate decision only, with authentication and firewall controls |
 
 The shipped `compose.yaml` uses host networking **with an explicitly
@@ -84,13 +90,13 @@ docker compose logs -n 50 ui
 ```
 
 The UI becomes reachable where its image listens (default: host port 8080
-under host networking — see "Network model" above). Open it in a browser
+under host networking; see "Network model" above). Open it in a browser
 only after deciding the exposure question.
 
 ### Endpoint configuration
 
 The compose file maps the `.env` variable `LLM_API_BASE_URL` to the image's
-`OPENAI_API_BASE_URL` — the widely documented environment variable name for
+`OPENAI_API_BASE_URL`: the widely documented environment variable name for
 this image family's OpenAI-compatible backend connection (the UI project in
 this example is Open WebUI, `ghcr.io/open-webui/open-webui`, version-pinned
 directly. Upstream's current reference documents both names: the singular
@@ -108,7 +114,7 @@ touches one place.
 ```sh
 docker compose down          # stops and removes the container; the named
                              # volume ui-data SURVIVES (UI state kept)
-docker compose down --volumes   # DESTRUCTIVE: also deletes ui-data
+docker compose down --volumes   # Destructive: also deletes ui-data
                              # (UI database, uploads, settings). Do not run
                              # unless you intend to discard that state.
 ```
@@ -129,32 +135,23 @@ The repository quality gate (`../../scripts/check`) validates this example
 - `docker compose config` parse in an isolated temporary copy (with `.env`
   synthesized from the shipped example) where Docker Compose is available;
   otherwise structural YAML rules where a YAML parser is importable, and
-  an honest SKIPPED (never a silent pass) where neither is.
+  a SKIPPED with a stated reason where neither is.
 - Structural rules: version-pinned image reference (no `:latest`, no bare
   name), loopback-only endpoint URL, named volume declared, no privileged
   mode, no host bind mounts. Embedded-credential detection is not a
   compose-validator rule: it lives in the repository disclosure audit,
   whose credentials category covers known token shapes (for example
-  `ghp_`, `sk-`, `AKIA…`, PEM headers) — arbitrary embedded secrets
+  `ghp_`, `sk-`, `AKIA…`, PEM headers); arbitrary embedded secrets
   (for example `user:pass@` URLs or a literal `OPENAI_API_KEY=hunter2`)
   are not covered by any automated rule; review them by hand (see
   `SECURITY.md`).
 
 The gate does **not** pull the image or run the UI: runtime validation
 requires downloading a third-party image, which the gate deliberately
-avoids (CPU-only, no-network rule). Running the example on your machine —
-with your own pinned tag and your own endpoint — is the reader's step, and
-the procedure above is what to follow. This example has not been presented
-as "tested against a live UI" anywhere in this repository; the network
-model above is the basis for the claim that it is *functional*, and the
-endpoint-configuration caveat is the basis for the claim that it may need
-one version-specific adjustment.
-
-## Deliberate absences
-
-- No GPU device requests (the UI does not need a GPU; serving does, and it
-  runs outside this container).
-- No credentials, tokens, or secret mounts.
-- No orchestration beyond a single compose project (no swarm, no k8s).
-- No production endpoints: the default URL points at the example lane-a
-  port, and nothing in this repository starts or probes a real serving lane.
+avoids (CPU-only, no-network rule). Running the example on your machine
+with your own pinned tag and your own endpoint is left to you; the
+procedure above is what to follow. This example has not been presented as
+"tested against a live UI" anywhere in this repository: the network model
+above is the basis for expecting it to be *functional*, and the
+endpoint-configuration caveat is where a version-specific adjustment may
+be needed.

@@ -1,30 +1,28 @@
 # Power and operating economics
 
-Primary metric: **power consumption in watts**. This chapter leads
-with what was measured in watts and states exactly its scope (benchmark
-energy figures are GPU-scoped; whole-system AC wall telemetry was recorded
-continuously from 2026-10-27 through 2026-12-17 and is published in the
-Whole-system AC wall-power category with explicit scope labels), keeps energy figures scoped and defined, and
-gives illustrative operating costs at configurable rates. Every figure
-carries its measurement scope; no figure crosses its scope boundary.
+Primary metric: **power consumption in watts**. This chapter leads with what
+was measured in watts and states exactly its scope: benchmark energy figures
+are GPU-scoped; whole-system AC wall telemetry is a separate measurement
+boundary, published in the Whole-system AC wall-power category (section 1).
+Energy figures stay scoped and defined, and the chapter gives illustrative
+operating costs at configurable rates. Every figure carries its measurement
+scope; no figure crosses its scope boundary.
 
 ## 1. What exists, what does not (read first)
 
 | Measurement class | Available for the campaign era? | Notes |
 |---|---|---|
-| Measured complete-system **wall power** (wall meter) | YES — recorded continuously 2026-10-27 → 2026-12-17; correlation retrospective | Whole-system electrical telemetry was recorded continuously across the full campaign era; benchmark harnesses did not natively log wall telemetry, so wall correlation is retrospective. Its measurement boundary is **AC input at the wall outlet** — inclusive of both GPUs, CPU, motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all other powered internal hardware — categorically distinct from per-card GPU telemetry (NVIDIA monitoring tools). No wall-meter figure is in any campaign artifact; published whole-system findings live in the [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md) category; this track's benchmark energy figures remain GPU-scoped. |
-| **GPU telemetry** power (individual cards) | YES | ~1 s sampling of util/mem/temp/power per card (`gpu-monitor.csv`); peak values per run (`peak-gpu.txt`). |
-| Configured GPU power **limit** | YES (it is a configuration) | 600 W per card; printed in every bench footer. **A limit is not consumption.** |
-| Integrated energy measurements (whole-system kWh counter on the load) | YES — recorded continuously; internal reconciliation published | A cumulative whole-system energy counter exists; its internal reconciliation against integrated wall power is published in the Whole-system AC wall-power category (aggregate difference 0.241% — internal consistency between two signals from the same meter, not external lab calibration). Per-run **GPU** power integration does exist in the campaign artifacts, but only for the later DEC8 campaign (1-Hz telemetry scope — NGC-013/014/015 gross/net Wh per stream and busy-power × wall); earlier campaigns (RC1/DEC7 era) have sampled GPU-telemetry bands and computed J/token records only (sections 2 and 4). |
-| PSU nameplate / UPS rated capacity | Configuration facts | Planning inputs only — never presented as measured draw. |
+| Measured complete-system **wall power** (wall meter) | Yes: recorded continuously 2026-10-27 → 2026-12-17; correlation retrospective | Measurement boundary: **AC input at the wall outlet**, inclusive of both GPUs, CPU, motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion losses, and all other powered internal hardware; categorically distinct from per-card GPU telemetry (NVIDIA monitoring tools). No wall-meter figure is in any campaign artifact; published whole-system findings: [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md). |
+| **GPU telemetry** power (individual cards) | Yes | ~1 s sampling of util/mem/temp/power per card (`gpu-monitor.csv`); peak values per run (`peak-gpu.txt`). |
+| Configured GPU power **limit** | Yes (it is a configuration) | 600 W per card; printed in every bench footer. **A limit is not consumption.** |
+| Integrated energy measurements (whole-system kWh counter on the load) | Yes: recorded continuously; internal reconciliation published | A cumulative whole-system energy counter exists; its internal reconciliation against integrated wall power is published in the Whole-system AC wall-power category (aggregate difference 0.241%: internal consistency between two signals from the same meter, not external lab calibration). Per-run **GPU** power integration does exist in the campaign artifacts, but only for the later DEC8 campaign (1-Hz telemetry scope: NGC-013/014/015 gross/net Wh per stream and busy-power × wall); earlier campaigns (RC1/DEC7 era) have sampled GPU-telemetry bands and computed J/token records only (sections 2 and 4). |
+| PSU nameplate / UPS rated capacity | Configuration facts | Planning inputs only; never presented as measured draw. |
 
-Consequences, stated as rules this chapter follows:
+Rules this chapter follows:
 
-- GPU telemetry is **never** equated with total wall power. Campaign
-  instrumentation did not measure whole-system draw; continuous
-  whole-system AC wall telemetry (2026-10-27 → 2026-12-17) is published
-  separately in the Whole-system AC wall-power category with scope labels
-  and is never folded into any figure here.
+- GPU telemetry is **never** equated with total wall power; the continuous
+  whole-system AC wall telemetry is published separately in the
+  Whole-system AC wall-power category and never folded into any figure here.
 - A configured 600 W limit is **never** presented as measured GPU
   consumption.
 - Combined GPU limits are **never** presented as measured system draw.
@@ -32,27 +30,29 @@ Consequences, stated as rules this chapter follows:
   experiment-specific evidence.
 - Watts are **not** derived from J/token figures unless the matching
   throughput measurement, timing window, measurement scope, and
-  denominator are established (section 4's definitional question is
-  exactly why).
+  denominator are established (section 4's definitional question is why).
 
-**Wall power — recorded continuously 2026-10-27 → 2026-12-17; correlation
+**Wall power: recorded continuously 2026-10-27 → 2026-12-17; correlation
 retrospective.**
-Historical whole-system electrical telemetry was recorded continuously
-through the campaign era. Its measurement boundary is whole-system **AC
-input at the wall outlet** — inclusive of both RTX 5090 GPUs, CPU,
-motherboard/chipset, system RAM, storage, cooling/fans, PSU conversion
-losses, and all other powered internal hardware — categorically distinct
-from the per-card GPU-only telemetry (NVIDIA monitoring tools) behind every
-published figure in this chapter. Benchmark harnesses did not natively log
-wall telemetry, so wall correlation is retrospective. Published
-whole-system findings (qualified idle power, matched GPU-vs-wall windows,
-sustained runs vs merged clusters, sampled peaks, dual-scope workload
-efficiency, and energy-counter reconciliation) live in the
+
+Whole-system electrical telemetry was recorded continuously through the
+campaign era. Its measurement boundary is whole-system **AC input at the
+wall outlet**: inclusive of both RTX 5090 GPUs, CPU, motherboard/chipset,
+system RAM, storage, cooling/fans, PSU conversion losses, and all other
+powered internal hardware. That boundary is categorically distinct from the
+per-card GPU-only telemetry (NVIDIA monitoring tools) behind every published
+figure in this chapter. Benchmark harnesses did not natively log wall
+telemetry, so wall correlation is retrospective. Published whole-system
+findings (qualified idle power, matched GPU-vs-wall windows, sustained runs
+vs merged clusters, sampled peaks, dual-scope workload efficiency, and
+energy-counter reconciliation) live in the
 [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
-category, where gross consumption is distinguished from incremental consumption above idle. Rules retained: (1) every power figure in this chapter remains
-**GPU-telemetry scope**, (2) owner recollection is **not** treated as
-independently recorded historical telemetry, and (3) no electricity-cost
-figure is estimated or published anywhere.
+category, where gross consumption is distinguished from incremental consumption
+above idle. Retained rules: (1) every power figure in this
+chapter is **GPU-telemetry scope**; (2) owner recollection is **not**
+treated as independently recorded historical telemetry; (3) no
+site-specific electricity-cost figure is estimated or published (section 5
+gives planning illustrations at assumed rates).
 
 ## 2. Measured GPU power (watts, GPU-telemetry scope)
 
@@ -60,8 +60,8 @@ figure is estimated or published anywhere.
 |---|---|---|---|
 | Sampled GPU power during single-GPU 1M decode runs | **535–572 W** | GPU telemetry, ~1 s sampling | campaign `gpu-monitor.csv`; RC1-S07 |
 | Observed vs configured cap during 1M runs | below the 600 W cap; peak temp 62 °C (dual 1M) | GPU telemetry | `peak-gpu.txt`; RC1-S07 |
-| Configured GPU power limit | 600 W per card (LIMIT, not consumption) | configuration | bench footers; RC1-S07 |
-| Telemetry fields | util/mem/temp/power at ~1 s — **no clock/voltage fields** | documented gap | LIMITATIONS §2.4 |
+| Configured GPU power limit | 600 W per card (a limit, not consumption) | configuration | bench footers; RC1-S07 |
+| Telemetry fields | util/mem/temp/power at ~1 s; **no clock/voltage fields** | documented gap | LIMITATIONS §2.4 |
 
 Chart: [`charts/gpu-power.svg`](charts/gpu-power.svg) (range plot,
 scope-labeled).
@@ -69,7 +69,7 @@ scope-labeled).
 What the telemetry supports: the sampled band (535–572 W) is well below
 the configured cap during the recorded heavy runs; sustained power
 throttling is not evidenced; clock drops can be neither confirmed nor
-refuted (no clock telemetry — documented gap, not a conclusion).
+refuted (no clock telemetry: documented gap, not a conclusion).
 
 What it does not support: any whole-system figure; any per-card
 attribution finer than recorded (the 535–572 W band is stated for
@@ -78,12 +78,12 @@ campaign artifacts but are not headline figures here); any idle-power
 figure (campaign-era idle sampling was not part of the benchmark
 protocol).
 
-### Later-campaign (DEC8) GPU power records — 1-Hz integration, defined metric
+### Later-campaign (DEC8) GPU power records: 1-Hz integration, defined metric
 
 The next-generation comparison campaign (2026-12-08→13) recorded GPU power
-with an explicit metric, which makes these the cleanest campaign-era watt
+with an explicit metric, which makes these the best-defined campaign-era watt
 figures in the evidence base. Scope is **GPU telemetry** in every row
-(GPU1, or GPU0+1 for the dual arm) — never whole-system wall power:
+(GPU1, or GPU0+1 for the dual arm), never whole-system wall power:
 
 | Record | GPU power | Window | Metric / scope | Source |
 |---|---|---|---|---|
@@ -99,14 +99,14 @@ these campaign-average wattages as grouped bars by measurement family. The
 families differ in model, engine, window, and method, so they are grouped
 for comparison and never ranked against one another; every bar is
 GPU-telemetry scope (GPU1, or GPU0+1 for the FlashNext dual arm). These
-campaign figures exclude whole-system wall power; continuous whole-system AC wall telemetry (2026-10-27 → 2026-12-17) is published separately in the Whole-system AC wall-power category with explicit scope labels.
+campaign figures are GPU-telemetry scope (section 1).
 
 The FlashNext power/throughput relationship is the one within-family
 comparison the chart carries: the dual arm draws ≈1.78× the single-arm
 power (647.0 / 364.0 = 1.7775, rounded to two decimals) for ≈1.82× the
 throughput (1707.7 / 938.9 = 1.8188). The campaign record quotes "1.77×
 power for 1.82× throughput"; the 1.77× figure is consistent with
-truncation of 1.7775 — the correctly rounded ratio is 1.78×. Scope of
+truncation of 1.7775; the correctly rounded ratio is 1.78×. Scope of
 verification: the dual-arm averages were independently re-verified from
 the shipped 1-Hz telemetry (473.70 + 173.26 = 646.96 W); the single-arm
 telemetry was lost when the resumed FC2 monitoring session overwrote the
@@ -117,8 +117,8 @@ campaign-record figure.
 Net energy subtracts a **20 W idle floor** (a labeled estimate from
 W1-observed idle 17.1–25.3 W on the same GPU; no in-window bare-idle
 reference exists). The configured 600 W cap is never presented as
-consumption. Note: recorded above-cap samples are flagged, not reconciled
-— the DEC8 FC1 sampled maxima (603.9 / 605.6 W) and six DEC7
+consumption. Note: recorded above-cap samples are flagged, not reconciled:
+the DEC8 FC1 sampled maxima (603.9 / 605.6 W) and six DEC7
 telemetry-window maxima (602.68–609.3 W, t09_windows) sit a few watts
 above the nominal 600 W limit; the campaign records do not explain the
 small excess (instantaneous sampling against a configured limit is the
@@ -132,31 +132,31 @@ average power × the actual window: 567.6 W × 45.7/60 = 432.3 Wh ≈ the
 recorded 432.5 Wh, and 471.4 W × 15.6/60 = 122.6 Wh ≈ 122.7 Wh. Using
 the nominal 45 min instead yields 425.7 Wh; the ≈6.8 Wh gap to the
 recorded gross is mostly the 0.7 min window-label rounding (567.6 W ×
-0.7/60 ≈ 6.6 Wh) plus ≈0.2 Wh of gross-recording residual — **not** a
+0.7/60 ≈ 6.6 Wh) plus ≈0.2 Wh of gross-recording residual: **not** a
 measurement error, a different sampling window, or a different averaging
 method.
 
 (Inline references like "18 §7" / "19 §7" cite the source study's campaign
-documents; those documents do not ship here — the convention is explained
+documents; those documents do not ship here; the convention is explained
 in [`README.md`](README.md), "How to inspect the evidence".)
 
 The 1-Hz integration was independently re-run from the shipped campaign
 telemetry (read-only). It reproduces the
-published averages and maxima — A: 567.55 W → 567.6 W, max 603.9 W
-exact; B: 471.45 W → 471.4 W, max 605.6 W exact — and the gross
+published averages and maxima: A: 567.55 W → 567.6 W, max 603.9 W
+exact; B: 471.45 W → 471.4 W, max 605.6 W exact, and the gross
 energies (432.43 → 432.5 Wh; 122.75 → 122.7 Wh) within the rounding of
 the published figures. The **net-energy residuals are labelled
 unresolved, not attributed to a mechanism**:
 
 - A arm: recorded idle subtraction 432.5 − 417.0 = 15.5 Wh (±0.1 Wh
   from published-figure rounding) vs the flat 20 W × window model 15.2
-  Wh — a ≈0.3 Wh excess that rounding cannot explain.
-- B arm: 122.7 − 117.6 = 5.1 vs 5.2 Wh modelled — inside the ±0.1 Wh
+  Wh: a ≈0.3 Wh excess that rounding cannot explain.
+- B arm: 122.7 − 117.6 = 5.1 vs 5.2 Wh modelled; inside the ±0.1 Wh
   rounding band.
 - A per-sample clamped-floor reading (max(P − 20 W, 0) per sample) is
   **excluded as an explanation**: each sample subtracts min(P, 20 W) ≤
   20 W, so per-sample application can only move net energy ABOVE the
-  flat-model value — yet the recorded A net (417.0 Wh) sits below every
+  flat-model value, yet the recorded A net (417.0 Wh) sits below every
   recomputable bound (≈417.2 Wh).
 - FC2 dual arm (both cards): recorded net 157.2 Wh matches neither the
   two-card 20 W floor model (155.6 Wh) nor a single 20 W floor (160.7
@@ -174,11 +174,11 @@ scope (the DEC8 energy chain below). They do not support a whole-system
 figure, an idle-power figure, or a perf-per-watt chart with the precision
 a chart would imply.
 
-## 3. Performance per watt (GPU-scope, derived — why there is no chart)
+## 3. Performance per watt (GPU-scope, derived; why there is no chart)
 
 A performance-per-watt figure requires a per-run power attribution that
 the campaign telemetry does not provide (the sampled band is workload-
-window-scoped, not per-configuration). What can be stated honestly, with
+window-scoped, not per-configuration). What can be stated, with
 explicit assumptions:
 
 | Basis | Computation | Result | Scope label |
@@ -188,9 +188,9 @@ explicit assumptions:
 
 These are **not** a performance-per-watt benchmark suite: no idle-power
 denominator, no whole-system numerator, no per-configuration attribution.
-A reliable perf-per-watt chart was therefore deliberately NOT generated —
-the data does not support the precision a chart would imply. This is a
-documented absence, not an oversight. (The campaign-era monitoring stack
+A reliable perf-per-watt chart was therefore not generated: the data does
+not support the precision a chart would imply. (The campaign-era monitoring
+stack
 that could support better figures post-dates the campaigns and cannot
 retro-fit them.)
 
@@ -199,7 +199,7 @@ retro-fit them.)
 Two energy families exist in the evidence base, and they must not be
 conflated. Both are **GPU-scope** (GPU telemetry; never whole-system):
 
-**DEC8 (nextgen campaign) — Wh-per-task records with a defined metric.**
+**DEC8 (nextgen campaign): Wh-per-task records with a defined metric.**
 These carry an explicit metric definition, so they are the cleaner
 energy-efficiency evidence:
 
@@ -214,7 +214,7 @@ energy-efficiency evidence:
 The q4opt KV subtest's power figures are explicitly **not comparable**
 (workload mix differs) and are excluded from the chain.
 
-**DEC7 (v0.7.1 comparison campaign) — J/token chain, definition now
+**DEC7 (v0.7.1 comparison campaign): J/token chain, definition now
 recovered from the campaign records.** Configurations A→C→D of case
 study 2: 126.58 → 102.36 → 79.59 J/token (**−37.1%** chain, A→D),
 GPU-level scope. The intermediate 102.36 (config C) is a campaign-record
@@ -224,27 +224,27 @@ C29 convention). The metric definition was recovered verbatim from the
 campaign's energy record and its independent verification:
 
 > method: **"window-avg GPU0 power x wall / completion_tokens,
-> 1M-context cells, 1 Hz telemetry"** — GPU power only, not total system
+> 1M-context cells, 1 Hz telemetry"**: GPU power only, not total system
 > power.
 
 > **Sampling-label correction (C33).** The "1 Hz telemetry" above is quoted
 > verbatim from the campaign record and is the sampler's *configured*
-> interval. The Phase 6J recovery re-verification measured the *observed*
+> interval. The 2026-12-15 recovery re-verification measured the *observed*
 > median sampling gap in the retained DEC7 telemetry files at **1.825 s**
 > (≈0.548 Hz): the sampler sleeps its 1.0 s interval and then pays ≈0.82 s
 > of per-iteration subprocess overhead before the next sample. This does
-> **not** change the J/token arithmetic below — the numerator multiplies
+> **not** change the J/token arithmetic below: the numerator multiplies
 > window-average GPU0 power by the client-measured **wall** time, not by a
 > sample count, so the sampling label never entered the formula. It does
 > affect anyone recomputing window energy from sample counts: use the
 > observed 1.825 s interval, not 1 s/sample (assuming 1 s/sample understates
-> window energy by ≈1.825×). Window-average power itself is unbiased —
+> window energy by ≈1.825×). Window-average power itself is unbiased:
 > sampling was near-uniform, and time-weighted means differ from sample
 > means by +0.08–0.38%. See [`corrections.md`](corrections.md) C33.
 
 - **Numerator:** window-average GPU0 power (1 Hz telemetry) × client
-  wall time, over the FULL request window (prefill + decode).
-- **Denominator:** `completion_tokens` — **generated tokens only** (not
+  wall time, over the full request window (prefill + decode).
+- **Denominator:** `completion_tokens`: **generated tokens only** (not
   prompt, not processed).
 - **Cells:** 9 per config (3 workloads × 3 reps) at 1M context; config B
   omitted (no 1M cells by design).
@@ -256,8 +256,8 @@ magnitude check that flagged this chain during integration is now
 explained by the definition: at 1M context the request window is
 **prefill-dominated** (config A ~88 s prefill vs 0.4–2.5 s decode;
 config D ~53 s vs 0.3–2.1 s), while the denominator counts only the
-few generated tokens. A representative cell — 547.8 W × 88.5 s =
-48,480 J ÷ 199 completion tokens = 243.62 J/tok — shows the arithmetic:
+few generated tokens. A representative cell (547.8 W × 88.5 s =
+48,480 J ÷ 199 completion tokens = 243.62 J/tok) shows the arithmetic:
 a ~48 kJ prefill-dominated window divided by a ~200-token completion
 yields hundreds of J/tok, not the ~1 J/tok a decode-rate reading would
 suggest. The per-cell range is **62–360 J/tok** (generation-length
@@ -266,16 +266,16 @@ dependent). Consequently the campaign's own verification states the
 not be read as 'decode energy efficiency −37%'"**; decode-only energy
 is not separately resolvable at 1 Hz.
 
-**Guardrails for re-use.** (1) Quote the definition with any value —
-the denominator (completion tokens) and window (prefill-dominated 1M
-request) are the whole story. (2) Do not read the −37% as a decode-
+**Guardrails for re-use.** (1) Quote the definition with any value: the
+denominator (completion tokens) and window (prefill-dominated 1M request)
+determine the figure. (2) Do not read the −37% as a decode-
 efficiency improvement. (3) GPU-scope only; no whole-system figure.
 (4) No conversion of these J/token values into watts in this repository
 (the window/denominator chain does not support it). (5) The −37.1%
 direction is arithmetic over the recorded values
 ((126.58 − 79.59)/126.58 = 37.1%) and stands as a recorded comparison
 with the prefill caveat attached. See
-[`corrections.md`](corrections.md) (energy-figure investigation —
+[`corrections.md`](corrections.md) (energy-figure investigation,
 resolved).
 
 Valid identities, for readers who want to do their own arithmetic (all
@@ -296,17 +296,16 @@ above differ by orders of magnitude on this platform's workloads).
 
 ## 5. Illustrative operating costs
 
-**These rates are illustrative** ($0.10 / $0.15 / $0.20 / $0.30 per kWh) —
+**These rates are illustrative** ($0.10 / $0.15 / $0.20 / $0.30 per kWh):
 they are not the owner's actual utility rates, and no utility-account
 information appears in this repository. **Every figure below is GPU-
 telemetry scope**: it excludes CPU, board, storage, fans, and PSU
-conversion losses (whole-system draw is not part of these figures; continuous
-whole-system AC wall telemetry — 2026-10-27 → 2026-12-17 — is published in
-the Whole-system AC wall-power category; see section 1). They are planning illustrations, not bills.
+conversion losses (whole-system scope: section 1). They are planning
+illustrations, not bills.
 
 Basis: sampled GPU power band 535–572 W (single-GPU 1M decode runs,
 section 2). Sustained-load scenarios assume the band persists for the
-whole window — a deliberate worst-case-style illustration for GPU draw;
+whole window, a deliberate worst-case-style illustration for GPU draw;
 label it so when reusing.
 
 | Scenario | Energy (band) | $0.10/kWh | $0.15/kWh | $0.20/kWh | $0.30/kWh |
@@ -317,7 +316,7 @@ label it so when reusing.
 
 Per-million-generated-tokens illustration (decode-dominated workload,
 explicit assumptions: struct 1M decode rate 543 tok/s; sampled band
-applies; generated tokens only — prompt/prefill energy excluded):
+applies; generated tokens only; prompt/prefill energy excluded):
 
 | Rate | Cost per 10⁶ generated tokens |
 |---|---|
@@ -329,7 +328,7 @@ applies; generated tokens only — prompt/prefill energy excluded):
 (10⁶ tokens ÷ 543 tok/s = 1,841.6 s; 535–572 W × 1,841.6 s =
 985.3–1,053.4 kJ = 0.2737–0.2926 kWh. Prefill-inclusive requests,
 prompt-token denominators, and whole-system scope all change these
-numbers — state the denominator whenever you reuse them.)
+numbers; state the denominator whenever you reuse them.)
 
 **Do not** extrapolate the sustained band as typical monthly consumption
 without the labeling above: the band is from heavy decode runs; idle and
@@ -341,29 +340,26 @@ Generic implications for readers planning similar hardware (no
 site-specific electrical installation advice is given or implied;
 qualified-electrician territory stays with qualified professionals):
 
-- **PSU sizing**: size for the sustained load class, not burst — as
-  generic guidance only (hardware-reference §8). This repository cannot
-  supply the number: every figure here is per-card GPU telemetry and
-  whole-system draw is not part of this repository's per-card figures
-  (continuous whole-system AC wall telemetry — 2026-10-27 → 2026-12-17 — is
-  published in the Whole-system AC wall-power category), so PSU headroom must come from your own whole-system
+- **PSU sizing**: size for the sustained load class, not burst, as generic
+  guidance only (hardware-reference §8). This repository cannot supply the
+  number: every figure here is per-card GPU telemetry (whole-system scope:
+  section 1), so PSU headroom must come from your own whole-system
   measurement, not from these charts or the configured 600 W cap.
 - **UPS planning**: runtime scales inversely with sustained draw; the
   platform's UPS-driven shutdown policy (battery-only, two-strike
   confirmation) is documented in
   [`../operations/backup-and-power.md`](../operations/backup-and-power.md).
-  Size UPS load against your own measured **whole-system** sustained draw —
+  Size UPS load against your own measured **whole-system** sustained draw:
   never against nameplate sums, and never against the GPU-telemetry
   figures in this repository, which omit CPU, board, storage, fans, and
   PSU conversion losses.
 - **Cooling**: sustained inference is hours-at-load; airflow and card
   spacing are capacity inputs (hardware-reference §8). Campaign-era
-  telemetry showed temps ≤62 °C with no clock records — if you measure,
-  capture clocks and temperatures during runs (the gap this repository
-  documents is the lesson).
+  telemetry showed temps ≤62 °C with no clock records; if you measure,
+  capture clocks and temperatures during runs.
 - **Long-running workloads**: the 24 h column above is the planning
   shape for always-on serving; the GPU-scope exclusion means whole-system
-  cost is higher — measure your own wall draw before quoting totals.
+  cost is higher; measure your own wall draw before quoting totals.
 - **Performance per dollar of electricity**: at the illustrative rates,
   the per-million-token energy cost (section 5) is small relative to
   hardware amortization for most self-hosting workloads; the engineering

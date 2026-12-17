@@ -1,23 +1,23 @@
-# Benchmark research — landing page
+# Benchmark research: landing page
 
 This directory is the repository's integrated benchmark research track: a
 sanitized, evidence-backed account of real inference experiments run on the
 reference workstation, and the engineering decisions those experiments
-produced. It is the primary public entry point to the research — everything
+produced. It is the primary public entry point to the research; everything
 here stands on its own without reading the repository root first.
 
 Everything is **historical evidence**, not a live service and not a promise
-about your hardware. Every headline number travels with its limitation
-counterpart, its evidence ID, and its verification level; the boundary rules
-live in [`../../bench/README.md`](../../bench/README.md).
+about your hardware. Every headline number carries its evidence ID, its
+verification level, and its limitations; the boundary rules live in
+[`../../bench/README.md`](../../bench/README.md).
 
 
-**Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/) —
+**Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/):
 the chart-first view of this research (28 interactive charts + 7 table
 cards over the same dataset; offline copy in
 [`dashboard/`](dashboard/README.md)).
 
-**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/) —
+**Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/):
 the filterable, comparable, downloadable view of this dataset (2,584
 measurements · 126 evidence records); a single static page, also usable
 offline from [`explorer/`](explorer/README.md).
@@ -25,34 +25,32 @@ offline from [`explorer/`](explorer/README.md).
 ## Research summary
 
 Five campaign generations between 2026-12-01 and 2026-12-13 (plus the
-pre-basalt NInfer era — six eras carry retained measurements in total;
+pre-basalt NInfer era; six eras carry retained measurements in total,
 inventory.md §2) asked practical
 questions about running ~35B-class mixture-of-experts models on consumer-class
 dual-GPU hardware (2× RTX 5090, PCIe Gen4 x16, no NVLink). The work was
 audited into a machine-readable dataset: **126 evidence records carrying
-2584 measurements**, **15 deterministic charts**, **4 case studies**, and **6
+2584 measurements**, **19 deterministic charts**, **4 case studies**, and **6
 decision records**. Two campaigns carry independent re-derivation of their
-computed fields (DEC7 CMP7-010 — "no inflated or fabricated figures found";
-DEC8 NGC-012 — 80/80 per-config checks matched). Negative results, rejected
+computed fields (DEC7 CMP7-010: "no inflated or fabricated figures found";
+DEC8 NGC-012: 80/80 per-config checks matched). Negative results, rejected
 configs, one undiagnosed fault, and the full correction history are preserved.
 
 Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(Recomputed from the canonical CSVs by the `research-counts` validator; the
-research extent — ~100 experiment directories, ~350+ cells, ≥14,300
+research extent (~100 experiment directories, ~350+ cells, ≥14,300
 token-accounted requests, ~44,460 telemetry samples, 561 inventoried candidate
-groups — is on the [research inventory](inventory.md). The 16 result-category
+groups) is on the [research inventory](inventory.md). The 16 result-category
 tables are linked from the repository README.)*
 
-**The headline posture:** measured tradeoffs with their scopes attached —
-not a sales pitch, and not a claim that any configuration is universally
-optimal.
+**Scope:** every figure is a measured tradeoff with its scope attached; no
+configuration is claimed to be universally optimal.
 
 ## Research questions this track answers
 
-Each answer cites its evidence. Where a popular question has **no** supporting
-measurement, the gap is stated and the additional testing required is named —
-answers are never manufactured.
+Each answer cites its evidence. Where a question has no supporting
+measurement, the gap is stated and the additional testing required is named.
 
 1. **Is a second RTX 5090 worthwhile for local inference?** It depends on the
    workload shape. For *independent* concurrent requests, one server per GPU
@@ -79,18 +77,18 @@ answers are never manufactured.
    was microbenchmarked (RC1-S05); a pitched P2P head-transport path showed
    ~2× at the microbenchmark but **zero** end-to-end gain (RC1-R36). *This is
    a Gen4 x16 platform; no PCIe Gen5 measurement exists here.*
-5. **Can a single 32 GiB GPU handle one million tokens?** Yes — with int8 KV
+5. **Can a single 32 GiB GPU handle one million tokens?** Yes, with int8 KV
    cache. Cold prefill ~11.5k tok/s (87.3 s client wall for a ~10⁶-token (996,223-token) prompt,
    `cached_tokens: 0` verified), int8 KV at 12,189 B/token on a hybrid-attention
-   model, peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — measured,
+   model, peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom; measured,
    not guaranteed). Quality at 1M is **retrieval only** (RC1-R21/R23/R24; case
    study 3). *No million-token reasoning evaluation exists.*
 6. **How much GPU power does inference consume?** Measured GPU telemetry
    (watts): single-GPU 1M decode runs sampled **535–572 W**; DEC8 campaign
    averages span **364–647 W** across configuration families (FlashNext single
    364 W, dual 473.7 + 173.3 ≈ 647 W; FC1 567.6 / 471.4 W; q4opt 529.4 /
-   554.2 W). Scope is GPU telemetry — **never whole-system wall power**, and
-   the 600 W per-card figure is a configured limit, not consumption. See
+   554.2 W). Scope is GPU telemetry, never whole-system wall power; the
+   600 W per-card figure is a configured limit, not consumption. See
    [Power consumption](#power-consumption--efficiency-watts-first).
 7. **How does context length affect throughput?** Decode throughput generally
    falls as context depth grows, while prefill/TTFT rise with prompt length;
@@ -105,8 +103,8 @@ answers are never manufactured.
    trap (study headline −40%) (RC1-R15/R32; case study 4;
    [negative-results.md](negative-results.md)).
 9. **Which quantization choices performed best?** Calibrated NVFP4 expert
-   scales (RadixArk) beat the standard pack (+12.2% conv; struct +0.9%, prose +2.5% — workload-conditional; RC1-R25); int8
-   KV stayed the production choice for the 1M budget — fp16 KV costs ~8–10%
+   scales (RadixArk) beat the standard pack (+12.2% conv; struct +0.9%, prose +2.5%; workload-conditional; RC1-R25); int8
+   KV stayed the production choice for the 1M budget: fp16 KV costs ~8–10%
    decode / 5.4–5.9% prefill vs int8; DQ8 and MXFP8 arms were rejected with
    recorded mechanism (case study 4; RC1-R26/R27; NGC-006).
 10. **Does a faster engine produce more useful work?** Not necessarily.
@@ -125,66 +123,47 @@ answers are never manufactured.
     at 128 GiB (swap storm; NGC-017). The planning method and its limits are in
     [decision record 006](../decision-records/006-128gb-coexistence-budget.md)
     and [`../hardware-reference.md`](../hardware-reference.md). The E-phase
-    coexistence verdict rests on partial-load measurement (defer-not-abandon).
+    coexistence verdict rests on partial-load measurement; the full-load test
+    was deferred at a guard warning.
 
-**Questions this track deliberately does not answer** (no supporting
-measurement; named so readers do not assume coverage):
-
-- *PCIe Gen5 scaling* — the platform is Gen4 x16; a Gen5 comparison would
-  require different hardware.
-- *Tensor-parallel performance* — evaluated and rejected as a design option
-  with **zero local data** ([decision record 002](../decision-records/002-expert-split-not-tensor-parallel.md));
-  expert/layer splitting is not tensor parallelism. A TP study would require
-  engine support and a new campaign.
-- *Multi-day / multi-night replication* — no sustained multi-day runs exist;
-  that would require a new long-duration campaign.
-- *Whole-system wall-power correlation* — whole-system AC wall telemetry was
-  recorded continuously from 2026-10-27 through 2026-12-17 (99.878% of the
-  record span supported); benchmark harnesses did not natively log wall
-  telemetry, so correlation is retrospective. Published findings live in the
-  [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
-  category; this track's energy figures remain GPU-scoped.
-- *1M-token general reasoning* — retrieval-only evidence exists (n=9); a
-  long-context reasoning/QA evaluation would require a new campaign.
-- *Cross-engine head-to-head rankings* — no identical-workload data on this
-  platform; that would require a cross-engine campaign.
+Questions with no supporting measurement are consolidated under
+[What cannot be claimed from this research](#what-cannot-be-claimed-from-this-research).
 
 ## Hardware and software
 
-**Reference platform** (worked example, not a recommendation):
+**Reference platform** (worked example, not a recommendation). Full
+campaign-to-environment map, era boundaries, launch configurations, pack
+provenance, LACT tuning, and P2P/driver provenance:
+[`hardware-and-software.md`](hardware-and-software.md).
 
-| Component | Detail | Verification |
-|---|---|---|
-| CPU | AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, single NUMA node, logical CPUs 0–31, no AVX-512) | measured-historical + current system inspection |
-| Board / BIOS | Supermicro M12SWA-TF; American Megatrends Inc. BIOS 2.4a (2025-07-17) | measured-historical + current system inspection |
-| Memory | 128 GB DDR4 ECC RDIMM, quad-channel (4 × 32 GB) — Kingston Server Premier KSM32RD8/32MFR (CL22, dual-rank 2Rx8, 1.2 V; slots DIMMC1/DIMMD1/DIMG1/DIMMH1; SMBIOS part 9965754-053.C00G). All four configured at **3200 MT/s** (current system inspection); owner confirms no hardware changes between benchmark configurations; campaign artifacts do not log memory speed | current system inspection (configured speed) + owner-confirmed (retail SKU; continuity) |
-| GPUs | 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each (GPU0 = MSI board, VBIOS 98.02.2E.40.A0; GPU1 = PNY board, VBIOS 98.02.2E.40.0D); **non-stock LACT tuning** (owner-configured VRAM overclock + custom fan curves; current 14501 MHz memory clock / 14701 max are inspection spot readings, NOT sustained benchmark clocks; exact offsets not inferable; historical applicability under separate investigation — no stock-performance claim) | measured-historical (capacity) + current system inspection (boards/VBIOS/tuning) + owner-confirmed |
-| Interconnect | PCIe Gen4 x16 negotiated per GPU; **no NVLink** (shared NUMA node `NODE` via PCIe host bridges); patched/enabled PCIe P2P (non-stock). Campaign-era driver 620.70.06 is the upstream **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford, derived from tinygrad P2P work), commit `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, clean tree); retained compiled `nvidia.ko` == installed `nvidia.ko` (SHA-256-identical; full module hash in private provenance record) → installed-module provenance **strongly established**. Current bidirectional P2P read/write confirmed (`topo -p2p r`/`w` OK); owner confirms P2P enabled throughout benchmarking. Historical 615.71.09 (DEC1/Nov-30 era) used a separate EKI-INDRADI/open-gpu-kernel-module-ai-patch checkout with local CXL changes — do not attribute QuixiAI 620.70.06 to pre-installation campaigns; **no stock-vs-patched comparison claimed**; upstream benchmarks not incorporated | measured-historical (topology/no NVLink; DEC4 microbenchmarks) + current system inspection (P2P r/w, module hash) + owner-confirmed (historical enablement) |
-| Storage | dedicated NVMe model storage (ext4, `noatime`) | measured-historical |
-| OS / kernel | Ubuntu 26.04.1, kernel 7.0.0-44-generic | measured-historical |
-| NVIDIA driver | 620.70.06 open kernel module (QuixiAI/open-gpu-kernel-modules fork, commit `40b9ec2a177433fa9c22c9c96295ef177661caed`, locally compiled 2026-12-04); all recorded campaign benchmark runs (DEC4/5/7/8) post-date the 615.71.09 → 620.70.06 migration; DEC1 historical driver state unrecorded | measured-historical + current system inspection |
-| CUDA | runtime 13.4 / driver API 13.5 (engine-reported) | measured-historical |
+| Component | Detail |
+|---|---|
+| CPU | AMD Threadripper PRO 5955WX (16 cores / 32 threads, Zen 3, single NUMA node, logical CPUs 0–31, no AVX-512) |
+| Board / BIOS | Supermicro M12SWA-TF; American Megatrends Inc. BIOS 2.4a (2025-07-17) |
+| Memory | 128 GB DDR4 ECC RDIMM, quad-channel (4 × 32 GB); all four DIMMs configured at 3200 MT/s (current system inspection) |
+| GPUs | 2× NVIDIA RTX 5090, 32,607 MiB recorded capacity each (one MSI board, one PNY board); non-stock LACT tuning (owner-configured VRAM overclock + custom fan curves; details and verification classes in hardware-and-software.md) |
+| Interconnect | PCIe Gen4 x16 negotiated per GPU; **no NVLink** (both cards on the same NUMA node via PCIe host bridges); patched/enabled PCIe P2P, non-stock (provenance and verification in hardware-and-software.md) |
+| Storage | dedicated NVMe model storage (ext4, `noatime`) |
+| OS / kernel | Ubuntu 26.04.1, kernel 7.0.0-44-generic |
+| NVIDIA driver | 620.70.06 open kernel module (QuixiAI/open-gpu-kernel-modules fork, locally compiled 2026-12-04; provenance in hardware-and-software.md); all recorded campaign benchmark runs (DEC4/5/7/8) post-date the 615.71.09 → 620.70.06 migration; DEC1 historical driver state unrecorded |
+| CUDA | runtime 13.4 / driver API 13.5 (engine-reported) |
 
 **Software evaluated** (historical campaign eras vs later production pin are
-distinct — do not assume current versions applied to historical runs):
+distinct; do not assume current versions applied to historical runs):
 
 - **Inference engine:** basalt (third-party), across v0.6.0 (DEC4), v0.6.2
   (DEC5), 0.6.2-dev / v0.7.0 / v0.7.1 (DEC7), and v0.7.1 / v0.7.2 / v0.7.3
   (DEC8). Production pin: **basalt v0.7.1**.
 - **Models / packs:** Qwen4-35B-A3B NVFP4 (calibrated RadixArk `d8766aa8`,
-  standard `40f7b2c0` — provenance gap, DQ8 `48994d84`); FlashNext
+  standard `40f7b2c0` (provenance gap), DQ8 `48994d84`); FlashNext
   `Qwen3.8-FN-NVFP4-DQ6_K`; official engine-author packs (DEC7 `82d6bdee`,
   DEC8 NVFP4 `09bc931b`, MXFP8 `70435cde`).
 - **KV-cache configurations:** int8 (production) and fp16 (comparison); KV
-  precision was never explicitly logged — identity rests on directory names +
+  precision was never explicitly logged; identity rests on directory names +
   kv-slot byte signatures.
 - **Speculative-decoding configurations:** DFlash2 (external 395M draft),
   built-in MTP (control arms), plain; speculative-width and MTP-depth/window
   sweeps.
-
-Full campaign-to-environment map, era boundaries (do-not-splice rules), launch
-configurations, and pack provenance:
-[`hardware-and-software.md`](hardware-and-software.md).
 
 ## Campaign timeline
 
@@ -202,47 +181,30 @@ sub-streams, not separate generations.
 
 ## Key findings
 
-With scopes intact (full statements in [`findings.md`](findings.md); every
-number cites an evidence ID resolvable in [`data/evidence-index.csv`](data/evidence-index.csv)):
-
-- **1M-token context fits one 32 GiB card** (int8 KV; cold prefill ~11.5k
-  tok/s; 87.3 s client wall; peak VRAM 31,358–31,418 MiB of 32,607). Quality
-  at 1M is **retrieval only**. (RC1-R21/R23/R24; case study 3)
-- **Dual-GPU expert splitting: prefill wins, decode usually doesn't.** Up to
-  ~1.8× prefill at ≥250K against 10.8–32.8% decode regressions at 32K–500K on the shipped ladder (study range extends to a 2.4% floor not itemized in the dataset, findings F3);
-  12.6–74.7% of decode expert reads cross PCIe. Placement-policy confound
-  disclosed; not a clean GPU-count experiment; not tensor parallelism.
-  (RC1-R10/R17/R18; case study 1)
-- **Two independent instances beat one big model for the measured workload:**
-  1.93× aggregate decode (1,691.3 vs 878.0 tok/s), short-output 128K retrieval
-  scope — not continuous batching, not sustained long-form. (RC1-R20; DR 001)
-- **The fastest configuration was rejected for production.** +10% useful
-  tasks/hour but tool-reliability 0.833 against a 0.95 gate; production kept
-  the conservative configuration and re-verified acceptance 14/14 twice.
-  (case study 2; DR 005)
-- **Speculative decoding is workload-conditional:** up to 3.42× on structured
-  prompts at 95.4% acceptance — and a −40% width-2 collapse from an engine
-  auto-tuner trap. (RC1-R13/R15/R32; case study 4)
-- **Engine-version behavior is measurable and version-bounded:** a confirmed
-  v0.7.0 decode regression, a preserved v0.7.0 long-prompt tail-loss defect
-  with forensics, and a v0.7.1 post-1M-context TTFT tail (+5.55 s, accepted
-  and monitored, no fix claim). (CMP7-004/005/006; findings)
-- **Energy, scoped and defined:** the DEC7 configuration chain (A→C→D) 126.58 → 102.36 → 79.59
-  J/token (−37.1%) is GPU-scope and **prefill-dominated** — it must NOT be read
-  as decode energy efficiency. The DEC8 Wh-per-task records carry their own
-  defined metric. (case study 2 context; [power-and-efficiency.md](power-and-efficiency.md))
-
-## Best-supported comparisons
+Full statements with scopes intact in [`findings.md`](findings.md); every
+number cites an evidence ID resolvable in [`data/evidence-index.csv`](data/evidence-index.csv).
 
 | Comparison | Result | Scope / caveat | Source |
 |---|---|---|---|
-| Single vs dual GPU, decode (matched depth) | dual regresses 10.8–32.8% (shipped ladder) below 1M; near parity at 1M except struct, where dual is ~10.7% faster (601 vs 543 tok/s) | placement-policy confound; expert-split ≠ TP | case study 1; [decode-context.svg](charts/decode-context.svg) |
+| Single vs dual GPU, decode (matched depth) | dual regresses 10.8–32.8% (shipped ladder) below 1M; near parity at 1M except struct, where dual is ~10.7% faster (601 vs 543 tok/s) | placement-policy confound (not a clean GPU-count experiment); expert-split is not tensor parallelism | case study 1; [decode-context.svg](charts/decode-context.svg) |
 | Single vs dual GPU, prefill (≥250K) | dual up to ~1.8× | long-context prefill only | RC1-R18; case study 1 |
 | One shared model vs two independent instances | 1.93× aggregate (1,691.3 vs 878.0 tok/s) | short-output 128K retrieval; not batching | RC1-R20; [instance-scaling.svg](charts/instance-scaling.svg) |
 | Speculative width / decoder | DEC5: up to 3.42× struct @ 95.4% acc; DEC4: width-2 −40% | DEC5 2-pass means; DEC4 cold 400-token probe | case study 4; RC1-R15 (DEC5) / RC1-R32 (DEC4) |
 | KV int8 vs fp16 | int8 wins decode/prefill budget for 1M | fp16 KV costs ~8–10% decode / 5.4–5.9% prefill | RC1-R27; DR 003 |
 | Calibrated NVFP4 vs standard pack | calibrated +12.2% conv (struct +0.9%, prose +2.5%) | ABBA ×2; workload-conditional; standard-pack provenance gap | RC1-R25 |
 | Official vs RadixArk pack, both on v0.7.1 (DEC7 D vs C) | decode +4–17%, struct/32K +39.3% | pack delta at fixed engine; campaign-local letters; never splice across campaigns | CMP7-011 |
+
+Two further results:
+
+- **Engine-version behavior is measurable and version-bounded:** a confirmed
+  v0.7.0 decode regression, a preserved v0.7.0 long-prompt tail-loss defect
+  with forensics, and a v0.7.1 post-1M-context TTFT tail (+5.55 s, accepted
+  and monitored, no fix claim). (CMP7-004/005/006; findings)
+- **Energy, scoped and defined:** the DEC7 configuration chain (A→C→D)
+  126.58 → 102.36 → 79.59 J/token (−37.1%) is GPU-scope and
+  **prefill-dominated**; it must not be read as decode energy efficiency.
+  The DEC8 Wh-per-task records carry their own defined metric.
+  (case study 2 context; [power-and-efficiency.md](power-and-efficiency.md))
 
 ## Power consumption — efficiency (watts first)
 
@@ -264,46 +226,41 @@ equated with whole-system wall power.
 The FlashNext dual-vs-single relationship is the one within-family comparison
 carried as a ratio: the dual arm draws **≈1.78×** the single-arm power
 (647.0 / 364.0 = 1.7775) for **≈1.82×** the throughput (1707.7 / 938.9 =
-1.8188) — ≈energy-neutral per task (0.359 vs 0.370 Wh/task). The campaign
+1.8188): ≈energy-neutral per task (0.359 vs 0.370 Wh/task). The campaign
 record quotes "1.77× power for 1.82× throughput"; the 1.77× figure is
 consistent with truncation of 1.7775 (correctly rounded: 1.78×). The dual-arm
 averages were independently re-verified from shipped 1-Hz telemetry
 (473.70 + 173.26 = 646.96 W); the single-arm 364 W is a campaign-record
 figure (its telemetry was lost to a resumed-session overwrite).
 
-**Scope rules (stated, not estimated):** energy figures in this track are
-**GPU-scoped** — GPU telemetry (NVIDIA monitoring tools, per card), never
-equated with whole-system wall power. Wall power is a separate measurement
-boundary: AC input at the wall outlet, inclusive of both GPUs, CPU,
-platform, cooling, and PSU conversion losses. Whole-system AC wall telemetry
-was recorded continuously from 2026-10-27 through 2026-12-17 (99.878%
-supported); benchmark harnesses did not natively log wall telemetry, so wall
-correlation is retrospective and published findings live in the
-Whole-system AC wall-power category, where gross consumption is
-distinguished from incremental consumption above idle. The 600 W figure is a
-configured limit, never consumption; **do not** use these figures for PSU
-sizing, circuit loading, or UPS capacity. Net-energy residuals the GPU
-telemetry cannot reconcile are labelled unresolved, not attributed to a
-mechanism. Energy figures
-(Wh/task, J/token) and their metric definitions, plus illustrative operating
-costs at configurable rates, are in
+**Scope:** every figure here is GPU telemetry (NVIDIA monitoring tools, per
+card); GPU telemetry is not whole-system wall power. Whole-system AC wall
+telemetry was recorded continuously from 2026-10-27 through 2026-12-17
+(99.878% of the record span supported); the benchmark harnesses did not
+natively log wall telemetry, so wall correlation is retrospective, and its
+published findings live in the
+[Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
+category. The 600 W figure is a configured limit, not consumption; do not
+use these figures for PSU sizing, circuit loading, or UPS capacity. Energy
+figures (Wh/task, J/token) with their metric definitions, plus illustrative
+operating costs at configurable rates:
 [power-and-efficiency.md](power-and-efficiency.md). Charts:
 [power-comparisons.svg](charts/power-comparisons.svg),
 [gpu-power.svg](charts/gpu-power.svg).
 
 ## Negative results
 
-Preserved failures and nulls are first-class evidence, not cleanup items:
+Preserved failures and nulls from the campaigns:
 
 - CPU worker scaling 8→31: **zero** effect (RC1-R28).
 - CCD-aware worker pinning: verified active, **zero** throughput effect (RC1-R37).
 - P2P head transport: ~2× at the microbenchmark, **zero** end-to-end gain (RC1-R36).
 - Speculative width 2: **−40%** collapse into an engine auto-tuner trap (RC1-R32).
-- A 7× throughput collapse (DEC4 run-6) remains **undiagnosed** — diagnostics
-  contain no fault evidence; never presented as resolved (RC1-R40;
+- A 7× throughput collapse (DEC4 run-6) remains **undiagnosed**; diagnostics
+  contain no fault evidence, and it is not presented as resolved (RC1-R40;
   [negative-results.md](negative-results.md)).
-- FC2 strict batch-identity **FAILED** on both FlashNext arms — preserved as a
-  negative result, explicitly not a correctness pass (NGC-016).
+- FC2 strict batch-identity failed on both FlashNext arms; preserved as a
+  negative result, not a correctness pass (NGC-016).
 
 Full catalog: [negative-results.md](negative-results.md).
 
@@ -335,7 +292,7 @@ verification classifications are defined in
 | [`data/schema.md`](data/schema.md) | Dataset schema, units conventions, the seven verification classifications, derivation rules. |
 | [`data/chart-data/`](data/chart-data/) | Per-chart series; every plotted value carries its source reference. |
 | [`charts/`](charts/) | Deterministically regenerated SVG charts + `generate.py`. |
-| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer — filter, inspect, guarded-compare, and download the measured dataset (no backend, no tracking). |
+| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer: filter, inspect, guarded-compare, and download the measured dataset (no backend, no tracking). |
 
 The private audit record holds the full source-path mapping; it never enters
 this repository. Sanitized source references point at campaign directories and
@@ -343,9 +300,9 @@ files by their recorded (non-private) names.
 
 ### Research categories
 
-The 15 evidence-supported research categories — each carries the question
-investigated, hardware/software configuration, methodology, generated result
-tables, charts, practical interpretation, limitations/confounders, evidence
+The 16 research categories, each carrying the question investigated,
+hardware/software configuration, methodology, generated result tables,
+charts, practical interpretation, limitations/confounders, evidence
 references, and downloadable-dataset links:
 
 1. [Model and engine comparisons](categories/01-model-engine-comparisons.md)
@@ -371,7 +328,7 @@ references, and downloadable-dataset links:
   `derivation` column. Recompute any percentage or ratio directly.
 - Charts regenerate deterministically: `python3 docs/performance/charts/generate.py`
   rewrites `docs/performance/charts/*.svg` from `data/chart-data/` (Python 3
-  standard library only; two runs are byte-identical — the quality gate
+  standard library only; two runs are byte-identical; the quality gate
   enforces this).
 - The CPU-only [fixture runner](../../bench/harness/) demonstrates the
   result-processing pipeline on **synthetic** data. It is new repository
@@ -380,50 +337,63 @@ references, and downloadable-dataset links:
   recorded engine builds, 2× 32 GiB consumer GPUs on PCIe Gen4 x16 without
   NVLink, an AVX-2-class CPU, ~128 GiB system RAM, the reference packs rebuilt
   via the engine's converter, and the recorded power-limit/ulimit conditions).
-  The study's own honesty statement — "full reproduction is NOT claimable for
-  most experiments" — is carried verbatim in
+  The study's reproduction statement (full reproduction is not claimable
+  for most experiments) is carried in
   [`../reproducing.md`](../reproducing.md).
 
 ## What cannot be claimed from this research
 
-- No million-token **reasoning** evaluation exists (retrieval only, n=9).
+No supporting measurement exists for the following; each entry names the
+additional testing that would be required:
+
+- No million-token **reasoning** evaluation (retrieval-only evidence exists,
+  n=9); a long-context reasoning/QA evaluation would require a new campaign.
+  Accuracy results elsewhere in this track are supplemental-exploratory
+  (n=1 per cell; one column triple-confounded), and grader corrections are
+  published both ways ([findings.md](findings.md) F7).
 - No tensor-parallel measurements exist on this platform; TP is discussed as
-  evaluated-and-rejected design reasoning only ([DR 002](../decision-records/002-expert-split-not-tensor-parallel.md)).
-- No PCIe Gen5 comparison exists (the platform is Gen4 x16).
-- No cross-engine head-to-head rankings (no identical-workload data).
+  evaluated-and-rejected design reasoning only
+  ([DR 002](../decision-records/002-expert-split-not-tensor-parallel.md)).
+  Expert/layer splitting is not tensor parallelism. A TP study would require
+  engine support and a new campaign.
+- No PCIe Gen5 comparison exists: the platform is Gen4 x16; a Gen5
+  comparison would require different hardware.
+- No cross-engine head-to-head rankings: no identical-workload data exists on
+  this platform; that would require a cross-engine campaign.
+- No multi-day / multi-night replication: no sustained multi-day runs exist;
+  that would require a new long-duration campaign.
 - Whole-system wall-power findings are published in the
   [Whole-system AC wall-power](categories/16-whole-system-ac-wall-power.md)
-  category (recorded continuously 2026-10-27 → 2026-12-17; correlation
-  retrospective). GPU-scoped figures in this track keep their scope labels.
-- No multi-day replication exists.
+  category: AC wall telemetry was recorded continuously from 2026-10-27
+  through 2026-12-17 (99.878% of the record span supported), and correlation
+  with benchmark runs is retrospective because the harnesses did not natively
+  log wall telemetry. GPU-scoped figures in this track keep their scope
+  labels.
 - One historical platform fault (a 7× throughput collapse) remains
-  **undiagnosed** and is never presented as resolved.
-- Accuracy results are supplemental-exploratory (n=1 per cell; one column
-  triple-confounded); grader corrections are published both ways
-  ([findings.md](findings.md) F7).
+  **undiagnosed**; diagnostics contain no fault evidence, and it is not
+  presented as resolved.
 
-The complete list is [limitations.md](limitations.md) — the disclosure backbone
-for every claim in this track.
+The complete list is [limitations.md](limitations.md).
 
-## Corrections and research transparency
+## Corrections
 
 The source study's self-corrections (C1–C21) and this integration's
-reconciliation notes (C22–C34, incl. the Phase 6J recovery corrections
-C33–C34) ship in full, including corrections that changed
-published numbers and discrepancies that were flagged rather than force-
-reconciled: [corrections.md](corrections.md).
+reconciliation notes (C22–C34, including the 2026-12-15 recovery-pass
+corrections C33–C34) ship in full, including corrections that changed
+published numbers and discrepancies left flagged where the records do not
+support a resolution: [corrections.md](corrections.md).
 
 ## Case studies and directory map
 
 Four decision-focused case studies:
 
-1. [Dual-GPU PCIe tradeoff](case-studies/dual-gpu-pcie-tradeoff.md) — expert
+1. [Dual-GPU PCIe tradeoff](case-studies/dual-gpu-pcie-tradeoff.md): expert
    placement over PCIe Gen4 x16 (decision records 001/002).
-2. [One-million-token context on a single GPU](case-studies/one-million-context-single-gpu.md) —
+2. [One-million-token context on a single GPU](case-studies/one-million-context-single-gpu.md):
    memory accounting, cold-prefill speed, retrieval quality (DR 003).
-3. [Production gate](case-studies/production-gate-case-study.md) — the
+3. [Production gate](case-studies/production-gate-case-study.md): the
    reliability decision that rejected the fastest candidate (DR 005).
-4. [Quantization and efficiency](case-studies/quantization-and-efficiency.md) —
+4. [Quantization and efficiency](case-studies/quantization-and-efficiency.md):
    speculative decoding, KV precision, pack calibration (DR 004).
 
 | File | Purpose |
@@ -434,7 +404,7 @@ Four decision-focused case studies:
 | [power-and-efficiency.md](power-and-efficiency.md) | Power in watts (GPU-telemetry scope), energy figures with metric definitions, illustrative operating costs. |
 | [limitations.md](limitations.md) | Scope, measurement, comparability, attribution, and statistical limits. |
 | [negative-results.md](negative-results.md) | Preserved failures, nulls, and the undiagnosed platform fault. |
-| [corrections.md](corrections.md) | The study's self-correction history (C1–C21) and integration reconciliation (C22–C34, incl. Phase 6J recovery corrections C33–C34). |
+| [corrections.md](corrections.md) | The study's self-correction history (C1–C21) and integration reconciliation (C22–C34, incl. recovery-pass corrections C33–C34). |
 | [case-studies/](case-studies/) | Four engineering case studies. |
 | [data/](data/) | Machine-readable sanitized dataset. |
 | [charts/](charts/) | Regenerated visualizations + generator. |

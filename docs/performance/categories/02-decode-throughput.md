@@ -12,56 +12,29 @@ decimals (the dataset keeps recorded literals).
 
 ## Question
 
-How does single-request decode throughput (tok/s) behave across context
+How does single-request decode throughput (tok/s) vary with context
 depth, GPU topology, workload class, engine/pack era, and speculative
-configuration — and what are the recorded boundaries of each comparison?
+configuration? Each comparison carries its recorded boundaries.
 
 ## Configuration
 
-- **Platform:** AMD Threadripper PRO 5955WX (16C/32T, Zen 3, single NUMA
-  node, no AVX-512); Supermicro M12SWA-TF; AMI BIOS 2.4a (2025-07-17); 128 GB
-  DDR4 ECC RDIMM quad-channel (4 × 32 GB — Kingston KSM32RD8/32MFR, all four
-  configured at **3200 MT/s** per current system inspection; campaign
-  artifacts do not log memory speed); 2× NVIDIA RTX 5090 (32 GiB each, two
-  independent budgets — GPU0 MSI, GPU1 PNY); PCIe Gen4 x16 per GPU, **no
-  NVLink**. Full detail:
-  [hardware-and-software.md](../hardware-and-software.md).
-- **Non-stock GPU tuning (disclosed):** both RTX 5090 cards run
-  owner-configured LACT VRAM overclocking + custom fan curves for reduced
-  operating temperatures. Current memory-clock readings are inspection spot
-  readings, NOT sustained benchmark clocks; exact overclock offsets must not
-  be inferred from them, and historical per-campaign tuning applicability is
-  under separate investigation and not retained in artifacts. No
-  stock-performance claim is made: every temperature/power/VRAM figure
-  reflects the platform **as configured at measurement time**.
-- **PCIe P2P provenance (non-stock; upstream credited):** the campaign-era
-  driver (620.70.06 — DEC4/DEC5/DEC7/DEC8, all post-date the 2026-12-04
-  migration) is the upstream **QuixiAI/open-gpu-kernel-modules** fork — Eric
-  Hartford's fork of the NVIDIA open GPU kernel modules, derived from the
-  tinygrad P2P work (source commit
-  `40b9ec2a177433fa9c22c9c96295ef177661caed`); the retained compiled module
-  and the installed module are SHA-256-identical, so installed-module
-  provenance is strongly established. The earlier 615.71.09 driver (DEC1/
-  Nov-30 era) used a separate EKI-INDRADI patch checkout — the QuixiAI
-  620.70.06 driver must NOT be attributed to campaigns that predate its
-  installation. Third-party work is credited upstream; **no stock-versus-
-  patched comparison is claimed** and **upstream benchmark results are not
-  incorporated**. Current bidirectional P2P read/write is system-verified;
-  the owner confirms P2P was enabled throughout benchmarking.
-- **Configuration provenance discipline:** current system inspection,
-  owner-confirmed historical configuration, and campaign-retained
-  configuration are three distinct evidence classes and are NOT collapsed.
-  No physical hardware changes occurred between benchmark configurations
-  (owner-confirmed). All Qwen4 and FlashNext campaigns used the basalt
-  engine (owner-confirmed; build stamps retained); the separate December 1
-  historical record remains unresolved (C34).
+Platform: reference workstation: 2× NVIDIA RTX 5090 (two independent
+32 GiB budgets, GPU0 MSI / GPU1 PNY), PCIe Gen4 x16 per GPU, no NVLink;
+AMD Threadripper PRO 5955WX; 128 GB DDR4 ECC quad-channel. The platform
+runs non-stock GPU tuning (owner-configured LACT VRAM overclock + custom
+fan curves) and non-stock PCIe P2P (patched campaign-era driver,
+credited upstream, enabled throughout benchmarking); figures reflect the
+platform as configured at measurement time, not stock. Full platform
+detail, the tuning/P2P disclosures, and the three provenance classes
+(current inspection / owner-confirmed history / campaign-retained):
+[hardware-and-software.md](../hardware-and-software.md).
 - **Campaigns in this category:** DEC4 (FlashNext model, basalt 0.6.0,
   400-token cold probe sweeps), DEC5 (Qwen4-35B-A3B, basalt 0.6.2, context
   ladders), DEC7 (engine×pack grid, 3 reps/cell), DEC8 (ladders short..250K,
   1M probes n=1 variance-flagged). The campaigns are disjoint eras;
   cross-campaign throughput comparison is invalid and never made.
-- **Workloads:** conv / struct / prose synthetic opaque token-ID fixtures —
-  NOT natural text; their token distributions are not published artifacts.
+- **Workloads:** conv / struct / prose synthetic opaque token-ID fixtures,
+  not natural text; their token distributions are not published artifacts.
   Throughput is workload-conditional throughout.
 - **Drafter boundary:** plain/MTP (early DEC5) vs DFlash2 (all RadixArk-era
   serving configs); the final-scaling ladder's drafter launch args are not
@@ -75,8 +48,8 @@ otherwise ([methodology.md](../methodology.md) §1). Repetition structure
 differs by campaign: DEC5 mostly single-pass (ABBA ×2 in the calibration
 family); DEC7 3 reps/cell with median + recorded sd; DEC8 2 reps/cell
 medians with n=1 probes variance-flagged; DEC4 2 runs/arm
-([methodology.md](../methodology.md) §12.5). Rep-level detail rows are published for DEC7 only (repetitions.csv); the other eras' rep counts are recorded in row-level fields (limitations / sample_count) — per-rep rows are not part of the published set. DEC4 sweep values are *cold*
-400-token generations (prefill+decode mixed) — not steady-state decode
+([methodology.md](../methodology.md) §12.5). Rep-level detail rows are published for DEC7 only (repetitions.csv); the other eras' rep counts are recorded in row-level fields (limitations / sample_count); per-rep rows are not part of the published set. DEC4 sweep values are *cold*
+400-token generations (prefill+decode mixed), not steady-state decode
 throughput. Acceptance and draft-length instrumentation is engine-reported,
 not externally validated (standing caveat). Generated-token counts vary
 run-to-run (922–7230), so cross-config per-test comparisons are per-token-
@@ -84,9 +57,9 @@ rate comparisons over different output sets.
 
 ## Results
 
-### DEC5 final-scaling ladder — decode (45 cells: context × topology × workload)
+### DEC5 final-scaling ladder: decode (45 cells: context × topology × workload)
 
-**DEC5 final-scaling ladder — decode by context × topology × workload**
+**DEC5 final-scaling ladder: decode by context × topology × workload**
 | experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DEC5-FINAL-SCALING | decode_tps_conv | conv | short | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 606 |  | tok/s |
@@ -138,13 +111,13 @@ rate comparisons over different output sets.
 Fixture workloads are synthetic and opaque (workload-conditional labels); the gpu/quant columns carry the recorded topology × KV-precision variants. Do not splice ladders: the final-scaling int8 and long-decode DFlash2 series diverge 10–23% at 250K/500K (cause not recorded). Acceptance is engine-reported, not externally validated; acceptance ladders are in t07_accept.
 
 Chart: [decode-context.svg](../charts/decode-context.svg) (decode tok/s by
-context depth × GPU config across three workload panels — the published
+context depth × GPU config across three workload panels: the published
 chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 1M dual-fp16 re-run).
 
-### DEC7 grid decode medians — single-request vs pass-2
+### DEC7 grid decode medians: single-request vs pass-2
 
-**DEC7 throughput grid — decode medians (single-request cells)**
+**DEC7 throughput grid: decode medians (single-request cells)**
 | experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DEC7-TPM-GRID | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | drafter=dflash2;spec=8 | 608.0 | 113.925 | tok/s |
@@ -240,7 +213,7 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 
 3 reps/cell, median + recorded sd. B omitted 500K/1M by design. Pass-2 bias cells are n=1 (sd 0.0) and are a measurement-discipline check, not steady-state throughput.
 
-### DEC8 per-config ladders — decode medians, short..250K per config (1M probes variance-flagged)
+### DEC8 per-config ladders: decode medians, short..250K per config (1M probes variance-flagged)
 
 **DEC8 ladder decode medians (short..250K per config; 1M probes variance-flagged)**
 | experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
@@ -411,9 +384,9 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 1000000 | single | NVFP4 | basalt v0.7.3 | — | 21.7 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 1000000 | single | MXFP8 experts | basalt v0.7.3 | — | 21.7 |  | tok/s |
 
-2 reps/cell (medians); the FlashNext family's native context is 262,144 — no 1M cells for it by design; the rendered 1M rows are Qwen4-era FC1/Q4OPT ladder cells and 1M probes (n=1, variance-flagged). Q4OPT arms A (v0.7.1) / B–D (v0.7.3) share recorded quantization/config strings — the engine column (engine_version) + dataset provenance distinguish arms.
+2 reps/cell (medians); the FlashNext family's native context is 262,144: no 1M cells for it by design; the rendered 1M rows are Qwen4-era FC1/Q4OPT ladder cells and 1M probes (n=1, variance-flagged). Q4OPT arms A (v0.7.1) / B–D (v0.7.3) share recorded quantization/config strings; the engine column (engine_version) + dataset provenance distinguish arms.
 
-### DEC4 sweep probes — 400-token cold decode
+### DEC4 sweep probes: 400-token cold decode
 
 **DEC4 probe decode (400-token cold, conv/struct/prose)**
 | experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
@@ -499,7 +472,7 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | — | decode_tps_conv | cold 400-token probe decode, spec width 2 | 262144 | — | NVFP4 + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | — | 245.7 |  | tok/s |
 | — | decode_tps_conv | cold probe decode, spec width 8 (comparison anchor) | 262144 | — | NVFP4 + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | — | 398 |  | tok/s |
 
-DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bounded (FlashNext model, basalt 0.6.0). Flags for two sweeps were recorded as directory names only. Rows span the recovered worker/governor/affinity and MTP-configuration probe campaigns plus the recorded spec-width probes; the config column carries per-run labels (A1…D2, run-N-mtp-X). DEC4-WORKER-GOV spans two comparison directories (worker-count and affinity-mask; the duplicate-dir fact is ONE experiment, D-6I-4) — arm labels repeat once per directory; the rows are distinct measurements distinguished by value + dataset provenance (source_ref).
+DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bounded (FlashNext model, basalt 0.6.0). Flags for two sweeps were recorded as directory names only. Rows span the recovered worker/governor/affinity and MTP-configuration probe campaigns plus the recorded spec-width probes; the config column carries per-run labels (A1…D2, run-N-mtp-X). DEC4-WORKER-GOV spans two comparison directories (worker-count and affinity-mask; the duplicate-dir fact is one experiment, D-6I-4); arm labels repeat once per directory; the rows are distinct measurements distinguished by value + dataset provenance (source_ref).
 
 ## Interpretation
 
@@ -509,23 +482,23 @@ DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bound
   like every published workload (final-scaling single-int8 struct: 1174
   short → 543–545 1M tok/s), but it holds the widest absolute decode
   margin at every depth and the DFlash2-vs-MTP struct gap widens with
-  depth (+73% at 1M, 545 vs 315 — plotted long-decode series, derived;
+  depth (+73% at 1M, 545 vs 315; plotted long-decode series, derived;
   findings.md F2). The short-context DFlash2 struct cell is 1155 (3.42×
   plain 338); ladders are never spliced (findings.md F2 scope note).
 - Dual vs single decode is topology-conditional, not a free speedup: single
   ≥ dual at every matched depth except 1M on the shipped ladder; dual loses
   up to 32.8% at 32K–500K (10.8–32.8% across the plotted configs; the
   study's corrected range is 2.4–32.8% config-dependent, and the 2.4% floor's
-  underlying configuration is not itemized in the shipped dataset — C4;
+  underlying configuration is not itemized in the shipped dataset (C4;
   findings F3). Full treatment:
   [category 04](04-single-vs-dual-gpu.md).
 - The DEC7 grid is the only campaign whose full decode grid carries per-cell
-  sd (DEC5 retains ±sd in the 2-pass ABBA families) — e.g. config A conv/1M:
+  sd (DEC5 retains ±sd in the 2-pass ABBA families): e.g. config A conv/1M:
   284.6 tok/s, sd 35.229. The grid values, not just the TTFT chain, are the
   evidence.
 - DEC8 ladders expose the v0.7.3-era 1M-struct regression surface: A 137.6
   tok/s baseline vs B 23.2 / C 21.7 / D 21.7 (n=1 probes, variance-flagged;
-  A/C/D render from the dataset — B's 1M figure is a retained
+  A/C/D render from the dataset; B's 1M figure is a retained
   campaign-record citation (q4opt-q1 b-ladder-1m, n=1), not a published
   measurement row); the production confirmation recorded a 24.1 tok/s
   median over 3 reps. Keep the n=1-probe and n=3-confirmation scopes
@@ -533,7 +506,7 @@ DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bound
   [negative-results.md](../negative-results.md) §10.1).
 - DEC4 probe deltas in the depth/window/suffix families are small (±5%) and
   are not steady-state throughput; the width-2 arm is the recorded exception
-  (engine auto-tuner collapse —
+  (engine auto-tuner collapse;
   [category 07](07-speculative-decoding.md)).
 
 ## Limitations
@@ -545,20 +518,20 @@ DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bound
   data; drafter launch args not recorded) and the long-decode DFlash2 series
   (chart04 data) diverge 10–23% at 250K/500K single-GPU decode (dual
   configurations diverge further where recorded; agreement ≤1.7% at 32K,
-  ≤0.4% at 1M — recomputed from the shipped chart01/chart04 rows); the
+  ≤0.4% at 1M, recomputed from the shipped chart01/chart04 rows); the
   spread's cause is not recorded in the artifacts (findings F2;
   [limitations.md](../limitations.md) §3.16).
 - DEC4 values are 400-token cold probes (prefill+decode mixed), not
   steady-state decode rates.
 - DEC8 1M probes are n=1 in-campaign (variance flagged); the production
-  1M-struct confirmation used 3 reps — the two scopes are distinct and both
+  1M-struct confirmation used 3 reps; the two scopes are distinct and both
   correct in scope (limitations §2.21; D-6I-3).
 - Acceptance/draft-length instrumentation is engine-reported, not externally
   validated (limitations §5.3).
 - DEC7-B carried the v0.7.0 tail-loss defect; B results above 2K prompts are
   unsuitable for useful-work comparisons (CMP7-005).
 - DEC7-A is baseline-conditional (0.6.2-DEV, +618 commits over tagged
-  v0.6.2 — CMP7-013).
+  v0.6.2; CMP7-013).
 - No cross-campaign decode comparison: DEC4 vs DEC5 differ in model, engine
   build, drafter, and topology; DEC7/DEC8 letters are campaign-local and
   never spliced (C26).
@@ -567,7 +540,7 @@ DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bound
 
 - Evidence records: RC1-R01…R15 (DEC5 ladders and drafter arms),
   RC1-R32…R38 (DEC4 sweeps), CMP7-001…016 (DEC7), NGC-001…026 (DEC8), plus
-  Phase 6J recovery records (REC5/REC7/REC8 schemes in
+  recovery records (REC5/REC7/REC8 schemes in
   [`../data/evidence-index.csv`](../data/evidence-index.csv)).
 - Downloadable sanitized measurements:
   [`../data/measurements.csv`](../data/measurements.csv) ·
@@ -577,6 +550,6 @@ DEC4 cold 400-token probes are prefill+decode mixed, not steady-state; era-bound
   by campaign, engine, quantization, context, workload).
 - Historical references (pre-basalt eras, separate table):
   [`../data/historical-references.csv`](../data/historical-references.csv)
-  — NInfer-era decode rows are attributed references, NOT controlled
+  NInfer-era decode rows are attributed references, not controlled
   comparisons; the December 1 record's engine/model attribution is
   unresolved (C34).

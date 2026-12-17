@@ -37,12 +37,12 @@ what methodology must accompany the numbers?
 4. **Width sweep (2–8; adopted width 8)**: width 2 collapsed
    −31…−53% per workload (DEC4-FlashNext campaign; not comparable with
    the DEC5 arms; study headline: −40%; engine auto-tuner GDN-split
-   trap); no width beyond 8 exists in any artifact — width behavior is
+   trap); no width beyond 8 exists in any artifact; width behavior is
    not monotonic and must be tuned per engine build.
 
 ## Evidence available
 
-- measured-historical (DEC5 — Qwen4, basalt 0.6.2; decode tok/s,
+- measured-historical (DEC5, Qwen4, basalt 0.6.2; decode tok/s,
   conv/struct/prose at the study's primary decode test point): plain
   337/338/336; MTP 508/684/477; DFlash2 524/**1155**/474.
   Structured-prompt gain **3.42× plain** (1155 vs 338 tok/s) at **95.4%
@@ -51,11 +51,10 @@ what methodology must accompany the numbers?
   tok/s (+73%).
 - measured-historical: two-directory reproduction of the 1M struct arm
   within 0.4% (543 vs 545, RC1-R05/R06); the short-context headline
-  arms were single-directory — the comparison survived replication
-  where replicated.
-- measured-historical (negative, published alongside; DEC4-FlashNext —
+  arms were single-directory.
+- measured-historical (negative, published alongside; DEC4-FlashNext,
   basalt 0.6.0; not comparable with the DEC5 arms): spec width 2
-  collapsed **−31…−53% per workload** (study headline: **−40%**) — the
+  collapsed **−31…−53% per workload** (study headline: **−40%**): the
   auto-tuner's GDN-split trap; width is not a monotonic knob.
 - methodological note that ships with the numbers: acceptance-rate
   methodology must be published alongside throughput claims; acceptance
@@ -80,8 +79,8 @@ the drafter checkpoint as an inventoried, versioned lane dependency.
 - Workload-dependent: structured prompts benefit most; conversational and
   prose gains are smaller (524 vs 337; 474 vs 336 historical).
 - Acceptance instrumentation is engine-reported; not externally validated.
-- Single host; two campaign eras, each internally scoped; never spliced
-  — the negative width result shows the knob can regress badly if tuned
+- Single host; two campaign eras, each internally scoped; never spliced.
+  The negative width result shows the knob can regress badly if tuned
   blindly.
 
 ## Conditions that would justify revisiting

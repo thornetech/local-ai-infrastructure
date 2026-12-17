@@ -1,11 +1,11 @@
 # Benchmark explorer
 
 A lightweight, self-contained interactive explorer over the approved
-benchmark dataset. It is a **presentation layer only**: every value it shows
-is generated deterministically from the canonical sanitized CSVs, and the
-quality gate byte-compares the generated page against a fresh regeneration
-([`explorer-fidelity`](../../../scripts/validate.py)). No benchmark value is
-hand-maintained here, and no measurement is added, removed, or altered.
+benchmark dataset. Every value it shows is generated deterministically from
+the canonical sanitized CSVs; the quality gate byte-compares the generated
+page against a fresh regeneration
+([`explorer-fidelity`](../../../scripts/validate.py)). No measurement is
+added, removed, or altered.
 
 ## What it is
 
@@ -22,7 +22,7 @@ hand-maintained here, and no measurement is added, removed, or altered.
 
 ## How to use it
 
-Open the page directly — no web server required (the data is embedded, so it
+Open the page directly; no web server required (the data is embedded, so it
 works from a `file://` URL in an extracted archive):
 
 ```sh
@@ -41,7 +41,7 @@ python3 -m http.server -d docs/performance/explorer 8000
 ### Features
 
 - **Filter** by campaign, verification class, measurement type (unit family),
-  engine era, context depth (coarse grouping — the raw `context_length` value
+  engine era, context depth (coarse grouping; the raw `context_length` value
   is always shown per row), GPU configuration (conservative buckets derived
   from `gpu_placement`: single / dual / independent-instances / unspecified,
   since most records are per-record/n-a), concurrency semantics
@@ -56,13 +56,13 @@ python3 -m http.server -d docs/performance/explorer 8000
   RTX 5090, independent GPU instances, decode & prefill performance, context
   scaling to 1M tokens, engine & model-pack comparisons, quantization,
   speculative decoding, concurrent serving, GPU power in watts, reliability
-  & production acceptance, negative & inconclusive results) — each applies
+  & production acceptance, negative & inconclusive results); each applies
   a deterministic filter state to the same verified data and links the
   published research category.
 - **Scale strip**: dataset scale (measurements, evidence records,
-  repetitions, telemetry windows, historical references, categories —
-  computed at generation time from the canonical CSVs, never hand-
-  maintained) and the tested-hardware summary.
+  repetitions, telemetry windows, historical references, categories;
+  computed at generation time from the canonical CSVs) and the
+  tested-hardware summary.
 - **Empty states**: a zero-result filter combination renders an explicit
   message instead of a blank table.
 - **Inspect** any measurement: value (with min/max where recorded), unit,
@@ -74,14 +74,13 @@ python3 -m http.server -d docs/performance/explorer 8000
 - **Guarded comparison**: select exactly two rows. A ratio is computed only
   when the two share the same metric, unit, and campaign; cross-campaign or
   cross-metric head-to-heads are refused with a reason. Valid pairs are
-  labeled before any percentage is shown — controlled configuration,
+  labeled before any percentage is shown: controlled configuration,
   context-scaling, concurrency-scaling (a load-change comparison, never an
   equivalent-workload pair), different-workload (not controlled), or
   confounded (a scaling axis co-varying with material configuration changes,
-  or essential conditions missing on one row) — with every material
-  condition that differs listed first; percentage deltas are computed only
-  for simple scalar values (range, compound, and non-numeric values are
-  shown raw).
+  or essential conditions missing on one row), with every material condition
+  that differs listed first; percentage deltas are computed only for simple
+  scalar values (range, compound, and non-numeric values are shown raw).
 - **Download filtered CSV** of the current view, and **reset filters**.
 
 ### Verification labeling
@@ -104,9 +103,9 @@ Each row is labeled by its verification class: **Measured** (MEASURED),
 - **No synthetic data.** The explorer is the historical research view; the
   CPU-only fixture runner is a separate, clearly labeled synthetic surface.
 
-## Scope reminders (travel with the data)
+## Scope reminders
 
-- Power/energy rows are **GPU telemetry** — never whole-system wall power. The
+- Power/energy rows are **GPU telemetry**, never whole-system wall power. The
   configured 600 W per-card limit is not consumption. Do not use these figures
   for PSU sizing, circuit loading, or UPS capacity. Full treatment:
   [`../power-and-efficiency.md`](../power-and-efficiency.md).
@@ -114,9 +113,9 @@ Each row is labeled by its verification class: **Measured** (MEASURED),
   evaluation exists.
 - No tensor-parallel, PCIe Gen5, multi-day replication, or cross-engine
   measurements exist on this platform; none are claimed. Wall power is a
-  separate measurement boundary (whole-system AC input — inclusive of
-  both GPUs, CPU, platform, cooling, and PSU conversion losses — distinct
-  from the GPU-scoped telemetry this explorer surfaces): continuous
+  separate measurement boundary (whole-system AC input, inclusive of both
+  GPUs, CPU, platform, cooling, and PSU conversion losses; distinct from
+  the GPU-scoped telemetry this explorer surfaces): continuous
   whole-system AC wall telemetry was recorded 2026-10-27 → 2026-12-17 and
   published findings live in the Whole-system AC wall-power category. See
   [`../limitations.md`](../limitations.md).
@@ -142,7 +141,7 @@ tampered page is rejected. Output is byte-identical across runs.
   keyboard-operable controls and row buttons, focus-visible outlines, and a
   table with scoped column headers.
 - Text colors meet WCAG AA contrast on the page background; verification
-  badges are text-labeled (color is redundant, not load-bearing).
+  badges are text-labeled (the text carries the meaning; color is redundant).
 - Responsive layout: filters stack and the table scrolls horizontally on
   phone-width viewports.
 
@@ -150,10 +149,9 @@ tampered page is rejected. Output is byte-identical across runs.
 
 The page is fully static and self-contained. A dedicated workflow
 ([`.github/workflows/pages.yml`](../../../.github/workflows/pages.yml))
-deploys an allowlisted two-file artifact to GitHub Pages — the generated
+deploys an allowlisted two-file artifact to GitHub Pages: the generated
 dashboard at the site root and this generated explorer under
-`/explorer/` — inspected before publishing (Phase 6L introduced the
-deployment; Phase 6M reshaped the artifact into the two-file allowlist).
+`/explorer/`, inspected before publishing.
 Main branch only; validation-gated on the full quality gate;
 least-privilege OIDC deployment; no analytics, no external dependencies.
 Live explorer:
@@ -161,7 +159,7 @@ https://thornetech.github.io/local-ai-infrastructure/explorer/ . The
 repository remains the authoritative data source: the page is
 regenerated deterministically and byte-compared by the gate, never
 hand-maintained, and no second dataset exists. Offline use is unaffected
-(open the file directly — the data is embedded).
+(open the file directly; the data is embedded).
 
 ## Sanitization
 

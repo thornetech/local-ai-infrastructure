@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
 # power-monitor.sh - power-state monitoring example (read-only; never acts).
 #
-# Parses NUT-style status output (the `upsc <ups>` key: value format) and
-# classifies the power state, printing a recommendation category for a
-# monitoring loop or dashboard. This script NEVER controls power, services,
-# or the host - it observes and reports only. Decision logic with
-# confirmation patterns lives in shutdown-decision.sh (which also never
-# executes anything); this script keeps no state, so an invalid
-# observation simply exits non-zero here.
+# Parses NUT-style status output (the `upsc <ups>` key: value format),
+# classifies the power state, and prints a recommendation category for a
+# monitoring loop or dashboard. Observes and reports only: no control of
+# power, services, or host, and no state is kept (an invalid observation
+# simply exits non-zero). Decision logic with confirmation patterns lives
+# in shutdown-decision.sh (which also never executes anything).
 #
-# UPS status tokens follow RFC 9271 (the NUT UPS management protocol)
-# section 5.1; see classify_ups_status for the full token table and the
-# exact classification policy (identical to shutdown-decision.sh).
-# Recognized critical indicators (LB, FSD, ALARM, OVER) are reported as
-# warnings - observing and reporting them changes no recommendation
-# policy silently. An online status carrying condition indicators (e.g.
-# OL LB) yields the narrow MONITOR_ADVISORY recommendation, never an
-# unqualified NO_ACTION while the UPS reports a condition that requires
-# investigation.
+# Status tokens follow RFC 9271 (the NUT UPS management protocol) section
+# 5.1; the exact classification policy is documented in
+# docs/operations/backup-and-power.md ("UPS status classification policy")
+# and examples/scripts/README.md. Critical indicators (LB, FSD, ALARM,
+# OVER, RB) are warnings only; an online status carrying condition
+# indicators (e.g. OL LB) yields MONITOR_ADVISORY rather than an
+# unqualified NO_ACTION.
 #
-# Defaults parse the synthetic fixture status file. The --upsc path queries
-# a real UPS through NUT's upsc(8); the repository quality gate never runs
-# that path (no UPS interaction is authorized from this repository).
+# Defaults parse the synthetic fixture status file. --upsc queries a real
+# UPS through NUT's upsc(8); the repository quality gate never runs that
+# path.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -62,59 +59,24 @@ is_number() {
   return 0
 }
 
-# Token-aware UPS status classification. The status is split into
-# whitespace-separated NUT tokens. Identical logic in shutdown-decision.sh;
-# the regression-control matrix pins both copies (callers MUST invoke this
-# as a plain function call - the globals do not survive a subshell).
+# Token-aware UPS status classification; identical logic in
+# shutdown-decision.sh (the negative-controls suite checks that the two
+# copies stay in sync; callers must invoke this as a plain function call -
+# the globals do not survive a subshell).
 #
-# Supported tokens: the RFC 9271 (NUT) section 5.1 status symbols
-#   ALARM BOOST BYPASS CAL CHRG COMM DISCHRG FSD LB NOCOMM OB OFF OL
-#   OVER RB TEST TICK TOCK TRIM
-# plus the legacy ON_LINE alias this repository's examples have always
-# accepted (RFC 9271's spelling is OL; ON_LINE maps to the same online
-# semantics and is kept for compatibility).
-#
-# Sets two globals:
+# Supported tokens: the RFC 9271 (NUT) section 5.1 status symbols plus
+# the legacy ON_LINE alias (same online semantics as OL). Sets two
+# globals:
 #   UPS_STATE  ON_LINE | ON_BATTERY | BYPASS | UNKNOWN
 #   UPS_WARN   indicator/contradiction/unsupported-token warnings ("" when none)
 #
-# Policy (exact rules, in evaluation order):
-#   1. ANY unsupported token -> UNKNOWN, token(s) listed in the warning
-#      (never silently discarded, never healthy).
-#   2. NOCOMM (no effective contact) or OFF (UPS off; does not react to
-#      public-power failure) -> UNKNOWN: telemetry or protection cannot
-#      be trusted, whatever else the status claims.
-#   3. Contradictory primary power-source information -> UNKNOWN with an
-#      explicit contradictory-status warning. Contradictory sources must
-#      never establish confirmed battery operation - in particular never
-#      a battery confirmation:
-#        OL/ON_LINE with OB      (mutually exclusive primary states)
-#        OL/ON_LINE with DISCHRG (discharge implies a battery source)
-#        OB with BYPASS          (bypass disconnects the backup)
-#        DISCHRG with BYPASS     (discharge implies a battery source;
-#                                 bypass disconnects the backup)
-#        CHRG with DISCHRG       (mutually exclusive indicators)
-#      Legitimate, unambiguous combinations are preserved: OB with
-#      DISCHRG or CHRG; OL/ON_LINE with CHRG; OL/ON_LINE with BYPASS
-#      (mains-derived in both - the unprotected-bypass semantics still
-#      win the classification).
-#   4. Conservative priority: battery (explicit OB only) > bypass >
-#      online (OL, ON_LINE). DISCHRG is a discharge indicator, not a
-#      primary source: RFC 9271 says it usually implies OB (with a
-#      documented OFF exception), but this conservative
-#      recommendation-only reference requires explicit OB evidence
-#      before an observation can contribute a battery confirmation.
-#      DISCHRG without OB classifies UNKNOWN with an
-#      insufficient-primary-source warning - no confirmation. CHRG,
-#      COMM, BOOST, TRIM, CAL, TEST, TICK, TOCK and RB are indicators,
-#      never a state by themselves; indicator-only statuses are
-#      UNKNOWN.
-#   5. LB (low battery), FSD (forced-shutdown sequence begun), ALARM
-#      (intervention required), OVER (overloaded) and RB (replace
-#      battery) are reported as warnings. Treating any of them as an
-#      independent shutdown trigger would change the recommendation
-#      policy; that is a deliberate owner decision, not a silent
-#      behavior change of this example.
+# Classification policy (exact rules and evaluation order): see
+# docs/operations/backup-and-power.md ("UPS status classification policy")
+# and examples/scripts/README.md. In short: an unsupported token,
+# NOCOMM/OFF, or contradictory primary power-source information -> UNKNOWN
+# with a warning; priority battery (explicit OB only) > bypass > online;
+# DISCHRG without OB -> UNKNOWN; LB/FSD/ALARM/OVER/RB are warnings only,
+# never independent triggers.
 classify_ups_status() {
   local status="$1" token
   UPS_STATE="UNKNOWN"
@@ -162,11 +124,11 @@ classify_ups_status() {
     UPS_WARN="${UPS_WARN:+$UPS_WARN; }OFF: the UPS is off and does not react to public-power failure (exact meaning is model-dependent)"
     return
   fi
-  # Contradictory primary power-source information (Phase 6Q.2 Q-05):
-  # never establish a confirmed source - in particular never a battery
-  # confirmation. UNKNOWN + an explicit warning; the comment block above
-  # documents the exact contradiction pairs and the preserved legitimate
-  # combinations.
+  # Contradictory primary power-source information never establishes a
+  # confirmed source - in particular never a battery confirmation:
+  # UNKNOWN + an explicit warning. The contradiction pairs and the
+  # preserved legitimate combinations are documented in
+  # docs/operations/backup-and-power.md.
   conflicts=""
   if [ "$saw_online" -eq 1 ] && [ "$saw_ob" -eq 1 ]; then
     conflicts="${conflicts:+$conflicts; }contradictory status: online (OL/ON_LINE) with on-battery (OB)"
@@ -187,10 +149,10 @@ classify_ups_status() {
     UPS_WARN="${UPS_WARN:+$UPS_WARN; }$conflicts"
     return
   fi
-  # Phase 6R.1 Q-09: a discharge indicator without explicit OB evidence
-  # never establishes battery operation in this conservative
-  # recommendation-only reference implementation - UNKNOWN with an
-  # explicit insufficient-primary-source warning, no confirmation.
+  # A discharge indicator without explicit OB evidence never establishes
+  # battery operation in this conservative recommendation-only reference:
+  # UNKNOWN + an explicit insufficient-primary-source warning, no
+  # confirmation.
   if [ "$saw_dischg" -eq 1 ] && [ "$saw_ob" -eq 0 ]; then
     UPS_WARN="${UPS_WARN:+$UPS_WARN; }insufficient primary source: DISCHRG indicates discharge but no explicit OB on-battery status is present; discharge-only evidence never confirms a battery shutdown"
     return
@@ -205,8 +167,8 @@ classify_ups_status() {
 }
 
 # getval KEY FILE - value of a "KEY: value" line (NUT upsc format),
-# trimmed. Identical logic in shutdown-decision.sh; pinned by the
-# regression controls. The key match is a LITERAL prefix (no regex
+# trimmed. Identical logic in shutdown-decision.sh (the negative-controls
+# suite checks parity). The key match is a literal prefix (no regex
 # metacharacters: a decoy "ups-status:" line never satisfies the
 # "ups.status" key, and "batteryXcharge:" never satisfies
 # "battery.charge"). Duplicate KEY lines: identical values collapse to
@@ -239,8 +201,8 @@ getval() {
 #   missing      absent or blank
 #   nonnumeric   present but not a valid number (e.g. NUT "NaN")
 #   out-of-range numeric but outside the field's documented range
-# Identical logic in shutdown-decision.sh; pinned by the regression
-# controls. Unavailable information is never interpreted as zero.
+# Identical logic in shutdown-decision.sh; the negative-controls suite
+# checks parity. Unavailable information is never interpreted as zero.
 # Comparisons use awk -v variable passing; values are never interpolated
 # into awk program source.
 classify_telemetry() {
@@ -323,9 +285,8 @@ if [ -z "$status" ]; then
   exit 1
 fi
 
-# Token-aware classification with the exact policy documented above (see
-# classify_ups_status; identical logic in shutdown-decision.sh, pinned by
-# the regression-control matrix). Plain function call, not a command
+# Classification policy: see classify_ups_status and
+# docs/operations/backup-and-power.md. Plain function call, not a command
 # substitution: the globals must survive into this shell.
 classify_ups_status "$status"
 state="$UPS_STATE"
@@ -335,9 +296,9 @@ recommendation="NO_ACTION"
 case "$state" in
   ON_LINE)
     if [ -n "$warn" ]; then
-      # Q-08: online power, but condition indicators (LB/FSD/ALARM/
-      # OVER/RB) demand investigation - the recommendation reflects the
-      # warning instead of an unqualified NO_ACTION.
+      # Online power, but condition indicators (LB/FSD/ALARM/OVER/RB)
+      # demand investigation: the recommendation reflects the warning
+      # instead of an unqualified NO_ACTION.
       recommendation="MONITOR_ADVISORY"
     else
       recommendation="NO_ACTION"

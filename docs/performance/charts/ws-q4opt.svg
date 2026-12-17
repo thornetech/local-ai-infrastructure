@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="ws-q4opt-title ws-q4opt-desc">
 <title id="ws-q4opt-title">DEC8 q4opt workload efficiency: gross AC vs published GPU-scope net</title>
-<desc id="ws-q4opt-desc">Gross whole-system AC energy per task (metered outlet, clamped step integration over [first_completion, last_completion)) against the published GPU-board net figure (idle floor subtracted). The two scopes are reported separately and never compared across scopes; no estimated AC idle floor is subtracted from the AC figures.</desc>
+<desc id="ws-q4opt-desc">Gross whole-system AC energy per task (metered outlet, clamped step integration over [first_completion, last_completion)) against the published GPU-board net figure (idle floor subtracted). The two scopes are reported separately; no estimated AC idle floor is subtracted from the AC figures.</desc>
 <rect width="960" height="540" fill="#FFFFFF"/>
 <text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">DEC8 q4opt workload efficiency: gross AC vs published GPU-scope net</text>
 <text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">Wh per task by stream and measurement scope</text>

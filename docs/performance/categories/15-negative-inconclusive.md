@@ -12,17 +12,16 @@ decimals (the dataset keeps recorded literals).
 
 ## Question
 
-What failed, what was inconclusive, and what remains open — and what must
-never be claimed from this research? The published narrative is
-[negative-results.md](../negative-results.md); this category adds the
-retained detail tables and the open-items status register on top of it.
-Negative results are measurements, not cleanup items.
+What failed, what was inconclusive, and what remains open? The published
+narrative is [negative-results.md](../negative-results.md); this category
+adds the retained detail tables and the open-items status register behind
+it. Open items stay labeled open until new evidence closes them.
 
 ## Configuration
 
 - **Platform:** 2× NVIDIA RTX 5090 (two independent 32 GiB budgets);
   AMD Threadripper PRO 5955WX; 128 GB DDR4 ECC quad-channel; patched/
-  enabled PCIe P2P (non-stock — see
+  enabled PCIe P2P (non-stock; see
   [category 14](14-p2p-and-pcie.md)). Full detail:
   [hardware-and-software.md](../hardware-and-software.md).
 - **Scope of this category:** negative, null, failed, aborted, superseded,
@@ -31,46 +30,33 @@ Negative results are measurements, not cleanup items.
   structure discipline is preserved everywhere: expectation → method →
   observed → impact → reproduction → concluded → unknown → production
   influence.
-- **Platform disclosure (three provenance classes, not collapsed):**
-  (1) current system inspection (2026-12-15); (2) owner-confirmed
-  historical configuration; (3) campaign-retained configuration. Memory:
-  all four DIMMs configured at **3200 MT/s** per current inspection
-  (Kingston KSM32RD8/32MFR, 4 × 32 GB, quad-channel ECC RDIMM); campaign
-  artifacts do not log memory operating speed. GPU tuning: GPU0 MSI /
-  GPU1 PNY boards both run non-stock owner-configured LACT VRAM
-  overclocking + custom fan curves (current memory-clock readings are
-  inspection spot readings, NOT sustained benchmark clocks; exact offsets
-  and historical per-campaign applicability under separate
-  investigation — no stock-performance claim). No physical hardware
-  changes occurred between benchmark configurations (owner-confirmed).
-  Platform-level PCIe P2P was enabled consistently throughout
-  benchmarking (owner-confirmed). P2P support is non-stock: the
-  campaign-era 620.70.06 module derives from the upstream
-  QuixiAI/open-gpu-kernel-modules fork (Eric Hartford's fork of the
-  NVIDIA open GPU kernel modules, derived from the tinygrad P2P work);
-  the earlier 615.71.09 driver used a separate EKI-INDRADI patch
-  checkout. Third-party work is credited upstream; no stock-versus-
-  patched comparison is claimed and upstream benchmark results are not
-  incorporated. Full detail:
+- **Platform disclosures:** GPU0 MSI / GPU1 PNY boards both run
+  non-stock owner-configured GPU tuning (LACT VRAM overclock + custom
+  fan curves; current memory-clock readings are inspection spot
+  readings, not sustained benchmark clocks; exact offsets and historical
+  per-campaign applicability under separate investigation; no
+  stock-performance claim). Platform-level PCIe P2P is non-stock
+  (patched campaign-era driver, credited upstream) and was enabled
+  throughout benchmarking (owner-confirmed). All Qwen4/FlashNext
+  campaigns used basalt (owner-confirmed; build stamps retained); the
+  December 1 historical record attribution remains unresolved (C34:
+  engine and model identity both unresolved; the measured values stand
+  regardless). Full detail, including the three provenance classes:
   [hardware-and-software.md](../hardware-and-software.md).
-  All Qwen4/FlashNext campaigns used
-  basalt (owner-confirmed; build stamps retained); the December 1
-  historical record attribution remains UNRESOLVED (C34 — engine and
-  model identity both unresolved; the measured values stand regardless).
 
 ## Methodology
 
-Preservation rules enforced on every entry below: never attribute the
-7× platform fault (the diagnostics contain no fault evidence; no causal
-claim is permitted); never present mock or dry-run data as results (they
-are excluded by path at parse time); never merge duplicate directories
-into totals (the duplicate DEC4 worker dirs count as ONE experiment,
-D-6I-4; the content-identical peer-tags stress dirs are recorded as a
-duplicate fact); keep single-rep variance caveats attached (e.g. the
-KV-nvfp4 subtest); keep measurement scopes attached (n=1 ladder probes
-vs n=3 production confirmations, D-6I-3); open items stay labeled open —
-an item is never upgraded to resolved without new evidence. Historical
-and pre-basalt rows are attributed references, not controlled comparisons.
+Preservation rules applied to every entry below: the 7× platform fault
+carries no causal claim (the diagnostics contain no fault evidence);
+mock and dry-run data are excluded from results (by path at parse
+time); duplicate directories do not merge into totals (the duplicate
+DEC4 worker dirs count as one experiment, D-6I-4; the content-identical
+peer-tags stress dirs are recorded as a duplicate fact); single-rep
+variance caveats stay attached to their figures (e.g. the KV-nvfp4
+subtest); measurement scopes stay attached (n=1 ladder probes vs n=3
+production confirmations, D-6I-3); open items stay labeled open, and an
+item is upgraded to resolved only with new evidence. Historical and
+pre-basalt rows are attributed references, not controlled comparisons.
 
 ## Results
 
@@ -82,65 +68,47 @@ and pre-basalt rows are attributed references, not controlled comparisons.
 | DEC4-FLASHNEXT |  | prefill_tps_collapse | 811.6 | tok/s |
 | DEC8-NEXTGEN |  | mxfp8_identity_sizes_failed | 3 | sizes |
 
-Cache-thrash matrix (A concurrent-session 21.4 t/s 0% reuse vs D 61.1 t/s 49.955%); width-2 collapse; MXFP8 bundle; 1M-struct collapse; ple-io-ram swap storm; FC2 batch-identity FAILED; E-phase deferred; DMTP unsupported; KV-nvfp4 single-rep. Negatives are first-class evidence, preserved not polished away.
+Cache-thrash matrix (A concurrent-session 21.4 t/s 0% reuse vs D 61.1 t/s 49.955%); width-2 collapse; MXFP8 bundle; 1M-struct collapse; ple-io-ram swap storm; FC2 batch-identity failures; E-phase deferred; DMTP unsupported; KV-nvfp4 single-rep.
 
 Beyond the published catalog, the retained record carries: the DEC7
-cache-contention matrix (concurrent-session THRASH: A 21.4 tok/s at 0%
-reuse vs D 61.1 tok/s at 49.955%; session cold 2.5037 s → warm 0.1229 s
-at 99.9% reuse — cache contention under concurrency, unrepresented in
-the public record); the width-2 collapse detail (245.7/235.9/225.9 tok/s
-vs ~398/507/329 at width 8; study headline −40%; per-workload deficits
-conv −38% / struct −53% / prose −31%, mean ≈ −41% — C32 exactings); the
-MXFP8 rejection bundle (−24.1% mean-decode and −71.6% RAM-expert collapse
-from DIFFERENT comparison contexts — never combined); the v0.7.3 1M-struct
-collapse (24.1 vs 137.6 tok/s; ladder probes n=1 variance-flagged,
-production confirmation 24.1 median n=3); the ple-io-ram swap storm at
-128 GiB (si/so 1.6 GB/s, MemAvailable 8.0 GiB — NOT viable; ple-io direct
-viable); FC2 strict batch-identity FAILED on both arms (never a pass);
-the E-phase deferral at a guard WARN (defer-not-abandon — the 128 GiB
+cache-contention matrix (concurrent-session thrash under partial reuse,
+including a 2.5037 s → 0.1229 s cold→warm session shift: cache
+contention under concurrency, unrepresented in the public record); the
+width-2 collapse detail (per-workload deficits, C32 exactings); the
+MXFP8 rejection bundle (two distinct comparison contexts, never
+combined); the v0.7.3 1M-struct collapse (ladder probes n=1
+variance-flagged; production confirmation 24.1 median n=3); the
+ple-io-ram swap storm at 128 GiB (si/so 1.6 GB/s, MemAvailable 8.0 GiB:
+  not viable; ple-io direct viable); FC2 strict batch-identity failures
+on both arms (an owner-approved exploratory amendment, not a
+correctness pass); the E-phase deferral at a guard WARN (the 128 GiB
 insufficiency verdict rests on partial-load measurement); DMTP
 structurally unsupported; KV-nvfp4 subtest regressions (single-rep
 caveat attached); the DEC8 abort record (W2 GPU-placement bug; FC1
-sha-wiring — "the gate worked as designed"; FC2 window-3 VRAM-floor fix);
-the DEC7 host OOM incident (engine killed by design `oom_score_adj=1000`;
-systemd recovered); the DEC1 prefill drift (8143→7389, unexplained); and
-the 13 failed/invalid/aborted DEC5 experiments with their preserved
-artifacts.
+sha-wiring, "the gate worked as designed"; FC2 window-3 VRAM-floor
+fix); the DEC7 host OOM incident (engine killed by design
+`oom_score_adj=1000`; systemd recovered); the DEC1 prefill drift
+(8143→7389, unexplained); and the 13 failed/invalid/aborted DEC5
+experiments with their preserved artifacts.
 
 ### Open and unresolved items (status register)
 
-**Open / unresolved items (status labeled, not force-reconciled)**
+**Open / unresolved items (status labeled)**
 | campaign | metric | value | unit | limitations |
 |---|---:|---:|---:|---:|
 | DEC4-FLASHNEXT | prefill_tps_collapse | 811.6 | tok/s | UNRESOLVED: vs ~10,400 tok/s in runs 1-5; decode 49.4 ms/window vs ~7; weights load 74 s vs 33 s; acceptance identical to run-1; no engine error; 451 KB post-reboot diagnostics contain no fault evidence; NO causal claim exists |
 
-The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power telemetry (whole-system AC-input scope, distinct from GPU telemetry) was recorded continuously 2026-10-27 -> 2026-12-17; wall correlation is retrospective and published findings live in the Whole-system AC wall-power category; GPU tuning applicability under separate investigation.
+The 7× platform fault is UNDIAGNOSED (no causal claim); the v0.7.1 post-1M TTFT tail is OPEN; C31 net-energy residuals UNRESOLVED; cross-ladder divergence cause not recorded; DEC1 attribution UNRESOLVED (C34); wall-power correlation is retrospective (whole-system AC-input telemetry recorded continuously 2026-10-27 -> 2026-12-17; see power-and-efficiency.md and the Whole-system AC wall-power category); GPU tuning applicability under separate investigation.
 
-The open register, each item labeled with its status: (1) the DEC4 7×
-platform fault — cause UNDIAGNOSED, never reproduced, no causal claim;
-(2) the v0.7.1 post-1M TTFT tail (+5.5 s) — reproducible, mechanism
-probed, no fix claim, OPEN; (3) the DEC8 net-energy residuals —
-labelled UNRESOLVED (C31), integration script lost; (4) recorded
-above-cap samples — the FC1 maxima (603.9/605.6 W) and six DEC7
-telemetry-window maxima (602.68–609.3 W) — flagged, not reconciled;
-(5) the DEC7
-sampling-label discrepancy — resolved as correction C33 (configured
-1.0 s; observed median 1.825 s; the J/token formula used measured wall
-times so the label never entered the arithmetic; recorded chain
-corroborated within ±6%, not exactly reproducible); (6) the cross-ladder
-divergence (10–23% at 250K/500K) — cause not recorded, candidate
-mechanisms documented but unconfirmed; (7) the standard-pack provenance
-gap — hash pins identity, not route; (8) the DEC1 attribution —
-UNRESOLVED (C34: engine basalt-or-vLLM era; model identity also
-unresolved); (9) GPU1 VRAM bandwidth — never measured; (10) warm-path
-accounting definition-dependence — cite with the recorded definition
-only; (11) **wall-power — recorded continuously 2026-10-27 → 2026-12-17;
-correlation retrospective** (whole-system AC wall telemetry recorded
-continuously; benchmark harnesses did not natively log it; published
-findings live in [category 16](16-whole-system-ac-wall-power.md); see also
-[category 09](09-gpu-power-consumption.md)); (12) **exact
-GPU tuning settings and historical per-campaign applicability — under
-separate investigation** (see the Configuration disclosure).
+Status notes beyond the register rows: the recorded above-cap power
+samples (FC1 maxima 603.9/605.6 W; six DEC7 telemetry-window maxima
+602.68–609.3 W) are flagged, not reconciled. The DEC7 sampling-label
+discrepancy is resolved as correction C33 (configured 1.0 s; observed
+median 1.825 s; the J/token formula used measured wall times, so the
+label never entered the arithmetic; the recorded chain is corroborated
+within ±6% but not exactly reproducible). The warm-path accounting must
+be cited with its recorded definition only. The standard-pack
+provenance gap: the hash pins file identity, not route.
 
 ### Historical negatives (attributed references)
 
@@ -590,18 +558,14 @@ separate investigation** (see the Configuration disclosure).
 | NINFER (2026-07→2026-09) | Qwen3.8-27B | ttft_ms | 21055.7 | ms | no |
 | NINFER (2026-07→2026-09) | Qwen3.8-27B | ttft_ms | 64910.0 | ms | no |
 
-NInfer-era and DEC1 historical values are kept in historical-references.csv with attribution + re-verifiability caveats — NOT controlled comparisons against the campaigns. DEC1 engine/model attribution is UNRESOLVED (C34). Empty value cells are DEC1 multi-rate configuration rows (e.g. the prefill rows: 3× fresh ~19.1k-token prefills at 8143/8294/8300 tok/s recorded in the dataset's config text) — rates are preserved verbatim, not re-aggregated.
+NInfer-era and DEC1 historical values are kept in historical-references.csv with attribution + re-verifiability caveats; not controlled comparisons against the campaigns. DEC1 engine/model attribution is UNRESOLVED (C34). Empty value cells are DEC1 multi-rate configuration rows (e.g. the prefill rows: 3× fresh ~19.1k-token prefills at 8143/8294/8300 tok/s recorded in the dataset's config text); rates are preserved verbatim, not re-aggregated.
 
-Pre-basalt and early-era rows live in a separate table with attribution
-and re-verifiability caveats: the NInfer-era document tables (raw report
-directories absent; not independently re-verifiable — upstream attribution
-required before reuse, D-6I-6), the DEC1 historical record (attribution
-UNRESOLVED, C34 — its measured values are client-side and stand
-regardless), the unattributed `qwen-timing.jsonl` (verify before use),
-and the 4090-crash Xid 79 log (Sep 13, pre-campaign era — platform
-reliability history, sanitized). The Strata upstream community corpus
-(99 community dirs, other machines) and the H100 APM sample logs (wrong
-host) are EXCLUDED entirely — never mixed with study measurements.
+The retained historical record also includes the unattributed
+`qwen-timing.jsonl` (verify before use) and the 4090-crash Xid 79 log
+(Sep 13, pre-campaign era; platform reliability history, sanitized).
+The Strata upstream community corpus (99 community dirs, other
+machines) and the H100 APM sample logs (wrong host) are excluded
+entirely from the study measurements.
 
 ### Published-negatives pointer table
 
@@ -610,49 +574,43 @@ _See [negative-results.md](../negative-results.md) for the canonical narrative; 
 
 The canonical narrative is negative-results.md (per-entry structure: expectation → observed → concluded → unknown). This category adds the retained detail tables + open-items status; it does not replace the published narrative.
 
-The canonical narrative remains [negative-results.md](../negative-results.md):
-the width-2 collapse, the null-optimization table, the quantization/
-capacity rejections, the production-gate rejection, the undiagnosed 7×
-fault, the cache artifacts, the 13 preserved failed experiments, the
-grader failures, the missing-evidence nulls, and the DEC7/DEC8 campaign
-negatives (§10). This category does not replace any of it — it adds the
-retained detail and the open-items status.
+The canonical narrative remains [negative-results.md](../negative-results.md)
+(§10 carries the DEC7/DEC8 campaign negatives); this category adds the
+retained detail and the open-items status without replacing it.
 
 ## Interpretation
 
-- The negative record is load-bearing for the positive results: the
-  width-2 collapse informed the production width choices; the null
-  optimizations sized worker counts without scaling expectations; the
-  7× fault is preserved as an open problem rather than explained away;
-  the cache-artifact rule removed an entire class of misleading numbers
-  from the public record.
+- The negative record informs the positive results: the width-2 collapse
+  informed the production width choices; the null optimizations sized
+  worker counts without scaling expectations; the 7× fault remains an
+  open problem; the cache-artifact rule removed an entire class of
+  misleading numbers from the public record.
 - Several negatives are as decision-relevant as the wins: the fastest
-  candidate was rejected (gate result —
+  candidate was rejected (gate result:
   [category 11](11-quality-and-reliability.md)); MXFP8 was rejected on
   performance + capacity; FlashNext ple-io-ram is not viable at 128 GiB;
   the P2P head transport bought nothing end-to-end (
   [category 14](14-p2p-and-pcie.md)).
-- The undiagnosed fault is the record's honest boundary: one sustained
-  7× throughput collapse occurred once, reproduced by no other run, and
-  the post-reboot diagnostics (451 KB) contain no fault evidence. This
+- The undiagnosed fault stays unattributed: one sustained 7× throughput
+  collapse occurred once, reproduced by no other run, and the
+  post-reboot diagnostics (451 KB) contain no fault evidence. This
   repository does not attribute it to power, thermal, MCE, GPU, or
-  anything else — and no future entry may either.
-- Inconclusive is a status, not a failure: the open register above is
-  part of the published record, and closing any item requires new
-  evidence, not reinterpretation.
+  anything else, and no entry here does either.
+- Inconclusive is a recorded status: the open register above is part of
+  the published record, and closing any item requires new evidence.
 
 ## Limitations
 
-- Never attribute the 7× platform fault; never claim a P2P speedup;
-  never combine MXFP8 figures across contexts; never present
-  batch-identity FAILED as a pass; never present mock/dry-run data;
-  never merge duplicate dirs into totals; keep single-rep caveats
-  attached.
+- The 7× platform fault carries no causal claim, and no P2P speedup is
+  claimed. MXFP8 figures are not combined across comparison contexts;
+  batch-identity failures are recorded as failures; mock/dry-run data
+  are not results; duplicate dirs do not merge into totals; single-rep
+  caveats stay attached.
 - Open items stay labeled open: the TTFT tail, the net-energy residuals
   (C31), the cross-ladder divergence, the DEC1 attribution (C34), and
-  the wall-power correlation (recorded continuously 2026-10-27 → 2026-12-17;
-  harnesses did not natively log wall telemetry) / GPU-tuning investigations
-  are unresolved or pending — none may be
+  the wall-power correlation (recorded continuously 2026-10-27 →
+  2026-12-17; see [category 16](16-whole-system-ac-wall-power.md)) /
+  GPU-tuning investigations are unresolved or pending: none may be
   presented as resolved.
 - Historical rows (NInfer era, DEC1) are attributed references with
   re-verifiability caveats (D-6I-6), not controlled comparisons; the
@@ -671,15 +629,15 @@ retained detail and the open-items status.
 
 - Evidence records: RC1-R32 (width-2), RC1-R36…R38 (nulls), RC1-R40 (7×
   fault), RC1-R41 (failed experiments), CMP7-004…006 (DEC7 defects),
-  NGC-001…006 / NGC-016…021 (DEC8 rejections and negatives), plus Phase
-  6J recovery records in
+  NGC-001…006 / NGC-016…021 (DEC8 rejections and negatives), plus
+  recovery records in
   [`../data/evidence-index.csv`](../data/evidence-index.csv).
 - Downloadable sanitized measurements:
   [`../data/measurements.csv`](../data/measurements.csv) ·
   [`../data/evidence-index.csv`](../data/evidence-index.csv) ·
   [`../data/repetitions.csv`](../data/repetitions.csv) ·
   [`../data/historical-references.csv`](../data/historical-references.csv)
-  (historical-era rows — attributed references, NOT controlled
+  (historical-era rows: attributed references, not controlled
   comparisons).
 - Canonical narrative: [negative-results.md](../negative-results.md);
   correction history: [corrections.md](../corrections.md) (C4/C7/C31…C34);

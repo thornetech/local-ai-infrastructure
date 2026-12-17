@@ -11,19 +11,19 @@ what the source study measured, what can and cannot be reproduced, and
 the rules the integration follows.
 
 The CPU-only **fixture-mode runner** ([`harness/`](harness/README.md)) is
-new work: synthetic data only, deterministic, and explicitly **not** a
-benchmark harness or a port of the source study's tooling. It demonstrates
-the shape of the result-processing pipeline without hardware and without
-any measured data. Measured performance figures live only in the
-evidence track (`../docs/performance/data/`), strictly separated from the
-synthetic fixtures and sample output.
+new work: synthetic data only, no inference, no GPU, no network,
+deterministic, and explicitly **not** a benchmark harness or a port of
+the source study's tooling. It demonstrates the shape of the
+result-processing pipeline without hardware and without any measured
+data. Measured performance figures live only in the evidence track
+(`../docs/performance/data/`), strictly separated from the synthetic
+fixtures and sample output.
 
-The sanitized evidence track was integrated into this repository by
-owner decision (no separate benchmark repository for the initial
-release). Every headline figure in the integrated track carries its
-limitation counterpart and verification level; the reproduction surface
-is [`../docs/reproducing.md`](../docs/reproducing.md) plus the synthetic
-fixture-mode runner under `harness/`.
+The sanitized evidence track is integrated into this repository; there
+is no separate benchmark repository. Every headline figure in the
+integrated track carries its limitations and verification level; the
+reproduction surface is [`../docs/reproducing.md`](../docs/reproducing.md)
+plus the synthetic fixture-mode runner under `harness/`.
 
 ## What the source study measured
 
@@ -33,7 +33,7 @@ workstation"; see `docs/hardware-reference.md`), summarized here at
 category level:
 
 - **Campaign generations**: serving-log captures; an engine micro-campaign
-  (with null/invalid results honestly preserved); the main model campaign
+  (with null/invalid results preserved); the main model campaign
   audited into the "RC1" study release; an engine/pack comparison campaign;
   and a next-generation GPU comparison campaign with independent
   re-derivation of evaluator outputs.
@@ -41,12 +41,11 @@ category level:
   rows with per-row source references and verification levels; 14 charts;
   FINDINGS / LIMITATIONS / NEGATIVE_RESULTS / REPRODUCING documents;
   recorded self-corrections; a sha256 release manifest. It was prepared
-  for publication and **never published**; owner approval gates
-  publication.
+  for publication and **never published**.
 - **Headline findings** (integrated at [`../docs/performance/findings.md`](../docs/performance/findings.md);
   evidence classes from the read-only infrastructure assessment
   (2026-12-13; class table in `../docs/hardware-reference.md`); caveats
-  travel with each):
+  stated with each):
   1. 1M-token context on a single 32 GiB card (cold prefill ~11.5k
      tok/s; int8 KV sizing; retrieval-only quality caveat).
   2. Speculative-decoding selection (up to 3.42× on structured prompts at
@@ -59,14 +58,14 @@ category level:
   5. Quantization and energy chains (calibrated NVFP4 decode gain; MXFP8
      rejection with mechanism and labeled comparison contexts; the DEC7
      J/token chain 126.58→102.36→79.59 (−37.1%) is GPU-scope and
-     prefill-dominated — not a decode-efficiency claim; see
+     prefill-dominated, not a decode-efficiency claim; see
      `../docs/performance/power-and-efficiency.md` §4).
   6. The production-gate decision (fastest configuration rejected at a
-     0.833 < 0.95 tool-reliability gate) — judgment evidence, decision
+     0.833 < 0.95 tool-reliability gate); judgment evidence, decision
      record 005.
-- **Findings that will NOT ship as performance claims**: cross-engine
+- **Findings that do not ship as performance claims**: cross-engine
   comparisons (no head-to-head data exists on this platform); tensor-
-  parallel performance (zero local measurements — record 002); anything
+  parallel performance (zero local measurements, record 002); anything
   derived from conversation traffic (private-evidence class, excluded
   entirely).
 
@@ -93,10 +92,7 @@ per-finding verification levels.
 
 **The source study ships no serving/performance harness.** Its published
 scripts are chart/data/accuracy pipelines plus an evaluation client that
-requires a live server. The CPU-only fixture runner in this repository
-([`harness/fixture_runner.py`](harness/fixture_runner.py)) is **new
-work**, not a port of the study's tooling; it processes synthetic fixture
-records only, and this document does not claim it measures anything.
+requires a live server.
 
 ## Hardware and software dependencies
 
@@ -141,8 +137,7 @@ in `docs/reproducing.md`):
   both ways.
 
 These limitations ship **next to** every headline figure in the
-integration. A figure without its limitation counterpart will not be
-integrated.
+integration; a figure without its limitations is not integrated.
 
 ## Synthetic fixtures vs measured performance results
 
@@ -155,18 +150,18 @@ integrated.
 - **The fixture-mode runner** (ships today,
   [`harness/fixture_runner.py`](harness/fixture_runner.py)): a CPU-only
   runner producing deterministic synthetic output so readers can see the
-  shape of the analysis without hardware. New work; it operates on
-  `SYNTHETIC-FIXTURE` records only, ships committed sample output under
-  [`sample-output/`](sample-output/README.md), and contains no measured
-  results. The spot-check procedure tying headline numbers to study
-  result rows ships in `../docs/reproducing.md` (§Spot-check procedure)
-  over the integrated `../docs/performance/data/` datasets.
+  shape of the analysis without hardware. It operates on
+  `SYNTHETIC-FIXTURE` records only and ships committed sample output
+  under [`sample-output/`](sample-output/README.md). The spot-check
+  procedure tying headline numbers to study result rows ships in
+  `../docs/reproducing.md` (§Spot-check procedure) over the integrated
+  `../docs/performance/data/` datasets.
 
 ## Provenance rules for the integration
 
 - Vendor performance tables published by upstream engine projects are
-  **other machines' data**; they are reference context, never
-  owner-measurement evidence.
+  **other machines' data**; they are reference context, not measurements
+  from this platform.
 - Bundled outputs from foreign machines (e.g., datacenter-class GPUs the
   reference platform does not have) are excluded.
 - Conversation-derived evidence is excluded entirely.
@@ -175,11 +170,12 @@ integrated.
   approved placeholder identifiers and audits rendered output, not only
   source labels.
 - Every published number carries: source-artifact reference, verification
-  level, and its limitation counterpart.
+  level, and its limitations.
 
 ## Publication status
 
-This repository is private; public publication and any release of the
-evidence track are separate owner decisions. Any such release will follow
-the repository's disclosure-audit and review gates before anything leaves
-this machine.
+The repository is public; the integrated evidence track ships with it.
+Every change passes the repository's disclosure audit and review gates
+(the `./scripts/check` quality gate; the Pages workflow inspects
+allowlisted artifacts before deployment) before it reaches the published
+site.

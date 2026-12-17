@@ -33,7 +33,7 @@ geometry).
 - Harness: `basalt-bench` (engine-repo binary) driving the engine binary;
   fixtures are stored token-ID files (conv/struct/prose/prefill) from the
   engine repo's bench data and per-experiment fixture dirs. Workload names
-  are opaque; their token distributions are not published artifacts —
+  are opaque; their token distributions are not published artifacts;
   report throughput as workload-conditional.
 - Each `results.txt`: header (binary + model path), per-run raw lines
   (`run N <test> <rate> tok/s, <n> tokens`), summary table (mean ± sd over
@@ -53,7 +53,7 @@ geometry).
 - Known harness artifacts: pp16384 first-run warm-up penalty (±1900 sd in
   early tables); generated-token counts vary run-to-run (922–7230) so
   cross-config per-test comparisons are per-token-rate comparisons over
-  different output sets; chunk-width-dependent GEMM bits — bit-exactness
+  different output sets; chunk-width-dependent GEMM bits: bit-exactness
   not claimable, throughput comparisons fine.
 
 ## 3. Speculative-decoding measurements
@@ -67,10 +67,10 @@ geometry).
 - DEC4 sweeps (Flash Next engine, separate campaign): spec width 2/4/6/8;
   MTP depth 4/6/8; suffix drafting 0/3/5 at 131K; MTP window
   8192/32768/65536 at 131K. Caveat: per-run flags for the last two sweeps
-  were recorded only as directory names — exact flag values are inference
+  were recorded only as directory names: exact flag values are inference
   from naming.
 - The DEC4 probe harness measures *cold* 400-token generations
-  (prefill+decode mixed) — deltas in the depth/window/suffix sweeps are
+  (prefill+decode mixed); deltas in the depth/window/suffix sweeps are
   small (±5%) and are not steady-state throughput; the width-2 arm is
   the recorded exception (engine auto-tuner collapse,
   negative-results.md §1), not a probe artifact.
@@ -85,42 +85,27 @@ geometry).
   mid-study correction (both score states published; the corrected cell is
   excluded from headline conclusions).
 - n=1 per cell; paired-by-item design; any variant claim requires a
-  paired test (McNemar) on per-task data — aggregates alone are noise-
+  paired test (McNemar) on per-task data; aggregates alone are noise-
   prone at 5.6/8.3 pp per task.
 
 ## 5. Memory/PCIe/P2P micro-measurements (DEC4 campaign)
 
-- **Non-stock platform P2P (documented prominently).** The PCIe
-  peer-to-peer between the two RTX 5090 cards is non-stock. The
-  campaign-era NVIDIA open kernel module (620.70.06, DEC4/DEC5/DEC7/DEC8 —
-  all post-date the 2026-12-04 migration) is the upstream
-  **QuixiAI/open-gpu-kernel-modules** fork (Eric Hartford, derived from the
-  tinygrad P2P work), commit
-  `40b9ec2a177433fa9c22c9c96295ef177661caed` (2026-11-28, branch `main`,
-  clean tree); the retained compiled `nvidia.ko` and the installed one are
-  SHA-256-identical (the full module hash is retained in the private
-  provenance record), so installed-module provenance is **strongly
-  established**. The historical 615.71.09 driver (DEC1/Nov-30 era) used a
-  separate `EKI-INDRADI/open-gpu-kernel-module-ai-patch` checkout with local
-  CXL changes — **do not attribute QuixiAI 620.70.06 to campaigns that
-  predate its installation.** The owner did not author the kernel module
-  (contribution = deployment/configuration/measurement/integration/
-  operations); the upstream projects are credited. Current bidirectional P2P
-  read/write is independently confirmed by system inspection
-  (`nvidia-smi topo -p2p r`/`w` OK both directions); the owner confirms P2P
-  was enabled consistently throughout benchmarking. **No stock-versus-patched
-  comparison is claimed** (no retained local stock-vs-patched measurement
-  exists), and upstream benchmark results are not incorporated into the
-  empirical dataset. Distinguish platform connectivity (PCIe Gen4 x16 per
-  GPU, no NVLink, same NUMA via host bridges) from enabled P2P (direct
-  GPU-to-GPU PCIe transfers, microbenchmark-verified) from engine-level
-  utilization (DEC4 A/B: zero end-to-end decode gain; no P2P inference
-  speedup claim; no deployment claim depends on P2P). P2P was exercised in
-  DEC4 via an env-gated experimental build with host-staged vs direct-pitched
-  and mapped-host vs direct-vram controlled arms (the host-staged /
-  mapped-host arms explicitly not P2P); later campaigns' dual-GPU work is not
-  P2P-dependent. Full note: hardware-and-software.md.
-- **Non-stock GPU tuning (disclosed).** Both cards run owner-configured LACT
+- **Non-stock platform P2P.** The PCIe peer-to-peer between the two RTX
+  5090 cards is non-stock; the campaign-era NVIDIA open kernel module
+  (620.70.06) is a third-party fork (QuixiAI/open-gpu-kernel-modules,
+  derived from the tinygrad P2P work), and the historical 615.71.09
+  driver came from a separate EKI-INDRADI checkout. Full provenance,
+  module-hash verification, and the platform-vs-engine-level distinction:
+  [`hardware-and-software.md`](hardware-and-software.md). No
+  stock-versus-patched comparison is claimed, and upstream benchmark
+  results are not incorporated into the empirical dataset. P2P was
+  exercised in DEC4 via an env-gated experimental build with host-staged
+  vs direct-pitched and mapped-host vs direct-vram controlled arms (the
+  host-staged / mapped-host arms explicitly not P2P); later campaigns'
+  dual-GPU work is not P2P-dependent. The DEC4 A/B showed zero
+  end-to-end decode gain: no P2P inference speedup claim exists, and no
+  deployment claim depends on P2P.
+- **Non-stock GPU tuning.** Both cards run owner-configured LACT
   VRAM overclocking + custom fan curves; campaign-era temperature/power/VRAM
   figures reflect the platform as configured, not stock behavior, and
   historical per-campaign tuning applicability is under separate
@@ -128,7 +113,7 @@ geometry).
   not sustained benchmark clocks. See hardware-and-software.md.
 - Three RAM-bandwidth methodologies coexist (all-core read probe
   74.7–74.8; 4-thread NT triad 81.9–85.9; under-load probe 66–70 GB/s).
-  They measure different access patterns and thread counts — never compare
+  They measure different access patterns and thread counts; never compare
   across methodologies.
 - P2P head-transport A/B: env-gated experimental build; transport asserted
   per run from engine logs (`host-staged` vs `direct-pitched`); greedy
@@ -153,7 +138,7 @@ geometry).
   (`cached_tokens`), server timings incl. draft acceptance; RAM headroom
   (≥32 GiB MemAvailable) checked before the second instance loads.
 - Scope: **short-output retrieval workload** (118–125 completion tokens).
-  This is NOT continuous batching (one request per server) and NOT
+  This is not continuous batching (one request per server) and not
   sustained long-form generation. Capacity beyond 2 instances was never
   exercised.
 
@@ -193,7 +178,7 @@ geometry).
   the client script is not retained).
 - Journal retention: the audited windows are fully retained inside the
   current boot; two short inter-boot gaps fall outside every audited
-  window — disclosed, not concealed.
+  window; both gaps are disclosed.
 
 ## 10. This repository's dataset and chart pipeline (new in the integration)
 
@@ -207,7 +192,7 @@ geometry).
   `data/chart-data/*.csv`. Regeneration procedure: run the generator from
   the repository root; the quality gate verifies byte-identical output
   against the committed SVGs. Chart footers and metadata carry sanitized
-  identifiers only — the source study's chart code baked in the study
+  identifiers only; the source study's chart code baked in the study
   codename, so charts were **regenerated, not label-edited**.
 - The CPU-only fixture runner (`bench/harness/`) demonstrates the
   result-processing pipeline on synthetic data; it is new repository
@@ -219,24 +204,24 @@ geometry).
 
 - Verification levels (how a value was confirmed): `direct-open` (source
   artifact opened during the study audit), `scout-cited` (cited by the
-  study's independent scout pass — a verification reader independent of
+  study's independent scout pass, a verification reader independent of
   the original recording, whose confirmed citations are the dataset's
   `source_ref` values), `scout-cited+spot` (scout-cited plus a direct
   spot-check of the same artifact), `recomputed` (audit recomputation,
   e.g. pack hashes), `derived-arithmetic` (computed from recorded
-  values), and `script-verified` (Phase 6J: a deterministic parser
+  values), and `script-verified` (a deterministic parser
   extracted the value programmatically from the retained source artifact,
   with an independent-transcription crosscheck recorded in the private
   recovery ledger; see §12).
 - Verification classes (seven, mutually exclusive): MEASURED,
   INDEPENDENTLY RE-DERIVED, HISTORICALLY DOCUMENTED, DERIVED, ESTIMATED,
-  UNVERIFIED, EXCLUDED — definitions in
+  UNVERIFIED, EXCLUDED; definitions in
   [`data/schema.md`](data/schema.md).
 - Independent re-derivation performed on the later campaigns: validator
   re-derivation of evaluator outputs (counts recorded with the campaign
-  evidence rows) — see the case studies for what each count covered.
+  evidence rows); see the case studies for what each count covered.
 
-## 12. Phase 6J research-recovery methodology
+## 12. Research-recovery methodology (2026-12-15)
 
 The 2026-12-15 recovery pass expanded the dataset from the curated headline
 subset toward the full retained research base. Its method, and the
@@ -245,7 +230,7 @@ number carries its provenance, scope, and limits.
 
 ### 12.1 Recovery pipeline (deterministic, read-only, gated)
 
-1. **Inventory.** A private assessment (Phase 6I) inventoried the retained
+1. **Inventory.** A private assessment inventoried the retained
    campaign artifacts into 561 candidate measurement groups across the
    campaign generations (DEC1, DEC4, DEC5, DEC7, DEC8), the pre-basalt NInfer
    era, and side tracks, each with source-file provenance, units, repetition
@@ -259,7 +244,7 @@ number carries its provenance, scope, and limits.
    authoritative; the parser never estimates, never fills a missing cell,
    and never invents a range midpoint.
 3. **Independent crosscheck.** Every parsed value is crosschecked against
-   the Phase 6I independent transcription. Agreement is recorded per value;
+   the independent transcription. Agreement is recorded per value;
    any mismatch is resolved in favor of the source artifact and logged. This
    two-source agreement is what licenses the `script-verified` level (§11).
 4. **Sanitization + disclosure gate.** Recovered text passes the same
@@ -272,7 +257,7 @@ number carries its provenance, scope, and limits.
    publications (P4) are the reason per-cell detail is recovered: the detail
    is ingested, the published aggregate is left intact.
 6. **Verification gate.** The full quality gate (`./scripts/check`) must be
-   green, including the new Phase 6J validators (recovery-tables,
+   green, including the recovery validators (recovery-tables,
    research-counts, category-navigation, telemetry-discipline) and their
    negative controls.
 
@@ -281,19 +266,19 @@ number carries its provenance, scope, and limits.
 The dataset separates five data classes (the `data_class` column; see
 [`data/schema.md`](data/schema.md)):
 
-- **empirical** — result-table measurement values (`measurements.csv`).
-- **repetition** — per-repetition detail behind a summary value
+- **empirical**: result-table measurement values (`measurements.csv`).
+- **repetition**: per-repetition detail behind a summary value
   (`repetitions.csv`), keyed to its summary `measurement_id`.
-- **telemetry-summary** — per-window GPU telemetry aggregates re-derived
+- **telemetry-summary**: per-window GPU telemetry aggregates re-derived
   from retained sampler files (`telemetry-summaries.csv`); GPU scope only.
-- **historical-reference** — pre-basalt / historical-era values kept in a
+- **historical-reference**: pre-basalt / historical-era values kept in a
   separate table (`historical-references.csv`) with attribution and
-  re-verifiability caveats; NOT controlled comparisons against campaigns.
-- **synthetic** — the CPU-only fixture runner (`bench/`); validator-enforced
+  re-verifiability caveats; not controlled comparisons against campaigns.
+- **synthetic**: the CPU-only fixture runner (`bench/`); validator-enforced
   separation; never appears in the measured dataset.
 
 Per-request token-level data (e.g. the DEC8 task records) is deliberately
-NOT ingested row-per-request; it is summarized (token totals, pass rates,
+not ingested row-per-request; it is summarized (token totals, pass rates,
 latency percentiles) rather than force-fitted into the measurement schema.
 
 ### 12.3 Power measurement intervals (era-verified; correction C33)
@@ -314,7 +299,7 @@ Sampling intervals were re-verified from the raw retained timestamps
   files); clock fields retained.
 
 Every recovered telemetry row carries its era-verified `sampling_interval_s`
-and a GPU-scope label. Power is **GPU telemetry, never wall power** — wall
+and a GPU-scope label. Power is **GPU telemetry, never wall power**; wall
 power is a separate measurement boundary (whole-system AC input at the wall
 outlet, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
 losses); the 600 W per-card figure is a configured **limit**, never
@@ -323,7 +308,7 @@ distinct and are never interchanged. Benchmark energy figures are GPU-scoped;
 whole-system AC wall telemetry was recorded continuously from 2026-10-27
 through 2026-12-17 (99.878% of the record span supported); benchmark
 harnesses did not natively log wall telemetry, so wall correlation is
-retrospective — published in the
+retrospective; published in the
 [Whole-system AC wall power](categories/16-whole-system-ac-wall-power.md)
 category with explicit scope labels.
 
@@ -332,15 +317,15 @@ category with explicit scope labels.
 "Concurrency" means different things per campaign and is labeled per row
 (`concurrency_semantics`):
 
-- **offered-slots** — the load offered to the server (DEC7 grid `n`).
-- **active-slots** — the measured active concurrency (DEC7 ACTIVE; distinct
-  from offered — CMP7-008; the A8 21/24-incomplete and 966.5-stale-vs-933-valid
-  history travels with these rows).
-- **stream-window** — a fixed-concurrency timed window (DEC8 streams, conc 4).
-- **instances** — independent full-model servers, one per GPU (DEC5
-  two-instance; NOT continuous batching).
+- **offered-slots**: the load offered to the server (DEC7 grid `n`).
+- **active-slots**: the measured active concurrency (DEC7 ACTIVE; distinct
+  from offered, CMP7-008; the A8 21/24-incomplete and 966.5-stale-vs-933-valid
+  history is recorded alongside these rows).
+- **stream-window**: a fixed-concurrency timed window (DEC8 streams, conc 4).
+- **instances**: independent full-model servers, one per GPU (DEC5
+  two-instance; not continuous batching).
 
-The DEC7 offered-vs-active distinction is load-bearing: a row's `n` is the
+The DEC7 offered-vs-active distinction matters: a row's `n` is the
 offered count unless the record states active. Sustained multi-slot
 long-form curves and >8 slots were never measured.
 
@@ -356,12 +341,12 @@ long-form curves and >8 slots were never measured.
   (`variability_sd`); it is never computed post hoc, and no confidence
   intervals are invented from insufficient sampling.
 - **Acceptance criteria**: the production gate is a tool-class reliability
-  threshold (0.95) with a 0.926 hold-band floor that is a TOOL-CLASS
+  threshold (0.95) with a 0.926 hold-band floor that is a tool-class
   criterion only; the overall task-accuracy score (0.9333) is compared
   solely against the 0.95 gate and must never be described as below the
   floor. A tool-class score below the floor records a decisive FAIL (not a
   HOLD). The gate is a production gate, not proof of general reliability.
-- **Known bias sources** (preserved, not polished away): only successful
+- **Known bias sources:** only successful
   directories reached headlines (selection effect); n=1 accuracy cells are
   exploratory (1 task ≈ 5.6/8.3 pp); acceptance is engine-reported, not
   externally validated; fixture workloads are synthetic and opaque
@@ -370,9 +355,9 @@ long-form curves and >8 slots were never measured.
   different output sets; warm-path "t/s over total prompt" is a cache
   artifact, never throughput.
 
-### 12.6 Reproduction limits (stated, not implied away)
+### 12.6 Reproduction limits
 
-Exact re-run is NOT possible where artifacts are incomplete: launch args
+Exact re-run is not possible where artifacts are incomplete: launch args
 are unrecorded in most DEC5 directories (reconstructable from engine-log
 lines); the bench/probe harnesses are engine-repo binaries; the DEC8
 net-energy integration script and exact window bounds were lost (C31);
@@ -380,5 +365,5 @@ NInfer-era raw report directories are absent (doc tables only, not
 independently re-verifiable); DEC1 logs are header-free (attribution
 unresolved, C34). Each evidence record carries a `reproduction_limitation`
 field; the CPU-only fixture runner demonstrates the result-processing
-pipeline on synthetic data and does NOT reproduce the historical GPU
+pipeline on synthetic data and does not reproduce the historical GPU
 experiments.

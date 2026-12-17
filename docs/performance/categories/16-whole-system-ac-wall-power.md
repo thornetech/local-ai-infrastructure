@@ -11,8 +11,8 @@ decimals (the datasets keep recorded literals).
 
 ## Question
 
-What does the whole workstation actually draw from the AC wall — idle,
-under campaign-matched workloads, at sustained load and at peaks — and how
+What does the whole workstation actually draw from the AC wall: idle,
+under campaign-matched workloads, at sustained load, and at peaks? How
 do those AC figures relate to per-card GPU board telemetry and to the
 published GPU-scoped energy records? Watts are the primary metric; Wh,
 Wh/task and completion tokens/kWh are secondary and always carry their
@@ -24,10 +24,10 @@ AC wall outlet → Shelly Plug US Gen 4 meter → UPS surge-only pass-through
 (no battery/inverter path) → workstation PSU (the sole connected load on
 that plug; passive surge-strip circuitry is unmeasured and not assumed
 strictly zero). PSU: Super Flower Leadex Titanium 1700 W (Cybenetics
-Titanium) — documented for hardware transparency only; no PSU efficiency
+Titanium): documented for hardware transparency only; no PSU efficiency
 curve is assumed and no DC power is back-calculated from residual watts.
 Units published here: watts (W), watt-hours (Wh), Wh/task and completion
-tokens/kWh only — no electricity-cost figures.
+tokens/kWh only; no electricity-cost figures.
 
 AC wall power and GPU board telemetry are categorically distinct
 measurement scopes and are never merged into one interchangeable metric.
@@ -38,12 +38,10 @@ Every figure below carries its scope label.
 Platform: reference workstation (see
 [hardware-and-software.md](../hardware-and-software.md)): 2× NVIDIA RTX
 5090 (32,607 MiB recorded capacity each), PCIe Gen4 x16, AMD Threadripper
-PRO 5955WX, 128 GB DDR4 ECC quad-channel. Metering: Shelly Plug US Gen 4 at
-the AC wall outlet, upstream of the UPS surge-only pass-through; the
-workstation is the sole connected load on that plug. The PSU nameplate
-(Super Flower Leadex Titanium 1700 W, Cybenetics Titanium) is documented
-for hardware transparency only; no efficiency curve is assumed and no DC
-power is back-calculated from residual watts.
+PRO 5955WX, 128 GB DDR4 ECC quad-channel. The metering chain (Shelly
+Plug US Gen 4 at the AC wall outlet, upstream of the UPS surge-only
+pass-through, workstation the sole connected load) and the PSU nameplate
+are documented once, in the Measurement boundary section above.
 
 ## Methodology
 
@@ -97,7 +95,7 @@ model-resident distribution.
 | 1200 | 39 | 104 | 165.0 | 12 | 3705.0 | 1274.05 |
 | 1400 | 13 | 21 | 15.0 | 2 | 315.0 | 1433.31 |
 
-Runs are unbroken qualifying samples (inter-sample gap <=45 s, reset on any below-threshold sample); clusters are 300 s merged spans and are NOT uninterrupted operation. Scope: whole-system AC power at the metered wall outlet; sampled maxima are not instantaneous sub-second electrical transients.
+Runs are unbroken qualifying samples (inter-sample gap <=45 s, reset on any below-threshold sample); clusters are 300 s merged spans and are not uninterrupted operation. Scope: whole-system AC power at the metered wall outlet; sampled maxima are not instantaneous sub-second electrical transients.
 
 **November high-load cluster: runs and interruptions**
 | cluster start (UTC) | cluster end (UTC) | span s | runs | interruptions s | supported run s |
@@ -128,7 +126,7 @@ sub-second electrical transients.
 | 9 | 2026-12-06T01:09:32Z | 1427.5 | 2040.0 | 6 | 1290.0 | serving-lane inference (concurrent dual lanes) |
 | 10 | 2026-12-14T10:45:32Z | 1411.0 | 3600.0 | 20 | 480.0 | serving-lane inference (concurrent dual lanes) |
 
-Top retained observations with attribution basis. Sampled maxima (30 s source / 15 s scrape cadence) are NOT instantaneous sub-second electrical transients; FC2 single-arm AC reconstruction is unavailable (short intervals dominated by system idle).
+Top retained observations with attribution basis. Sampled maxima (30 s source / 15 s scrape cadence) are not instantaneous sub-second electrical transients; FC2 single-arm AC reconstruction is unavailable (short intervals dominated by system idle).
 
 ### Matched campaign windows: AC wall vs GPU board
 
@@ -142,7 +140,7 @@ Common-support matched windows (highlights: DEC7 long windows). The curated 72-w
 
 Residual watts are the unattributed whole-platform remainder (CPU, RAM,
 motherboard, storage, cooling, PSU conversion losses, passive surge strip,
-sampling asynchrony) — never CPU power, and never a measured PSU
+sampling asynchrony): never CPU power, and never a measured PSU
 efficiency figure. Short windows under five minutes are indicative only.
 
 ### Workload efficiency (dual scope)
@@ -207,7 +205,7 @@ Internal consistency between two signals from the same meter (integrated stored 
 Every stored gap >45 s with classification, plus the record summary: supported share of nominal span and the ledger identity (sum of gaps == nominal - supported). Counter resets: 0.
 
 The reconciliation is internal consistency between two signals from the
-same meter — not external lab calibration. Eight segments with ≥2%
+same meter, not external lab calibration. Eight segments with ≥2%
 differences are flagged: seven short (<1 h) cadence-quantization segments
 (up to 23.6%) and one 5,430 s transitional-load segment (−3.775%).
 
@@ -220,7 +218,7 @@ cleanly from peaks: merged-cluster spans overstate uninterrupted operation,
 and the ≥1400 W observations are single meter updates scraped twice.
 Matched campaign windows show GPU board power dominating wall power
 (≈71–79% share on matched busy windows), with the residual carried as an
-unattributed platform remainder — never CPU power. Gross-AC workload
+unattributed platform remainder, never CPU power. Gross-AC workload
 efficiency and the published GPU-scope net figures answer different
 questions and are reported in separate scopes.
 

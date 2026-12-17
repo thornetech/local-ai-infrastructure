@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic generator for the Phase 6M interactive benchmark dashboard.
+"""Deterministic generator for the interactive benchmark dashboard.
 
 Reads the canonical sanitized CSVs (docs/performance/data/) and the
 chart-module specs, computes every chart series and every dataset count via
@@ -57,49 +57,48 @@ SECTION_ORDER = [
 ]
 
 SECTION_LEDES = {
-    "gpu-scaling": "One shared model split across both GPUs, or one server "
-                   "per GPU? The measured tradeoff: prefill wins at long "
-                   "context, decode usually does not, and independent "
-                   "instances scale differently again. Placement-policy "
-                   "confound and the no-tensor-parallelism boundary travel "
-                   "with every figure here.",
+    "gpu-scaling": "Single GPU vs dual GPU, and independent instances: "
+                   "prefill improves at long context, decode usually does "
+                   "not, and independent instances scale differently again. "
+                   "Every figure states the placement-policy confound and "
+                   "the no-tensor-parallelism boundary.",
     "context-scaling": "From short fixtures to a one-million-token prompt on "
                        "a single 32 GiB card: decode and TTFT ladders, cold "
-                       "vs warm cache discipline, and the VRAM budget with "
+                       "vs warm cache behavior, and the VRAM budget with "
                        "its measured headroom.",
-    "concurrency": "Offered concurrency is not active concurrency, engine "
-                   "slots, or independent instances. The DEC7/DEC8 grids are "
-                   "plotted per campaign and workload; short benchmark "
-                   "windows are never read as sustained serving capacity.",
+    "concurrency": "Offered concurrency, active concurrency, engine slots, "
+                   "and independent instances are distinct quantities. The "
+                   "DEC7/DEC8 grids are plotted per campaign and workload; "
+                   "short benchmark windows are not read as sustained "
+                   "serving capacity.",
     "engine-packs": "Engine-version and model-pack comparisons are "
                     "baseline-conditional and campaign-local. Simultaneous "
-                    "configuration changes are labeled; eras are never "
+                    "configuration changes are labeled; eras are not "
                     "spliced.",
     "quantization": "Calibrated vs standard packs, DQ arms, KV precision: "
-                    "measured tradeoffs with their confounds disclosed. "
-                    "Incompatible model families are never combined into one "
+                    "measured tradeoffs with their confounds noted. "
+                    "Incompatible model families are not combined into one "
                     "ranking.",
-    "spec-decoding": "Speculative decoding is workload-conditional: a "
-                     "highly-draftable structured ceiling, conversational "
-                     "gains, and a width-2 collapse into an engine "
-                     "auto-tuner trap.",
-    "power": "Watts first. GPU-telemetry scope on every figure; the "
-             "configured per-card limit is never consumption; sampled "
-             "maxima are not instantaneous electrical peaks; whole-system "
-             "wall power is a separate measurement scope, published in the "
+    "spec-decoding": "Speculative decoding is workload-conditional: large "
+                     "gains on highly-draftable structured workloads, "
+                     "conversational gains, and a width-2 collapse caused "
+                     "by an engine auto-tuner split.",
+    "power": "Every figure is GPU-telemetry scope. The configured per-card "
+             "limit is not measured consumption, and sampled maxima are "
+             "not instantaneous electrical peaks. Whole-system wall power "
+             "is a separate measurement scope, published in the "
              "Whole-system AC power section with explicit scope labels.",
     "whole-system": "Whole-system AC power at the metered wall outlet: "
                     "idle, matched GPU-vs-wall windows, sustained runs vs "
                     "merged clusters, peaks and dual-scope workload "
-                    "efficiency; AC and GPU scopes are never merged.",
+                    "efficiency; AC and GPU scopes are not merged.",
     "reliability": "The production gate: useful completed work, tool-class "
                    "reliability, and the decision that rejected the fastest "
                    "configuration.",
-    "hardware": "The reference platform and its non-stock configuration, "
-                "with campaign-era provenance boundaries intact.",
-    "negative-results": "Preserved failures, nulls, rejected configurations, "
-                        "and one undiagnosed platform fault. Unfavorable "
-                        "results are first-class evidence.",
+    "hardware": "The reference platform and its non-stock configuration; "
+                "measurements keep their campaign-era labels.",
+    "negative-results": "Failures, nulls, rejected configurations, and one "
+                        "undiagnosed platform fault.",
 }
 
 
@@ -182,8 +181,8 @@ def overview_html(ctx, specs, tiles, n_cat, n_hist, card):
     <h1>Local AI Inference Benchmarks</h1>
     <p class="lede">Measured decode and prefill throughput, GPU scaling to
     dual RTX 5090, one-million-token context, GPU power in watts, and
-    production reliability — {len(ctx.measurements):,} measurements across
-    {len(ctx.evidence)} evidence records, every figure traceable to a cited
+    production reliability. {len(ctx.measurements):,} measurements across
+    {len(ctx.evidence)} evidence records; every figure traces to a cited
     artifact.</p>
     <p class="hw">Tested hardware: Dual NVIDIA GeForce RTX 5090 · AMD
     Threadripper PRO 5955WX · 128 GB DDR4 ECC quad-channel · PCIe Gen4 x16
@@ -191,16 +190,15 @@ def overview_html(ctx, specs, tiles, n_cat, n_hist, card):
     <p class="scale">Dataset scale: {len(ctx.measurements):,} measurements ·
     {len(ctx.evidence)} evidence records · {n_rep:,} repetition records ·
     {len(ctx.telemetry)} telemetry windows · {n_hist} historical references ·
-    {n_cat} research categories · {len(specs)} interactive visualizations
-    (counts computed at generation time from the canonical CSVs).</p>
+    {n_cat} research categories · {len(specs)} interactive visualizations.</p>
   </div>
 </div>
 <div class="kpis">{tile_html}</div>
 {card}
-<p class="findings-lede">Headline findings — full statements, evidence IDs
-and limitation counterparts in the
-<a href="{GH_PERF}/findings.md">findings record</a>. The flagship chart is
-above; each section carries its own figures ({figs}).</p>
+<p class="findings-lede">Headline findings: full statements, evidence IDs,
+and limitations are in the
+<a href="{GH_PERF}/findings.md">findings record</a>. Each section carries
+its own figures ({figs}).</p>
 <div class="findings">
   <div class="finding"><h3>Production reliability beat peak throughput</h3>
   <p>The fastest configuration to reach the reliability gate was rejected at
@@ -210,24 +208,23 @@ above; each section carries its own figures ({figs}).</p>
   PCIe tradeoff</h3>
   <p>Up to ~1.8× prefill at ≥250K context against decode regressions at
   matched depths below 1M; 12.6–74.7% of decode expert reads cross PCIe.
-  Placement-policy confound disclosed; not tensor parallelism.
+  Placement-policy confound noted; not tensor parallelism.
   <a href="#fig-decode-context">Fig. {first['decode-context']['fig']}</a></p></div>
   <div class="finding"><h3>1M-token context fits one 32 GiB card</h3>
   <p>Cold prefill ~11.5k tok/s with int8 KV at 12,189 B/token; peak VRAM
-  31,358–31,418 MiB of 32,607 (3.6–3.8% headroom — measured, not
-  guaranteed). Quality at 1M is retrieval only.
+  31,358–31,418 MiB of 32,607 (3.6–3.8% headroom, measured). Quality at
+  1M is retrieval only.
   <a href="#fig-vram-capacity">Fig. {first['vram-capacity']['fig']}</a></p></div>
   <div class="finding"><h3>Two independent instances scale past a single
   instance for the measured workload</h3>
-  <p>1.93× aggregate decode on a short-output 128K retrieval task — not
-  continuous batching, not sustained long-form generation.</p></div>
+  <p>1.93× aggregate decode on a short-output 128K retrieval task; not
+  continuous batching or sustained long-form generation.</p></div>
   <div class="finding"><h3>Speculative decoding is workload-conditional</h3>
   <p>Up to 3.42× on highly-draftable structured prompts at 95.4%
   acceptance; 1.4–1.6× on conversational/prose fixtures; a width-2
-  configuration collapsed into an engine auto-tuner trap.
+  configuration collapsed into an engine auto-tuner split.
   <a href="#fig-spec-width">Fig. {first['spec-width']['fig']}</a></p></div>
-  <div class="finding"><h3>Negative results and nulls are first-class
-  evidence</h3>
+  <div class="finding"><h3>Negative results and nulls</h3>
   <p>CPU worker scaling, CCD pinning and P2P head transport: measured nulls.
   One 7× throughput collapse remains undiagnosed and is recorded as such.
   <a href="#negative-results">Negative results</a></p></div>
@@ -237,23 +234,23 @@ above; each section carries its own figures ({figs}).</p>
 
 def methodology_html():
     return f"""
-<p>This track's measurement discipline, summarized; the full record is in
+<p>Measurement rules, summarized; the full record is in
 <a href="{GH_PERF}/methodology.md">methodology.md</a>.</p>
 <ul class="rules">
   <li>Measurement classes are kept distinct: MEASURED, INDEPENDENTLY
   RE-DERIVED, HISTORICALLY DOCUMENTED, DERIVED, ESTIMATED, UNVERIFIED,
-  EXCLUDED — never merged.</li>
-  <li>ABBA ordering and pass-repetition discipline for comparative runs;
+  EXCLUDED; classes are not merged.</li>
+  <li>ABBA ordering and pass repetition for comparative runs;
   single-pass observations are labeled single-pass.</li>
   <li>Warm-path "tokens per second over total prompt" is a cache artifact
-  and is never published as throughput; TTFT + reuse % only.</li>
+  and is not published as throughput; TTFT + reuse % only.</li>
   <li>Derived values carry their arithmetic and denominator; percentage
-  denominators are measured values, never estimates.</li>
+  denominators are measured values, not estimates.</li>
   <li>No confidence intervals are computed from insufficient sampling; no
-  repeat counts are invented; missing measurements are never manufactured;
-  ranges are never reduced to midpoints.</li>
+  repeat counts are invented; missing measurements are not fabricated;
+  ranges are not reduced to midpoints.</li>
   <li>Campaigns are disjoint eras: cross-campaign throughput comparisons
-  are invalid and are never made.</li>
+  are invalid and are not made.</li>
   <li>Chart series trace to canonical CSV rows or documented deterministic
   derivations; the dashboard embeds no hand-maintained dataset.</li>
 </ul>
@@ -262,13 +259,13 @@ def methodology_html():
 
 def limitations_html():
     return f"""
-<p>The limitation counterparts travel with every figure; the consolidated
+<p>Limitations are stated per figure; the consolidated
 record is in <a href="{GH_PERF}/limitations.md">limitations.md</a>
 and the correction history in
 <a href="{GH_PERF}/corrections.md">corrections.md</a>.</p>
 <ul class="rules">
   <li>Single-host, campaign-era, engine-specific evidence; a worked example,
-  not a recommendation, and not a claim that any configuration is
+  not a recommendation, and no claim that any configuration is
   universally optimal.</li>
   <li>DEC5 ran a single night with a single boot window; DEC8 spans
   2026-12-08→13; no multi-day replication exists in any era.</li>

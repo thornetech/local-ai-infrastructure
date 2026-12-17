@@ -1,9 +1,8 @@
 # Corrections history
 
 The source study recorded its own corrections during audit (C1–C21). They
-ship here because an audit trail that survives corrections is a credibility
-asset, not an embarrassment. Reviewer correspondence and reviewer
-identities are not reproduced; this is the corrected technical record.
+ship here as part of the corrected technical record. Reviewer correspondence
+and reviewer identities are not reproduced.
 
 ## Study-era corrections (C1–C21, 2026-12-06 audit)
 
@@ -11,7 +10,7 @@ identities are not reproduced; this is the corrected technical record.
 |---|---|
 | C1 | Peak-VRAM unit error ("31.4/32.6 GiB") → MiB-accurate form (31,358–31,418 MiB of 32,607 MiB). |
 | C2 | Pack-size units (43.0/43.3 "GB" → GiB with decimal equivalents). |
-| C3 | KV totals units (12.2 GB → 12.78 GB / 11.90 GiB) + backed-KV residual (~1.1%) disclosed, not explained. |
+| C3 | KV totals units (12.2 GB → 12.78 GB / 11.90 GiB) + backed-KV residual (~1.1%) disclosed; no explanation recorded. |
 | C4 | Decode-deficit range 15–45% → 2–33% config-dependent; −2.4% floor labeled conv-only. Note: the public pages state the range as 2.4–32.8% (rounding of the same recorded figures), and the floor's underlying configuration is not itemized in the shipped dataset (findings.md F3). |
 | C5 | Completion-token range 118–122 → 118–125 (pair 122/125). |
 | C6 | "≈400× TTFT" → ≈390× (87.744/0.226 = 388). |
@@ -54,12 +53,11 @@ engine lines (262,144 context) are int8 138,014,208 B/slot vs fp16
 increase**. Read as an increase, "+128.9%" would imply a 2.289× ratio,
 which the recorded bytes do not support. The per-token total ratio is
 separately exact: 22,109/12,189 = **1.814** = (2×9,920 + 2,269)/(9,920 +
-2,269) — quantized K/V portion doubles, invariant state constant. The
+2,269): quantized K/V portion doubles, invariant state constant. The
 per-slot ratio (1.289) differs from the per-token ratio (1.814) because
 per-slot allocation carries fixed overhead; the engine's allocation policy
 is not documented in the artifacts, and the ~1.1% elastic-backing residual
-(LIMITATIONS §2.16) is disclosed, not explained. This repository states
-the figures precisely and does not invent a reconciling mechanism.
+(LIMITATIONS §2.16) is disclosed; no reconciling mechanism is recorded.
 
 ## Grader corrections (accuracy track)
 
@@ -69,7 +67,7 @@ pre- and post-correction numbers are published in the study's grader
 reconciliation; the corrected cell is excluded from headline conclusions.
 See [negative-results.md](negative-results.md) §8.
 
-## Energy-figure investigation (this integration — RESOLVED)
+## Energy-figure investigation (resolved)
 
 The DEC7 campaign-era energy chain (126.58 → 102.36 → 79.59 J/token,
 −37.1%) initially looked inconsistent with naive power÷rate readings
@@ -77,7 +75,7 @@ The DEC7 campaign-era energy chain (126.58 → 102.36 → 79.59 J/token,
 GPU powers). The metric definition was recovered verbatim from the
 campaign's energy record and its independent verification:
 **"window-avg GPU0 power x wall / completion_tokens, 1M-context cells,
-1 Hz telemetry"** — GPU-level only; denominator = generated (completion)
+1 Hz telemetry"**: GPU-level only; denominator = generated (completion)
 tokens only; window = the full prefill-dominated 1M request. At 1M the
 window is ~88 s prefill vs 0.4–2.5 s decode, so a ~48 kJ window divided
 by a ~200-token completion yields hundreds of J/tok (per-cell range
@@ -85,8 +83,7 @@ by a ~200-token completion yields hundreds of J/tok (per-cell range
 definition, not a measurement error. The campaign's own verification
 states the −37.1% delta "primarily reflects D's faster 1M prefill …
 must not be read as 'decode energy efficiency −37%'". Full treatment:
-[power-and-efficiency.md](power-and-efficiency.md) §4. No force
-reconciliation was needed once the recorded definition was read.
+[power-and-efficiency.md](power-and-efficiency.md) §4. The recorded definition explains the flag; no figure changes were needed.
 
 ## Campaign-era corrections (C23–C29, this integration)
 
@@ -94,48 +91,47 @@ Corrections surfaced while verifying the DEC7/DEC8 campaign records
 against their underlying artifacts. The campaign files are read-only
 historical evidence; these are recorded here, not edited at source.
 
-- **C23 — A8 966-vs-933 provenance.** The "A8 showed 966 t/s" figure
-  traces to an INTERRUPTED A8 attempt (short/n8 = 966.5; overlap_pairs 14
+- **C23: A8 966-vs-933 provenance.** The "A8 showed 966 t/s" figure
+  traces to an interrupted A8 attempt (short/n8 = 966.5; overlap_pairs 14
   = partial coverage; 64k/n8 = null; short/n1 = 209.8 vs valid 331). The
   valid A8 re-run recorded 922.3 / 943.5 t/s → 933. The stale 966
   survives only in one narrative section; the data table and disposition
   use the valid 933 / 21-of-24. This repository uses 933.
-- **C24 — CAND spec-acceptance superseded.** 69.5% was a subset-traffic
+- **C24: CAND spec-acceptance superseded.** 69.5% was a subset-traffic
   artifact (13 lines); the stream-phase 75.0% (858 lines) is the
-  acceptance-comparable number. The correction is recorded, not silently
-  applied.
-- **C25 — W1 a-ladder decode excluded.** The W1 a-ladder decode used a
+  acceptance-comparable number.
+- **C25: W1 a-ladder decode excluded.** The W1 a-ladder decode used a
   pre-patch schema (all-window median) and was excluded from the v0.7.2
-  comparison — documented, not silently dropped.
-- **C26 — cross-campaign letter-scheme collision.** The DEC7
+  comparison; the exclusion is documented here.
+- **C26: cross-campaign letter-scheme collision.** The DEC7
   (v0.7.1-comparison) and DEC8 (q4opt) campaigns both use A/B/C/D labels
-  with DIFFERENT meanings (DEC7 C = v0.7.1 + RadixArk ≈ DEC8 A; DEC7 D
+  with different meanings (DEC7 C = v0.7.1 + RadixArk ≈ DEC8 A; DEC7 D
   = v0.7.1 + official pack has no DEC8 counterpart; DEC8 C = v0.7.3 +
   official NVFP4; DEC8 D = v0.7.3 + MXFP8, rejected). A prior assessment
   summary spliced the two campaigns' chains; this integration keeps them
   strictly separate (case study 2 reports each campaign's own letters).
   Related trap: both campaigns use the engine-author's public Qwen4 pack
-  at DIFFERENT upstream revisions (DEC7 D = rev 8d5b2768, sha256
-  82d6bdee; DEC8 C = rev 4fb875b2, sha256 09bc931b; same byte size) —
+  at different upstream revisions (DEC7 D = rev 8d5b2768, sha256
+  82d6bdee; DEC8 C = rev 4fb875b2, sha256 09bc931b; same byte size);
   hashes are never merged.
-- **C27 — VRAM unit looseness (DEC7 8-slot).** The documented "28.5–
+- **C27: VRAM unit looseness (DEC7 8-slot).** The documented "28.5–
   30.6 GiB" 8-slot peak carries MiB-value decimal looseness; the
   telemetry CSV exact peaks are 28,894 / 30,554 / 30,432 MiB = 28.2–
   29.8 GiB. The documented claim is kept as recorded; the CSV is cited
   for exact values.
-- **C28 — acceptance-range and prose-regression understatement (DEC7).**
+- **C28: acceptance-range and prose-regression understatement (DEC7).**
   The documented acceptance ranges (B 61–68% vs A 69–82%) understate the
   CSV medians (B conv+prose span 61–72%; A spans 68–82%). A supplement's
   "conversation/prose −10%…−30%" overstates for prose: the CSV shows B
-  prose FASTER at 32K (+24.7%) and 250K (+33.0%) vs A — the v0.7.0
+  prose faster at 32K (+24.7%) and 250K (+33.0%) vs A; the v0.7.0
   regression is conv-specific (conv/short −10.1%, conv/32K −29.6%,
   conv/250K −17.3%). This repository cites the conv-specific regression.
-- **C29 — DEC7 telemetry discrepancies (flagged, not reconciled).** The
+- **C29: DEC7 telemetry discrepancies (flagged; unreconciled).** The
   narrative's D-row average power (527.2 W) differs from the telemetry
   CSV (507.8 W); a "468–533 W average" is not reproducible from the CSV
   (2-slot averages 507.8–532.9 W); "GPU1 avg 20–32 W" differs from the
   CSV (C 35.4 / A8 61.1). These open discrepancies between the campaign
-  narrative and its own telemetry CSV are flagged, not force-reconciled.
+  narrative and its own telemetry CSV are flagged and remain unreconciled.
 
 ## Independent re-verification corrections (2026-12)
 
@@ -144,9 +140,9 @@ evidence dataset and, where the original campaign telemetry survives, the
 1-Hz records themselves (read-only). Three corrections follow the same
 convention as above: the historical record is preserved and quoted, the
 repository's own derived text is corrected, and open residuals are
-labelled rather than force-reconciled.
+labelled as open.
 
-- **C30 — FlashNext power-ratio quote (1.77× vs 1.78×).** The campaign
+- **C30: FlashNext power-ratio quote (1.77× vs 1.78×).** The campaign
   record's "1.77× power for 1.82× throughput" (19 §7) is quoted verbatim
   in this repository. The ratio of the published averages is
   647.0/364.0 = 1.7775, which rounds to **1.78×** at two decimals; the
@@ -158,21 +154,21 @@ labelled rather than force-reconciled.
   overwrote the sampler file (the first chain aborted before its
   telemetry was preserved), so 364 W is carried as a campaign-record
   figure. Throughput ratio verified: 1707.7/938.9 = 1.8188 → 1.82×.
-- **C31 — DEC8 net-energy residuals (flagged, unresolved).** An
+- **C31: DEC8 net-energy residuals (flagged, unresolved).** An
   independent re-run of the 1-Hz integration reproduces the FC1
   averages, maxima and gross energies within rounding (A 567.55 → 567.6
   W, max 603.9 W exact, gross 432.43 → 432.5 Wh; B 471.45 → 471.4 W,
-  max 605.6 W exact, gross 122.75 → 122.7 Wh). The recorded NET figures
+  max 605.6 W exact, gross 122.75 → 122.7 Wh). The recorded net figures
   do not reconcile: A-arm idle subtraction 432.5 − 417.0 = 15.5 ± 0.1 Wh
   vs the flat 20 W × window model 15.2 Wh; FC2 dual net 157.2 Wh matches
   neither a two-card 20 W floor (155.6 Wh) nor a single 20 W floor
-  (160.7 Wh). A per-sample clamped-floor reading is EXCLUDED as an
+  (160.7 Wh). A per-sample clamped-floor reading is excluded as an
   explanation (each sample subtracts min(P, 20 W) ≤ 20 W, so it can only
-  move net energy above the flat-model value — the recorded A net sits
+  move net energy above the flat-model value; the recorded A net sits
   below every recomputable bound). The original integration script and
   exact window bounds were not preserved in the shipped evidence; the
   residuals are labelled unresolved, not attributed to a mechanism.
-- **C32 — spec-width headline precision.** The study's "−40%" headline
+- **C32: spec-width headline precision.** The study's "−40%" headline
   (width 2 vs width 8) is a rounded characterization. Exact 2-run-mean
   deficits vs width 8: conv −38.1%, struct −53.4%, prose −31.4% (mean
   −41.0%). negative-results.md §1 already carried the per-workload
@@ -180,16 +176,16 @@ labelled rather than force-reconciled.
   mean ≈ −41%); the repository's other shorthand mentions now cite the
   same integers with the study headline attributed.
 
-## Phase 6J recovery corrections (C33–C34, 2026-12-15)
+## Recovery-pass corrections (C33–C34, 2026-12-15)
 
-The Phase 6J research-recovery pass re-verified the retained telemetry from the
+The 2026-12-15 research-recovery pass re-verified the retained telemetry from the
 raw timestamps and re-examined the DEC1 attribution evidence before any
 recovered measurement was ingested. Both corrections follow the same
 convention: historical values are preserved and quoted, the mislabel is
-corrected transparently, and anything not conclusively established stays
+corrected, and anything not conclusively established stays
 labelled open.
 
-- **C33 — DEC7 telemetry sampling label: configured 1 Hz vs observed
+- **C33: DEC7 telemetry sampling label: configured 1 Hz vs observed
   1.825 s.** The DEC7 campaign report and the energy-per-token table label
   the telemetry "1 Hz". Re-parsing all 7 retained telemetry files (3,304
   rows; 3,297 consecutive gaps) measures a median gap of **1.8250 s**
@@ -198,24 +194,24 @@ labelled open.
   interval and then pays ≈0.82 s of per-iteration subprocess overhead
   (driver query + two memory queries + a two-sample CPU query) before the
   next sample. Impact, re-checked independently: (1) window-average power is
-  unbiased — sampling was near-uniform, and time-weighted means differ from
+  unbiased: sampling was near-uniform, and time-weighted means differ from
   sample means by +0.08–0.38% (A 519.31→519.72 W, C 527.23→527.96 W,
   D 507.76→509.68 W); (2) the J/token chain arithmetic does not use the
-  sample count — it multiplies window-average power by client-measured wall
+  sample count: it multiplies window-average power by client-measured wall
   times, so the label never entered the formula; (3) a from-scratch
   reconstruction (config-average power × per-cell wall ÷ completion tokens,
   median of the 9 cells) gives A 128.94 vs recorded 126.58 (+1.9%),
   C 102.68 vs 102.36 (+0.3%), D 74.92 vs 79.59 (−5.9%): the recorded chain
-  is corroborated within ±6% but is **not exactly reproducible** — its
+  is corroborated within ±6% but is **not exactly reproducible**: its
   computation script was not retained and per-cell telemetry sub-windows
   were not timestamped. Readers recomputing window energy from sample
   counts must use the observed 1.825 s interval; assuming 1 s/sample
-  understates window energy by ≈1.825×. Scope: DEC7-only — DEC5 telemetry
+  understates window energy by ≈1.825×. Scope: DEC7-only; DEC5 telemetry
   verified true ~1 Hz per GPU (median gap 1.0010 s) and DEC8 verified true
   1.000 s (all 11 files). All recovered DEC7 telemetry rows in this
   repository carry the observed interval; the recorded J/token values stand
   as the historical record with the reproduction caveat above.
-- **C34 — DEC1 engine attribution: UNRESOLVED.** The DEC1 historical
+- **C34: DEC1 engine attribution: UNRESOLVED.** The DEC1 historical
   record (2026-12-01 serving runs) previously carried "basalt (service
   era); attribution inferred". Re-examination of the retained evidence:
   the run logs contain no headers, endpoints, or engine identifiers; their
@@ -225,26 +221,26 @@ labelled open.
   first run) print identical formats. The most recent retained service-state
   capture (2026-11-30) shows the previous engine (vLLM 0.32.0, Qwen3.8-27B)
   on the loopback port; the basalt service unit matching the flash-next
-  script's target (FN pack, dual-GPU peer) was captured 2026-12-04 — three
-  days after the runs — and the basalt binary/pack existed from 2026-11-30,
+  script's target (FN pack, dual-GPU peer) was captured 2026-12-04, three
+  days after the runs; the basalt binary/pack existed from 2026-11-30,
   so a basalt-served Dec-1 scenario is plausible but not established. No
   Dec-1 service capture exists. Per the recovery discipline and the owner's
   2026-12-15 clarification, attribution is restated as **UNRESOLVED**
   wherever DEC1 identity appears: the engine is unresolved
-  (basalt-or-vLLM era), and the **model identity is also unresolved** — the
+  (basalt-or-vLLM era), and the **model identity is also unresolved**: the
   study's HISTORICAL.md inferred Qwen3.8 Flash Next from directory naming +
   script mtimes, while the owner's clarification refers to the December 1
   record as Qwen3.8-27B and states its attribution "remains unresolved
   pending additional evidence." Both candidate identities are documented;
   neither is conclusively established by the retained artifacts (header-free
   logs; a bench family containing both a 27B and a flash-next variant).
-  ALL DEC1 measured values are unchanged (they are client-side measurements
+  All DEC1 measured values are unchanged (they are client-side measurements
   that stand regardless of engine or model identity), and the prior
   "attribution inferred" state is preserved in this correction history.
-  The owner separately CONFIRMED that all Qwen4 and FlashNext campaigns
-  (DEC4/DEC5/DEC7/DEC8) used basalt with retained build stamps — that
+  The owner separately confirmed that all Qwen4 and FlashNext campaigns
+  (DEC4/DEC5/DEC7/DEC8) used basalt with retained build stamps; that
   confirmation does not extend to the December 1 record.
-- **C29 corroboration (no change).** The 6J raw-timestamp re-verification
+- **C29 corroboration (no change).** The 2026-12-15 raw-timestamp re-verification
   independently confirms C29's disposition: the DEC7 telemetry-summary CSV
   values reproduce from the raw samples (GPU0 averages A 519.31 / C 527.23 /
   D 507.76 W; GPU1 averages A 31.83 / C 35.38 / D 26.75 W), the campaign

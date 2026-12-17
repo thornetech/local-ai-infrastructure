@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="production-gate-title production-gate-desc">
 <title id="production-gate-title">Fastest candidate rejected at the production reliability gate (DEC8 q4opt)</title>
-<desc id="production-gate-desc">Bars show stream useful tasks/hour by q4opt config: A (production baseline) 2810.0, B 2363.0, C 3089.2 (fastest, +10% vs A), D 1983.4, CAND 2183.4. Candidate C (vermillion) was REJECTED at the tool-reliability gate: 0.833 (190/228 tool tasks) against a ≥0.95 threshold; overall 0.9333 (798/855) also below the gate. Production kept v0.7.1 + current packs; acceptance re-verified 14/14 twice.</desc>
+<desc id="production-gate-desc">Bars show stream useful tasks/hour by q4opt config: A (production baseline) 2810.0, B 2363.0, C 3089.2 (fastest, +10% vs A), D 1983.4, CAND 2183.4. Candidate C (vermillion) was REJECTED at the tool-reliability gate: 0.833 (190/228 tool tasks) against a ≥0.95 threshold; overall 0.9333 (798/855) also below the gate.</desc>
 <rect width="960" height="540" fill="#FFFFFF"/>
 <text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Fastest candidate rejected at the production reliability gate (DEC8 q4opt)</text>
 <text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">stream useful tasks/hour by config — C fastest (+10% vs A) but REJECTED at the 0.95 reliability gate</text>

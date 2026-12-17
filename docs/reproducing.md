@@ -3,15 +3,15 @@
 This repository has two reproduction surfaces, and they must not be
 confused:
 
-1. **The repository's own executable content** — reproducible today, on any
+1. **The repository's own executable content**: reproducible today, on any
    CPU-only machine, deterministically.
-2. **The historical benchmark evidence** it documents — governed by the
+2. **The historical benchmark evidence** it documents: governed by the
    source study's honesty statements, reproduced below verbatim where
    mandated, and bounded by version and platform limits.
 
 ## Surface 1: what you can reproduce today (CPU-only)
 
-From a fresh clone, with nothing but bash, Python 3 (stdlib only — no
+From a fresh clone, with nothing but bash, Python 3 (stdlib only, no
 third-party packages; the gate is verified on Python 3.14), git, and
 optionally Docker Compose / systemd tooling:
 
@@ -19,7 +19,7 @@ optionally Docker Compose / systemd tooling:
 ./scripts/check
 ```
 
-Expected result: every required validator reports `PASS` (or an honest
+Expected result: every required validator reports `PASS` (or a
 `SKIPPED` with a stated reason for optional tooling), the disclosure audit
 exits clean, example dry-runs exit 0 against synthetic fixtures, and the
 negative-control suite proves the validators reject synthetic defects.
@@ -47,22 +47,22 @@ What this exercises, and nothing more:
 - fixture-runner determinism, sample-output match, and synthetic
   labeling,
 - power-chapter scope discipline (no unsourced whole-system wall-power
-  claims) and required caveat statements.
+  claims) and required caveat statements,
 - the disclosure audit over tracked content and filenames,
 - negative controls (deliberate synthetic defects must be rejected).
 
 What it deliberately does **not** do: download models, touch a GPU, reach
 the network, start services, or run inference. If a check depends on
-optional tooling that is missing, the outcome is `SKIPPED` with the reason —
-never a silent pass.
+optional tooling that is missing, the outcome is `SKIPPED` with the
+stated reason.
 
-## Surface 2: the historical evidence — verbatim honesty statements
+## Surface 2: the historical evidence (verbatim honesty statements)
 
 The benchmark study behind this repository's evidence track carries the
 following statements from its own reproduction documentation. They are
 reproduced **verbatim** (public-upstream identifiers only; the study's
 disclosure policy permits these references) because the integration policy
-requires them to travel with any reuse of the study's material:
+requires them to accompany any reuse of the study's material:
 
 > Honest reproducibility statement first: **full reproduction is NOT
 > claimable for most experiments.** Launch arguments were recorded
@@ -124,7 +124,7 @@ the source study's limitations document; this repository's shipped
 limitations document is [`performance/limitations.md`](performance/limitations.md)):
 
 - Headline campaigns were single-night, single-boot-window, one driver, one
-  engine build — internally consistent, externally unreplicated. No
+  engine build: internally consistent, externally unreplicated. No
   multi-day replication exists.
 - Acceptance-rate instrumentation is engine-reported, not externally
   validated.
@@ -133,7 +133,7 @@ limitations document is [`performance/limitations.md`](performance/limitations.m
 - Campaign-era telemetry lacked GPU clock/throttle records and engine-level
   metrics; those gaps cannot be retro-fitted.
 - One platform fault (a 7× throughput collapse) remains **undiagnosed**; it
-  is preserved as an open problem, never presented as resolved.
+  is recorded as an open problem.
 
 ## Synthetic fixtures vs measured results
 
@@ -148,7 +148,7 @@ strictly apart:
   presented as measurements.
 - **Measured results** (historical evidence, `docs/performance/data/`):
   campaign-era measurements on the reference platform with the caveats
-  above. They never ship without their limitations counterpart, and every
+  above. They ship with their limitations, and every
   value carries an evidence ID, unit, verification level, and derivation
   where applicable.
 - **Derived values**: arithmetic over measured values (ratios, percentage
@@ -157,7 +157,7 @@ strictly apart:
 
 The CPU-only **fixture-mode runner** (`bench/harness/fixture_runner.py`)
 is new repository functionality that demonstrates the result-processing
-pipeline on synthetic data. It is NOT a port of any historical harness:
+pipeline on synthetic data. It is not a port of any historical harness:
 the source study ships no serving/performance harness (its published
 scripts are chart/data/accuracy pipelines plus an evaluation client that
 requires a live server). The fixture runner never manufactures apparent
@@ -167,7 +167,7 @@ strictly separate from the measured evidence track.
 ## Reproducing the evidence track on a CPU-only machine
 
 The integrated evidence track is reproducible as *data and documentation*
-without any GPU, model, or engine — only bash and Python 3 (stdlib):
+without any GPU, model, or engine, with only bash and Python 3 (stdlib):
 
 ```sh
 # 1. Validate the evidence dataset (schema, uniqueness, units, ranges,
@@ -203,7 +203,7 @@ Every headline number in `docs/performance/` cites an evidence ID
    (metric, value, unit, baseline, verification level, derivation).
 3. Recompute any derived value directly from the `derivation` arithmetic
    (e.g. `899.7 + 791.6 = 1691.3`; `1691.3 / 878.0 = 1.93×`).
-4. Read the limitation counterpart (inline in the finding, or in
+4. Read the associated limitation (inline in the finding, or in
    `limitations.md` / `negative-results.md`).
 
 The sanitized source references point at campaign directories and files
@@ -229,4 +229,4 @@ committed chart diverges from its chart-data source.
 [`bench/README.md`](../bench/README.md) remains the boundary document for the evidence track:
 what the study measured, what can and cannot be reproduced, version
 boundaries, and the rule that no headline figure ships without its
-limitation counterpart.
+stated limitation.

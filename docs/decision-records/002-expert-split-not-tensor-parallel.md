@@ -19,7 +19,7 @@ Two different multi-GPU strategies are often conflated. **Expert
 placement** splits a model's MoE experts across GPUs inside one engine
 instance (each GPU holds a subset of experts; routing decides reads).
 **Tensor parallelism** splits every layer's matrices across GPUs with
-collective communication (all-reduce) per token step. Which — if either —
+collective communication (all-reduce) per token step. Which, if either,
 should this platform use, and what may be claimed about each?
 
 ## Constraints
@@ -29,8 +29,7 @@ should this platform use, and what may be claimed about each?
 - Decode latency sensitivity: interactive consumers notice decode
   regressions more than prefill gains.
 - Evidence asymmetry: expert-split was measured; tensor parallelism was
-  run once historically and **never measured** — no TP numbers exist in
-  any artifact on this platform.
+  run once historically and never measured.
 
 ## Alternatives considered
 
@@ -40,12 +39,12 @@ should this platform use, and what may be claimed about each?
    recorded).
    Re-evaluated here and rejected on platform grounds: per-token
    collectives over Gen4 without NVLink are the wrong cost structure for
-   this workload class. **No TP performance data is claimed anywhere.**
+   this workload class.
 2. **Expert placement / dual-GPU peer mode (measured, not adopted as
    default).** Correctly understood, but the measurements say it is a
    prefill-oriented tradeoff with decode costs (below).
-3. **Independent lanes, one GPU each (adopted for capacity — record
-   001).** No cross-device model state at all.
+3. **Independent lanes, one GPU each (adopted for capacity; record 001).**
+   No cross-device model state at all.
 
 ## Evidence available
 
@@ -57,11 +56,10 @@ should this platform use, and what may be claimed about each?
   606/1174/499 tok/s conv/struct/prose).
 - disclosed confound: expert placement policy differed between compared
   topologies ("device-planned MoE tail" behavior), so decode comparisons
-  across topologies conflate placement policy with GPU count. This is
-  recorded, not hidden.
+  across topologies conflate placement policy with GPU count.
 - measured-historical (newer era, different model family): a 0.7.3-era
   dual configuration showed decode +70…+90% and prefill +10…+52% for that
-  family — era- and family-specific; not spliceable with the figures
+  family: era- and family-specific; not spliceable with the figures
   above.
 - documented absence: no 0.7.x-era Qwen4-class dual retest (skipped); no
   TP measurements of any kind (all-reduce overhead, TP scaling).
@@ -72,7 +70,7 @@ should this platform use, and what may be claimed about each?
   platform. Use independent lanes (record 001).
 - Understand expert-split/peer mode as a **prefill-oriented option with
   measured decode costs**, available for long-context prefill-heavy
-  workloads after explicit per-workload measurement — not a general
+  workloads after explicit per-workload measurement, not a general
   acceleration switch.
 - Record tensor parallelism as **evaluated and rejected on platform
   grounds, with zero local data**. Any future TP discussion must start by
@@ -84,8 +82,8 @@ should this platform use, and what may be claimed about each?
   in serving.
 - Long-context prefill-heavy workloads do not get split-model speedups
   unless the tradeoff is explicitly accepted per workload.
-- The repository can honestly say "TP evaluated, not used" — which is
-  stronger credibility than a fabricated TP comparison would be.
+- The repository's TP position is documented: evaluated and rejected on
+  platform grounds, with no local data.
 
 ## Limitations
 
@@ -98,7 +96,7 @@ should this platform use, and what may be claimed about each?
 ## Conditions that would justify revisiting
 
 - A platform change: NVLink-class interconnect or Gen5 lanes would change
-  the cost structure fundamentally — re-measure, don't re-argue.
+  the cost structure fundamentally.
 - A 0.7.x-era (or newer) dual-GPU retest on the current model family.
 - An actual TP overhead measurement under a current engine (this would
   create the first local TP data on this platform).

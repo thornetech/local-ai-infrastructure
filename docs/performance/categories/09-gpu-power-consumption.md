@@ -12,10 +12,11 @@ decimals (the dataset keeps recorded literals).
 
 ## Question
 
-How much power do these inference workloads actually draw — per
-configuration, per card, and per measurement scope — and what about power
-was never measured at all? Watts are the primary metric; energy figures
-(Wh/task, J/token) are secondary and always carry their metric definition.
+How much power do these inference workloads draw, per configuration,
+per card, and per measurement scope? Watts are the primary metric;
+energy figures (Wh/task, J/token) are secondary and always carry their
+metric definition. The Limitations section records which power
+measurements were never made.
 
 ## Configuration
 
@@ -24,47 +25,32 @@ was never measured at all? Watts are the primary metric; energy figures
   AMD Threadripper PRO 5955WX; 128 GB DDR4 ECC quad-channel. Full detail:
   [hardware-and-software.md](../hardware-and-software.md).
 - **Power-relevant configuration:** the 600 W per-card figure is a
-  configured power **limit** printed in every bench footer — a limit is
+  configured power **limit** printed in every bench footer: a limit is
   never consumption. Telemetry by era: DEC5 `gpu-monitor.csv` (54 files,
   14,878 rows; ~1 s sampling verified true ~1.0010 s per-GPU median gap;
-  NO clock/voltage fields) plus per-run `peak-gpu.txt` (44 files, 95
+  no clock/voltage fields) plus per-run `peak-gpu.txt` (44 files, 95
   lines); DEC7 telemetry JSONL (7 files, 3,304 rows; configured 1.0 s
-  interval — observed median gap **1.825 s** ≈0.548 Hz, correction C33;
+  interval, observed median gap **1.825 s** ≈0.548 Hz, correction C33;
   clock fields present); DEC8 metrics JSONL (11 files, ~26,278 rows; true
   1.000 s verified; clock fields present).
-- **Platform disclosure (three provenance classes, not collapsed):**
-  (1) current system inspection (2026-12-15); (2) owner-confirmed
-  historical configuration; (3) campaign-retained configuration. Memory:
-  all four DIMMs configured at **3200 MT/s** per current inspection
-  (Kingston KSM32RD8/32MFR, 4 × 32 GB, quad-channel ECC RDIMM); campaign
-  artifacts do not log memory operating speed. GPU tuning — disclosed
-  prominently because power/temperature figures live here: both cards run
-  non-stock owner-configured LACT VRAM overclocking + custom fan curves
-  for reduced operating temperatures; current memory-clock readings are
-  inspection spot readings, NOT sustained benchmark clocks; exact offsets
-  and historical per-campaign tuning applicability are under separate
-  investigation and are not retained in the artifacts. No
+- **Platform disclosures (relevant to power/temperature figures):** both
+  cards run non-stock owner-configured GPU tuning (LACT VRAM overclock +
+  custom fan curves); current memory-clock readings are inspection spot
+  readings, not sustained benchmark clocks, and historical per-campaign
+  tuning applicability is under separate investigation. No
   stock-performance claim: every temperature/power/VRAM figure in this
-  repository reflects the platform **as configured at measurement time**.
-  No physical hardware changes occurred between benchmark configurations
-  (owner-confirmed). Platform-level PCIe P2P was enabled consistently
-  throughout benchmarking (owner-confirmed; current bidirectional P2P
-  system-verified). P2P support is non-stock: the campaign-era 620.70.06
-  module derives from the upstream QuixiAI/open-gpu-kernel-modules fork
-  (Eric Hartford's fork of the NVIDIA open GPU kernel modules, derived
-  from the tinygrad P2P work); the earlier 615.71.09 driver used a
-  separate EKI-INDRADI patch checkout. Third-party work is credited
-  upstream; no stock-versus-patched comparison is claimed and upstream
-  benchmark results are not incorporated. Full detail:
+  repository reflects the platform as configured at measurement time.
+  Platform-level PCIe P2P is non-stock (patched campaign-era driver,
+  credited upstream) and was enabled throughout benchmarking
+  (owner-confirmed; currently system-verified). Full detail, including
+  the three provenance classes and the December 1 historical record
+  (attribution unresolved, C34):
   [hardware-and-software.md](../hardware-and-software.md).
-  All Qwen4/FlashNext campaigns used basalt
-  (owner-confirmed; build stamps retained); the December 1 historical
-  record attribution remains UNRESOLVED (C34).
-- **Wall power — recorded continuously 2026-10-27 → 2026-12-17; correlation
+- **Wall power: recorded continuously 2026-10-27 → 2026-12-17; correlation
   retrospective:** historical whole-system electrical telemetry was recorded
   continuously through the campaign era. Its measurement boundary is AC
-  input at the wall outlet — inclusive of both GPUs, CPU, motherboard,
-  system RAM, storage, cooling, and PSU conversion losses — categorically
+  input at the wall outlet (inclusive of both GPUs, CPU, motherboard,
+  system RAM, storage, cooling, and PSU conversion losses), categorically
   distinct from the GPU-only telemetry (NVIDIA monitoring tools, per card)
   every figure in this category uses. Benchmark harnesses did not natively
   log wall telemetry, so wall correlation is retrospective; published
@@ -79,13 +65,14 @@ Sampled peaks, window averages, and configured limits are three distinct
 things and are never interchanged. The DEC8 stream records carry an
 explicit metric definition (GPU 1-Hz power integration over the recorded
 stream wall window; q4opt rows use GPU1 busy power × wall), which makes
-them the cleanest campaign-era watt records. The DEC7 J/token chain uses
+them the best-defined campaign-era watt records. The DEC7 J/token chain uses
 the recovered definition: **window-average GPU0 power × client-measured
 wall ÷ `completion_tokens`**, over the full (prefill-dominated) 1M request
-window — GPU-level scope, generated tokens only. Net energy subtracts a
+window: GPU-level scope, generated tokens only. Net energy subtracts a
 labeled **20 W idle floor** (an estimate from W1-observed idle
 17.1–25.3 W on the same GPU; no in-window bare-idle reference exists).
-DEC5 window averages recovered in Phase 6I are labeled **DERIVED**: they
+DEC5 window averages recovered from retained telemetry are labeled
+**DERIVED**: they
 span the full retained sampling window (including load ramp and idle
 tail) and must not be quoted as the published heavy-decode band.
 Sampling intervals were re-verified from raw retained timestamps, not
@@ -143,12 +130,12 @@ taken from campaign labels (C33; methodology §12.3).
 | DEC8-NEXTGEN |  | fc2_dual_avg_gpu_power_w | 647.0 | gpu0+1 | GPU-telemetry scope (GPU0+1 combined = 473.7 + 173.3); dual averages re-verified from shipped 1-Hz telemetry (473.70+173.26=646.96≈647.0); single-arm 364 W is campaign-record-quoted (its 1-Hz telemetry lost to a resumed-session overwrite); campaign record quotes 1.77×/1.82× (truncation); never whole-system wall power | FC2 FlashNext dual (D) combined average GPU power (GPU0+1) |
 | DEC8-NEXTGEN |  | fc1_mxfp8_avg_gpu_power_w | 471.4 | gpu1 | GPU1 telemetry scope; owner-shortened 15.6-min window; arms differ in slot count (4 vs 2) and expert placement (limitations §2.22); max 605.6 W; never whole-system wall power | FC1 B-stream (MXFP8) average GPU power (GPU1) |
 
-GPU telemetry scope — NEVER wall power. The 600 W per-card figure is a configured LIMIT, not consumption. Sampled peaks, window averages, and configured limits are distinct. GPU scope is as recorded per row (derived from the recorded scope statements where baseline rows predate the gpu_scope column); the 535–572 W band row is single-GPU scope for 1M decode runs — per-card attribution is not finer than recorded (power-and-efficiency.md).
+GPU telemetry scope, not wall power. The 600 W per-card figure is a configured limit, not consumption. Sampled peaks, window averages, and configured limits are distinct. GPU scope is as recorded per row (derived from the recorded scope statements where baseline rows predate the gpu_scope column); the 535–572 W band row is single-GPU scope for 1M decode runs; per-card attribution is not finer than recorded (power-and-efficiency.md).
 
 Charts: [gpu-power.svg](../charts/gpu-power.svg) (sampled-band range
 plot, scope-labeled) ·
 [power-comparisons.svg](../charts/power-comparisons.svg) (DEC8
-campaign-average watts as grouped bars by measurement family — families
+campaign-average watts as grouped bars by measurement family: families
 differ in model, engine, window, and method; grouped for comparison,
 never ranked against one another).
 
@@ -172,7 +159,7 @@ never ranked against one another).
 | DEC7-ENGINE-PACK | config D8 GPU1 (controller-idle) | 1 | 92 | 1.825 | 21.0 |  |  |  |
 | DEC7-ENGINE-PACK | config D8 telemetry window | 0 | 92 | 1.825 | 500.3 | 605.54 | 54.04 | 30432.0 |
 
-Re-derived from retained sampler files; GPU scope on every row. Era-verified sampling intervals: DEC5 ~1.001 s/GPU, DEC7 1.825 s OBSERVED (the campaign's "1 Hz" was the CONFIGURED interval — C33), DEC8 1.000 s. DEC5 telemetry has no clock fields. The min-W column is omitted from the render: no retained window populated `min_w`.
+Re-derived from retained sampler files; GPU scope on every row. Era-verified sampling intervals: DEC5 ~1.001 s/GPU, DEC7 1.825 s observed (the campaign's "1 Hz" was the configured interval; C33), DEC8 1.000 s. DEC5 telemetry has no clock fields. The min-W column is omitted from the render: no retained window populated `min_w`.
 
 Per-card dual-run splits are recoverable from the retained DEC5 telemetry
 (GPU0 bench vs GPU1 idle roles); the derived window averages above are
@@ -194,13 +181,9 @@ labeled DERIVED and answer a different question than the sampled band
 
 DEC5 derived idle windows (GPU1 ~16–27 W) are a historically grounded idle reference for the same cards; the DEC8 net-energy 20 W floor is a labeled estimate from W1 observations (17.1–25.3 W), not an in-window bare-idle protocol.
 
-No campaign-era idle protocol exists; the 20 W DEC8 net-energy floor and
-the DEC5-derived idle minimums are estimate bases, not measured idle
-protocol.
-
 ### Secondary energy: J/token and Wh/task (with C33 note)
 
-**Secondary energy metrics (J/token, Wh/task) — with corrections**
+**Secondary energy metrics (J/token, Wh/task): with corrections**
 | metric | value | unit | campaign | limitations |
 |---|---:|---:|---:|---:|
 | energy_chain_delta_pct | -37.1 | % | DEC7-ENGINE-PACK | prefill-dominated; not a decode-efficiency claim; GPU-scope |
@@ -214,24 +197,23 @@ protocol.
 | w1_energy_per_1m_req_delta_pct | -21.0 | % | DEC8-NEXTGEN | GPU telemetry scope |
 | w1_energy_per_useful_task_delta_pct | -29.2 | % | DEC8-NEXTGEN | GPU telemetry scope |
 
-Energy is SECONDARY to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. Every energy figure in this table is GPU-scoped (GPU telemetry × client wall time), not whole-system: wall power is a separate boundary (AC input at the wall, inclusive of both GPUs, CPU, platform, cooling, and PSU conversion losses), recorded continuously from 2026-10-27 through 2026-12-17; benchmark harnesses did not natively log wall telemetry, so wall correlation is retrospective and published findings live in the Whole-system AC wall-power category (GPU telemetry is never wall power; no electricity-cost findings).
+Energy is secondary to watts. The DEC7 J/token chain (126.58→102.36→79.59) uses measured wall time, so the C33 sampling-label error never entered its arithmetic; the recorded chain is not exactly reproducible (computation script not retained) but is corroborated within ±6%. C31 net-energy residuals are labelled UNRESOLVED. Every energy figure is GPU-scoped (GPU telemetry × client wall time); wall power is a separate boundary; see power-and-efficiency.md and the Whole-system AC wall-power category.
 
 **Sampling-label correction (C33), stated explicitly:** the DEC7 campaign
-record labels its telemetry "1 Hz" — that is the sampler's *configured*
+record labels its telemetry "1 Hz": that is the sampler's *configured*
 1.0 s interval. Re-parsing all 7 retained DEC7 telemetry files measures
 an observed median sampling gap of **1.825 s** (≈0.548 Hz): the sampler
 sleeps its 1.0 s interval and then pays ≈0.82 s of per-iteration
-subprocess overhead. This does NOT change the J/token arithmetic — the
+subprocess overhead. This does not change the J/token arithmetic: the
 numerator multiplies window-average power by client-measured wall time,
-so the sampling label never entered the formula — but anyone recomputing
+so the sampling label never entered the formula, but anyone recomputing
 window energy from sample counts must use 1.825 s, not 1 s/sample
 (assuming 1 s/sample understates window energy by ≈1.825×). Window-average
 power itself is unbiased (sampling near-uniform; time-weighted means differ
 from sample means by +0.08–0.38%). The recorded J/token chain is
 corroborated by an independent from-scratch reconstruction within ±6% but
-is **not exactly reproducible** — its computation script was not retained
-and per-cell telemetry sub-windows were not timestamped. Era-verified
-intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
+is **not exactly reproducible**: its computation script was not retained
+and per-cell telemetry sub-windows were not timestamped.
 
 ## Interpretation
 
@@ -241,16 +223,16 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
 - The FlashNext dual-vs-single relationship is the one within-family
   comparison carried as a ratio: ≈1.78× the single-arm power
   (647.0 / 364.0 = 1.7775) for ≈1.82× the throughput
-  (1707.7 / 938.9 = 1.8188) — ≈energy-neutral per task. The campaign
+  (1707.7 / 938.9 = 1.8188), ≈energy-neutral per task. The campaign
   record quotes "1.77× power for 1.82× throughput"; 1.77× is consistent
-  with truncation of 1.7775 (C30 — the correctly rounded ratio is 1.78×;
+  with truncation of 1.7775 (C30: the correctly rounded ratio is 1.78×;
   the repository leads with the rounded derived ratio and keeps the quote
   attributed). The dual-arm averages were independently re-verified from
   the shipped telemetry (473.70 + 173.26 = 646.96 W); the single-arm
   364 W average is a campaign-record figure (its telemetry was lost when
   the resumed FC2 monitoring session overwrote the sampler file).
 - The DEC7 A→C→D chain (126.58 → 102.36 → 79.59 J/token, −37.1%) is
-  GPU-scope and **prefill-dominated** at 1M: it must NOT be read as
+  GPU-scope and **prefill-dominated** at 1M: it must not be read as
   "decode energy efficiency −37%" (the campaign's own verification says
   so). At 1M the request window is ~88 s prefill vs 0.4–2.5 s decode
   (config A), so a ~48 kJ window divided by a ~200-token completion
@@ -259,11 +241,11 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
 - The sampled 535–572 W band (single-GPU 1M decode) sits well below the
   configured 600 W cap; sustained power throttling is not evidenced.
   Clock drops can be neither confirmed nor refuted for DEC5 (no clock
-  fields — documented gap). DEC7/DEC8 retained clock series make a
+  fields, documented gap). DEC7/DEC8 retained clock series make a
   historical throttle analysis possible but it has never been performed;
   no throttle conclusion is claimed.
-- No performance-per-watt chart exists — a deliberate documented absence:
-  the data does not support the precision a chart would imply (no
+- No performance-per-watt chart exists. This is a deliberate documented
+  absence: the data does not support the precision a chart would imply (no
   per-configuration power attribution, no idle denominator, no
   whole-system numerator). The two derived tok/s-per-watt values in
   [power-and-efficiency.md](../power-and-efficiency.md) §3 carry their
@@ -283,7 +265,7 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
   (602.68–609.3 W, t09_windows) sit a few watts above the nominal 600 W
   limit (instantaneous sampling against a configured limit is a plausible
   reading, but that is inference, not a recorded explanation).
-- FC2 single-arm 364 W: campaign-record figure; telemetry LOST (never
+- FC2 single-arm 364 W: campaign-record figure; telemetry lost (never
   presented as re-verified like the dual arm).
 - C31: DEC8 net-energy residuals are labelled **UNRESOLVED**, not
   attributed to a mechanism (A-arm 15.5 vs 15.2 Wh flat-model; FC2 dual
@@ -291,14 +273,14 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
   and exact window bounds were not preserved).
 - C29: DEC7 narrative/telemetry-CSV discrepancies (D-row 527.2 W vs
   507.8 W; "468–533 W" and "GPU1 avg 20–32 W" not reproducible) are
-  flagged, not force-reconciled; this repository cites the CSV values.
+  flagged rather than reconciled; this repository cites the CSV values.
 - No idle protocol existed in the campaign era; idle figures are derived
   references or labeled estimates only.
 - No electricity-cost estimates are made here: no owner utility rate
   exists anywhere in this repository; the illustrative rates in
   power-and-efficiency.md §5 are not the owner's rates.
 - FC1 A-vs-B windows are unequal (45.7 vs 15.6 min, owner-shortened) and
-  the arms differ in slot count and expert placement — no average is
+  the arms differ in slot count and expert placement; no average is
   manufactured from incompatible windows without that qualification.
 - A defensible campaign-total energy figure does not exist (DEC8 1-Hz
   integrations cover stream windows only); GPU-hours cannot be stated as
@@ -310,7 +292,7 @@ intervals: DEC5 true ~1.0010 s/GPU; DEC8 true 1.000 s (all 11 files).
 
 - Evidence records: RC1-S07 (DEC5 GPU telemetry), RC1-S08 (driver/
   telemetry boundary), CMP7-003 (DEC7 energy chain), NGC-013/014/015/025/
-  026 (DEC8 energy records), plus Phase 6J recovery records in
+  026 (DEC8 energy records), plus recovery records in
   [`../data/evidence-index.csv`](../data/evidence-index.csv).
 - Downloadable sanitized measurements:
   [`../data/measurements.csv`](../data/measurements.csv) ·

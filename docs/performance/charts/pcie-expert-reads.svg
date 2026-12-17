@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="pcie-expert-reads-title pcie-expert-reads-desc">
 <title id="pcie-expert-reads-title">Decode expert reads crossing PCIe — recorded ranges</title>
-<desc id="pcie-expert-reads-desc">Horizontal range bars show the recorded share of decode expert reads crossing PCIe for three configuration families: final-scaling dual runs (22.8–37.5%), cache-experiment dual runs (65.7–74.7%) and the overall recorded range (12.6–74.7%, corrected per C7). A placement-policy confound is disclosed: placements differ across families, so this is not a clean GPU-count experiment. Single-GPU runs keep every expert resident (0% cross-GPU by construction) and are not plotted.</desc>
+<desc id="pcie-expert-reads-desc">Horizontal range bars show the recorded share of decode expert reads crossing PCIe for three configuration families: final-scaling dual runs (22.8–37.5%), cache-experiment dual runs (65.7–74.7%) and the overall recorded range (12.6–74.7%, corrected per C7.</desc>
 <rect width="960" height="540" fill="#FFFFFF"/>
 <text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Decode expert reads crossing PCIe — recorded ranges</text>
 <text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">% of decode expert reads crossing PCIe, by configuration family (corrected per C7)</text>

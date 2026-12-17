@@ -9,8 +9,8 @@ One GPU per serving lane, permanently assigned (decision record 001):
 
 - Assignment is **explicit per lane**: the engine's GPU-selection setting
   plus a per-lane environment value (`LANE_GPU` in the examples). Never
-  auto-detected at start time — a lane that cannot obtain its assigned GPU
-  must fail loudly, not silently claim another GPU.
+  auto-detected at start time: a lane that cannot obtain its assigned GPU
+  must fail loudly rather than claim another GPU.
 - The GPU inventory is small and fixed (two cards on the reference
   platform). "Which lane owns which GPU" is a documented fact, checkable
   with `nvidia-smi`-class tools and the lane definitions.
@@ -38,15 +38,14 @@ One GPU per serving lane, permanently assigned (decision record 001):
 
 When a lane exceeds its VRAM budget the engine fails the request or the
 allocation; systemd sees an error or a dead process; `Restart=on-failure`
-restarts within the start limit. The operational response is not "restart
-and hope":
+restarts within the start limit. The operational response:
 
 1. Read the journal: allocation failures name the exhausting component
    (KV allocation, expert cache, weights).
 2. Re-check the lane's budget math (`hardware-reference.md` sections 3–4):
    context limit × per-token KV + resident weights + caches + headroom.
-3. Reduce the budget (context, concurrency, cache sizing) or the workload
-   — deliberately, recorded, with the headroom rule respected.
+3. Reduce the budget (context, concurrency, cache sizing) or the workload,
+   deliberately and recorded, with the headroom rule respected.
 4. System-RAM exhaustion (expert tiering + OS floor) is the coexistence
    failure mode of record 006: check MemAvailable-class signals before
    blaming the engine.
@@ -73,8 +72,8 @@ token latency with healthy-looking service state.
 ## Driver and runtime compatibility
 
 - Driver and engine builds are a compatibility pair; the historical
-  platform recorded a driver migration (2026-12-04) with an undocumented
-  rationale — a lesson: **record the rationale** when you migrate drivers.
+  platform recorded a driver migration (2026-12-04) without recording
+  the rationale. Record the rationale when you migrate drivers.
 - Keep rollback kits for driver changes (previous package set, kernel
   module build, initrd, service cmdline) outside the serving path.
 - After any driver/runtime change: re-verify lane startup, endpoint
@@ -86,7 +85,7 @@ token latency with healthy-looking service state.
 ## Endpoint allocation and exposure discipline
 
 - **Loopback-only by default**: serving endpoints bind `127.0.0.1`/`::1`
-  on distinct ports per lane (examples: 8081/8082 — example values).
+  on distinct ports per lane (examples: 8081/8082, example values).
 - Distinct ports because consumers address lanes individually; a shared
   port reintroduces coupling.
 - **Container loopback ≠ host loopback**: a bridge-networked container
@@ -101,17 +100,17 @@ token latency with healthy-looking service state.
      restriction to loopback sources.
   3. VPN/tunnel overlay for remote access, with the serving endpoint
      still loopback-only on the host.
-  Each pattern has an authentication story; "it worked on the LAN" is not
-  one.
+  Each pattern requires authentication and access controls at the
+  exposure point; LAN reachability is not access control.
 - The historical reference platform's binding discipline varied by era
   (loopback-only current lanes; older generations bound broader
-  interfaces). That inconsistency is recorded as a lesson: binding policy
-  should be a policy, not an artifact of when a service was deployed.
+  interfaces). Binding policy should be a stated policy, not an
+  artifact of when a service was deployed.
 
 ## Storage availability as a GPU-adjacent dependency
 
 Lanes read model packs at start; storage unavailability is a lane-start
-failure, not a GPU failure — but it presents similarly (lane fails to
+failure, not a GPU failure, but it presents similarly (lane fails to
 come up). Distinguish the two with the mount guard's journal message
 (`examples/systemd/serving-lane@.service`) before touching GPU config.
 

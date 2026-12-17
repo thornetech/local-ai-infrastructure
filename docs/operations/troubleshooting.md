@@ -71,7 +71,7 @@ window you control.
 
 - **Symptom**: allocation failures in the journal during load or under
   concurrency; possible restart loop bounded by the start limit.
-- **Likely cause**: budget overrun — context × per-token KV + weights +
+- **Likely cause**: budget overrun: context × per-token KV + weights +
   caches + headroom exceeded the card's VRAM (headroom rule violated).
 - **Verification**: engine allocation logs name the exhausting component;
   compare against the budget math in `hardware-reference.md` sections 3–4.
@@ -85,12 +85,12 @@ window you control.
 - **Symptom**: OOM-killer activity or MemAvailable collapse when two
   large lanes (or candidate packs) are resident.
 - **Likely cause**: peak demand of co-resident tiered experts exceeds
-  total RAM minus OS floor — the measured infeasibility class of record
+  total RAM minus OS floor: the measured infeasibility class of record
   006.
 - **Verification**: MemAvailable-class signals during peak; per-lane RAM
   tiering footprint; sum peaks and compare against total minus floor.
 - **Corrective action**: serialize the lanes, reduce tiering, or plan the
-  RAM upgrade (recorded, not improvised).
+  RAM upgrade; record the decision.
 - **Recovery validation**: peak MemAvailable stays above the floor under
   the scheduled load; documented in the capacity inventory.
 
@@ -99,7 +99,7 @@ window you control.
 - **Symptom**: multiple lanes fail after a host event (storage outage,
   driver change, reboot).
 - **Likely cause**: shared dependency (storage mount, driver, service
-  user) — not per-lane faults.
+  user), not per-lane faults.
 - **Verification**: check the shared dependency first (mount state,
   driver version, user existence/permissions); lane journals should show
   the same guard/permission message, not divergent errors.
@@ -140,7 +140,7 @@ window you control.
 
 - **Symptom**: the UI layer starts but every request fails (connection
   refused / timeout) while the serving lane is healthy on the host.
-- **Likely cause**: container loopback is not host loopback — a container
+- **Likely cause**: container loopback is not host loopback: a container
   on a bridge network has its own `127.0.0.1` and cannot reach a
   host-loopback bind; or the compose network model was changed without a
   deliberate rebind decision.
@@ -149,10 +149,10 @@ window you control.
   network. Compare `network_mode` / `networks:` in
   `examples/docker/compose.yaml` against the lane bind address.
 - **Corrective action**: use the documented network model (host
-  networking for the shipped example) — see `examples/docker/README.md`
-  "Network model". Do NOT "fix" connectivity by rebinding serving
+  networking for the shipped example); see `examples/docker/README.md`
+  "Network model". Do not "fix" connectivity by rebinding serving
   endpoints to `0.0.0.0`; publishing beyond loopback is a deliberate
-  exposure decision with an authentication story.
+  exposure decision that requires authentication and firewall controls.
 - **Recovery validation**: UI requests succeed through the documented
   model; serving endpoints remain loopback-only (`ss -ltnp` shows
   127.0.0.1/::1 binds).
@@ -170,7 +170,7 @@ window you control.
   example tree by the repo consistency checks).
 - **Corrective action**: free the port deliberately (stop the holder) or
   reassign the lane's port in its env file; never run two lanes on one
-  port — distinct ports per lane is the endpoint discipline.
+  port; distinct ports per lane is the endpoint discipline.
 - **Recovery validation**: lane binds its loopback endpoint; smoke
   request; other lanes unaffected.
 
@@ -195,11 +195,11 @@ window you control.
 
 - **Symptom**: `./scripts/check` (or the CI workflow) does not report a
   clean pass.
-- **Likely cause**: FAIL (exit 1) = a structural/consistency defect — the
+- **Likely cause**: FAIL (exit 1) = a structural/consistency defect; the
   validator output names the file and rule; BLOCKED (exit 2) = the
   environment cannot run required checks (for example python3 missing);
-  SKIPPED = an optional check whose tooling is absent (honest skip with
-  a stated reason — never converted into a pass).
+  SKIPPED = an optional check whose tooling is absent, reported with a
+  stated reason; a skip is not a pass.
 - **Verification**: read the failing check's output lines (they cite the
   file/rule); rerun the named validator alone for detail; for optional
   skips, confirm the stated reason matches a tool that is genuinely
@@ -208,19 +208,18 @@ window you control.
   check to obtain a pass (the negative-control suite exists precisely to
   catch weakened checks); install the optional tool only if you want
   that check to run.
-- **Recovery validation**: full gate passes (required checks PASS or
-  honestly SKIPPED with reasons); negative controls all ok.
+- **Recovery validation**: full gate passes (required checks PASS;
+  any SKIPPED optional check states its reason); negative controls all ok.
 
-## The undiagnosed fault (honesty template)
+## The undiagnosed fault
 
-- **Symptom**: historical note — one 7× throughput collapse on the
+- **Symptom**: historical note: one 7× throughput collapse on the
   reference platform whose post-reboot diagnostics contained no fault
   evidence.
 - **Handling**: recorded as an open problem. If you encounter a fault you
   cannot diagnose: preserve the artifacts, record the observation with
   timestamps and scope, and never present it as resolved or explained in
-  documentation. Negative and unexplained results are evidence too;
-  hiding them is worse than the fault.
+  documentation. Negative and unexplained results are evidence too.
 
 ## General escalation shape
 
@@ -228,6 +227,6 @@ window you control.
    restarting anything that destroys state.
 2. Classify: per-lane fault vs shared-dependency fault (above).
 3. Fix the smallest thing that explains all symptoms.
-4. Validate recovery against the pre-incident baseline, not against hope.
+4. Validate recovery against the pre-incident baseline.
 5. Record: symptom, cause (or "undiagnosed"), fix, validation, and the
-   date — the same shape as the decision records, at incident scale.
+   date; the same shape as the decision records, at incident scale.

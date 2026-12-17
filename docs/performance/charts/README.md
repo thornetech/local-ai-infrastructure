@@ -3,9 +3,8 @@
 Every chart in this directory is generated deterministically from the
 committed dataset CSVs in [`../data/chart-data/`](../data/chart-data/) by
 [`generate.py`](generate.py) (Python 3 standard library only; no network,
-no third-party imports). Charts are never label-edited from any prior chart
-set: values, annotations, and footers come from the CSVs or from arithmetic
-shown on the chart face.
+no third-party imports). Values, annotations, and footers come from the
+CSVs or from arithmetic shown on the chart face.
 
 ## The charts
 
@@ -22,10 +21,14 @@ shown on the chart face.
 | `spec-width.svg` | Spec width 2/4/6/8 × workload (2-run means, derived, DEC4 campaign); width-2 group in vermillion with the collapse annotation (vs width 8: conv −38% / struct −53% / prose −31%; study headline −40%; GDN-split trap) | `chart10a_spec_width.csv` | RC1-R32 |
 | `pcie-expert-reads.svg` | Horizontal min–max range bars per configuration family + overall; axis = % of decode expert reads crossing PCIe; placement-policy confound note | `pcie-expert-reads.csv` | RC1-R10 (corrected per C7) |
 | `concurrency-window.svg` | Journal-verified 94 s window: one bar per completion (54 marks, colored by instance-a/instance-b, length = decode duration) + stats side panel (tokens, aggregates, reuse, TTFT, overlap pairs) with provenance labels | `chart12_realworld_requests.csv` + `chart13_realworld_stats.csv` | F10 (findings.md) |
-| `gpu-power.svg` | Sampled GPU power band 535–572 W vs the dashed configured 600 W limit ("NOT measured consumption"); 62 °C peak note; prominent GPU-telemetry-only scope label | `gpu-power.csv` | RC1-S07 |
+| `gpu-power.svg` | Sampled GPU power band 535–572 W vs the dashed configured 600 W limit (a configured limit, not measured consumption); 62 °C peak note; GPU-telemetry-only scope label | `gpu-power.csv` | RC1-S07 |
 | `engine-version.svg` | v0.7.0 (config B) conv decode delta vs the 0.6.2-dev baseline A by context (short −10.1% / 32K −29.6% / 250K −17.3%), vermillion regression bars from a zero baseline; decode-only + v0.7.1-recovery notes (DEC7 campaign) | `engine-version.csv` | CMP7-004 |
 | `production-gate.svg` | Stream useful tasks/hour by q4opt config (A 2810.0 / B 2363.0 / C 3089.2 / D 1983.4 / CAND 2183.4); C (fastest, vermillion) annotated as REJECTED at the 0.95 tool-reliability gate (0.833, 190/228) (DEC8 campaign) | `production-gate.csv` | NGC-008 / NGC-009 |
-| `power-comparisons.svg` | Grouped bars of average GPU power (watts) by measurement family — FlashNext FC2 single 364.0 (GPU1) vs dual 647.0 (GPU0+1 combined; ≈1.78× power for ≈1.82× throughput; campaign record quotes 1.77×/1.82×); FC1 Qwen4 NVFP4 567.6 vs MXFP8 471.4; q4opt baseline A 529.4 vs v0.7.3 C 554.2. Families grouped, never ranked; GPU-telemetry scope — the chart contains no whole-system wall-power figures | `power-comparisons.csv` | NGC-026 / NGC-014 / NGC-015 / NGC-007 |
+| `power-comparisons.svg` | Grouped bars of average GPU power (watts) by measurement family: FlashNext FC2 single 364.0 (GPU1) vs dual 647.0 (GPU0+1 combined; ≈1.78× power for ≈1.82× throughput; campaign record quotes 1.77×/1.82×); FC1 Qwen4 NVFP4 567.6 vs MXFP8 471.4; q4opt baseline A 529.4 vs v0.7.3 C 554.2. Families grouped, not ranked; GPU-telemetry scope; no whole-system wall-power figures | `power-comparisons.csv` | NGC-026 / NGC-014 / NGC-015 / NGC-007 |
+| `ws-matched.svg` | Time-weighted AC wall power vs combined GPU board power on common-support windows; two short dual-int8 windows retain negative residuals (30 s wall vs 15 s GPU cadence aliasing); windows under 60 s classified unavailable and omitted | `ws-matched-gpu-wall.csv` | whole-system AC correlation track |
+| `ws-sustained.svg` | Log scale per threshold: longest unbroken qualifying run (inter-sample gap <=45 s) vs longest 300 s merged cluster; at >=1400 W the longest unbroken run is 15 s | `ws-sustained-thresholds.csv` | whole-system AC correlation track |
+| `ws-q4opt.svg` | Wh per task by stream: gross whole-system AC (attempted / successful denominators) vs the published GPU-board net figure; the two scopes are reported separately | `ws-q4opt-efficiency.csv` | NGC-013/NGC-026 + AC track |
+| `ws-idle.svg` | Quantiles of qualified idle 2-hour windows plus the single non-overlapping bare-VRAM window (indicative only); share of the record span supported by stored samples | `ws-idle-coverage.csv` | whole-system AC correlation track |
 
 `chart08_kv_accounting.csv`, `chart10b_null_results.csv`, and
 `chart11_synthetic.csv` are not charted here; they are presented as tables
@@ -113,4 +116,5 @@ the body text of dense multi-panel charts becomes small — tapping the
 image opens the full-resolution SVG.
 Single-panel charts and the architecture diagram
 keep their headlines legible at phone width. The generator does not
-reflow for mobile: one deterministic asset set, honest about its target.
+reflow for mobile: one deterministic asset set; dense multi-panel charts are
+best read at desktop width.

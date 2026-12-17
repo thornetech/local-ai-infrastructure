@@ -8,11 +8,11 @@ deployment decision, backup/rollback readiness, and monitoring
 requirements.
 
 **Scenario (synthetic).** You operate a small self-hosted AI service on a
-workstation you own — two consumer GPUs, one Linux host, a handful of
-internal consumers. You want the lane pattern, honest capacity arithmetic,
-and a way to evaluate candidate engine configurations without fooling
-yourself. This walkthrough is how you would work through that with this
-repository.
+workstation you own: two consumer GPUs, one Linux host, a handful of
+internal consumers. You want the lane pattern, capacity arithmetic you
+can check, and a way to evaluate candidate engine configurations without
+fooling yourself. This walkthrough is how you would work through that
+with this repository.
 
 **Ground rules for this document.**
 
@@ -40,7 +40,7 @@ pooled; monitoring is a separate project boundary.
 
 What you take from this step:
 
-- The failure/change domains are per lane — a lane crash, upgrade, or
+- The failure/change domains are per lane: a lane crash, upgrade, or
   misconfiguration cannot take the other lane with it.
 - Capacity arrives as *more lanes*, not pooled memory (decision record
   002 measures what splitting a model across PCIe actually costs).
@@ -57,7 +57,7 @@ two-GPU host the reference model gives you:
   (example values, not assignments you must copy).
 - Assignment is explicit per lane (engine GPU flag + `LANE_GPU` env),
   never auto-detected; a lane that cannot get its GPU fails loudly.
-- Two lanes on one GPU is outside this model — if you run it deliberately,
+- Two lanes on one GPU is outside this model: if you run it deliberately,
   document the contention behavior you measured.
 
 Decision for the scenario: two independent lanes, distinct GPUs, distinct
@@ -73,7 +73,7 @@ then the precision**, because at long contexts the precision choice moves
 gigabytes.
 
 The historical per-token KV figure (measured, int8, hybrid attention):
-12,189 B/token. Illustrative arithmetic for a cheaper card — say a 16 GiB
+12,189 B/token. Illustrative arithmetic for a cheaper card, say a 16 GiB
 (16,384 MiB) consumer GPU and a 32K-token context budget:
 
 ```text
@@ -83,7 +83,7 @@ KV(256K, fp16) = 262,144 × 22,109 B ≈ 5.80 GB   (ratio 1.814, not 2.0)
 ```
 
 (Those per-token figures are the reference platform's measured values;
-your engine's resident footprint and per-token KV will differ — measure
+your engine's resident footprint and per-token KV will differ; measure
 per configuration, per section 1–2 of the same chapter.)
 
 Planning rules you apply from the chapter:
@@ -91,12 +91,12 @@ Planning rules you apply from the chapter:
 - Peak VRAM must leave headroom for fragmentation and transient
   allocations; a plan budgeted to 100% of VRAM is a plan to OOM under
   load. The reference lane peaked at 31,358–31,418 MiB of 32,607 (≈3.6–3.8%
-  headroom — measured, not guaranteed).
+  headroom; measured, not guaranteed).
 - Sum the *peak* demands of everything you want co-resident, subtract a
   realistic OS floor, and compare against total RAM before promising
   coexistence (decision record 006: 114.6 GiB peak demand vs a 13.4 GiB
   MemAvailable floor on a 128 GiB host was measured infeasible).
-- CPU worker pools: scale to core count, then measure — the reference
+- CPU worker pools: scale to core count, then measure. The reference
   platform's 8→31 worker scaling was a measured null result on
   GPU-bound work.
 
@@ -105,18 +105,18 @@ Planning rules you apply from the chapter:
 Three example surfaces, each with its own README stating what is a
 placeholder and what is the pattern:
 
-- [`examples/systemd/`](../../examples/systemd/) — the
+- [`examples/systemd/`](../../examples/systemd/): the
   `serving-lane@.service` template plus `lane-defs/` environment files.
   Read the template's comments: the mount guard (`mountpoint -q` plus
   directory check, not a bare existence test), the mutex guard against a
   competing unit, bounded restarts (`StartLimitBurst=3` / 600 s), and the
   `%`-specifier rules for `ExecStart` lines are the teachable content;
   paths, the service user, and the engine binary are placeholders.
-- [`examples/docker/`](../../examples/docker/) — the optional UI layer;
+- [`examples/docker/`](../../examples/docker/): the optional UI layer;
   the network-model table explains why host networking with a
   loopback-bound UI is the only viable model against loopback-only
   serving endpoints.
-- [`examples/scripts/`](../../examples/scripts/) — operations patterns
+- [`examples/scripts/`](../../examples/scripts/): operations patterns
   (step 10 below), all dry-run by default.
 
 Consistency between these files is machine-enforced: `scripts/check`
@@ -131,24 +131,16 @@ From the repository root:
 ./scripts/check
 ```
 
-Real capture (abridged to the summary; full output lists every check;
-captured before the explorer-fidelity check was added to the gate — the
-current gate runs 29 checks, and a shellcheck-less host reports 28
-passed + 1 skipped):
-
-```text
-== summary ==
-passed: 27  failed: 0  skipped: 1  blocked: 0
-skipped (optional tooling missing; stated reasons above): shellcheck-optional
-```
-
-plus the negative-control suite: every registered control resolved ok,
-none bad, none skipped (the live count is in the gate output).
-
-Two things to notice: the one skip is an *honest* skip (shellcheck not
-installed on the run host) and is never converted into a pass; and the
-negative controls prove the validators reject synthetic defects — a green
-gate means the checks work, not merely that files exist.
+The gate prints one `[PASS]`, `[FAIL]`, `[SKIPPED]`, or `[BLOCKED]` line
+per check, then a summary line (`passed: N  failed: F  skipped: S
+blocked: B`) naming any skipped checks. The passed/skipped split depends
+on the host: optional checks report SKIPPED with a stated reason when
+their tooling (shellcheck, systemd-analyze, docker compose, a YAML
+parser) is absent, and a skip is never counted as a pass. The gate also
+runs the disclosure audit and the negative-control suite; every negative
+control must resolve ok, since the controls verify that the validators
+reject synthetic defects. A green gate therefore means the checks work,
+not merely that files exist.
 
 ## 6. Exercise the deterministic fixture runner
 
@@ -203,15 +195,15 @@ config synth-d: -11.00% (mean 890.00 tok/s vs baseline 1000.00 tok/s, n=2)
 
 How to read these (the skills transfer to real data):
 
-- **Scopes travel with values.** `summarize` groups by config/metric/
+- **Scopes accompany values.** `summarize` groups by config/metric/
   scope; a `system-wall` number and a `gpu-telemetry` number are different
-  measurement scopes and are never interchanged — the same discipline the
+  measurement scopes and are never interchanged: the same discipline the
   evidence dataset enforces (GPU telemetry is never equated with
   whole-system wall power).
 - **Denominators are validated.** The baseline must be present and
   positive; invalid percentages are rejected with clear messages.
 - **n matters.** synth-d's −11% rests on n=2; small samples are reported
-  with their sample counts, not hidden.
+  with their sample counts.
 - `efficiency` derives performance-per-watt and energy-per-token only
   from synthetic power+throughput records, echoing each record's scope
   label; `report` combines everything into one deterministically ordered
@@ -219,7 +211,7 @@ How to read these (the skills transfer to real data):
 
 ## 8. Evaluate a faster but unreliable candidate
 
-This is the repository's defining lesson, demonstrated on synthetic data:
+The production-gate pattern, demonstrated on synthetic data:
 
 ```sh
 python3 bench/harness/fixture_runner.py gate
@@ -246,11 +238,11 @@ SELECTED: synth-c (1150.00 tok/s, reliability 0.960 >= 0.950) - the fastest
   gate-passing candidate.
 ```
 
-The historical version of this story is real and measured: the fastest
+The historical counterpart is measured: the fastest
 candidate configuration of the December 2026 campaign (+10% useful
 tasks/hour over the production baseline) was rejected at a tool-reliability
-gate — 0.833 (190/228 tool tasks) against a 0.95 threshold — and production
-kept the conservative configuration. Full analysis:
+gate (0.833, i.e. 190/228 tool tasks, against a 0.95 threshold), and
+production kept the conservative configuration. Full analysis:
 [production-gate case study](../performance/case-studies/production-gate-case-study.md)
 · [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md).
 
@@ -258,11 +250,11 @@ kept the conservative configuration. Full analysis:
 
 The decision loop is [`service-management.md`](service-management.md)
 (change control) plus decision record 005 (gates before adoption). For
-the scenario, a defensible decision record looks like this — note what it
+the scenario, a defensible decision record looks like this; note what it
 does *not* claim:
 
 ```text
-Decision (synthetic example — not a production record):
+Decision (synthetic example, not a production record):
 - Adopt the two-lane pattern (lane A: GPU 0, concurrency budget 2;
   lane B: GPU 1, concurrency budget 4) as the serving architecture.
 - Context/precision budget: decide context first; int8 KV unless a
@@ -275,7 +267,7 @@ Decision (synthetic example — not a production record):
   window, clean journal startup, loopback-only bind verified, one smoke
   request per lane, no regression vs the captured pre-change baseline.
 - Rollback: dated snapshot set per lane exists and has been rehearsed.
-- Open items (stated, not hidden): headroom on this hardware is
+- Open items: headroom on this hardware is
   unmeasured until a smoke campaign runs; no long-context reasoning
   evaluation exists in the repository's evidence.
 ```
@@ -349,24 +341,24 @@ recommended-operator-action: no action; utility power is healthy
 
 The tier policy is the design: tier 1 (irreplaceable config) is backed up
 frequently and encrypted off-host; tier 2 (project data) regularly; tier 3
-(regenerable model bulk) is usually *not* duplicated — instead the
+(regenerable model bulk) is usually *not* duplicated; instead the
 inventory + checksum manifest + provenance record is backed up so
 regeneration is verifiable (`model-inventory.sh` produces that manifest;
-see its README row). Restore rehearsals run on a schedule: *an unrehearsed
-restore is a hypothesis*. Power-side patterns (`power-monitor.sh`,
-`shutdown-decision.sh`) parse synthetic UPS telemetry and print decision
-categories; the two-strike confirmation logic exists so a transient power
-event does not trigger a shutdown recommendation — and no script ever
-executes shutdown, power-off, reboot, or service-stop actions in any mode
-(statically enforced by the `safety-invariants` gate check).
+see its README row). Restore rehearsals run on a schedule; a restore path
+that has never been exercised provides no assurance. Power-side patterns
+(`power-monitor.sh`, `shutdown-decision.sh`) parse synthetic UPS telemetry
+and print decision categories; the two-strike confirmation logic exists so
+a transient power event does not trigger a shutdown recommendation, and no
+script ever executes shutdown, power-off, reboot, or service-stop actions
+in any mode (statically enforced by the `safety-invariants` gate check).
 
 ## 11. Understand monitoring requirements
 
-Monitoring is a deliberate boundary, not an omission: this repository
+Monitoring is a separate project boundary: this repository
 ships **no monitoring stack**; the stack belongs to a companion project
 (see the *Monitoring integration boundary* section of
 [`architecture.md`](../architecture.md)). What this repository does fix
-is the integration contract — see
+is the integration contract; see
 [`monitoring-integration.md`](monitoring-integration.md) for the metric
 catalog, what is verified here versus what requires additional
 instrumentation, and the label-hygiene/read-only/atomic discipline any
@@ -377,7 +369,7 @@ available as read-only telemetry during the campaign era; GPU clock
 records are era-limited (DEC5 retains none; DEC7/DEC8 retain SM-clock
 fields; throttle behavior is recorded in no era), and engine-level request
 metrics are stated as gaps rather than estimated. Whole-system wall power
-is a **separate measurement boundary** — AC input at the wall outlet,
+is a **separate measurement boundary**: AC input at the wall outlet,
 inclusive of both GPUs, CPU, platform, cooling, and PSU conversion
 losses, not the per-card GPU telemetry above: that telemetry was recorded
 continuously from 2026-10-27 through 2026-12-17 (99.878% of the record span
@@ -392,7 +384,7 @@ wall correlation is retrospective (Whole-system AC wall-power category).
   run. The repository's executable content is CPU-only by design.
 - No measured results. Every number above is either repository evidence
   (clearly historical, single-host, campaign-era, with its limitations
-  traveling with it) or synthetic fixture output (labeled as such by the
+  stated) or synthetic fixture output (labeled as such by the
   runner itself).
 - No plug-and-play recipe. Modes B and C are documented patterns to adapt
   and validate on hardware you own; the guide chapters say exactly where

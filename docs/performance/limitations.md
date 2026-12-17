@@ -1,11 +1,11 @@
 # Limitations
 
-The disclosure backbone for the benchmark research track. Every limitation
-below is artifact-evidenced (the private audit holds full source paths).
-This document ships **next to** every headline figure in the track: a
-figure without its limitation counterpart does not ship.
+Limitations for the benchmark research track. Every limitation below is
+artifact-evidenced (the private audit holds full source paths). Each headline
+figure in the track carries its limitations inline or by reference to this
+document.
 
-## 1. Scope limits — what this research is NOT
+## 1. Scope limits: what this research is not
 
 1. **Not a million-token reasoning evaluation.** The only 1M-context
    quality evidence is a 3-code needle retrieval at 128K/500K/1M (n=9
@@ -17,7 +17,7 @@ figure without its limitation counterpart does not ship.
    calibration comparisons measured throughput and draft acceptance only.
    Acceptance shifts are distribution-change signals, not quality scores.
    The engine repo's vendor KLD table is a separate engine-author
-   measurement — never mixed with study measurements.
+   measurement; never mixed with study measurements.
 3. **Not an engine benchmark of basalt.** basalt is used as a fixed tool
    (one build per campaign). Engine-version comparisons (DEC7/DEC8)
    measure *this workload on these builds*, not engine quality in general.
@@ -40,7 +40,7 @@ figure without its limitation counterpart does not ship.
 8. **Not a stock-hardware benchmark.** Both RTX 5090 cards run non-stock
    LACT tuning (owner-configured VRAM overclock + custom fan curves for
    reduced temperatures; one MSI board, one PNY board). Current system
-   inspection reports a 14501 MHz memory clock (14701 max) — these are
+   inspection reports a 14501 MHz memory clock (14701 max): these are
    **spot readings, not sustained benchmark clocks**, and exact overclock
    offsets must not be inferred from them; exact offsets and historical
    per-campaign tuning applicability are under separate investigation and
@@ -75,12 +75,12 @@ figure without its limitation counterpart does not ship.
    telemetry retains no clock/voltage fields; DEC7/DEC8 telemetry
    summaries retain SM-clock min/avg/max aggregates). DEC5-era sampled
    power stayed below the 600 W cap and temps ≤62 °C; recorded above-cap
-   samples — the DEC8 FC1 maxima (603.9 / 605.6 W) and six DEC7
-   telemetry-window maxima (602.68–609.3 W) — sit a few watts above the
+   samples: the DEC8 FC1 maxima (603.9 / 605.6 W) and six DEC7
+   telemetry-window maxima (602.68–609.3 W) sit a few watts above the
    nominal cap (flagged in power-and-efficiency.md §2, not reconciled);
    clock drops can be neither confirmed nor refuted.
 5. No CPU governor/thread-pin record for any DEC5 run (DEC4 recorded
-   powersave+EPP-performance; one governor comparison — null).
+   powersave+EPP-performance; one governor comparison: null).
 6. Generated-token counts vary across configs and runs (922–7230; DQ8 conv
    unstable between passes 1084/1005). Per-test t/s comparisons are not
    identical-output comparisons.
@@ -91,11 +91,11 @@ figure without its limitation counterpart does not ship.
    tables; mean±sd over only 2 passes.
 9. Most long-context runs are single-pass; only the early single-GPU dir
    and the calibration/DQ8/KV studies have interleaved repeats.
-10. Dual 32K-cold lacked the harness calibration warm-up — first-request
+10. Dual 32K-cold lacked the harness calibration warm-up: first-request
     effects contaminate dual-int8 32K numbers (visible decode inversion
     32K→250K).
 11. mlock failed on every `--ple-io ram` run (PLE table resident but
-    unlocked) — environment not fully configured; consistent across runs,
+    unlocked); environment not fully configured; consistent across runs,
     so comparisons stand, but it deviates from intended config.
 12. Expert placement differs between compared topologies: single-GPU
     "every expert is resident" vs dual/peer "device-planned MoE tail is
@@ -113,12 +113,12 @@ figure without its limitation counterpart does not ship.
 16. Backed-KV residual: the recorded 11,496 MiB elastic backing at 1M runs
     ~1.1% below allocated×tokens (12,189 B/token × 1,000,000 = 11,624
     MiB); the engine's per-cell accounting does not close exactly from
-    recorded lines. Disclosed, not explained.
+    recorded lines; the underlying accounting detail is not recorded.
 17. Journal retention (F10 evidence): the serving journals span
     2026-09-06→present. The audited concurrency windows
     (2026-12-05 12:17–12:31 UTC) are fully retained inside the current
-    boot; two short inter-boot gaps fall outside every audited window —
-    disclosed, not concealed.
+    boot; two short inter-boot gaps fall outside every audited window;
+    both gaps are disclosed.
 18. Case-study limits (F10): one 94 s window and one 4-request burst (no
     repetition, no scaling sweep); client-side denominators (95 s, 6.37 s)
     owner-reported; request intervals derived from server-reported decode
@@ -136,27 +136,27 @@ figure without its limitation counterpart does not ship.
     are labeled as such wherever they appear.
 22. **DEC8 FC1 arm asymmetry:** the NVFP4 and MXFP8 arms differed in slot
     count (4 vs 2) and expert placement, and windows were unequal
-    (45.7 vs 15.6 min, owner directive; nominal 45/15 labels rounded) —
+    (45.7 vs 15.6 min, owner directive; nominal 45/15 labels rounded);
     the MXFP8 statistics carry
     ~1.7× wider confidence intervals (≈3× the variance; ~3× less data).
 23. **DEC8 coexistence verdict rests on partial load:** the E-phase
-    full-load soak + concurrency test was deferred at a guard WARN
-    (defer-not-abandon); the 128 GiB insufficiency verdict is a
+    full-load soak + concurrency test was deferred at a guard WARN; the
+    128 GiB insufficiency verdict is a
     conservative lower-bound demand measurement, not a full-load one.
-24. **DEC8 FC2 exploratory scope:** strict batch-identity FAILED on both
-    FlashNext arms (preserved; owner-approved exploratory amendment —
-    explicitly NOT a correctness pass, NOT production approval);
+24. **DEC8 FC2 exploratory scope:** strict batch-identity failed on both
+    FlashNext arms (preserved; owner-approved exploratory amendment:
+    explicitly not a correctness pass and not production approval);
     sustained workloads were owner-shortened to ~15 min.
 
 ## 3. Comparability limits (confounded comparisons)
 
-1. **flash-next vs qwen4 accuracy columns**: three simultaneous confounds —
+1. **flash-next vs qwen4 accuracy columns**: three simultaneous confounds:
    different engine tree/build (unrecorded stamps), dual-GPU peer vs
    single-GPU, no external drafter vs DFlash2 spec-8. Exploratory only.
 2. **Model-file boundary (DEC5 02:04)**: runs ≤01:54 used the unhashed
    "standard" pack; runs ≥02:15 used the RadixArk pack (hashed).
    Comparisons crossing this boundary compare different model files. The
-   calibration study deliberately spans it (that IS the comparison), but
+   calibration study deliberately spans it (that is the comparison), but
    the standard pack's provenance is unrecorded.
 3. **Context-limit boundary**: early dirs ctx 262144; RadixArk-era dirs
    1048576. KV slot accounting and expert-cache sizing differ accordingly.
@@ -196,7 +196,7 @@ figure without its limitation counterpart does not ship.
     DEC7 deltas are conditional on that baseline.
 14. **Official-pack revision trap:** DEC7 D and DEC8 C use the
     engine-author's public Qwen4 pack at different upstream revisions
-    (sha256 82d6bdee vs 09bc931b; same byte size) — same repo, different
+    (sha256 82d6bdee vs 09bc931b; same byte size): same repo, different
     snapshot; hashes are never merged.
 15. **DEC8 window shortening:** sustained workloads were owner-shortened
     to ~15 min in places (FC1 B-stream, FC2 streams); wall-clock
@@ -207,7 +207,7 @@ figure without its limitation counterpart does not ship.
     single-int8 series (chart01; RC1-R03/R04; drafter launch args not
     recorded) disagree by 10–23% at 250K/500K single-GPU (int8) decode
     (dual configurations diverge further where recorded; agreement
-    ≤1.7% at 32K, ≤0.4% at 1M — recomputed from chart01/chart04); the
+    ≤1.7% at 32K, ≤0.4% at 1M, recomputed from chart01/chart04); the
     spread's cause is not
     recorded in the artifacts. Depth-resolved decode figures must not be
     spliced across ladders/directories (findings F2 scope note).
@@ -218,7 +218,7 @@ figure without its limitation counterpart does not ship.
    (basalt-or-vLLM era) and model identity UNRESOLVED** (study inferred
    Qwen3.8 Flash Next; the owner's 2026-12-15 clarification refers to the
    record as Qwen3.8-27B and leaves it unresolved pending additional
-   evidence) — correction C34.
+   evidence); correction C34.
 2. "Standard" NVFP4 pack: no conversion artifact, no recorded hash at
    conversion time; pinned by audit recomputation only.
 3. DFlash2 draft checkpoint and Flash Next pack: no sha256 recorded.
@@ -241,7 +241,7 @@ figure without its limitation counterpart does not ship.
 1. Repeats: 2 passes per config in calibration/DQ8/KV studies (mean±sd);
    single pass elsewhere. No confidence intervals beyond ±sd of 2 samples.
 2. No replication across days for DEC5 results (one night, one boot
-   window, one driver, one engine build — internally consistent, externally
+   window, one driver, one engine build; internally consistent, externally
    unreplicated).
 3. Acceptance/draft-length instrumentation is engine-reported, not
    externally validated.
@@ -272,7 +272,7 @@ figure without its limitation counterpart does not ship.
    quantized K/V portion 9,920 B/token (doubles) + invariant state
    2,269 B/token (constant). Derived arithmetic; recorded bytes quoted
    verbatim.
-5. Power figures are **GPU telemetry** (NVIDIA monitoring tools, per card) —
+5. Power figures are **GPU telemetry** (NVIDIA monitoring tools, per card),
    never whole-system wall power. Wall power is a separate measurement
    boundary: AC input at the wall outlet, inclusive of both GPUs, CPU,
    platform, cooling, and PSU conversion losses. That telemetry was recorded

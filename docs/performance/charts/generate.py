@@ -332,9 +332,7 @@ def chart_decode_context():
         "Dual-GPU configs trail single-int8 on every workload through 500K; at "
         "1M the conv gap closes (242/224 vs 241), struct reverses (601/578 vs "
         "543), and prose still trails (212/203 vs 215). Scope: single-pass "
-        "recorded runs; the 32K dual rows carry first-request warm-up effects "
-        "and the 1M dual-fp16 row is a re-run after an earlier expert-cache-hit "
-        "collapse.",
+        "recorded runs.",
     )
     add_header(ch, "conv / struct / prose workloads \u00b7 shared scale "
                    "0\u20131200 tok/s")
@@ -398,8 +396,7 @@ def chart_cold_prefill():
         "(single-int8, dual-int8, dual-fp16); bars start at zero. Prefill time "
         "grows steeply with depth, and dual-GPU configs prefill markedly faster "
         "than single-int8 at 250K and beyond (8.66 s vs 14.66 s at 250K; "
-        "48.3 s vs 87.7 s at 1M). The 32K dual rows carry first-request effects "
-        "because no calibration request was recorded for dual.",
+        "48.3 s vs 87.7 s at 1M.",
     )
     add_header(ch, "prefill of the full fresh prompt, single pass \u00b7 "
                    "values as recorded (s)")
@@ -457,7 +454,7 @@ def chart_spec_short():
         "(1155 tok/s at 95.4% acceptance, 6.44 mean draft length \u2014 3.42\u00d7 "
         "plain, derived); gains over built-in MTP on conv/prose are modest "
         "(+3% / \u22121%; vs plain +55% / +41%). Scope: "
-        "short-context campaign runs (2-pass means ± recorded sd).",
+        "short-context campaign runs.",
     )
     add_header(ch, "decode tok/s \u00b7 error bars \u00b1sd (2 passes) \u00b7 "
                    "plain = no speculation \u00b7 accept % \u00b7 draft len above "
@@ -756,9 +753,7 @@ def chart_cold_warm():
         "and two warm repeat requests at four context depths, on a logarithmic "
         "scale with bars measured from the 0.1 s axis floor; reuse percent is "
         "annotated above every bar. Warm requests with 97.5\u201399.9% prompt-cache "
-        "reuse complete in 0.15\u20130.23 s versus 1.78\u201387.7 s cold. Scope: "
-        "the warm-path tokens-per-second over total prompt is a cache artifact "
-        "and is never published as throughput.",
+        "reuse complete in 0.15–0.23 s versus 1.78–87.7 s cold.",
     )
     add_header(ch, "prefill seconds (s) \u00b7 LOG SCALE \u2014 bars from the "
                    "0.1 s floor \u00b7 reuse % above bars")
@@ -768,7 +763,7 @@ def chart_cold_warm():
     ch.panel("notes", (0, 56, W, 96))
     ch.text("notes", 40, NOTE_Y[0],
             "warm-path tok/s over the total prompt is a cache artifact \u2014 "
-            "never published as throughput (study rule)", fs=10, fill=C_AXIS,
+            "never published as throughput", fs=10, fill=C_AXIS,
             bold=True)
     ch.text("notes", 40, NOTE_Y[1],
             "reuse % = cached tokens / prompt tokens; cold = 0.0% by "
@@ -832,8 +827,7 @@ def chart_vram_peak():
         "serve-sample) distinguished by marker and color; per-point run-class provenance is in the chart-data CSV; a dashed horizontal line marks the recorded capacity "
         "of 32,607 MiB (nvidia-smi memory.total). Every recorded peak fits "
         "within capacity, leaving 1,189\u20131,249 MiB of headroom at the 1M "
-        "contexts. Scope: the y-axis starts at 20,000 MiB because this is a "
-        "point chart, not bars.",
+        "contexts.",
     )
     add_header(ch, "peak VRAM (MiB) \u00b7 axis starts at 20,000 MiB "
                    "(point chart, not bars)")
@@ -954,9 +948,7 @@ def chart_instance_scaling():
         "baseline (878.0) against the two per-instance rates measured "
         "simultaneously on GPU0 (899.7, +2.5%) and GPU1 (791.6, \u22129.8%), "
         "plus the aggregate 1,691.3 tok/s shown as a distinct derived bar "
-        "(labeled DERIVED sum, 1.93\u00d7 isolated). Scope: short-output 128K "
-        "retrieval with 118\u2013125 completion tokens; NOT continuous batching; "
-        "one request per server.",
+        "(labeled DERIVED sum, 1.93× isolated).",
     )
     add_header(ch, "decode tok/s per configuration \u2014 isolated baseline "
                    "vs simultaneous instances")
@@ -1090,10 +1082,7 @@ def chart_pcie():
         "crossing PCIe for three configuration families: final-scaling dual "
         "runs (22.8\u201337.5%), cache-experiment dual runs "
         "(65.7\u201374.7%) and the overall recorded range (12.6\u201374.7%, "
-        "corrected per C7). A placement-policy confound is disclosed: "
-        "placements differ across families, so this is not a clean GPU-count "
-        "experiment. Single-GPU runs keep every expert resident "
-        "(0% cross-GPU by construction) and are not plotted.",
+        "corrected per C7.",
     )
     add_header(ch, "% of decode expert reads crossing PCIe, by configuration "
                    "family (corrected per C7)")
@@ -1167,7 +1156,7 @@ def chart_concurrency():
         f"tokens, aggregate {tps95:.1f} tok/s over the owner-reported 95 s "
         f"denominator ({tps_span:.1f} over the journal span), {reuse:.2f}% "
         f"weighted cache reuse, median TTFT {ttft:.2f} s and {pairs} overlapping "
-        f"request pairs. Scope: observed concurrency is not configured capacity.",
+        f"request pairs.",
     )
     add_header(ch, "one bar per completion: bar = decode duration \u00b7 x = "
                    "done_offset_s \u00b7 color = instance")
@@ -1278,11 +1267,10 @@ def chart_gpu_power():
         "A horizontal band shows the sampled GPU power range of 535\u2013572 W "
         "recorded during single-GPU 1M decode runs (~1 s GPU-telemetry "
         "sampling), against a dashed line for the configured 600 W power "
-        "limit, which is a limit and never measured consumption. Peak sampled "
-        "GPU temperature was 62 C in dual 1M runs. Scope: GPU telemetry only "
-        "— not whole-system wall power; continuous whole-system AC wall "
-        "telemetry (2026-10-27 → 2026-12-17) is published in the "
-        "Whole-system AC wall-power category.",
+        "limit. Peak sampled GPU temperature was 62 C in dual 1M runs. "
+        "Scope: GPU telemetry only. Continuous whole-system AC wall telemetry "
+        "(2026-10-27 → 2026-12-17) is published in the Whole-system AC "
+        "wall-power category.",
     )
     add_header(ch, "sampled GPU power band vs configured power limit \u2014 "
                    "watts (W)")
@@ -1357,8 +1345,7 @@ def chart_engine_version():
         "decode rate, not that latency tail. "
         "Draft acceptance 61\u201368% (B) vs 69\u201382% (A) as documented "
         "(CSV medians span wider \u2014 B 61\u201372%, A 68\u201382%; "
-        "corrections C28). Caught by acceptance testing before production "
-        "adoption.",
+        "corrections C28.",
     )
     for _ctx, _v in deltas:
         if _v != 0 and f"\u2212{abs(_v):.1f}%" not in ch.desc:
@@ -1414,8 +1401,7 @@ def chart_production_gate():
         "baseline) 2810.0, B 2363.0, C 3089.2 (fastest, +10% vs A), D 1983.4, "
         "CAND 2183.4. Candidate C (vermillion) was REJECTED at the "
         "tool-reliability gate: 0.833 (190/228 tool tasks) against a \u22650.95 "
-        "threshold; overall 0.9333 (798/855) also below the gate. Production "
-        "kept v0.7.1 + current packs; acceptance re-verified 14/14 twice.",
+        "threshold; overall 0.9333 (798/855) also below the gate.",
     )
     add_header(ch, "stream useful tasks/hour by config \u2014 C fastest (+10% vs A) "
                    "but REJECTED at the 0.95 reliability gate")
@@ -1487,7 +1473,7 @@ def chart_power_comparisons():
         "473.7 + 173.3, 923.3 s, re-verified from shipped telemetry); "
         "the dual arm draws \u22481.78\u00d7 the single-arm power for "
         "\u22481.82\u00d7 the throughput (938.9 \u2192 1707.7 useful tasks/h; "
-        "the campaign record quotes 1.77\u00d7/1.82\u00d7) \u2014 the one "
+        "the campaign record quotes 1.77×/1.82×): the one "
         "within-family power/throughput comparison. "
         "FC1 Qwen4 (v0.7.2, GPU1 1-Hz integration): NVFP4 567.6 W (45.7 min), "
         "MXFP8 471.4 W (15.6 min, ~8% lower throughput). q4opt (GPU1 "
@@ -1496,12 +1482,9 @@ def chart_power_comparisons():
         "C 554.2 W (904.3 s). GPU-telemetry scope only (NVIDIA monitoring "
         "tools, per card); whole-system wall power (AC input inclusive of "
         "both GPUs, CPU, platform, cooling, and PSU conversion losses) is "
-        "a separate boundary — continuous whole-system AC wall telemetry "
+        "separate; continuous whole-system AC wall telemetry "
         "(2026-10-27 → 2026-12-17) is published in the Whole-system "
-        "AC wall-power category. "
-        "The families "
-        "differ in model, engine, window, and method — grouped for "
-        "comparison, never ranked against one another.",
+        "AC wall-power category.",
     )
     _vals = {(r["family"], r["config"]): float(r["value"]) for r in rs}
     for _key in (("flashnext", "single"), ("flashnext", "dual"),
@@ -1646,14 +1629,14 @@ def chart_ws_sustained():
     ch = Chart(
         "ws-sustained",
         "Sustained load: unbroken qualifying runs vs 300 s merged clusters",
-        "Log-scale comparison per threshold: the longest UNBROKEN run of "
+        "Log-scale comparison per threshold: the longest unbroken run of "
         "qualifying samples (inter-sample gap <=45 s, reset on any "
         "below-threshold sample) against the longest 300 s merged cluster "
-        "span. A merged cluster span is NOT uninterrupted operation; at "
+        "span. A merged cluster span is not uninterrupted operation; at "
         ">=1400 W the longest unbroken run is 15 s (two samples - one 30 s "
-        "meter update scraped twice), i.e. peaks, never sustained. Scope: "
-        "whole-system AC power at the metered wall outlet; sampled maxima "
-        "are not instantaneous sub-second electrical transients.",
+        "meter update scraped twice). Scope: whole-system AC power at the "
+        "metered wall outlet; sampled maxima are not instantaneous "
+        "sub-second electrical transients.",
     )
     add_header(ch, "longest unbroken run vs longest merged cluster span "
                    "(seconds, log scale)")
@@ -1722,8 +1705,8 @@ def chart_ws_q4opt():
         "Gross whole-system AC energy per task (metered outlet, clamped "
         "step integration over [first_completion, last_completion)) against "
         "the published GPU-board net figure (idle floor subtracted). The two "
-        "scopes are reported separately and never compared across scopes; "
-        "no estimated AC idle floor is subtracted from the AC figures.",
+        "scopes are reported separately; no estimated AC idle floor is "
+        "subtracted from the AC figures.",
     )
     add_header(ch, "Wh per task by stream and measurement scope")
     add_notes(ch, [

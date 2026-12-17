@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="instance-scaling-title instance-scaling-desc">
 <title id="instance-scaling-title">Two independent instances vs isolated single instance</title>
-<desc id="instance-scaling-desc">Bars show recorded decode tok/s for the isolated single-instance baseline (878.0) against the two per-instance rates measured simultaneously on GPU0 (899.7, +2.5%) and GPU1 (791.6, −9.8%), plus the aggregate 1,691.3 tok/s shown as a distinct derived bar (labeled DERIVED sum, 1.93× isolated). Scope: short-output 128K retrieval with 118–125 completion tokens; NOT continuous batching; one request per server.</desc>
+<desc id="instance-scaling-desc">Bars show recorded decode tok/s for the isolated single-instance baseline (878.0) against the two per-instance rates measured simultaneously on GPU0 (899.7, +2.5%) and GPU1 (791.6, −9.8%), plus the aggregate 1,691.3 tok/s shown as a distinct derived bar (labeled DERIVED sum, 1.93× isolated).</desc>
 <rect width="960" height="540" fill="#FFFFFF"/>
 <text x="40" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Two independent instances vs isolated single instance</text>
 <text x="40" y="52" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#374151" text-anchor="start">decode tok/s per configuration — isolated baseline vs simultaneous instances</text>

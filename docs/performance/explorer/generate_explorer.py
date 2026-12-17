@@ -42,7 +42,7 @@ MEASUREMENT_FIELDS = [
     "quantization", "engine_version", "hardware", "baseline", "sample_count",
     "verification_class", "verification_level", "measurement_date",
     "source_ref", "limitations", "derivation",
-    # Phase 6J additive columns (carried verbatim; empty on pre-6J rows).
+    # Structured additive columns (carried verbatim; empty where not recorded).
     "data_class", "gpu_config", "gpu_scope", "concurrency",
     "concurrency_semantics", "spec_config", "cache_state", "stat_summary",
     "variability_sd", "comparison_class", "telemetry_ref",
@@ -105,8 +105,8 @@ def scale_strip(stats, measurement_count, evidence_count):
         f'{f(stats["historical"])} historical references · '
         f'{f(stats["categories"])} research categories '
         '(the explorer embeds the measurement rows with joined '
-        'evidence metadata; the remaining catalogs — including '
-        'unreferenced evidence records — live in the repository '
+        'evidence metadata; the remaining catalogs, including '
+        'unreferenced evidence records, live in the repository '
         'dataset). '
         '<strong>Tested on:</strong> 2× NVIDIA GeForce RTX 5090 (31.84 GiB '
         'each, PCIe peer-to-peer, no NVLink) · Ubuntu 26.04.1 · kernel '
@@ -140,13 +140,17 @@ def whole_system_panel():
         with open(os.path.join(DATA_DIR, name), newline="",
                   encoding="utf-8") as fh:
             n = sum(1 for _ in csv.DictReader(fh))
-        items.append(f"      <li><a href=\"{gh}{name}\">{name}</a> — {n} rows"
+        items.append(f'      <li><a href="{gh}{name}">{name}</a>: {n} rows'
                      "</li>")
-    return ("    <h3>Whole-system AC wall-power datasets</h3>\n"
-            "    <p class=\"note\">Curated whole-system AC telemetry "
-            "datasets (scope: AC power at the metered wall outlet; GPU-scope "
-            "figures carry separate scope labels and are never merged):</p>\n"
-            "    <ul class=\"note\">\n" + "\n".join(items) + "\n    </ul>")
+    return ('<div class="wrap ws-panel">\n'
+            '<details>\n'
+            '<summary>Whole-system AC wall-power datasets</summary>\n'
+            '<p class="note">Curated whole-system AC telemetry datasets '
+            '(scope: AC power at the metered wall outlet; GPU-scope figures '
+            'carry separate scope labels and are never merged):</p>\n'
+            '<ul class="note">\n' + "\n".join(items) + '\n</ul>\n'
+            '</details>\n'
+            '</div>')
 
 def build_payload(rows, evidence_count, measurement_count, stats):
     data = {
@@ -306,38 +310,27 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   every row is a measured / derived / historically-documented / estimated record from the
   sanitized dataset; synthetic fixture output is separate and not shown here.</p>
   <p class="scale">__SCALE_STRIP__</p>
-  __WS_PANEL__
 </header>
 
 <section class="overview" aria-labelledby="ov-title">
   <div class="wrap">
     <h2 id="ov-title">Research entry points</h2>
     <p class="note">Every row below is generated deterministically from the
-    canonical sanitized dataset — measured, derived, and historically-documented
-    research records across five campaign generations (DEC1–DEC8). The results
-    table is the numeric source of truth; the preset visual bars are labeled
-    relative comparisons of those same records, not new data. Background:
-    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/findings.md">findings</a> ·
-    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/methodology.md">methodology</a> ·
-    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/power-and-efficiency.md">power &amp; efficiency</a> ·
-    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/limitations.md">limitations</a>.</p>
-    <p class="note"><strong>Does a second GPU help your workload?</strong> The
-    Single-vs-dual and Power presets surface the recorded tradeoff: in the DEC5
-    records, dual-peer configurations sped up cold prefill at ≥250K while
-    single-stream decode did not improve at matched depths below 1M (at 1M the
-    arms were near parity, struct favoring dual); the dual-vs-single power
-    comparison (FlashNext ≈1.78× power for ≈1.82× throughput) is a DEC8 FC2
-    within-family result, not a DEC5 one, and later DEC8 FlashNext dual records
-    report decode gains under their own conditions and engine era. The DEC5 arms
-    also moved expert-placement policy together with GPU count (findings.md F3:
-    not a clean GPU-count experiment), and results are workload- and
-    era-conditional. Nothing here is a hardware-purchase guarantee.</p>
+    canonical sanitized dataset: measured, derived, and historically-documented
+    research records across five campaign generations (DEC1–DEC8). The preset
+    visual bars are labeled relative comparisons of those same records, not
+    new data.</p>
+    <p class="note"><strong>Does a second GPU help your workload?</strong>
+    In the DEC5 records it depends on the phase: dual-peer configurations
+    sped up cold prefill at ≥250K, while single-stream decode did not
+    improve at matched depths below 1M. The DEC5 arms moved
+    expert-placement policy together with GPU count (findings.md F3), and
+    results are workload- and era-conditional. The Single-vs-dual and Power
+    presets show the recorded figures and their conditions.</p>
     <p class="docnav"><strong>Documentation:</strong>
       <a href="https://github.com/thornetech/local-ai-infrastructure">repository</a> ·
       <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/README.md">research index</a> ·
       <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/methodology.md">methodology</a> ·
-      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/hardware-reference.md">hardware &amp; software</a> ·
-      <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/data/schema.md">dataset &amp; schema</a> ·
       <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/findings.md">findings</a> ·
       <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/limitations.md">limitations</a> ·
       <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/power-and-efficiency.md">power &amp; efficiency</a> ·
@@ -353,7 +346,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     </nav>
     <div class="presets" role="group" aria-labelledby="ov-presets-label">
       <p class="vmeta" id="ov-presets-label">Presets — each sets the filter/search
-      state deterministically and shows its visual comparisons (no randomness)</p>
+      state deterministically and shows its visual comparisons</p>
       <div id="preset-buttons" class="preset-buttons"></div>
       <p id="preset-desc" class="note">Select a preset to configure the filters
       below, or filter manually.</p>
@@ -373,7 +366,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <div class="field"><label for="f-context">Context (coarse)</label>
     <select id="f-context"><option value="">All contexts</option></select></div>
   <div class="field"><label for="f-gpu">GPU configuration</label>
-    <select id="f-gpu" title="Authoritative bucket: the measurement's own gpu_config where recorded (single / dual-peer / independent), else a conservative bucket from the evidence record's gpu_placement free-text. per-record / n-a / empty / ambiguous records are 'unspecified'; multi-configuration evidence does not over-claim; the workload text may describe a configuration more precisely (see the detail pane).">
+    <select id="f-gpu" title="Buckets use the measurement's own gpu_config where recorded, otherwise the evidence record's gpu_placement text; ambiguous, per-record, or multi-configuration records are 'unspecified'. The detail pane shows the raw placement text and workload.">
       <option value="">All configurations</option>
       <option value="single">single</option>
       <option value="dual">dual</option>
@@ -431,6 +424,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <p><button type="button" id="detail-close">Close</button></p>
 </div>
 
+__WS_PANEL__
+
 <footer class="wrap">
   <p class="note"><strong>Provenance.</strong> Data is generated
   deterministically from <code>data/measurements.csv</code> and
@@ -438,21 +433,14 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <code>generate_explorer.py</code>; the quality gate byte-compares this file
   against a fresh regeneration. No benchmark value is hand-maintained here.</p>
   <p class="note"><strong>Comparison guard.</strong> Two rows can be compared
-  only when they share the same metric, unit, and campaign; cross-campaign or
-  cross-metric head-to-heads are refused with a reason. Valid pairs are typed
-  before any percentage is shown: controlled configuration comparisons
-  (configuration variables differ; every other checked condition matches),
-  context-scaling comparisons (context differs), concurrency-scaling
-  comparisons (offered concurrency differs — never an equivalent-workload
-  pair), different-workload comparisons (not controlled), and confounded
-  comparisons (multiple material conditions differ, or an essential condition
-  is missing on one row) — with every material difference (context, offered
-  concurrency, concurrency semantics, cache state, stat summary, sampling
-  interval, GPU scope, GPU config, spec config, baseline, experiment,
-  engine, campaign, quantization, model, hardware, samples, workload)
-  listed before any delta. Percentage deltas are computed only for simple
-  scalar values; range, compound, and non-numeric values are shown raw.
-  This mirrors the dataset rule that campaign letters and eras must never be
+  only when they share the same metric, unit, and campaign; other pairs are
+  refused with a reason. Valid pairs are typed before any percentage is
+  shown: controlled configuration, context-scaling, concurrency-scaling (a
+  load change, not an equivalent-workload pair), different-workload (not
+  controlled), or confounded (several material conditions differ, or one is
+  missing). Every material difference is listed before any delta. Percentage
+  deltas are computed only for simple scalar values; ranges, compounds, and
+  non-numeric values are shown raw. Campaign letters and eras are never
   spliced.</p>
   <p class="note"><strong>Scope.</strong> Power/energy rows are GPU telemetry
   (never whole-system wall power); the 600 W figure elsewhere in the study is
@@ -461,11 +449,11 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   <p class="note"><strong>Hosting.</strong> This is a static, self-contained
   page (no backend, no tracking, no analytics, no remote scripts). It is
   published via GitHub Pages from the main branch by
-  <code>.github/workflows/pages.yml</code> (allowlisted single-file
-  artifact, inspected before publishing; validation-gated):
-  <a href="https://thornetech.github.io/local-ai-infrastructure/">thornetech.github.io/local-ai-infrastructure</a>.
+  <code>.github/workflows/pages.yml</code> (allowlisted two-file artifact,
+  inspected before publishing; validation-gated):
+  <a href="https://thornetech.github.io/local-ai-infrastructure/explorer/">thornetech.github.io/local-ai-infrastructure/explorer</a>.
   It can equally be opened directly from an extracted archive or served
-  locally — the data is embedded, so offline use is unaffected.</p>
+  locally; the data is embedded, so offline use is unaffected.</p>
 </footer>
 
 <script type="application/json" id="explorer-data">__EXPLORER_DATA__</script>
@@ -518,7 +506,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(ch){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch];});}
 
-  // --- EXT-H2: range-aware value formatting (exact strings; no midpoint) --
+  // --- Range-aware value formatting (exact strings; no midpoint) ---
   function fmtValue(r){
     var v=String(r.value==null?"":r.value).trim();
     var mn=String(r.value_min==null?"":r.value_min).trim();
@@ -551,15 +539,11 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   }
   // --- GPU-configuration bucket (authoritative measurement-level config,
   // conservative evidence-level fallback) ----------------------------------
-  // 6J.1 reconciliation: the measurement's own gpu_config is authoritative
-  // wherever it is recorded (the 261 dual-peer rows sitting under
-  // single-text evidence records were verified against the retained
-  // sources; the four evidence descriptions were corrected to
-  // multi-configuration text). Records without a measurement-level config
-  // (baseline era) fall back to the evidence gpu_placement text, per the
-  // schema convention. per-record / n-a / empty / ambiguous text buckets as
-  // "unspecified"; text mentioning both single and dual/peer does not
-  // over-claim.
+  // The measurement's own gpu_config is authoritative wherever it is
+  // recorded. Records without a measurement-level config fall back to the
+  // evidence gpu_placement text, per the schema convention. per-record /
+  // n-a / empty / ambiguous text buckets as "unspecified"; text mentioning
+  // both single and dual/peer does not over-claim.
   function gpuConfig(r){
     var m=String(r.gpu_config==null?"":r.gpu_config).trim().toLowerCase();
     if(m==="dual-peer"||m==="dual")return "dual";
@@ -730,8 +714,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         " / max "+(String(r.value_max==null?"":r.value_max).trim()||"—")+
         (isRangeRow(r)?" — no single value recorded; the range is shown, never a midpoint":"")]);
     }
-    // Phase 6J structured fields — surfaced only when present (never on
-    // pre-6J rows, so the detail pane is not cluttered with empty fields).
+    // Structured fields — surfaced only when present, so the detail pane
+    // is not cluttered with empty fields.
     var sixj=[["Data class",r.data_class],["GPU config",r.gpu_config],
       ["GPU scope",r.gpu_scope],["Concurrency",r.concurrency],
       ["Concurrency semantics",r.concurrency_semantics],
@@ -765,15 +749,14 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var b=ROWS.find(function(x){return x.measurement_id===selected[1];});
     box.hidden=false;
     function refuse(reason){out.innerHTML='<p class="scope">Comparison refused: '+esc(reason)+"</p>";}
-    // Guard: incompatible pairs are refused before typing (existing behavior preserved).
+    // Guard: incompatible pairs are refused before typing.
     if(a.unit!==b.unit)return refuse("different units ("+a.unit+" vs "+b.unit+").");
     if(a.campaign!==b.campaign)return refuse("different campaigns ("+a.campaign+" vs "+b.campaign+") — cross-campaign comparisons are invalid.");
     if(a.metric!==b.metric)return refuse("different metrics ("+a.metric+" vs "+b.metric+").");
-    // --- Material conditions (6J.1 F-2): normalized, classified BEFORE any
-    // percentage delta. Semantic fields treat empty and n-a alike; every
-    // other field compares verbatim — an empty-vs-recorded difference IS a
-    // difference (a missing essential condition never implies controlled
-    // equivalence).
+    // --- Material conditions: normalized, classified before any percentage
+    // delta. Semantic fields treat empty and n-a alike; every other field
+    // compares verbatim, so an empty-vs-recorded difference is a difference
+    // (a missing essential condition never implies controlled equivalence).
     function cval(r,f,sem){
       var v=String(r[f]==null?"":r[f]).trim();
       if(sem&&(v===""||v.toLowerCase()==="n/a"))return "n-a";
@@ -801,9 +784,9 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var axisDiffs=diffsFor(axes);
     var essDiffs=diffsFor(essential);
     var cfgDiffs=diffsFor(configVars);
-    // Material configuration variables (6J.2 F-2): a change here that
-    // co-varies with a scaling axis defeats isolation of the axis effect
-    // -> Confounded, with the changing conditions identified explicitly.
+    // Material configuration variables: a change here that co-varies with
+    // a scaling axis defeats isolation of the axis effect -> Confounded,
+    // with the changing conditions identified explicitly.
     // Provenance/identifier fields (experiment_id, baseline) stay in the
     // transparency listing but never trigger confounded classification.
     var MATERIAL_CFG=["gpu_config","spec_config","engine_version",
@@ -820,27 +803,27 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var covary=(ctxDiffers||concDiffers)&&matDiffs.length>0;
     var kindLabel,kindCls,kindNote;
     if(!famSame){
-      kindLabel="Different-workload comparison — NOT a controlled comparison";
+      kindLabel="Different-workload comparison (not controlled)";
       kindCls="cmp-kind cmp-kind-c";
-      kindNote="The workload descriptions differ (both shown below); read any delta as indicative only, not as a controlled comparison."+(ctxDiffers||concDiffers?" Context/concurrency also differ — see the conditions list.":"");
+      kindNote="The workload descriptions differ (both shown below); read any delta as indicative only, not as a controlled comparison."+(ctxDiffers||concDiffers?" Context/concurrency also differ; see the conditions list.":"");
     }else if(essDiffs.length>0||(ctxDiffers&&concDiffers)||covary){
       kindLabel="Confounded comparison — multiple material conditions differ";
       kindCls="cmp-kind cmp-kind-e";
-      kindNote="More than one material condition differs (or an essential condition is missing on one row) — no single variable is isolated; read the delta as indicative only, not as a controlled comparison."+(covary?" The scaling axis co-varies with material configuration changes — "+matDiffs.map(function(d){return d[0]+': "'+(d[1]===""?"(unspecified)":d[1])+'" vs "'+(d[2]===""?"(unspecified)":d[2])+'"';}).join("; ")+" — so the change cannot be attributed to the axis alone.":"");
+      kindNote="More than one material condition differs, or an essential condition is missing on one row; no single variable is isolated, so read the delta as indicative only."+(covary?" The scaling axis co-varies with material configuration changes ("+matDiffs.map(function(d){return d[0]+': "'+(d[1]===""?"(unspecified)":d[1])+'" vs "'+(d[2]===""?"(unspecified)":d[2])+'"';}).join("; ")+"), so the change cannot be attributed to the axis alone.":"");
     }else if(concDiffers){
       kindLabel="Concurrency-scaling comparison — offered concurrency differs";
       kindCls="cmp-kind cmp-kind-d";
-      kindNote="Same metric, unit, campaign, context, workload family, and every material configuration variable (GPU config, spec config, engine, quantization, model, hardware, samples); offered concurrency differs ("+(String(a.concurrency==null?"":a.concurrency).trim()||"(unspecified)")+" vs "+(String(b.concurrency==null?"":b.concurrency).trim()||"(unspecified)")+") — a LOAD-CHANGE comparison, never an equivalent-workload pair. Concurrency semantics: \""+(cval(a,"concurrency_semantics",true))+"\" vs \""+(cval(b,"concurrency_semantics",true))+"\".";
+      kindNote="Same metric, unit, campaign, context, workload family, and every material configuration variable; only offered concurrency differs ("+(String(a.concurrency==null?"":a.concurrency).trim()||"(unspecified)")+" vs "+(String(b.concurrency==null?"":b.concurrency).trim()||"(unspecified)")+"), a load-change comparison and not an equivalent-workload pair. Concurrency semantics: \""+(cval(a,"concurrency_semantics",true))+"\" vs \""+(cval(b,"concurrency_semantics",true))+"\".";
     }else if(ctxDiffers){
       kindLabel="Context-scaling comparison — context differs";
       kindCls="cmp-kind cmp-kind-b";
-      kindNote="Same metric, unit, campaign, workload family, offered concurrency, and every material configuration variable (GPU config, spec config, engine, quantization, model, hardware, samples); context depths differ — a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+". Offered concurrency matches on both rows.";
+      kindNote="Same metric, unit, campaign, workload family, offered concurrency, and every material configuration variable; context depths differ, a valid scaling comparison. Context values: "+(a.context_length||"(unspecified)")+" vs "+(b.context_length||"(unspecified)")+".";
     }else{
       kindLabel="Controlled configuration comparison — configuration is the intended variable";
       kindCls="cmp-kind cmp-kind-a";
-      kindNote="Same metric, unit, campaign, context, offered concurrency, workload family, and every essential condition (semantics, cache state, stat summary, sampling interval, GPU scope). Differences listed below are configuration variables — the intended comparison variable.";
+      kindNote="Same metric, unit, campaign, context, offered concurrency, workload family, and every essential condition. Differences listed below are configuration variables: the intended comparison variable.";
       if(cfgDiffs.length===0){
-        kindNote+=" No checked condition differs — verify the two rows are distinct measurements before reading a delta.";
+        kindNote+=" No checked condition differs; verify the two rows are distinct measurements before reading a delta.";
       }
     }
     // Material conditions that differ — listed BEFORE any percentage delta:
@@ -859,8 +842,8 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
       diffs.push("<li>Workload: \""+esc(a.workload)+"\" vs \""+esc(b.workload)+"\"</li>");
     }
     var diffHtml=diffs.length?
-      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> (every material difference, listed before any delta — axes, essential conditions, then configuration variables; for a controlled configuration pair the configuration variables are the intended comparison, for scaling pairs the axis is the intended variable, and for confounded / different-workload pairs the comparison is NOT single-variable):</p><ul class="difflist">'+diffs.join("")+"</ul>":
-      '<p class="vmeta">None of the checked conditions (context, offered concurrency, concurrency semantics, cache state, stat summary, sampling interval, GPU scope, GPU config, spec config, baseline, experiment, engine, quantization, model, hardware, samples, workload) differ.</p>';
+      '<p class="vmeta"><strong>Conditions that differ between the two rows</strong> (every material difference, listed before any delta; for scaling pairs the scaling axis is the intended variable, for controlled configuration pairs the configuration variables are):</p><ul class="difflist">'+diffs.join("")+"</ul>":
+      '<p class="vmeta">None of the checked conditions differ.</p>';
     // Delta only for simple scalar values; range/compound/non-numeric → raw.
     function rawLine(r){
       return esc(r.measurement_id)+": "+esc(fmtValueUnit(r))+(isRangeRow(r)?" (min–max range)":"")+
@@ -875,10 +858,10 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
           " "+esc(a.unit)+" — delta "+(d>=0?"+":"")+d.toFixed(2)+" ("+(p>=0?"+":"")+p.toFixed(1)+
           "%), "+esc(a.measurement_id)+" relative to "+esc(b.measurement_id)+".</p>";
       }else{
-        deltaHtml='<p class="scope">No percentage computed — the baseline value is zero.</p><p class="ref">'+rawLine(a)+"<br>"+rawLine(b)+"</p>";
+        deltaHtml='<p class="scope">No percentage computed: the baseline value is zero.</p><p class="ref">'+rawLine(a)+"<br>"+rawLine(b)+"</p>";
       }
     }else{
-      deltaHtml='<p class="scope">No percentage computed — at least one value is a range, compound, or non-numeric. Raw values instead:</p><p class="ref">'+rawLine(a)+"<br>"+rawLine(b)+"</p>";
+      deltaHtml='<p class="scope">No percentage computed: at least one value is a range, compound, or non-numeric. Raw values instead:</p><p class="ref">'+rawLine(a)+"<br>"+rawLine(b)+"</p>";
     }
     // Source references and limitations preserved for both rows.
     function refLine(r){
@@ -894,14 +877,14 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
   }
 
 
-  // --- §4 presets: deterministic filter/search state + visual comparisons --
+  // --- Presets: deterministic filter/search state + visual comparisons ---
   // Key-pair groups are selected by deterministic predicates over the
   // embedded rows; every bar renders the exact recorded value(s) with unit
   // and evidence reference. No randomness; no hand-maintained benchmark
-  // numbers. The results table remains the numeric source of truth.
+  // numbers.
   var PRESETS=[
     {id:"single-dual",label:"Single GPU vs dual GPU",
-     desc:"DEC5 fixture-decode records: at short context the single-GPU int8 arm out-decoded both dual arms on all three fixtures, and at 1M the arms were near parity with mixed direction (findings.md F3 — topology and expert-placement policy moved together, so this is not a clean GPU-count experiment). The dual-vs-single power comparison (≈1.78× power for ≈1.82× throughput) is a DEC8 FC2 within-family result (see Power preset), not a DEC5 one. Workload- and era-conditional — not a hardware-purchase guarantee.",
+     desc:"DEC5 fixture-decode records: at short context the single-GPU int8 arm out-decoded both dual arms on all three fixtures, and at 1M the arms were near parity with mixed direction (findings.md F3: topology and expert-placement policy moved together, so this is not a clean GPU-count experiment). The dual-vs-single power comparison (≈1.78× power for ≈1.82× throughput) is a DEC8 FC2 within-family result (see Power preset), not a DEC5 one. Workload- and era-conditional; not a hardware-purchase guarantee.",
      state:{campaign:"DEC5-QWEN4",unit:"Throughput (tok/s)",search:"fixture decode"},
      visuals:[
        {title:"conv decode, short context — three recorded configurations",
@@ -959,14 +942,14 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
         match:function(r){return r.metric==="kv_slot_bytes_per_slot";}}
      ]},
     {id:"prod-reliability",label:"Production reliability",
-     desc:"Score, task-count, and capacity records from the reliability/production-gate measurements: retrieval correctness, eval cells, identity checks, useful-tasks-per-hour, the Phase-1 tool-reliability score, and grid validity cells. Historical research records — not a production-service guarantee.",
+     desc:"Score, task-count, and capacity records from the reliability/production-gate measurements: retrieval correctness, eval cells, identity checks, useful-tasks-per-hour, the Phase-1 tool-reliability score, and grid validity cells. Historical research records; not a production-service guarantee.",
      state:{unit:"Reliability / count"},
      visuals:[]}
   ];
 
-  // --- §4b research areas (Phase 6L): deterministic filter states + links
-  // to the published research categories. Areas configure the same filters
-  // as presets (no new data paths); docs links open the category pages.
+  // --- Research areas: deterministic filter states + links to the
+  // published research categories. Areas configure the same filters as
+  // presets (no new data paths); docs links open the category pages.
   var GH_CAT="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/categories/";
   var AREAS=[
     {id:"single-dual",label:"Single vs dual RTX 5090",
@@ -1062,7 +1045,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
     var body=document.getElementById("visuals-body");
     var html=(p.visuals||[]).map(renderGroup).filter(function(s){return s!=="";}).join("");
     if(html===""){
-      html='<p class="vmeta">No two rows in this view share a metric, so no bar comparison is drawn; the results table below remains the numeric source of truth.</p>';
+      html='<p class="vmeta">No two rows in this view share a metric, so no bar comparison is drawn.</p>';
     }
     body.innerHTML=html;
     document.getElementById("visuals").hidden=false;
@@ -1129,7 +1112,7 @@ button.preset[aria-pressed=true]{background:var(--accent);color:#fff;border-colo
       '<p class="vmeta">Bar lengths share a 0-based scale within this group (group max '+esc(String(groupMax))+
       (sameUnit?" "+esc(unit):" (mixed units — see labels)")+")"+
       (g.note?";  "+esc(g.note):"")+
-      ". The results table below is the numeric source of truth.</p></div>";
+      "</p></div>";
   }
   function applyPreset(id){
     var p=presetById(id);

@@ -29,7 +29,7 @@ throughput costs and retrieval-only quality evidence at extreme context.
 ## Alternatives considered
 1. **fp16 KV** (baseline precision): 22,109 B/token vs int8's 12,189
    B/token (ratio 1.814); measured cost 8–10% decode / 5.4–5.9% prefill; at
-   1M tokens the KV alone would be 22.11 GB (20.59 GiB) — incompatible
+   1M tokens the KV alone would be 22.11 GB (20.59 GiB), incompatible
    with the weights budget on this card.
 2. **int8 KV (adopted)**: 12,189 B/token measured (9,920 B/token
    quantized K/V + 2,269 B/token invariant state); int8:fp16 byte ratio
@@ -57,8 +57,8 @@ throughput costs and retrieval-only quality evidence at extreme context.
   arithmetic.
 - measured-historical (quality scope): 1M-context quality evidence is a
   3-code needle retrieval, 3/3 success, n=9 deterministic samples; **no
-  1M-context reasoning evaluation exists** — the biggest credibility gap
-  in the evidence base, stated up front.
+  1M-context reasoning evaluation exists**; this is the largest gap in
+  the evidence base.
 - disclosed accounting gap: engine per-cell KV accounting does not close
   exactly from recorded lines (~1.1% residual at 1M); disclosed, not
   explained, in the source study.
@@ -76,7 +76,7 @@ Decide context budget first, precision second.
 - Throughput at long context is favorable (cold prefill ~11.5k tok/s
   historical).
 - Precision-sensitive long-context workloads must be evaluated before
-  trust; the retrieval-only caveat is not optional prose.
+  trust.
 
 ## Limitations
 

@@ -1,14 +1,13 @@
 # Interactive benchmark dashboard
 
 A chart-first, self-contained research dashboard over the canonical
-benchmark dataset. It is a **presentation layer only**: chart series and
-dataset counts are generated deterministically from the canonical
-sanitized CSVs (`../data/`) or from documented derivations over them;
-caveat prose quotes recorded figures with their evidence IDs (editorial
-summaries, labelled as such). The quality gate byte-compares the
-generated page against a fresh regeneration
+benchmark dataset. Chart series and dataset counts are generated
+deterministically from the canonical sanitized CSVs (`../data/`) or from
+documented derivations over them; caveat prose quotes recorded figures
+with their evidence IDs. The quality gate byte-compares the generated
+page against a fresh regeneration
 ([`dashboard-fidelity`](../../../scripts/validate.py)). No measurement
-is added, removed, or altered, and no second dataset exists here.
+is added, removed, or altered.
 
 ## What it is
 
@@ -16,14 +15,15 @@ is added, removed, or altered, and no second dataset exists here.
   SVG charts, data embedded inline). **No backend, no accounts, no
   tracking, no analytics, no remote scripts, no CDN, no runtime external
   dependencies.**
-- 35 visualization specs: 28 interactive charts (line, grouped/stacked
+- 39 visualization specs: 32 interactive charts (line, grouped/stacked
   bars, scatter, heatmap, range bands) and 7 table cards for evidence
-  that is honestly tabular (single recorded cells, bundle evidence that
-  must never be combined, documented absences).
+  that is tabular by nature (single recorded cells, bundle evidence that
+  must not be combined, documented absences).
 - Sections: Overview, GPU scaling, Context scaling, Concurrent serving,
   Engine & model packs, Quantization, Speculative decoding, Power &
-  efficiency, Reliability & production, Hardware & platform, Negative &
-  inconclusive results, Methodology, Limitations, Downloads.
+  efficiency, Whole-system AC power, Reliability & production, Hardware &
+  platform, Negative & inconclusive results, Methodology, Limitations,
+  Downloads.
 - Per chart: the research question, exact-value tooltips (hover and
   tap), toggleable legend series, expand-to-fullscreen, CSV/SVG/PNG
   export, a shareable per-chart link (`#fig-<id>`), and an underlying
@@ -58,9 +58,10 @@ python3 docs/performance/dashboard/generate_dashboard.py --check   # byte-compar
 
 The generator (`generate_dashboard.py`) reads the canonical CSVs and the
 chart modules (`charts_core.py`, `charts_scaling.py`, `charts_load.py`,
-`charts_power.py`, `charts_tables.py`), computes every chart series
-through documented selection predicates, embeds one JSON payload
-(sorted keys, fixed separators, no timestamps), and injects the template.
+`charts_power.py`, `charts_wholesystem.py`, `charts_tables.py`), computes
+every chart series through documented selection predicates, embeds one
+JSON payload (sorted keys, fixed separators, no timestamps), and injects
+the template.
 Output is byte-identical across runs; the gate's `dashboard-fidelity`
 check runs `--check` and asserts the embedded measurement count equals
 `measurements.csv`, with negative controls proving a tampered page or a
@@ -68,9 +69,9 @@ drifted chart module is rejected.
 
 ## Scope rules carried into every figure
 
-- GPU power figures are **GPU telemetry scope** — never whole-system wall
-  power. The configured 600 W per-card limit is a limit, never
-  consumption. Sampled maxima are sampled peaks, not instantaneous
+- GPU power figures are **GPU telemetry scope**, never whole-system wall
+  power. The configured 600 W per-card limit is not measured consumption.
+  Sampled maxima are sampled peaks, not instantaneous
   electrical peaks. No electricity-cost, GPU-hour, or thermal-total
   figures are estimated or published.
 - 1M-token quality evidence is **retrieval only**; no million-token

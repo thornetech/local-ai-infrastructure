@@ -21,10 +21,10 @@ each?
 ## Constraints
 
 - No NVLink; GPU↔GPU traffic crosses PCIe Gen4 x16 (measured peer copy
-  24.8–25.1 GB/s vs ~1,580 GB/s VRAM-class bandwidth — a GPU0 probe;
-  GPU1 never measured, a documented gap in hardware-reference.md).
+  24.8–25.1 GB/s vs ~1,580 GB/s VRAM-class bandwidth: a GPU0 probe;
+  GPU1 never measured, a documented gap in [`hardware-reference.md`](../hardware-reference.md)).
 - VRAM is not poolable across GPUs for a single process unless the engine
-  explicitly splits the model (and that split has measured costs — record
+  explicitly splits the model (and that split has measured costs; record
   002).
 - Consumer classes differ in latency sensitivity, concurrency, and
   upgrade cadence; a shared instance couples them.
@@ -87,7 +87,7 @@ arrives through isolation, not through parallelism across GPUs.
 - Sustained long-output concurrency measurements showing different
   scaling behavior across lane counts.
 - An engine or platform change that makes pooled-memory serving cheap
-  (NVLink-class interconnect) — the split-vs-lane math would need
-  re-measurement, not re-argument.
+  (NVLink-class interconnect): the split-vs-lane math would need
+  re-measurement.
 - Workload consolidation: if consumers truly merge into one class, a
   single instance with a bigger budget may beat two lanes.

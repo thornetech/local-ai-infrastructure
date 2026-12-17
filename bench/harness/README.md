@@ -2,10 +2,16 @@
 
 `fixture_runner.py` is a CPU-only runner that parses, validates, and
 reports on **synthetic** measurement records. It is **new work** for this
-repository: it is NOT a port of the historical study's tooling — the
-source study ships no serving/performance harness, and this runner never
-claims otherwise. It performs no inference, touches no GPU, and reaches
-no network. Python 3 standard library only.
+repository: not a port of the historical study's tooling (the source
+study ships no serving/performance harness, and this runner does not
+reimplement or stand in for the study's pipelines), not a benchmark
+harness for real engines (it never runs, launches, or measures an
+engine), and not a source of measurements: every number it prints
+derives from records labeled `campaign=SYNTHETIC-FIXTURE`, and nothing
+here may be cited as a measured result (the repository's scope caveats
+in [`../README.md`](../README.md) govern). It performs no
+inference, touches no GPU, and reaches no network. Python 3 standard
+library only.
 
 ## Quick start
 
@@ -29,8 +35,8 @@ exits 0 on success. Expected outputs are committed verbatim in
 |---|---|---|
 | `summarize` | Per-config throughput summary: human-readable text + machine-readable JSON on stdout | `--format text\|json\|both` (default `both`) |
 | `compare` | Percentage changes vs a named baseline config, with denominator validation (baseline must be present and positive; invalid percentages rejected with clear messages) | `--baseline NAME` (default `synth-a`), `--metric NAME` (default `decode_tps`) |
-| `efficiency` | Performance-per-watt and energy-per-token metrics computed ONLY from synthetic power+throughput records; scope labels echoed from the records | — |
-| `gate` | Illustrative reliability gate: candidates failing the gate are rejected EVEN IF faster | `--threshold FLOAT` in (0.0, 1.0], default `0.95` |
+| `efficiency` | Performance-per-watt and energy-per-token metrics computed only from synthetic power+throughput records; scope labels echoed from the records | — |
+| `gate` | Illustrative reliability gate: candidates failing the gate are rejected even if faster | `--threshold FLOAT` in (0.0, 1.0], default `0.95` |
 | `report` | Combined JSON report of all analyses, deterministically ordered | `--baseline`, `--metric`, `--threshold` |
 | `validate-records` | Standalone record validation listing invalid records with reasons | — |
 
@@ -68,26 +74,12 @@ subcommand.
 - Efficiency metrics (performance-per-watt, energy-per-token) with
   explicit scope labels echoed from the records.
 - An illustrative reliability gate: in the fixture data the fastest
-  config (`synth-b`, synthetic reliability score 0.80) is REJECTED for
+  config (`synth-b`, synthetic reliability score 0.80) is rejected for
   failing the 0.95 threshold, and the slower gate-passing config
   (`synth-c`) is selected instead. This demonstrates the
   [production-gate lesson](../../docs/decision-records/005-production-gate-beats-peak-throughput.md)
   with synthetic data; it is not a measured reliability result.
 - A combined, deterministically ordered JSON report.
-
-## What the runner is NOT
-
-- NOT a benchmark harness for real engines. It never runs, launches, or
-  measures an engine.
-- NOT the historical study's tooling. The source study ships no
-  performance harness; this runner is new work and does not reimplement
-  or stand in for the study's pipelines.
-- NOT a source of measurements. Every number it prints derives from
-  records labeled `campaign=SYNTHETIC-FIXTURE`; nothing here may be
-  cited as a measured result, and the repository's honesty statements
-  in [`../README.md`](../README.md) still govern.
-- NOT GPU-, network-, or model-aware: no downloads, no inference, no
-  hardware access of any kind.
 
 ## Determinism guarantee
 
@@ -110,8 +102,8 @@ separator appears in runner output.
 
 ## Exit codes
 
-- `0` — success.
-- `1` — data error: empty fixture file, no valid records, missing or
-  non-positive baseline, invalid percentage, no gate-eligible candidates.
-- `2` — usage/environment error: unknown subcommand, missing fixture
-  file, invalid flag value.
+- `0`: success.
+- `1`: data error (empty fixture file, no valid records, missing or
+  non-positive baseline, invalid percentage, no gate-eligible candidates).
+- `2`: usage/environment error (unknown subcommand, missing fixture
+  file, invalid flag value).

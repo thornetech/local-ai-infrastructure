@@ -1,11 +1,11 @@
 # Basalt v0.8.0 Single-GPU Evaluation (Qwen4-35B-A3B)
 
 **Campaign date:** 2026-12-18 (UTC)  
-**Scope:** Single-GPU (`--gpu 1`, RTX 5090 32 GiB) on the reference workstation; GPU 0 remained isolated on production serving (`v0.7.1`) throughout all runs. No multi-GPU testing was performed.
+**Scope:** Single-GPU (`--gpu 1`, RTX 5090 32 GiB) on the reference workstation; GPU 0 remained isolated on production serving (`v0.7.1`) throughout the matrix and tuning runs (§1–3). The gate and re-conversion runs (§4–5) ran on the same single-GPU configuration. No multi-GPU testing was performed.
 
 ## Purpose
 
-Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Basalt `v0.8.0`** (`bb70ebecd4`) on identical hardware and flags, compare four Qwen4-35B-A3B `.basalt` packs across both **DFlash2** and **MTP** speculative drafters, and evaluate strictly lossless (`0%` accuracy loss) runtime tuning knobs.
+Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Basalt `v0.8.0`** (`bb70ebecd4`) on identical hardware and flags, compare four Qwen4-35B-A3B `.basalt` packs across both **DFlash2** and **MTP** speculative drafters, and evaluate strictly lossless (`0%` accuracy loss) runtime tuning knobs. Sections 4–5 extend the campaign with the production reliability gates for the two NVFP4 packs on `v0.8.0` (§4) and a hypothesis test (§5): re-converting `RadixArk/Qwen4-35B-A3B-NVFP4` with the `v0.8.0` converter into the published pack's fast layout, to test whether layout — not weights — explains the official pack's speed advantage and the RadixArk pack's tool-calling reliability.
 
 ## Provenance & Configuration
 
@@ -17,6 +17,7 @@ Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Bas
 - **Machine-readable datasets:**
   - Main matrix: [`data/basalt-v0.8.0-single-gpu.json`](data/basalt-v0.8.0-single-gpu.json)
   - Lossless tuning sweep: [`data/basalt-v0.8.0-lossless-tuning.json`](data/basalt-v0.8.0-lossless-tuning.json)
+  - Gates + re-conversion: [`data/basalt-v0.8.0-radixark-reconvert.json`](data/basalt-v0.8.0-radixark-reconvert.json)
 
 ## 1. Engine-Only Delta: `v0.7.1` vs `v0.8.0` (`RadixArk NVFP4`)
 
@@ -63,8 +64,78 @@ Tested `--max-context 786432` (768K), `--spec 12` / `16`, `--kv-pool full`, and 
 - **Keep `--spec 8` for DFlash2:** `DFlash2DraftModel` has a fixed `block_size=8`, so `--spec 12` and `--spec 16` produce identical draft lengths and throughput.
 - **Conclusion:** Basalt `v0.8.0`'s default single-GPU configuration (`--max-context 1048576 --kv int8 --kv-pool on --spec 8 --drafter dflash2`) is already at the lossless performance ceiling on a single RTX 5090.
 
+## 4. Reliability & Acceptance Gates on `v0.8.0` (GPU 1)
+
+Both NVFP4 packs were scored through the campaign's production reliability gates while served single-GPU on GPU 1 with the production serving flags (`--kv int8 --max-context 1048576 --max-running 4 --pool-workers 15 --ple-io ram --ram-reserve-mib 4096 --spec 8 --drafter dflash2 --vision dynamic`):
+
+| Gate | `radixark-nvfp4` | `official-nvfp4` (`09bc931b`) |
+|---|---|---|
+| Tool-probe suite (P1–P7, one run each) | **7/7** | 6/7 — **P3 fail** |
+| 15-check acceptance suite | **14/14 functional** | **14/14 functional** |
+
+- **P3 (parallel tool calls)** — the probe asks for two cities' weather and a comparison; second-round calls receive a fixed fallback response. `radixark-nvfp4` issued both lookups in one round and compared the returned data. `official-nvfp4` issued one call per round, so the real second-city result never entered the first-round context; its final comparison cited the second city's weather (15 °C, overcast) from that later fallback exchange instead (verdict fields: `comparison_uses_both=false`, `final_uses_data=false`). P1/P2/P4–P7 passed on both packs.
+- **Acceptance suite** — every check passes on both packs except `3_identity_gpu`, which pins a pre-`v0.8.0` identity (engine SHA of the `v0.7.3`-era binary; official-pack SHA/path) and therefore fails by design on `v0.8.0` with either pack. It is an identity-pin check, not a functional one: functional judgment **14/14 on both packs**.
+- **Reading** — the `official-nvfp4` pack's +69% prefill / +10–18% decode advantage (§2) comes with a measured tool-calling reliability regression on P3; per [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md), throughput alone does not promote a pack to production.
+
+## 5. Hypothesis Test: RadixArk Weights in the Published Pack's Fast Layout
+
+**Question.** `official-nvfp4` is ~11 GB smaller and much faster at prefill (§2), but fails P3 (§4); `radixark-nvfp4` passes 7/7 but is slow (§2). Is the speed advantage a property of the pack **layout** rather than the **weights**? If re-converting `RadixArk/Qwen4-35B-A3B-NVFP4` into the published layout keeps both properties, layout explains the speed and the weights explain the reliability.
+
+**Why the 33 GB pack is smaller — and faster** (section-level size/SHA-256 comparison of the two `v0.8.0` packs):
+
+| Section | `radixark-nvfp4` (46.18 GB) | `official-nvfp4` (34.38 GB) | Role |
+|---|---:|---:|---|
+| `experts` (NVFP4) | 18,119,557,120 B | 18,119,557,120 B | Same size; different rounding — ModelOpt-calibrated codes vs error-feedback GPTQ from calibration statistics |
+| `gguf` (n-gram table + embedding) | 24,803,921,920 B | 12,060,602,368 B | **The dominant delta (+12.74 GB): Q8_0 n-gram table (~20.3 GiB) vs IQ4_NL (~10.7 GiB)**; the older pack also keeps Q6_K dense projections and the Q8_0 head inside `gguf` |
+| `dense_i8` / `head_i8` / `hc_fp8` | — | 1,420,887,040 / 509,552,640 / 353,740,800 B | Published layout: int8-row dense (tensor-core prompt path), int8 head, E4M3 hyper-connections |
+| `dflash2` | 790,326,352 B (raw BF16 copy) | 549,472,768 B (Q8_0 tensors form) | Drafter storage form |
+
+The prefill gain is consistent with the IQ4_NL table halving the n-gram read volume (`--ple-io ram` streams the whole table) and the int8-row dense / FP8 hyper-connection path running on tensor cores; the decode gain with the same plus the Q8_0 drafter.
+
+**Re-conversion.** Basalt [jesdga95/basalt](https://github.com/jesdga95/basalt) `v0.8.0` (`bb70ebecd4`) converter, run against the local `RadixArk/Qwen4-35B-A3B-NVFP4` checkpoint (upstream revision `7d83fac3`; all 11 shard fingerprints match the `d8766aa8` pack's recorded sources) plus `RadixArk/Qwen4-35B-A3B-Dflash2`: the upstream published-pack recipe (IQ4_NL n-gram table, `--dense-i8 only`, `--head-i8`, `--hc-fp8`, DFlash 2 attach, `--one-copy`) minus the calibration-statistics step — an NVFP4 checkpoint keeps its own expert codes. 427 s, no errors.
+
+- Pack: `Qwen4-35B-A3B-RadixArk-NVFP4-v080.basalt`, 34,384,262,498 B, sha256 `dc2242e9…` (full hash in the JSON dataset).
+- **The `experts` section is byte-identical (SHA-256) to the 7/7 `radixark-nvfp4` pack** — the calibrated codes and scales are preserved exactly. `dflash2`, `head_i8`, `experts.layout` and the tokenizer sections are byte-identical to `official-nvfp4`; `dense_i8` / `hc_fp8` / `gguf` match `official-nvfp4`'s sizes (bytes differ: quantized from the RadixArk checkpoint's BF16 dense/HC tensors and FP8 n-gram table).
+- Known deviations, recorded: `mtp/draft_vocab` uses the `v0.8.0` tree's shipped 24,000-id base vocabulary (older packs carry a 106,056-id file) — affects `--drafter mtp` only, which this pass does not run; the pack is format version 3 (comparison packs are version 2; the `v0.8.0` engine reads both); `vision/mmproj` is +32 B (v0.8.0 writer).
+
+### Benchmark (identical flags to §2, `--drafter dflash2`, single run)
+
+| Metric | `radixark-nvfp4` (§2) | `official-nvfp4` (§2) | **re-converted `-v080`** | vs radixark | vs official |
+|---|---:|---:|---:|---:|---:|
+| pp16384 (tok/s) | 23,323 | 39,517 | **39,705** | +70.2% | +0.5% |
+| pp32768 (tok/s) | 22,379 | 35,640 | **35,601** | +59.1% | −0.1% |
+| pp65536 (tok/s) | 22,176 | 34,787 | **34,787** | +56.9% | 0.0% |
+| pp131072 (tok/s) | 22,512 | 35,370 | **35,352** | +57.0% | −0.1% |
+| tg conv (tok/s, acc%) | 597, 61.0% | 656, 60.2% | **617, 58.3%** | +3.4% | −5.9% |
+| tg struct (tok/s, acc%) | 1,145, 93.5% | 1,354, 93.3% | **1,351, 93.0%** | +18.0% | −0.2% |
+| tg prose (tok/s, acc%) | 468, 54.0% | 498, 49.0% | **505, 48.7%** | +7.9% | +1.4% |
+| Peak VRAM (MiB) | 25,450 | 25,408 | **25,392** | −58 | −16 |
+| Peak power (W) | 554.2 | 601.1 | **601.8** | +47.6 | +0.7 |
+
+- **Prefill and structured-decode throughput match the official pack within ±0.5%** and beat the old RadixArk pack by +57–70% (prefill) and +18% (struct decode) — while carrying the old pack's expert codes byte-for-byte. The speed advantage is **layout-driven, not weight-driven**.
+- `tg conv` is the exception: 617 tok/s (−5.9% vs official), acceptance 58.3% (vs official 60.2%, old radixark 61.0%), draft length 2.72 (vs 3.01 / 3.19). The re-converted pack's `dflash2` section is the official pack's Q8_0 tensors form (byte-identical) rather than the old pack's raw BF16 copy, and the target-side roundings changed with the layout; draft acceptance is a drafter×target interaction and landed below both comparison packs on this fixture.
+- Prose acceptance followed the official pack (48.7% vs 49.0%), not the old RadixArk pack's 54.0% — the old pack's elevated prose acceptance did not survive the layout change; prose throughput is still the highest of the three packs (505 tok/s).
+- Power follows the official pack (peak 601.8 W vs 601.1 W; old radixark 554.2 W): same work, same energy profile.
+
+### Gates (cold in-suite gate protocol; two runs + one fresh check)
+
+The re-converted pack was served under the same research-lane configuration as §4 and scored with the same gates. Both comparison packs' recorded gate runs were in the same cold in-suite context (old-radixark: zero completed requests between its 07:57:54 restart and its 08:20 gate; official: gate ~2 min after its 08:25:14 restart).
+
+| Gate | re-converted `-v080` | Reproduction |
+|---|---|---|
+| Tool-probe suite (P1–P7) | **6/7 — P2 fail** (P3 passes: 2 parallel calls, both results used) | two gate runs + one fresh-restart check: identical P2 refusal text 3/3 |
+| Acceptance suite | **13/14 functional — `7_tools` fail** (`shape_gate`: `plus_city` shape refusal; `3_identity_gpu` is the expected identity-pin fail) | two runs: identical failures 2/2 |
+
+- **Shape-specific refusal.** The refusal ("I don't actually have access to a weather tool…") fires when the injected tool result carries a `"city":"Paris"` JSON field — the acceptance suite's `plus_city` shape and the probe's P2 injection. The `uppercase` / `yaml` / `nested` / `prose` shapes pass, as do P1/P3–P7 and the rest of the acceptance suite (vision 6/6, four-concurrent, continuity, perf sanity 835.9 tok/s, error scan clean).
+- **Attribution.** The expert codes are byte-identical to the 7/7 pack: the P3 pass (the official pack's failure point) is attributable to the RadixArk weights; the P2 / `plus_city` refusal appeared in neither comparison pack's identical-protocol gate runs and was introduced by the layout change.
+- **Mechanism: open, flagged not resolved.** Post-gate replays were ambiguous. Standalone verbatim P2 (the probe's own function; the probe's round-2 request carries no `tools` field by design) refused 3/3 on fresh and warmed servers — with different wording ("no tools are defined for me to call"). A reduced-schema variant (round-1 tools cut to `get_weather` only) passed 3/3 — but that observation differs in both schema and server state, so it is not cleanly attributable. Every observation carrying the probe's exact schema refused (6/6); a controlled schema × state matrix is the follow-up.
+- **Verdict on the hypothesis.** Speed: confirmed — layout-driven (benchmark above). Reliability: refuted as stated — 7/7 does not transfer to the fast layout under the gate protocol; the fast layout fixes the official pack's P3 failure (weights-side) and introduces a new tool-followup refusal (layout-side). Per [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md), the re-converted pack is not promoted on throughput alone, and the refusal is a tool-use production concern pending mechanism isolation.
+
 ## Limitations & Caveats
 
 - **Single-host, single-repetition (`-r 1`)**: Measured in one continuous session on GPU 1; no multi-day replication.
-- **Throughput only**: These runs measure prefill/decode throughput, acceptance rate, VRAM, and GPU power. Production tool-calling reliability and KLD quality gates were not re-run in this pass; per [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md), throughput alone does not promote a pack to production.
+- **Throughput only**: These runs measure prefill/decode throughput, acceptance rate, VRAM, and GPU power. Production tool-calling reliability and KLD quality gates were not re-run in this pass (§4 records the reliability-gate pass separately; KLD quality gates remain unrun); per [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md), throughput alone does not promote a pack to production.
 - **Power scope**: Power values are GPU-only telemetry (`nvidia-smi`, 1 s sampling), not whole-system AC wall power.
+- **Gate scope (§4–5)**: the gate record is one run per probe/check; §5 adds a rerun, a fresh-restart check and post-gate replays for the re-converted pack. The tool-probe suite is seven fixed prompts, not a statistical sample. `3_identity_gpu` fails by design on `v0.8.0` (identity pin predates it) and is excluded from the functional judgment, as recorded per check.
+- **Re-conversion bench conditions (§5)**: GPU 0 ran the idle `v0.8.0` official-pack service during the re-conversion runs (the §1–3 matrix ran with GPU 0 on `v0.7.1` production serving); both states idle, measurement single-GPU on GPU 1. One conversion, one bench run, no replication.
+- **MTP rows invalid for the re-converted pack (§5)**: its `mtp/draft_vocab` deviates from the matrix packs' (24,000 vs 106,056 ids); only the `dflash2` drafter was run.

@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Basalt `v0.8.0`** (`bb70ebecd4`) on identical hardware and flags, compare four Qwen4-35B-A3B `.basalt` packs across both **DFlash2** and **MTP** speculative drafters, and evaluate strictly lossless (`0%` accuracy loss) runtime tuning knobs. Sections 4–5 extend the campaign with the production reliability gates for the two NVFP4 packs on `v0.8.0` (§4) and a hypothesis test (§5): re-converting `RadixArk/Qwen4-35B-A3B-NVFP4` with the `v0.8.0` converter into the published pack's fast layout, to test whether layout — not weights — explains the official pack's speed advantage and the RadixArk pack's tool-calling reliability.
+Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Basalt `v0.8.0`** (`bb70ebecd4`) on identical hardware and flags, compare four Qwen4-35B-A3B `.basalt` packs across both **DFlash2** and **MTP** speculative drafters, and evaluate strictly lossless (`0%` accuracy loss) runtime tuning knobs. Sections 4–5 extend the campaign with the production reliability gates for the two NVFP4 packs on `v0.8.0` (§4) and a hypothesis test (§5): re-converting `RadixArk/Qwen4-35B-A3B-NVFP4` with the `v0.8.0` converter into the published pack's fast layout, to test whether layout — not weights — explains the official pack's speed advantage and the RadixArk pack's tool-calling reliability. Section 6 reports the follow-up isolation campaign for §5's open question: cross-pack section transplants of the re-converted pack's three differing sections, plus a second-checkout expert-code revision and an fp16 dense-scale form, each gated under the production reliability protocol.
 
 ## Provenance & Configuration
 
@@ -18,6 +18,7 @@ Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Bas
   - Main matrix: [`data/basalt-v0.8.0-single-gpu.json`](data/basalt-v0.8.0-single-gpu.json)
   - Lossless tuning sweep: [`data/basalt-v0.8.0-lossless-tuning.json`](data/basalt-v0.8.0-lossless-tuning.json)
   - Gates + re-conversion: [`data/basalt-v0.8.0-radixark-reconvert.json`](data/basalt-v0.8.0-radixark-reconvert.json)
+  - 7-of-7 isolation campaign: [`data/basalt-v0.8.0-radixark-7of7.json`](data/basalt-v0.8.0-radixark-7of7.json)
 
 ## 1. Engine-Only Delta: `v0.7.1` vs `v0.8.0` (`RadixArk NVFP4`)
 
@@ -131,6 +132,48 @@ The re-converted pack was served under the same research-lane configuration as �
 - **Mechanism: open, flagged not resolved.** Post-gate replays were ambiguous. Standalone verbatim P2 (the probe's own function; the probe's round-2 request carries no `tools` field by design) refused 3/3 on fresh and warmed servers — with different wording ("no tools are defined for me to call"). A reduced-schema variant (round-1 tools cut to `get_weather` only) passed 3/3 — but that observation differs in both schema and server state, so it is not cleanly attributable. Every observation carrying the probe's exact schema refused (6/6); a controlled schema × state matrix is the follow-up.
 - **Verdict on the hypothesis.** Speed: confirmed — layout-driven (benchmark above). Reliability: refuted as stated — 7/7 does not transfer under the gate protocol (6/7 + 13/14 functional). The fast layout fixes the official pack's P3 failure (weights-side); the new tool-followup refusal is not layout-alone — it arose from the re-converted pack's specific combination (RadixArk codes × its layout roundings), which neither comparison pack reproduces. Per [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md), the re-converted pack is not promoted on throughput alone, and the refusal is a tool-use production concern pending mechanism isolation.
 
+## 6. Isolation Campaign: the Tool-Result Refusals (`P2` / `plus_city`) — Section Transplants
+
+**Question.** The re-converted pack (§5) passes the official pack's failure point (P3, parallel calls — the RadixArk expert codes carry over) but refuses tool-result follow-ups in two forms: probe P2 (6/7; reproduced 3/3 in-suite and 3/3 standalone verbatim, cold and warm) and the acceptance suite's `7_tools` `plus_city` shape (13/14 functional). §5's attribution had narrowed it to a combination — RadixArk codes × the re-converted layout roundings — with a controlled follow-up. This campaign tests that follow-up at section level: which section's bytes carry which refusal form, and does any ~34 GB variant pass both gates (7/7 probe with P2 and P3 at 3/3, plus 14/14 functional acceptance)?
+
+**Method — cross-pack section transplants.** The official source checkpoint is not on the host, so the official pack's own roundings were transplanted directly: for each variant, one section (or all three) was copied byte for byte from `official-nvfp4` (`09bc931b`) into a copy of the re-converted base, in the engine's own splice idiom (staged writer, per-section SHA-256 verification against the source header digest, base `meta` carried unchanged). Geometry safety was verified before building: the section sets are identical, the three sections have equal sizes, and `meta.tensors` records identical per-tensor offsets/bytes/types in both packs (0 mismatches), so the base meta stays valid over the transplanted bytes.
+
+**Section diff (base vs official), measured:**
+
+| Section | Size (B, both) | Differing bytes | % | Diff region |
+|---|---:|---:|---:|---|
+| `gguf` | 12,060,602,368 | 2,939,025,441 | 24.37% | single span after the first 540 MB (the IQ4_NL n-gram table region; the embedding region matches) |
+| `dense_i8` | 1,420,887,040 | 1,399,453,921 | 98.49% | whole section (re-rounding of the dense projections) |
+| `hc_fp8` | 353,740,800 | 9,708,410 | 2.74% | the last 12.6 MB span (the leading 341 MB matches) |
+
+**Variants** (all ~34.4 GB, format v3, production serving flags per §5). Gate protocol: unit-managed serving with a pack-identity guard on the engine argv (the health endpoint reports the alias, identical for every variant), tool probe full suite ×3 (run 1 cold = first traffic after the restart; runs 2–3 warm on the same server), acceptance ×1. Winner criterion: 7/7 probe on all three runs + 14/14 functional (`3_identity_gpu` expected-fail excluded).
+
+| Tag | Factor | Probe (3 runs) | Acceptance (functional) | Pack sha256 |
+|---|---|---|---|---|
+| baseline control (re-converted, hand-launched) | — | 6/7 — P2 refusal verbatim | not runnable hand-served (§5's 13/14 record stands) | `dc2242e9…` |
+| `v1-gguf` | official IQ4_NL table | 6/7 — P2 refusal ×3 | **14/14** (`7_tools` passes) | `8f5a062c…` |
+| `v2-dense` | official `dense_i8` | 1/7 — P1–P6 fail ×3 | 9/14 (inference, coding fixtures, tools, vision, continuity fail) | `e7614aad…` |
+| `v3-hc` | official `hc_fp8` | 6/7 — P2 ×3 | 13/14 (`7_tools` fail) — baseline twin | `e8c53bd7…` |
+| `v-all` | all three sections official | 1/7 — P1–P6 fail ×3 | 9/14 (same five as v2) | `0c1beff7…` |
+| `v4-b5e5f103` | second RadixArk revision (shard 11 differs), v080 recipe | 6/7 — P2 ×3 | 13/14 (`7_tools` fail) | `995c0c7f…` |
+| `v5-dense-fp16` | `--dense-i8-scale fp16` row scales | 1/7 — P1–P6 fail ×3 (P2 text empty) | 9/14 (same five as v2) | `56d014fa…` |
+
+**Findings.**
+
+- **No winner.** No variant reaches 7/7 + 14/14; the pack-side lever space within the campaign's constraints (~34 GB, production flags) is exhausted.
+- **The table carries `plus_city` only.** `v1` (official IQ4_NL table) is the acceptance-side fix — 14/14 functional, the `7_tools` shape gate including `plus_city` passes — but P2 still refuses 3/3 verbatim. The FP8-source table roundings are causal for the acceptance-side form and exonerated for the probe-side form.
+- **`hc_fp8` is neutral.** `v3` behaves exactly like the baseline on both forms (consistent with its diff profile: the leading 341 MB identical).
+- **The official `dense_i8` is the wrong weights, not a different rounding.** `v2`/`v-all` fail broadly (probe P1–P6; acceptance 9/14): the RadixArk checkpoint carries different BF16 dense projections (fine-tune lineage), so official dense bytes are a semantic mismatch for the rest of the pack. The `dense_i8` factor cannot be isolated by official-source transplant.
+- **The fp16 dense-scale form destabilizes the pack.** `v5` (same recipe, `--dense-i8-scale fp16`; the pack shrinks by exactly 2 B per scale row) reproduces the broad-failure signature — a format/precision break, not a rounding refinement. The knife-edge hypothesis (the refusal is case-sensitive: `uppercase` passes, lowercase `Paris` fails) took the wrong turn through this lever.
+- **The refusal is robust across RadixArk revisions.** `v4` (second local revision `b5e5f103`, differs in shard 11, same recipe) refuses P2 3/3 + `7_tools` — not specific to the `7d83fac3` codes.
+- **Attribution (measured).** `plus_city`/`7_tools` ← table roundings × expert codes. P2 verbatim ← expert codes × the int8-row dense form of the RadixArk-sourced dense weights — the one factor that can be neither swapped (source-incompatible) nor reformatted (fp16 destabilizes). §5's combination claim is refined accordingly: layout-roundings necessity confirmed; the table component applies to the acceptance-side form only. `head_i8`/`dflash2` are byte-identical to the passing official pack (innocent by construction). The passing old layout remains the slow 46 GB pack; a Q8_0-table v080 variant would be ~44.7 GB, violating the size constraint.
+
+**Speed confirmation (`v1`; identical flags to §5; single run).** Struct decode **1,373 tok/s** (+1.4% vs official 1,354; +1.6% vs the base re-conversion 1,351); prefill 38,872 / 35,564 / 34,733 / 35,267 tok/s (−0.2…−1.6% vs the official matrix row; −0.1…−2.1% vs the base re-conversion); `tg conv` 621 (acceptance 59.9% — between base 58.3% and official 60.2%); prose 520 (the highest of the three packs); peak VRAM 25,392 MiB; peak power 601.3 W. `v1` = official-class speed with the acceptance-side fix; the probe-side P2 remains unresolved → per [decision record 005](../decision-records/005-production-gate-beats-peak-throughput.md), not promotable.
+
+**Hot-expert profile question (negative).** In `v0.8.0` the adaptive expert tier is Flash-Next-only; `--expert-profile` accepts shipped-format binary profiles (`data/profiles/qwen4exp-40x256.prof`) with no writer tool in the tree; and the engine's own placement plan for this pack on a 32 GiB card placed 19.1 GiB on the GPU with a 0.0 GiB RAM-copy target and 0.0 GiB of experts on SSD — full residency, so a workload-tuned profile has no residency headroom to reclaim.
+
+**Verdict.** The isolation follow-up is resolved at section level: the refusal decomposes into two forms with different causal sections; no ~34 GB pack passes both gates; nothing is promoted. The base re-converted pack remains the fast-layout candidate at 6/7 + 13/14; `v1` dominates it on the acceptance side (14/14) at speed parity but keeps the probe-side refusal. The token-level mechanism (why the int8-row dense form of the RadixArk-sourced weights flips tool-availability self-awareness on exactly the lowercase compact-JSON context) and §5's schema × state matrix follow-up remain open.
+
 ## Limitations & Caveats
 
 - **Single-host, single-repetition (`-r 1`)**: Measured in one continuous session on GPU 1; no multi-day replication.
@@ -139,3 +182,5 @@ The re-converted pack was served under the same research-lane configuration as �
 - **Gate scope (§4–5)**: the gate record is one run per probe/check; §5 adds a rerun, a fresh-restart check and post-gate replays for the re-converted pack. The tool-probe suite is seven fixed prompts, not a statistical sample. `3_identity_gpu` fails by design on `v0.8.0` (identity pin predates it) and is excluded from the functional judgment, as recorded per check.
 - **Re-conversion bench conditions (§5)**: GPU 0 ran the idle `v0.8.0` official-pack service during the re-conversion runs (the §1–3 matrix ran with GPU 0 on `v0.7.1` production serving); both states idle, measurement single-GPU on GPU 1. One conversion, one bench run, no replication.
 - **MTP rows invalid for the re-converted pack (§5)**: its `mtp/draft_vocab` deviates from the matrix packs' (24,000 vs 106,056 ids); only the `dflash2` drafter was run.
+- **Isolation campaign (§6)**: each variant gated once (probe ×3 on one server: run 1 cold, runs 2–3 warm) — refusal/pass determinism observed across the three runs per variant; no multi-day replication. The `v1` bench is a single run. The baseline control was hand-launched (probe evidence valid; acceptance requires unit-managed serving, so §5's record stands as the acceptance baseline). The `v2`/`v-all`/`v5` broad-failure readings rest on source-lineage inference — the official source checkpoint is not on the host, so its BF16 dense weights cannot be diffed directly against the RadixArk checkpoint's.
+- **Shared-infrastructure caveat (§6)**: the gate server's port doubles as a model-provider endpoint for agent infrastructure on this host; provider traffic can interleave with gate runs. Qwen4-35B-A3B is a full-residency model (greedy tokens bitwise identical alone and batched), so interleaving does not change temperature-0 probe/acceptance outcomes; residency was verified from the engine's placement plan (19.1 GiB on the GPU, 0.0 GiB RAM-copy target, 0.0 GiB experts on SSD).

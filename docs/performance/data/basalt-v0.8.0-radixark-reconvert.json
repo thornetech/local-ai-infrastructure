@@ -1,0 +1,252 @@
+{
+ "campaign": "basalt-v0.8.0-radixark-reconvert",
+ "date": "2026-12-18",
+ "hardware": "reference workstation (see hardware-and-software.md)",
+ "engine": {
+  "upstream": "jesdga95/basalt",
+  "version": "v0.8.0",
+  "commit": "bb70ebecd4",
+  "exe_sha256_prefix": "9bb2a7bf"
+ },
+ "hypothesis": "Re-converting RadixArk/Qwen4-35B-A3B-NVFP4 with the v0.8.0 converter into the published pack's fast layout may combine the official pack's prefill/decode speed with the RadixArk pack's tool-calling reliability. The section comparison attributes the speed gap to pack layout (IQ4_NL n-gram table, int8-row dense, int8 head, FP8 hyper-connections), not to the NVFP4 expert weights.",
+ "pack_size_diagnosis": {
+  "radixark-nvfp4": {
+   "bytes": 46176597942,
+   "sha256_prefix": "d8766aa8",
+   "format_version": 2,
+   "key_sections_bytes": {
+    "experts": 18119557120,
+    "gguf": 24803921920,
+    "hc8": 377236736,
+    "dense": 809652736,
+    "dflash2": 790326352
+   }
+  },
+  "official-nvfp4": {
+   "bytes": 34384266513,
+   "sha256_prefix": "09bc931b",
+   "format_version": 2,
+   "key_sections_bytes": {
+    "experts": 18119557120,
+    "gguf": 12060602368,
+    "dense_i8": 1420887040,
+    "hc_fp8": 353740800,
+    "head_i8": 509552640,
+    "dflash2": 549472768
+   }
+  },
+  "dominant_delta": "gguf section: Q8_0 n-gram table (~20.3 GiB) vs IQ4_NL (~10.7 GiB); the older pack also keeps Q6_K dense projections and the Q8_0 head inside gguf and stores the DFlash2 drafter as a raw BF16 safetensors copy. Expert sections are the same size in both packs (NVFP4 blobs), rounded from different sources.",
+  "speed_attribution": "Prefill +69% / decode +10-18% of official-nvfp4 over radixark-nvfp4 is consistent with the IQ4_NL table halving n-gram read volume and the int8-row dense / FP8 hyper-connection / int8-head prompt path running on tensor cores."
+ },
+ "reconversion": {
+  "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080.basalt",
+  "bytes": 34384262498,
+  "sha256": "dc2242e958709fedbd3fa05aa8d3c405cc2494a766a44bdf9e0b0f1548c6dff0",
+  "format_version": 3,
+  "conversion_date": "2026-12-18",
+  "duration_s": 427,
+  "source_checkpoint": {
+   "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+   "revision": "7d83fac3",
+   "identity_evidence": "all 11 shard fingerprints plus config.json match the d8766aa8 pack's recorded meta.sources; a second local RadixArk checkout (revision b5e5f103) differs in shard 11 and was not used"
+  },
+  "drafter_checkpoint": "RadixArk/Qwen4-35B-A3B-Dflash2",
+  "commands": [
+   "convert.py --checkpoint <radixark-nvfp4-checkpoint> --ple-q iq4_nl --name Qwen4-35B-A3B-RadixArk-NVFP4-v080 --out step1-base.basalt --force --workers 16",
+   "convert.py --splice step1-base.basalt --dense-i8 only --checkpoint <radixark-nvfp4-checkpoint> --out step2-i8.basalt --force --workers 16",
+   "convert.py --splice step2-i8.basalt --head-i8 --hc-fp8 --checkpoint <radixark-nvfp4-checkpoint> --drafter <dflash2-checkpoint> --out step3-head.basalt --force --workers 16",
+   "convert.py --one-copy --splice step3-head.basalt --out Qwen4-35B-A3B-RadixArk-NVFP4-v080.basalt --force --workers 16"
+  ],
+  "recipe_note": "Mirrors the upstream published-pack recipe (docs/model-file/qwen4-35b-a3b.md in the jesdga95/basalt v0.8.0 tree) minus the --expert-stats step: an NVFP4 checkpoint keeps its own ModelOpt codes and scales.",
+  "section_verification": {
+   "experts": "byte-identical (SHA-256) to the d8766aa8 pack: ModelOpt-calibrated NVFP4 codes and scales preserved exactly",
+   "dflash2": "byte-identical to official-nvfp4 (Q8_0 tensors form, 549,472,768 B)",
+   "head_i8": "byte-identical to official-nvfp4 (509,552,640 B)",
+   "experts.layout_and_tokenizer": "byte-identical to both comparison packs",
+   "dense_i8_hc_fp8_gguf": "official-nvfp4 sizes (1,420,887,040 / 353,740,800 / 12,060,602,368 B); bytes differ - quantized from the RadixArk checkpoint's BF16 dense/HC tensors and FP8 n-gram table"
+  },
+  "deviations": [
+   "mtp/draft_vocab: v0.8.0 tree ships a 24,000-id base vocabulary (96,000 B) vs the 106,056-id file behind older packs (424,224 B); affects --drafter mtp only, which this campaign does not run; mtp-row comparisons against the matrix are invalid for this pack",
+   "pack format is header version 3 (v0.8.0 converter); both comparison packs are version 2; the v0.8.0 engine reads both",
+   "vision/mmproj is +32 B vs both comparison packs (v0.8.0 writer); vision/text_vocab matches the old pack (official is -416 B)"
+  ]
+ },
+ "gates_v080_gpu1": {
+  "serving": "single-GPU --gpu 1, production serving flags (--kv int8 --max-context 1048576 --max-running 4 --pool-workers 15 --ple-io ram --ram-reserve-mib 4096 --spec 8 --drafter dflash2 --vision dynamic), alias Qwen4-35B-A3B-RadixArk-NVFP4",
+  "tool_probe_suite_full": {
+   "radixark-nvfp4": {
+    "result": "7/7",
+    "P1_basic": "pass",
+    "P2_direct": "pass",
+    "P3_multistep": "pass - 2 parallel calls in round 1; comparison uses both tool results",
+    "P4_error": "pass",
+    "P5_structured": "pass",
+    "P6_phrasing": "pass",
+    "P7_template": "pass"
+   },
+   "official-nvfp4": {
+    "result": "6/7",
+    "P1_basic": "pass",
+    "P2_direct": "pass",
+    "P3_multistep": "FAIL - one call per round instead of both in parallel (first_round_calls=1); verdict fields comparison_uses_both=false, final_uses_data=false; the final comparison cited the second city's weather (15 C, overcast) from the probe's second-round fallback response rather than the result a parallel first round would have returned",
+    "P4_error": "pass",
+    "P5_structured": "pass",
+    "P6_phrasing": "pass",
+    "P7_template": "pass"
+   }
+  },
+  "dangus_acceptance": {
+   "radixark-nvfp4": {
+    "functional": "14/14",
+    "expected_fail": "3_identity_gpu - the script pins a pre-v0.8.0 identity (v0.7.3-era engine SHA; official-pack SHA/path), so it fails by design on v0.8.0 with either pack; identity pin, not functional"
+   },
+   "official-nvfp4": {
+    "functional": "14/14",
+    "expected_fail": "3_identity_gpu (same pin)"
+   }
+  }
+ },
+ "bench_reconvert": {
+  "run_id": "v0.8.0-radixark-nvfp4-v080-reconvert__dflash2",
+  "flags": "basalt-bench -p 16384,32768,65536,131072 -t conv,struct,prose --seed 42 -- --gpu 1 --kv int8 --max-context 1048576 --pool-workers 15 --ple-io ram --ram-reserve-mib 4096 --spec 8 --drafter dflash2",
+  "record": {
+   "run_id": "v0.8.0-radixark-nvfp4-v080-reconvert__dflash2",
+   "version": "v0.8.0",
+   "pack": "radixark-nvfp4-v080-reconvert",
+   "drafter": "dflash2",
+   "pp16384_tps": 39705.0,
+   "pp32768_tps": 35601.0,
+   "pp65536_tps": 34787.0,
+   "pp131072_tps": 35352.0,
+   "tg_conv_tps": 617.0,
+   "tg_conv_acc": 58.3,
+   "tg_conv_dlen": 2.72,
+   "tg_struct_tps": 1351.0,
+   "tg_struct_acc": 93.0,
+   "tg_struct_dlen": 6.91,
+   "tg_prose_tps": 505.0,
+   "tg_prose_acc": 48.7,
+   "tg_prose_dlen": 2.16,
+   "ready_s": 30.0,
+   "peak_power_w": 601.8,
+   "avg_power_w": 199.0,
+   "peak_vram_mib": 25392,
+   "peak_temp_c": 53
+  },
+  "deltas_pct_vs": {
+   "radixark-nvfp4-dflash2": {
+    "pp16384_tps": 70.2,
+    "pp32768_tps": 59.1,
+    "pp65536_tps": 56.9,
+    "pp131072_tps": 57.0,
+    "tg_conv_tps": 3.4,
+    "tg_struct_tps": 18.0,
+    "tg_prose_tps": 7.9
+   },
+   "official-nvfp4-dflash2": {
+    "pp16384_tps": 0.5,
+    "pp32768_tps": -0.1,
+    "pp65536_tps": 0.0,
+    "pp131072_tps": -0.1,
+    "tg_conv_tps": -5.9,
+    "tg_struct_tps": -0.2,
+    "tg_prose_tps": 1.4
+   }
+  }
+ },
+ "gates_reconvert": {
+  "gate_protocol": "cold in-suite context: probe/acceptance as first traffic after unit restart on the re-converted pack; comparison packs' recorded gate runs were in the same cold in-suite context (old-radixark: 0 completed requests in the 07:58-08:19 window before its 08:20 gate; official: gate ~2 min after its 08:25:14 restart)",
+  "gate_run_1": {
+   "tool_probe": {
+    "result": "6/7",
+    "per_check": {
+     "P1_basic": true,
+     "P2_direct": false,
+     "P3_multistep": true,
+     "P4_error": true,
+     "P5_structured": true,
+     "P6_phrasing": true,
+     "P7_template": true
+    },
+    "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+   },
+   "dangus_acceptance": {
+    "functional": "13/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "PASS",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "PASS",
+     "7_tools": "FAIL",
+     "8_vision": "PASS",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "PASS",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)"
+   }
+  },
+  "gate_rerun": {
+   "tool_probe": {
+    "result": "6/7",
+    "per_check": {
+     "P1_basic": true,
+     "P2_direct": false,
+     "P3_multistep": true,
+     "P4_error": true,
+     "P5_structured": true,
+     "P6_phrasing": true,
+     "P7_template": true
+    },
+    "reproduced": true
+   },
+   "dangus_acceptance": {
+    "functional": "13/14",
+    "reproduced_failures": [
+     "3_identity_gpu",
+     "7_tools"
+    ]
+   }
+  },
+  "freshcheck_in_suite": {
+   "note": "third in-suite observation: unit restarted, full probe as first traffic",
+   "tool_probe": {
+    "result": "6/7",
+    "per_check": {
+     "P1_basic": true,
+     "P2_direct": false,
+     "P3_multistep": true,
+     "P4_error": true,
+     "P5_structured": true,
+     "P6_phrasing": true,
+     "P7_template": true
+    }
+   }
+  },
+  "post_gate_diagnostics": {
+   "standalone_verbatim_p2": {
+    "method": "tool_probe's own p2_direct function (verbatim schema/messages/injection), standalone (no preceding P1)",
+    "observations": "3/3 P2 fail on fresh and warmed server; refusal text differs from in-suite: 'no tools are defined for me to call' (the probe's round-2 request carries no tools field by design)",
+    "result": "3/3 fail"
+   },
+   "standalone_reduced_schema_p2": {
+    "method": "same sequence but round-1 tools reduced to get_weather only (1 tool vs the probe's 2), run on the post-suite warm server",
+    "result": "3/3 pass (proper quoting)",
+    "confound": "differs from the verbatim runs in BOTH tools schema and server state; not cleanly attributable"
+   },
+   "open_question": "every observation carrying the probe's exact 2-tool schema refused (6/6: 3 in-suite + 3 standalone verbatim, cold and warm); the single passing observation used a reduced schema on a warm server. Schema-vs-state attribution needs a controlled schema x state matrix; flagged as follow-up, not resolved in this campaign"
+  }
+ },
+ "hypothesis_verdict": {
+  "speed": "CONFIRMED layout-driven: the re-converted pack (expert codes byte-identical to the 7/7 pack) matches official-nvfp4 within +/-0.5% on prefill and struct decode and beats old radixark-nvfp4 by +57-70% / +18%; tg conv is the exception (-5.9% vs official, acceptance 58.3% vs 60.2%/61.0% - drafter x target interaction)",
+  "reliability": "REFUTED as stated: 7/7 does not transfer to the fast layout under the gate protocol (6/7 tool-probe + 13/14 acceptance functional, reproduced). The re-converted pack PASSES the official pack's P3 failure point (parallel calls) - attributable to the RadixArk expert codes - but the layout change introduces a tool-followup refusal (P2 + 7_tools plus_city shape) that neither comparison pack showed in identical cold in-suite gate runs",
+  "disposition": "not promoted on throughput alone (decision record 005); the cold-context tool-followup refusal is a tool-use production concern pending the schema-vs-state isolation follow-up"
+ }
+}

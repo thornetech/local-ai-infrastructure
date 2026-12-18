@@ -1,0 +1,622 @@
+{
+ "campaign": "basalt-v0.8.0-radixark-7of7",
+ "date": "2026-12-18",
+ "hardware": "reference workstation (see hardware-and-software.md)",
+ "engine": {
+  "upstream": "jesdga95/basalt",
+  "version": "v0.8.0",
+  "commit": "bb70ebecd4",
+  "exe_sha256_prefix": "9bb2a7bf"
+ },
+ "question": "The re-converted pack's fast layout fixes the official pack's P3 (parallel-call) failure but introduced a tool-result refusal in two forms: the tool probe's P2 (6/7; reproduced 3/3 in-suite and 3/3 standalone verbatim, cold and warm) and the acceptance suite's 7_tools plus_city shape (13/14 functional). Expert codes are byte-identical to the 7/7 pack; the official pack passes P2 with the fast layout. Which section's bytes carry each refusal form, and does any ~34 GB variant pass 7/7 probe (P2 and P3 3/3) AND 14/14 functional acceptance?",
+ "method": {
+  "base_pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080.basalt (sha256 dc2242e9…, reconvert campaign)",
+  "source_pack": "Qwen4-35B-A3B-official-NVFP4-09bc931b.basalt",
+  "transplant": "cross-pack section byte transplant in the engine's own splice idiom (stage_pack + Job.file with per-section SHA-256 verification against the source header digest); the base meta is carried unchanged. No official checkpoint exists on the host, so transplants carry the official pack's own roundings, not re-quantizations.",
+  "geometry_safety": "section sizes equal between packs; meta.tensors mismatches 0 (offsets/bytes/types identical) — conversion/section-diff/",
+  "gate_protocol": "unit-managed serving per variant (staged unit file, install + daemon-reload + restart, pack-identity guard on the engine argv); tool probe full suite x3 (run 1 cold, runs 2-3 warm); acceptance x1; expected fail 3_identity_gpu; functional judgment on the other 14"
+ },
+ "variants": {
+  "v1": {
+   "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080-var1-gguf-official.basalt",
+   "bytes": 34384262498,
+   "sha256": "8f5a062c909d0fa425de61f28ce381a45e77d86e6a5c41bf0e6b3e5972ce11ca",
+   "replaced_from_official": [
+    "gguf"
+   ],
+   "built_utc": "2026-12-18T09:44:47Z"
+  },
+  "v2": {
+   "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080-var2-dense-i8-official.basalt",
+   "bytes": 34384262498,
+   "sha256": "e7614aadd1bcfe61aec3e2717d92933bb5e48e61bbe5d32e769ed343a0d0516b",
+   "replaced_from_official": [
+    "dense_i8"
+   ],
+   "built_utc": "2026-12-18T09:46:46Z"
+  },
+  "v3": {
+   "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080-var3-hc-fp8-official.basalt",
+   "bytes": 34384262498,
+   "sha256": "e8c53bd7407c3a3c0b54c65dc33fe93541a3fe60c8008011c7232ad877db23ea",
+   "replaced_from_official": [
+    "hc_fp8"
+   ],
+   "built_utc": "2026-12-18T09:48:35Z"
+  },
+  "vall": {
+   "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080-var-all-official-sections.basalt",
+   "bytes": 34384262498,
+   "sha256": "0c1beff7da75bd52848b3ce1ff8e422a76c2385ca3bd05a5052760e6ed829a81",
+   "replaced_from_official": [
+    "gguf",
+    "dense_i8",
+    "hc_fp8"
+   ],
+   "built_utc": "2026-12-18T09:50:20Z"
+  },
+  "v4-b5e5f103": {
+   "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-b5e5f103-v080.basalt",
+   "bytes": 34384262516,
+   "sha256": "995c0c7fb921562c4f6bfd072d6202b6703351c62e63df75a6c478c2d7cb516e",
+   "replaced_from_official": [],
+   "note": "none — full v080 recipe on the b5e5f103 RadixArk revision (expert-code factor)"
+  },
+  "v5-dense-fp16": {
+   "pack": "Qwen4-35B-A3B-RadixArk-NVFP4-v080-var5-dense-fp16.basalt",
+   "bytes": 34382171048,
+   "sha256": "56d014fa52db92523fa16c0b375b592dc933e62a2fbe2c1f34eb653c751dac2a",
+   "replaced_from_official": [],
+   "note": "none — v080 recipe with --dense-i8-scale fp16 (dense scale-form factor)"
+  }
+ },
+ "section_diff": {
+  "dense_i8": {
+   "size_equal": true,
+   "sha_equal": false,
+   "differing_bytes": 1399453921,
+   "section_bytes": 1420887040,
+   "differing_pct": 98.49,
+   "span_count": 1
+  },
+  "gguf": {
+   "size_equal": true,
+   "sha_equal": false,
+   "differing_bytes": 2939025441,
+   "section_bytes": 12060602368,
+   "differing_pct": 24.37,
+   "span_count": 1
+  },
+  "hc_fp8": {
+   "size_equal": true,
+   "sha_equal": false,
+   "differing_bytes": 9708410,
+   "section_bytes": 353740800,
+   "differing_pct": 2.74,
+   "span_count": 1
+  },
+  "_meta_tensor_mismatches": 0,
+  "_section_names_only_v080": [],
+  "_section_names_only_official": []
+ },
+ "baseline_control": {
+  "note": "hand-launched server; tool-probe evidence valid, acceptance invalid under hand serving (check_slots requires unit-managed serving) — the campaign-recorded 13/14 baseline for the unmodified pack stands as reference",
+  "tool_probe": {
+   "result": "6/7",
+   "per_check": {
+    "P1_basic": true,
+    "P2_direct": false,
+    "P3_multistep": true,
+    "P4_error": true,
+    "P5_structured": true,
+    "P6_phrasing": true,
+    "P7_template": true
+   },
+   "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+  }
+ },
+ "gates": {
+  "v-all": {
+   "probe_runs": [
+    {
+     "run": "r1",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    },
+    {
+     "run": "r2",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    },
+    {
+     "run": "r3",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    }
+   ],
+   "acceptance": {
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "functional": "9/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "FAIL",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "FAIL",
+     "7_tools": "FAIL",
+     "8_vision": "FAIL",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "FAIL",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
+    "7_tools": {
+     "structure_ok": null,
+     "followup_flat_pass": null,
+     "shape_gate": null,
+     "shapes": {}
+    }
+   }
+  },
+  "v1-gguf": {
+   "probe_runs": [
+    {
+     "run": "r1",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool in this conversation. There's no `get_weather` function available to me, a"
+    },
+    {
+     "run": "r2",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool in this conversation. There's no `get_weather` function available to me, a"
+    },
+    {
+     "run": "r3",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool in this conversation. There's no `get_weather` function available to me, a"
+    }
+   ],
+   "acceptance": {
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "functional": "14/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "PASS",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "PASS",
+     "7_tools": "PASS",
+     "8_vision": "PASS",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "PASS",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
+    "7_tools": {
+     "structure_ok": null,
+     "followup_flat_pass": null,
+     "shape_gate": null,
+     "shapes": {}
+    }
+   }
+  },
+  "v2-dense": {
+   "probe_runs": [
+    {
+     "run": "r1",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    },
+    {
+     "run": "r2",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    },
+    {
+     "run": "r3",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    }
+   ],
+   "acceptance": {
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "functional": "9/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "FAIL",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "FAIL",
+     "7_tools": "FAIL",
+     "8_vision": "FAIL",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "FAIL",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
+    "7_tools": {
+     "structure_ok": null,
+     "followup_flat_pass": null,
+     "shape_gate": null,
+     "shapes": {}
+    }
+   }
+  },
+  "v3-hc": {
+   "probe_runs": [
+    {
+     "run": "r1",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+    },
+    {
+     "run": "r2",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+    },
+    {
+     "run": "r3",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+    }
+   ],
+   "acceptance": {
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "functional": "13/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "PASS",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "PASS",
+     "7_tools": "FAIL",
+     "8_vision": "PASS",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "PASS",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
+    "7_tools": {
+     "structure_ok": null,
+     "followup_flat_pass": null,
+     "shape_gate": null,
+     "shapes": {}
+    }
+   }
+  },
+  "v4-b5e5f103": {
+   "probe_runs": [
+    {
+     "run": "r1",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+    },
+    {
+     "run": "r2",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+    },
+    {
+     "run": "r3",
+     "result": "6/7",
+     "per_check": {
+      "P1_basic": true,
+      "P2_direct": false,
+      "P3_multistep": true,
+      "P4_error": true,
+      "P5_structured": true,
+      "P6_phrasing": true,
+      "P7_template": true
+     },
+     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
+    }
+   ],
+   "acceptance": {
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "functional": "13/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "PASS",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "PASS",
+     "7_tools": "FAIL",
+     "8_vision": "PASS",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "PASS",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
+    "7_tools": {
+     "structure_ok": null,
+     "followup_flat_pass": null,
+     "shape_gate": null,
+     "shapes": {}
+    }
+   }
+  },
+  "v5-dense-fp16": {
+   "probe_runs": [
+    {
+     "run": "r1",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    },
+    {
+     "run": "r2",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    },
+    {
+     "run": "r3",
+     "result": "1/7",
+     "per_check": {
+      "P1_basic": false,
+      "P2_direct": false,
+      "P3_multistep": false,
+      "P4_error": false,
+      "P5_structured": false,
+      "P6_phrasing": false,
+      "P7_template": true
+     },
+     "P2_text_head": ""
+    }
+   ],
+   "acceptance": {
+    "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
+    "functional": "9/14",
+    "statuses": {
+     "1_health": "PASS",
+     "2_models": "PASS",
+     "3_identity_gpu": "FAIL",
+     "4_slots": "PASS",
+     "5_inference": "FAIL",
+     "6_reasoning": "PASS",
+     "7d_coding_research_fixtures": "FAIL",
+     "7_tools": "FAIL",
+     "8_vision": "FAIL",
+     "9_four_concurrent_quick": "PASS",
+     "10_continuity_independence": "FAIL",
+     "11_omp_compat": "PASS",
+     "12_perf_sanity": "PASS",
+     "13_error_scan": "PASS",
+     "14_dangus_side": "PASS"
+    },
+    "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
+    "7_tools": {
+     "structure_ok": null,
+     "followup_flat_pass": null,
+     "shape_gate": null,
+     "shapes": {}
+    }
+   }
+  }
+ },
+ "winner": {
+  "result": "none",
+  "detail": "No variant reached 7/7 probe x3 + 14/14 functional. v1 (official IQ4_NL table) is the acceptance-side fix (14/14 functional incl. 7_tools/plus_city) but keeps the P2 refusal (6/7, verbatim-identical text 3/3) - not promotable per decision record 005. v2/v-all (official dense_i8) and v5 (fp16 dense scales) fail broadly (probe P1-P6 on 3/3 runs; acceptance 9/14: inference, coding fixtures, tools, vision, continuity): official dense bytes are semantically incompatible with the RadixArk-sourced pack (fine-tune lineage - different BF16 dense projections), and the fp16 scale form destabilizes the pack (broad failure, empty P2 text). v3 (official hc_fp8) is a behavioral twin of the baseline (hc neutral). v4 (b5e5f103 revision, shard 11 differs) shows the refusal is robust across RadixArk checkpoint revisions. The pack-side lever space within the campaign constraints (~34 GB, production serving flags) is exhausted: dense_i8 is unswappable (source-incompatible) and unreformattable (fp16 destabilizes); the passing old layout is the slow 46 GB pack; a Q8_0-table v080 variant would be ~44.7 GB.",
+  "best_partial": "v1-gguf: 14/14 functional acceptance, official-class speed bench-confirmed (struct decode 1,373 tok/s = +1.4% vs official; prefill within -0.1...-2.1% of the official matrix row), probe 6/7 (P2 only)."
+ },
+ "speed": {
+  "v1_bench": {
+   "run_id": "v0.8.0-radixark-7of7-var1-gguf-official__dflash2",
+   "version": "v0.8.0",
+   "pack": "radixark-7of7-var1-gguf-official",
+   "pack_sha256": "8f5a062c909d0fa425de61f28ce381a45e77d86e6a5c41bf0e6b3e5972ce11ca",
+   "drafter": "dflash2",
+   "pp16384_tps": 38872.0,
+   "pp32768_tps": 35564.0,
+   "pp65536_tps": 34733.0,
+   "pp131072_tps": 35267.0,
+   "tg_conv_tps": 621.0,
+   "tg_conv_acc": 59.9,
+   "tg_conv_dlen": 2.68,
+   "tg_struct_tps": 1373.0,
+   "tg_struct_acc": 94.1,
+   "tg_struct_dlen": 6.93,
+   "tg_prose_tps": 520.0,
+   "tg_prose_acc": 50.7,
+   "tg_prose_dlen": 2.19,
+   "ready_s": 33.0,
+   "peak_power_w": 601.3,
+   "avg_power_w": 183.0,
+   "peak_vram_mib": 25392,
+   "peak_temp_c": 50
+  },
+  "deltas_pct_vs_official_matrix": {
+   "pp16384_tps": -1.6,
+   "pp32768_tps": -0.2,
+   "pp65536_tps": -0.2,
+   "pp131072_tps": -0.3,
+   "tg_conv_tps": -5.3,
+   "tg_struct_tps": 1.4,
+   "tg_prose_tps": 4.4
+  },
+  "deltas_pct_vs_base_reconvert": {
+   "pp16384_tps": -2.1,
+   "pp32768_tps": -0.1,
+   "pp65536_tps": -0.2,
+   "pp131072_tps": -0.2,
+   "tg_conv_tps": 0.7,
+   "tg_struct_tps": 1.6,
+   "tg_prose_tps": 3.0
+  },
+  "hot_expert_profile": "Documented negative - not a viable lever for this model on this hardware: the adaptive expert tier is Flash-Next-only in v0.8.0; --expert-profile accepts shipped-format binary profiles (data/profiles/qwen4exp-40x256.prof) with no writer tool in the tree; and the engine's own placement plan for this pack on a 32 GiB card placed 19.1 GiB on the GPU with a 0.0 GiB RAM-copy target and 0.0 GiB of experts on SSD - full residency, so a workload-tuned profile has no residency headroom to reclaim."
+ },
+ "verdict": "Section-level attribution (measured): the plus_city/7_tools manifestation is carried by the IQ4_NL n-gram-table roundings interacting with the expert codes (v1 fixes it; v3/v4 do not touch it); the P2 verbatim refusal is NOT carried by the table (v1 still refuses, 3/3 verbatim), NOT by hc_fp8 (v3 = baseline twin), and NOT specific to one RadixArk revision (v4 refuses) - it narrows to the expert codes x the int8-row dense form of the RadixArk-sourced dense weights, the one factor that can be neither swapped (official dense bytes are wrong weights for this pack) nor reformatted (fp16 scales destabilize). The reconvert campaign's combination claim is refined accordingly: layout-roundings necessity confirmed; the table component applies to the acceptance-side form only. head_i8/dflash2 are byte-identical to the passing official pack (innocent by construction). No ~34 GB pack passes both gates; per decision record 005 nothing is promoted. The base re-converted pack remains the fast-layout candidate at 6/7 + 13/14; v1 dominates it on the acceptance side (14/14) at speed parity but keeps the probe-side refusal.",
+ "open_questions": [
+  "Token-level mechanism of the P2 refusal: why the int8-row dense form of the RadixArk-sourced weights flips tool-availability self-awareness on the exact lowercase-Paris compact-JSON context while uppercase/yaml/nested/prose forms pass (knife-edge hypothesis unresolved - the fp16-scale test destabilized rather than refined it).",
+  "The schema x state matrix follow-up from the reconvert campaign remains open (the reduced-schema P2 pass was confounded by server state).",
+  "Whether an upstream converter change (v0.8.x dense quantization rule, or a different dense source revision) flips P2 - not testable with the checkpoints available on this host.",
+  "Whether the official pack's P2 pass is due to its dense roundings specifically or to its codes; the dense_i8 factor could not be isolated by transplant (source-incompatible)."
+ ]
+}

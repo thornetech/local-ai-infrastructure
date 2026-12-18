@@ -246,7 +246,7 @@
  },
  "hypothesis_verdict": {
   "speed": "CONFIRMED layout-driven: the re-converted pack (expert codes byte-identical to the 7/7 pack) matches official-nvfp4 within +/-0.5% on prefill and struct decode and beats old radixark-nvfp4 by +57-70% / +18%; tg conv is the exception (-5.9% vs official, acceptance 58.3% vs 60.2%/61.0% - drafter x target interaction)",
-  "reliability": "REFUTED as stated: 7/7 does not transfer to the fast layout under the gate protocol (6/7 tool-probe + 13/14 acceptance functional, reproduced). The re-converted pack PASSES the official pack's P3 failure point (parallel calls) - attributable to the RadixArk expert codes - but the layout change introduces a tool-followup refusal (P2 + 7_tools plus_city shape) that neither comparison pack showed in identical cold in-suite gate runs",
+  "reliability": "REFUTED as stated: 7/7 does not transfer under the gate protocol (6/7 tool-probe + 13/14 acceptance functional, reproduced 3/3 in-suite). The re-converted pack PASSES the official pack's P3 failure point (parallel calls) - attributable to the RadixArk expert codes. The tool-followup refusal (P2 + 7_tools plus_city shape) arose from the combination: RadixArk's calibrated codes x the re-converted pack's byte-level layout roundings (FP8-source IQ4_NL table, RadixArk-derived dense/HC); neither comparison pack's combination reproduces it (old pack: same codes, prior layout, pass; official: fast layout, different codes/sources, pass), both in identical cold in-suite gate runs",
   "disposition": "not promoted on throughput alone (decision record 005); the cold-context tool-followup refusal is a tool-use production concern pending the schema-vs-state isolation follow-up"
  }
 }

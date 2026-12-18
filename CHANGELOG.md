@@ -28,8 +28,9 @@ review.
   RadixArk weights in the published pack's fast layout match the
   official pack's prefill/decode speed within ±0.5% (speed is
   layout-driven) but score 6/7 + 13/14 functional under the gate
-  protocol (the refusal is layout-side; the official pack's
-  parallel-call failure is weights-side) — a negative result for the
+  protocol (the official pack's parallel-call failure is weights-side;
+  the refusal required the re-converted pack's specific codes ×
+  layout-roundings combination) — a negative result for the
   both-properties-at-once hypothesis, recorded per decision record 005.
 - Benchmark recovery and publication: `measurements.csv` grew from the
   156-row baseline to 2,584 measurements, with 126 evidence records,

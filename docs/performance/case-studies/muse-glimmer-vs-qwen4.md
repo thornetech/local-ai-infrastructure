@@ -4,6 +4,7 @@
 **Hardware scope:** Single-GPU per model (RTX 5090 32 GiB, `sm_120`, CUDA 13.4, 600 W configured limit) on the reference workstation. Arms A/B/C ran on GPU 0 (`--gpu 0`); the deep evaluation ran both models simultaneously, each pinned to its own dedicated card.
 **Upstream attribution:** `jesdga95/basalt` (`v0.10.0`, commit `a4cfc94`), `meta-models/Muse-Glimmer-1.5-30B-NVFP4` (Apache-2.0), `meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant` (DFlash 2 drafter, Apache-2.0), and Qwen4-35B-A3B NVFP4 (`official-NVFP4-09bc931b` / `soup_a050`).
 **Machine-readable datasets:** [`../data/muse-glimmer-vs-qwen4.json`](../data/muse-glimmer-vs-qwen4.json)
+**Explorer records:** [Muse-vs-Qwen4 path](https://thornetech.github.io/local-ai-infrastructure/explorer/#s=%7B%22preset%22%3A%22muse-vs-qwen4%22%7D) · [long-context retrieval path](https://thornetech.github.io/local-ai-infrastructure/explorer/#s=%7B%22preset%22%3A%22long-context-retrieval%22%7D) — the canonical dataset rows behind this report (filter/compare/download; matched-concurrency scope per the verdict).
 
 ## 1. Conversion & Provenance
 

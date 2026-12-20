@@ -18,8 +18,8 @@ research inventory also preserves earlier historical work from the
 pre-basalt NInfer era.
 
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/):
-the chart-first research view of the same dataset (39 visualizations: GPU
-scaling, context scaling, concurrency, power in watts, whole-system AC power, reliability).
+the chart-first research view of the same dataset (46 visualizations: GPU
+scaling, context scaling, concurrency, power in watts, whole-system AC power, reliability, and the recent v0.8.0 → v0.10.0 campaign eras).
 Offline copy: [`docs/performance/dashboard/`](docs/performance/dashboard/README.md).
 
 **Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer):

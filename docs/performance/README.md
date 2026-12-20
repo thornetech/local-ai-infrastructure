@@ -13,7 +13,7 @@ verification level, and its limitations; the boundary rules live in
 
 
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/):
-the chart-first view of this research (32 interactive charts + 7 table
+the chart-first view of this research (38 interactive charts + 8 table
 cards over the same dataset; offline copy in
 [`dashboard/`](dashboard/README.md)).
 

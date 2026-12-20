@@ -2008,15 +2008,21 @@ def check_dashboard_fidelity(root):
         if payload.get("meta", {}).get("measurement_count") != n_meas:
             problems.append("payload measurement_count drifts from "
                             "measurements.csv")
+        # 2026-12-20: "recent-campaigns" joins the section vocabulary
+        # (the v0.8.0 → v0.10.0 era section); the palette joins five
+        # documented model-family/pack series keys (CSS variables
+        # --c-muse/--c-qwen4/--c-radixark/--c-official/--c-soup and
+        # PALETTE_VAR in generate_dashboard.py are kept in sync).
         sections = {"overview", "gpu-scaling", "context-scaling",
                     "concurrency", "engine-packs", "quantization",
                     "spec-decoding", "power", "reliability", "hardware",
                     "negative-results", "methodology", "limitations",
-                    "whole-system"}
+                    "whole-system", "recent-campaigns"}
         types = {"line", "hbar", "vbar", "scatter", "heat", "table"}
         colors = {"conv", "struct", "prose", "fn", "fc1", "q4opt", "kv8",
                   "kv16", "dflash", "mtp", "plain", "gpu0", "gpu1", "base",
-                  "cand", "neutral", "limit", "single", "dual"}
+                  "cand", "neutral", "limit", "single", "dual",
+                  "muse", "qwen4", "radixark", "official", "soup"}
         ids, figs = set(), set()
         for c in payload.get("charts", []):
             cid = c.get("id", "")

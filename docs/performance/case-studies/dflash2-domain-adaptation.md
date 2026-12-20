@@ -5,6 +5,7 @@
 **Upstream attribution:** `jesdga95/basalt` (`v0.8.0`, commit `bb70ebecd4`), `RadixArk/Qwen4-35B-A3B-NVFP4`, `RadixArk/Qwen4-35B-A3B-Dflash2` (`DFlash2DraftModel`, 395M params, `block_size=8`, target layers `[19, 23, 27, 31, 35]`), and `SpecForge` (offline capture + training framework).
 **Privacy note:** Training used sanitized local coding/agent conversations combined with public data; **zero transcript content** is included in this repository — only methodology, hyperparameters, and aggregate metrics.
 **Machine-readable dataset:** [`../data/dflash2-domain-adaptation.json`](../data/dflash2-domain-adaptation.json)
+**Explorer records:** [DFlash2 fine-tuning & model soup path](https://thornetech.github.io/local-ai-infrastructure/explorer/#s=%7B%22preset%22%3A%22dflash2-soup%22%7D) — the canonical dataset rows behind this report (filter/compare/download).
 
 ## Goal
 

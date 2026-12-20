@@ -16,6 +16,19 @@ review.
 
 ### Added
 
+- Campaign-level disclosures for the Muse Glimmer campaign, following
+  the independent 2026-12-20 evidence audit: every campaign measurement
+  is single-run (no repetition variance; per-row run basis in
+  `sample_count`); arm A's telemetry window is filtered to the bench
+  window (01:21:37–01:22:30) from an over-running capture — a runner
+  records-gap SIGTERM orphaned the idle-GPU sampler, while arm A's bench
+  had already completed all 7 measurements and was not rerun (a rerun
+  would clobber the window). Disclosed in the case-study verdict, the
+  MGG-003 evidence record, and the explorer path description; the
+  audit's other flags (unfinished private draft sections, private
+  workspace status files, destroyed step-3 temperature evidence in the
+  isolation campaign) exist only in private historical materials and
+  make no corresponding public claim.
 - Dynamic facet counts in the explorer: every filter option's count
   is conditioned on all other active filters (plus search and numeric
   ranges), never on the dimension's own selection — selecting one

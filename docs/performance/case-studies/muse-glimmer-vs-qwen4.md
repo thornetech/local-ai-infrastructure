@@ -117,3 +117,17 @@ never merged).
     strict-suite issues are documented with the harness-vs-model
     distinction (§3.D), and no Qwen4 tool-probe result exists for this
     campaign (corrections.md C38).
+  - **Single-run campaign (reps=1):** every measurement in this campaign
+    is a single run — bench seed 42, suite tasks at `T=0`, telemetry
+    windows of 55/352/119 samples — with no repetition variance; the
+    dataset's per-row `sample_count` identifies each measurement's run
+    basis and the explorer's measurement detail exposes it.
+  - **Arm A records gap (results unaffected):** arm A's bench completed
+    all 7 measurements before the launcher's process-group cleanup
+    SIGTERM'd the runner, which then died before writing arm A's meta
+    file (arms B/C ran under a surviving managed job). Arm A's telemetry
+    window is therefore filtered to the bench window (01:21:37–01:22:30)
+    from an over-running capture — an orphaned sampler kept sampling the
+    idle GPU for ~4 minutes past the bench. Arm A was not rerun because a
+    rerun would clobber its telemetry window; the completed bench JSON
+    and engine logs are the authoritative arm A artifacts.

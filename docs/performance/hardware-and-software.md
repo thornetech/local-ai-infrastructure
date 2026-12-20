@@ -133,10 +133,21 @@ empirical dataset.**
 | DEC5-QWEN4 | 2026-12-05 | basalt 0.6.2, HEAD `0b31983148e9fa6ace6f8c057ea33d54fa1a871b` (build stamp in every bench footer; binaries built 2026-12-05, Release, CUDA arch sm_120, GCC 15.2.0, CUDA 13.4) | Qwen4-35B-A3B packs (below) | DFlash2 (external 395M draft); built-in MTP for control arms | single GPU 0; dual peer (gpu-share 1;1 and 0.60/0.40 variants); dual layer-split (K=19 and layers 20–39); two independent instances (one per GPU) |
 | DEC7-ENGINE-PACK | 2026-12-07 | basalt 0.6.2-dev @ `0b31983148e9` (config A), v0.7.0 @ `bf55f01d0fca` (B), v0.7.1 @ `7f065b409ba3` (C, D; production engine) | A/B/C: RadixArk NVFP4 (`d8766aa8`); D: official engine-author pack (`82d6bdee`, rev `8d5b2768`, FP8 HC / int8 dense / IQ4_NL n-gram, 34.38 GB) | DFlash2 spec-8 | single-GPU lanes (2 slots; A8/C8/D8 at 8 slots); dual retest **skipped** |
 | DEC8-NEXTGEN | 2026-12-08→13 | basalt v0.7.1 @ `7f065b409ba3` (exe `c593da0b`, production pin), v0.7.2 (tag `a8e988c6` → commit `c696074a`, exe `5b377d79`; FC1), v0.7.3 (commit `fc721dec`, exe `99518569`; FC2/q4opt) | RadixArk NVFP4 (`d8766aa8`); official NVFP4 (`09bc931b`, rev `4fb875b2`); official MXFP8 (`70435cde`, rev `57f0a3b6`, single-GPU-only by design); FlashNext `Qwen3.8-FN-NVFP4-DQ6_K` (`177f9b70`); updated RadixArk conversion (`f4730222`) | DFlash2 spec-8 / MTP; speculative width sweeps | single + FlashNext dual (0.7.3 era) |
+| V080-SINGLE-GPU | 2026-12-18 | basalt v0.8.0 @ `bb70ebecd4` (controls: v0.7.1 @ `7f065b409ba3`) | four packs: `official-nvfp4` (`09bc931b`), `official-mxfp8` (`70435cde`), `radixark-nvfp4`, `radixark-dq8`; re-converted RadixArk `-v080` pack | DFlash2 spec-8 + built-in MTP | single-GPU (`--gpu 1`; GPU 0 on `v0.7.1` production serving during the matrix/tuning runs, idle `v0.8.0` service during the re-conversion runs) |
+| DF2-DOMAIN-ADAPT | 2026-12-18→19 | basalt v0.8.0 @ `bb70ebecd4`, v0.10.0 @ `a4cfc94` | target checkpoint (campaign JSON): RadixArk/Qwen4-35B-A3B-NVFP4; report-identified splice base: official-NVFP4-09bc931b (C37); `soup_a050` promotion pack | DFlash2 395M draft (fine-tuned + soup) | single RTX 5090 (the window's GPU index is not recorded in the campaign artifacts) |
+| MGG-VS-QWEN4 | 2026-12-20 | basalt v0.10.0 @ `a4cfc94` | Muse-Glimmer-1.5-30B-NVFP4 (+ assistant DFlash 2 drafter); Qwen4 `official-NVFP4-09bc931b` / `soup_a050` | DFlash 2 (Muse assistant); DFlash2 (Qwen4 baselines) | single-GPU per model (Muse arms on GPU 0; the second card untouched except the deep-eval session — both models simultaneously, one dedicated card each) |
 
 DEC7/DEC8 rows are integrated from the campaign reports; their per-figure
 comparison contexts are labeled in the case studies and in
 [`data/evidence-index.csv`](data/evidence-index.csv) (CMP7-nnn / NGC-nnn).
+The V080/DF2/MGG rows are integrated from the campaign reports and their
+shipped machine-readable campaign JSONs (evidence V80-nnn / DF2-nnn /
+MGG-nnn). All three eras post-date the 2026-12-04 driver migration:
+NVIDIA open kernel module 620.70.06, CUDA 13.4, the same reference
+platform (owner-confirmed continuity; the GPU-usage statements above are
+campaign-recorded, per the three-evidence-classes discipline). Power
+figures in these campaigns are nvidia-smi GPU telemetry, GPU scope only;
+the 600 W figure is a configured limit, not consumption.
 
 ### Campaign-record vocabulary
 

@@ -41,16 +41,27 @@ Counting units (a single "total" would be misleading; the basis matters):
 
 ## 2. Campaign generations and experiment totals
 
-Six eras carry retained measurements: five campaign generations (DEC1,
-DEC4, DEC5, DEC7, DEC8) plus the retained NInfer-era side track (§1
-counting definitions), plus two eras documented without retained
-measurements (Ollama, vLLM) and the retained side tracks:
+Nine eras carry retained measurements: five campaign generations (DEC1,
+DEC4, DEC5, DEC7, DEC8), the three integration-era campaigns of
+2026-12-18→20 (V080, DF2, MGG — shipped as machine-readable campaign
+datasets rather than retained experiment directories; table below), plus
+the retained NInfer-era side track (§1 counting definitions), plus two
+eras documented without retained measurements (Ollama, vLLM) and the
+retained side tracks:
 
 | Unit | DEC1 | DEC4 | DEC5 | DEC7 | DEC8 | NInfer | Side | Total |
 |---|---|---|---|---|---|---|---|---|
 | Experiment directories | 1 | ~30 | 29 | ~14 | ~21 | 4 docs | 4 | **~100+** |
 | Individual cells / arms | 6 runs | ~40 | ~24 dirs + ladders/families | 7 tags × grids | 11 streams + ladders + gates | ~31 config points | — | **~350+** |
 | Benchmark invocations | 6 | ~60 | ~120+ | ~90 | ~150 | — | — | **~430+** |
+
+Recent campaign eras (integration era, 2026-12-18→20; record and row counts verified against the canonical CSVs by campaign):
+
+| Era | Dates | Focus | Evidence IDs | Dataset records | Measurement rows |
+|---|---|---|---|---|---|
+| V080-SINGLE-GPU | 2026-12-18 | Basalt v0.8.0 single-GPU evaluation, RadixArk re-conversion, 7-of-7 section-transplant isolation | V80-001…007 | 7 | 358 |
+| DF2-DOMAIN-ADAPT | 2026-12-18→19 | DFlash2 domain adaptation, model soup, v0.10.0 verification | DF2-001…005 | 5 | 135 |
+| MGG-VS-QWEN4 | 2026-12-20 | Muse Glimmer 1.5 30B vs Qwen4-35B-A3B on v0.10.0 | MGG-001…009 | 9 | 135 |
 
 Verified directory/file census (selected): DEC4 396 files (199 MiB); DEC5 981
 files across 29 dirs (76 results.txt, 12 summary.txt, 29 performance.txt, 44

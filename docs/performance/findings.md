@@ -323,3 +323,121 @@ All figures carry comparison-context labels and era boundaries; the
 DEC7 and DEC8 letter schemes are campaign-local and never spliced
 ([`corrections.md`](corrections.md) C26). Evidence rows: CMP7-nnn and
 NGC-nnn in [`data/evidence-index.csv`](data/evidence-index.csv).
+
+## Later-campaign findings (v0.8.0 era: V080 / DF2 / MGG)
+
+The 2026-12-18→20 integration-era campaigns — the Basalt `v0.8.0`
+single-GPU evaluation (V080), the DFlash2 domain-adaptation + model-soup
+campaign (DF2), and the Muse Glimmer vs Qwen4 head-to-head (MGG) — ran on
+the reference platform, single-GPU per campaign. Scopes intact; every
+figure is single-repetition unless stated.
+
+### F11. Basalt v0.8.0 single-GPU era (V080)
+
+- **Engine-only delta vs the v0.7.1 controls: +5.2–+8.8% decode at fixed
+  pack/drafter** (RadixArk NVFP4): DFlash2 conv 597 vs 557 tok/s (+7.2%),
+  struct 1,145 vs 1,088 (+5.2%), prose 468 vs 441 (+6.1%); MTP conv 582 vs
+  535 (+8.8%), struct 708 vs 664 (+6.6%), prose 497 vs 461 (+7.8%). Peak
+  VRAM −2,788 MiB on the DFlash2 row. V80-001.
+- **4-pack × 2-drafter matrix on v0.8.0:** `official-nvfp4` is the
+  fastest prefill (39,517 tok/s pp16K) with struct decode 1,354 tok/s —
+  the pack-layout question the re-conversion test addresses. V80-001.
+- **Lossless tuning nulls:** the v0.8.0 default single-GPU configuration
+  is the lossless ceiling — `--max-context 786432` yields no throughput
+  gain vs 1,048,576; `--kv-pool full` pre-allocates +4.97 GiB VRAM and
+  slightly lowers prefill (−1.0…−2.8%); the drafter's fixed
+  `block_size=8` makes `--spec 12` and `--spec 16` identical. V80-002.
+- **Production gates on v0.8.0:** `radixark-nvfp4` 7/7 tool probe + 14/14
+  functional acceptance; `official-nvfp4` 6/7 — **P3 fail** (parallel tool
+  calls). Per decision record 005, throughput alone does not promote a
+  pack. V80-003.
+- **Re-conversion hypothesis:** RadixArk weights re-converted into the
+  published pack's fast layout — speed **CONFIRMED layout-driven**
+  (prefill within ±0.5% of the official pack with byte-identical expert
+  codes), reliability **REFUTED under the gate protocol** (6/7 probe — P2
+  refusal — + 13/14 functional). V80-004.
+- **7-of-7 section-transplant isolation: NO-WINNER negative.** No variant
+  reaches 7/7 + 14/14; the pack-side lever space within the campaign
+  constraints is exhausted. Measured attribution: `plus_city`/`7_tools` ←
+  table roundings × expert codes; P2 verbatim ← expert codes × the int8-row
+  dense form; `hc_fp8` neutral; the official dense source is
+  source-incompatible (fine-tune lineage; the broad-failure readings rest
+  on source-lineage inference); fp16 dense scales destabilize; the
+  refusal is robust across RadixArk revisions. The token-level mechanism
+  remains OPEN. V80-005, V80-006.
+- Scope: single host, single repetition (−r 1) on every figure; the
+  tool-probe suite is seven fixed prompts, not a statistical sample;
+  power figures are GPU telemetry, and the 600 W figure is a configured
+  limit, not consumption. V80-001…V80-007.
+
+### F12. DFlash2 domain adaptation, model soup, and v0.10.0 verification (DF2)
+
+- **Phase-2 full training: NEGATIVE (warm-start forgetting).** lr 6e-4,
+  4,000 steps: held-out eval loss minimized at step 1,000 then climbed;
+  throughput regressed across every benchmark (tg conv −16.7%, tg prose
+  −14.5%, tg struct −37.4%; held-out end_of_user T=0 −15.8%). **Not
+  promoted.** DF2-002.
+- **Low-LR sweep:** 5e-5 best (eval loss 5.5262, best step 700); dropping
+  LR 12× reduced held-out eval loss by −1.30 nats vs the full-LR arm.
+  DF2-003.
+- **Soup Pareto (stock + p25_lr5e5 drafter checkpoints, 81/81 tensors):**
+  `soup_a025` beats stock on all 4 unseen held-out splits; `soup_a050`
+  hits peak `end_of_user` T=0.6 (1,187.1 tok/s) and `tg prose` (502.8
+  tok/s, +1.0%) with `tg struct` within −3.4%. Every spliced checkpoint
+  passed the 5/5 byte-identical identity gate. DF2-004.
+- **v0.10.0 verification:** engine speedup **+6.3–+8.2% decode** at
+  unchanged acceptance (stock 699.4 / 1,465.2 / 529.3 tok/s; `soup_a050`
+  695.7 / 1,432.7 / 539.0). `soup_a050` promoted (sha256 `7efa6ff0…`,
+  34,266,827,343 B); stacks cleanly on v0.10.0; 5/5 byte-identical
+  lossless. DF2-005.
+- **End-to-end gains are STACKED, not controlled:** +71.3% prefill
+  (22,907 → 39,238 tok/s) and +31.7% / +25.0% / +22.2% decode (struct /
+  conv / prose) span v0.7.1 RadixArk → v0.10.0 `soup_a050` across engine,
+  pack-layout, and drafter changes simultaneously — not a controlled
+  comparison. DF2-005.
+- Scope: small held-out samples (mid_loop n=12; end_of_user n=28/68),
+  single-repetition fixtures, 1,434 training rows; the v0.8.0 control-row
+  provenance discrepancy is flagged in [`corrections.md`](corrections.md)
+  C36 (not reconciled); the campaign JSON's target-checkpoint field vs the
+  report-identified splice base is flagged in C37.
+
+### F13. Muse Glimmer 1.5 30B vs Qwen4-35B-A3B on v0.10.0 (MGG)
+
+- **Matched concurrency exists ONLY at c=1 and c=4, with Qwen4 ahead at
+  both:** 674.0 vs 284.7 agg tok/s (c=1) and 1,476.4 vs 559.1 (c=4). Muse
+  demonstrated **1,810.9 agg tok/s at c=64** (zero errors; Muse server
+  configured `--max-running 64`) with Qwen4 untested above its configured
+  `--max-running 4` — levels 8/16/32/64 are a testing gap, not a measured
+  result. **No comparative high-concurrency winner is declared**:
+  demonstrated capability is not comparative superiority; a configured
+  server limit is not an architectural ceiling. MGG-006.
+- **Deterministic evaluation: 16/16 both models** (T=0, Python-graded; a
+  small suite, not a statistical reliability gate; 16/16 does not separate
+  the models on accuracy). MGG-005.
+- **NIAH retrieval:** Muse 4/4 HIT up to the 512K target (420,762 actual
+  prompt tokens; `--kv nvfp4`); Qwen4 3/3 HIT at 32K–256K (512K not run;
+  `--kv int8`). Nominal target depth is not the actual tokenized prompt
+  length (recorded per row, never merged). **Retrieval only** — no
+  long-context reasoning evaluation exists for either model in this
+  campaign. MGG-007.
+- **Muse tool suite strict 5/7 with the harness-vs-model distinction:**
+  P3 is harness-related (case-sensitive probe lookup); P4's strict miss is
+  harness-related (keyword list misses "timed out") with a model-artifact
+  concern alongside (raw `<atem:function_calls>` markup leaked on the
+  post-error retry turn). The suite is seven fixed prompts, not a
+  statistical sample. **No Qwen4 tool-probe result exists** for this
+  campaign (the probe suite ran Muse-only, tag `v0.10.0-muse-glimmer`); no
+  cross-model tool-call claim is supported
+  ([`corrections.md`](corrections.md) C38). MGG-008.
+- **Upstream 400 W reference comparison is uncontrolled (C35):** the
+  upstream `1,545 tok/s` figure is the jesdga95/basalt
+  `docs/models/museglimmer.md` 64-request aggregate table (drafter-on row,
+  `batch_identity.py` harness, 256 tokens per slot, RTX 5090 at a 400 W
+  CONFIGURED limit, seed 1, cold engine, mean of two runs). Differing
+  configured power limits (600 W vs 400 W — neither measured consumption),
+  output length (192 vs 256 tokens), harness, seed (42 vs 1), run count
+  (single vs mean of two), and engine-build state make any efficiency
+  inference from throughput alone invalid. MGG-009.
+- Scope: single run per cell; the deep-eval session ran both servers
+  simultaneously (one dedicated card each); power figures are GPU
+  telemetry, and the 600 W figure is a configured limit, not consumption.

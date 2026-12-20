@@ -16,6 +16,46 @@ review.
 
 ### Added
 
+- Interactive explorer overhaul (research-path browser): multi-select
+  searchable filters across 34 dimensions (model family / exact /
+  variant-pack, weight and KV-cache quantization kept as separate
+  dimensions, engine + version, GPU model / count, serving
+  configuration, metric, context, concurrency semantics, workload
+  family, plus a collapsible advanced set), explicit `(unrecorded)`
+  buckets so missing metadata is never silently hidden, numeric ranges
+  with visible exclusion counts, active-filter chips, shareable
+  URL-hash state with back/forward navigation, a sortable paginated
+  table with configurable columns, filtered CSV + JSON export, a full
+  measurement-detail drawer (identity, quantization, engine, hardware,
+  token accounting, provenance, related records, source-document
+  links), 2–4-way comparison with the integrity typing extended
+  (historical-reference cross-era side-by-side, insufficient-metadata,
+  incompatible refusal, GPU-scope placement-label refinement), 16
+  curated research paths, a charts view, and light/dark themes. The
+  embedded dataset is column-major-encoded (smaller self-contained
+  page; same fields, same fidelity gate).
+- The EXT-H1 negative control decodes the explorer's column-major
+  embedded payload and asserts each charted power average as a
+  value+unit pair — a stronger check than the former row-major
+  substring grep.
+- Canonical-dataset integration of the three 2026-12-18→20 campaigns
+  (V080-SINGLE-GPU, DF2-DOMAIN-ADAPT, MGG-VS-QWEN4): `measurements.csv`
+  grew from 2,584 to 3,212 rows (+628), `evidence-index.csv` from 126 to
+  147 records (+21), and the telemetry-window set gained the three
+  retained Muse arm windows (+3), via the deterministic idempotent
+  generator `docs/performance/data/integrate_recent_campaigns.py`
+  (`--check` byte-compares); 34 additive research-integrity metadata
+  columns (empty = unrecorded, surfaced explicitly, never hidden);
+  generated category tables keep the era-disjointness boundary (DEC-era
+  scoped; no cross-era splicing).
+- Documentation integration for the three new eras: campaign-timeline
+  rows and a "Recent campaign eras (v0.8.0 → v0.10.0)" subsection in
+  `docs/performance/README.md`; findings F11–F13; negative-results §11
+  (v0.8.0-era and adaptation negatives); the campaign-to-environment map
+  extended to the v0.8.0/v0.10.0 eras; the inventory §2 era table
+  extended with the three integration-era campaigns; root and research
+  README scope corrections (1.93× baseline boundary, 1M prompt-identity
+  distinction, Muse/DFlash2 bullet scopes, prose counts 3,212/147).
 - Basalt `v0.8.0` single-GPU Qwen4-35B-A3B evaluation
   (`docs/performance/basalt-v0.8.0-single-gpu.md`): the 10-run
   four-pack × two-drafter matrix and the lossless tuning sweep
@@ -81,6 +121,32 @@ review.
 
 ### Changed
 
+- Dataset refinements from the explorer overhaul: MGG workload strings
+  no longer embed model labels (workload describes the workload; model
+  identity lives in the model columns — matched cross-model comparisons
+  now type as controlled configuration comparisons); Muse deep-eval rows
+  carry their recorded KV-cache precision (nvfp4); DEC5/DEC7/DEC8 rows
+  whose recorded model text names no family inherit the campaign-era
+  Qwen4 family under a documented reconstruction rule (schema.md); DF2
+  comparison rows name their baselines.
+- Dashboard concurrency charts (`conc-aggregate` / `conc-per-request` /
+  `conc-ttft`) are scoped to their declared source campaigns
+  (DEC7/DEC8): rows from other eras never pool into their underlying
+  tables even when they share metric and concurrency semantics
+  (campaigns are disjoint eras).
+- Research-integrity corrections C35–C38 (2026-12-20 integration),
+  appended to the corrections history (append-only; C1–C34 verbatim):
+  the Muse verdict's "+17% above upstream's 400 W reference of 1,545
+  tok/s" is disclosed as an uncontrolled external-reference comparison
+  with no efficiency claim (C35); the v0.8.0 control-row discrepancy
+  against the 2026-12-18 matrix row is flagged, not reconciled (C36);
+  the DFlash2 campaign JSON target-checkpoint field vs the
+  report-identified splice base is flagged, not reconciled (C37); the
+  unsupported "cleaner post-error tool-call handling" claim is removed
+  — no Qwen4 tool-probe result exists (C38). The Muse case study now
+  carries the matched-concurrency scope (no comparative high-concurrency
+  winner is declared), the configured-vs-exercised context distinction,
+  and the harness-vs-model tool-probe split.
 - UPS example scripts (`examples/scripts/power-monitor.sh` and
   `shutdown-decision.sh`): recognized status tokens follow RFC 9271
   (NUT) section 5.1 through one shared conservative classifier;

@@ -41,9 +41,10 @@ is added, removed, or altered.
 ## Relationship to the dataset explorer
 
 The [dataset explorer](../explorer/README.md) remains the full-dataset
-surface: all 2,584 measurement rows, seven presets, GPU classification,
-configuration filters, evidence and measurement-ID search, guarded typed
-comparisons, and CSV export. The dashboard links to it directly
+surface: all 3,212 measurement rows across every campaign era,
+multi-select research-path filters, GPU classification, configuration
+filters, evidence and measurement-ID search, guarded typed comparisons
+(2–4 measurements), and CSV/JSON export. The dashboard links to it directly
 ("Dataset explorer" in the navigation and the footer) and does not
 re-implement or replace it. The two artifacts are independently
 generated and independently byte-fidelity-gated; the Pages deployment

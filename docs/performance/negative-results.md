@@ -304,3 +304,110 @@ The v0.7.0 (B) decode regression (conv/32K −29.6%) and the long-prompt
 tail-loss defect (failed at 2K–32K, forensics preserved) are detailed in
 case study 2 and were caught before production adoption. Evidence:
 CMP7-004, CMP7-005.
+
+## 11. v0.8.0-era and adaptation negatives (2026-12-18→20)
+
+Preserved from the three integration-era campaigns (V080, DF2, MGG).
+Single-repetition scope on every figure; the tool-probe suite is seven
+fixed prompts, not a statistical sample.
+
+### 11.1 DFlash2 Phase-2 full training: warm-start forgetting (not promoted)
+
+- **Expectation:** full-corpus fine-tuning of the DFlash2 drafter (lr
+  6e-4, 4,000 steps) improves held-out drafter quality and fixture
+  throughput.
+- **Observed:** held-out eval loss minimized at step 1,000 (6.096) then
+  climbed to 6.830 (step 2,500) and 7.419 (step 4,000) — warm-start
+  forgetting. Throughput regressed across every benchmark: tg conv −16.7%,
+  tg prose −14.5%, tg struct −37.4%; held-out end_of_user T=0 −15.8%.
+  Correctness gates passed (identity 5/5; tool probes 8/10 vs 8/10, zero
+  regressions), so the failure is throughput-side, not correctness-side.
+- **Impact / production influence:** **not promoted**; the campaign
+  pivoted to the low-LR sweep and the model-soup route. Evidence:
+  DF2-002.
+- **Unknown:** the raw fine-tuned-arm tok/s are not retained in the
+  shipped campaign JSON (the regression deltas are recorded in the
+  campaign report).
+
+### 11.2 RadixArk 7-of-7 isolation: no winner (all variants)
+
+- **Expectation:** a ~34 GB cross-pack section transplant could pass both
+  production gates (tool probe 7/7 ×3 + 14/14 functional acceptance).
+- **Observed:** no variant reaches the winner criterion. The `v1-gguf`
+  table transplant fixes the acceptance-side `plus_city` refusal (14/14
+  functional) but P2 still refuses 3/3 verbatim; `v3-hc` behaves exactly
+  like the baseline (`hc_fp8` neutral); `v2-dense`/`v-all` (official
+  dense bytes) fail broadly (probe P1–P6; acceptance 9/14) — the official
+  dense source is a semantic mismatch for the RadixArk-sourced pack
+  (fine-tune lineage; the broad-failure readings rest on source-lineage
+  inference, disclosed: the official source checkpoint is not on the
+  host); `v5-dense-fp16` (fp16 dense row scales) reproduces the broad
+  failure — a format/precision break, not a rounding refinement; `v4`
+  (second RadixArk revision) refuses P2 3/3 + `7_tools` — the refusal is
+  robust across RadixArk revisions, not specific to one codes revision.
+- **Conclusion:** the pack-side lever space within the campaign
+  constraints (~34 GB, production flags) is exhausted; nothing is
+  promoted. Measured attribution: `plus_city`/`7_tools` ← table roundings
+  × expert codes; P2 verbatim ← expert codes × the int8-row dense form.
+  The token-level mechanism remains OPEN. Evidence: V80-005, V80-006.
+
+### 11.3 official-nvfp4 P3 gate failure (v0.8.0)
+
+The `official-nvfp4` pack measured 6/7 on the tool-probe suite — **P3
+(parallel tool calls) fail**: one call per round, so the real second-city
+result never entered the first-round context; the final comparison cited
+the fallback-exchange data. P1/P2/P4–P7 passed; acceptance 14/14
+functional. The pack's prefill/decode advantage comes with a measured
+tool-calling reliability regression; per decision record 005, throughput
+alone does not promote. Evidence: V80-003.
+
+### 11.4 Re-converted pack P2/plus_city refusals (mechanism OPEN)
+
+The re-converted RadixArk pack (fast layout, byte-identical expert codes)
+refused tool-result follow-ups in two forms: probe P2 (6/7; reproduced
+3/3 in-suite, 3/3 standalone verbatim, cold and warm) and the acceptance
+suite's `7_tools` `plus_city` shape (13/14 functional). Post-gate replays
+were ambiguous; a controlled schema × state matrix is the follow-up. The
+refusal is **flagged, not resolved**: the mechanism remains open, and per
+decision record 005 the pack is not promoted on throughput alone.
+Evidence: V80-004.
+
+### 11.5 Lossless-tuning nulls (v0.8.0 single-GPU)
+
+`--spec 12` / `--spec 16` produce identical draft lengths and throughput
+to `--spec 8` (the drafter's fixed `block_size=8`); `--kv-pool full`
+pre-allocates +4.97 GiB VRAM and slightly lowers prefill (−1.0…−2.8%);
+dropping `--max-context` to 768K yields no throughput gain. The v0.8.0
+default single-GPU configuration is the lossless ceiling. Evidence:
+V80-002.
+
+### 11.6 Hot-expert profile: no residency headroom (negative)
+
+In `v0.8.0` the adaptive expert tier is Flash-Next-only;
+`--expert-profile` accepts shipped-format binary profiles with no writer
+tool in the tree; and the engine's own placement plan for this pack on a
+32 GiB card placed 19.1 GiB on the GPU with a 0.0 GiB RAM-copy target and
+0.0 GiB of experts on SSD — full residency, so a workload-tuned profile
+has no residency headroom to reclaim. Qualitative/negative record; no
+throughput measurements were run for this question. Evidence: V80-007.
+
+### 11.7 Muse strict tool suite: 5/7 with the harness-vs-model split
+
+The Muse tool-probe suite scored strict 5/7: P3 hit a case-sensitive
+harness lookup (harness-related — the probe's city lookup fell back to
+default values); P4's strict miss is harness-related (the keyword list
+misses "timed out"; the model recognized the error in prose) with a
+model-artifact concern alongside (raw `<atem:function_calls>` markup
+leaked into message content on the post-error retry turn). The suite is
+seven fixed prompts, not a statistical sample. **No Qwen4 tool-probe
+result exists** for this campaign (the probe suite ran Muse-only); no
+cross-model tool-call comparison is supported
+([`corrections.md`](corrections.md) C38). Evidence: MGG-008.
+
+### 11.8 Qwen4 high-concurrency levels: testing gap, not a result
+
+Qwen4-35B-A3B was measured at c=1 and c=4 only because its server was
+configured `--max-running 4`; concurrency levels 8/16/32/64 are UNTESTED
+for Qwen4 in this campaign. The unmatched levels are a testing gap,
+recorded as a negative/unknown — not a measured result — and no
+comparative high-concurrency winner is declared. Evidence: MGG-006.

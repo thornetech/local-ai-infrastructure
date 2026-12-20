@@ -24,9 +24,9 @@ review.
   `facet-counts` validation check recomputes the counts
   independently from the canonical dataset (partition, monotonicity,
   and payload/CSV reconciliation over 22 facet columns and four
-  filter bases) and pins the generator mechanism; three negative
-  controls cover payload tamper, canonical-value tamper, and the
-  real-tree positive (175 registered).
+  filter bases) and pins the generator mechanism; negative controls
+  cover payload tamper and canonical-value tamper, plus a real-tree
+  positive (175 registered).
 - Dashboard "Recent campaigns (v0.8.0 → v0.10.0)" section: six
   interactive charts (v0.8.0 pack × drafter matrix, lossless tuning
   sweep, DFlash2 engine matrix, DFlash2 with model soup, Muse
@@ -151,8 +151,8 @@ review.
 
 ### Changed
 
-- Explorer visual density: the introductory header is reduced to one
-  sentence; dataset scale, scope, and hardware detail move into an
+- Explorer visual density: the introductory header is reduced to two
+  short sentences; dataset scale, scope, and hardware detail move into an
   expandable "Dataset scale, scope & hardware" section; research
   paths move into a collapsible fold that opens automatically while
   a path is active, so filters and measurements are visible

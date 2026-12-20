@@ -13,30 +13,30 @@ verification level, and its limitations; the boundary rules live in
 
 
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/):
-the chart-first view of this research (28 interactive charts + 7 table
+the chart-first view of this research (38 interactive charts + 8 table
 cards over the same dataset; offline copy in
 [`dashboard/`](dashboard/README.md)).
 
 **Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/):
-the filterable, comparable, downloadable view of this dataset (2,584
-measurements · 126 evidence records); a single static page, also usable
+the filterable, comparable, downloadable view of this dataset (3,212
+measurements · 147 evidence records); a single static page, also usable
 offline from [`explorer/`](explorer/README.md).
 
 ## Research summary
 
-Five campaign generations between 2026-12-01 and 2026-12-13 (plus the
-pre-basalt NInfer era; six eras carry retained measurements in total,
-inventory.md §2) asked practical
+Five campaign generations between 2026-12-01 and 2026-12-13 plus three
+v0.8.0-era campaigns on 2026-12-18→20 (plus the pre-basalt NInfer era;
+nine eras carry retained measurements in total, inventory.md §2) asked practical
 questions about running ~35B-class mixture-of-experts models on consumer-class
 dual-GPU hardware (2× RTX 5090, PCIe Gen4 x16, no NVLink). The work was
-audited into a machine-readable dataset: **126 evidence records carrying
-2584 measurements**, **19 deterministic charts**, **4 case studies**, and **6
+audited into a machine-readable dataset: **147 evidence records carrying
+3212 measurements**, **19 deterministic charts**, **6 case studies**, and **6
 decision records**. Two campaigns carry independent re-derivation of their
 computed fields (DEC7 CMP7-010: "no inflated or fabricated figures found";
 DEC8 NGC-012: 80/80 per-config checks matched). Negative results, rejected
 configs, one undiagnosed fault, and the full correction history are preserved.
 
-Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
+Dataset: **3212 measurements** · **147 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(Recomputed from the canonical CSVs by the `research-counts` validator; the
 research extent (~100 experiment directories, ~350+ cells, ≥14,300
@@ -174,10 +174,55 @@ distinct; do not assume current versions applied to historical runs):
 | DEC5-QWEN4 | 2026-12-05 | Qwen4 context ladder, single vs dual GPU, independent instances, 1M context, speculative decoding, quantization, calibration | RC1-R01…R31, R41…R43 |
 | DEC7-ENGINE-PACK | 2026-12-07 | engine-version comparison (0.6.2-dev / v0.7.0 / v0.7.1), energy-per-token, D8 concurrency, upgrade acceptance | CMP7-001…016 |
 | DEC8-NEXTGEN | 2026-12-08→13 | next-generation comparison: FC1 (NVFP4 vs MXFP8), FC2 (FlashNext single/dual), q4opt streams, production gate | NGC-001…026 |
+| V080-SINGLE-GPU | 2026-12-18 | Basalt v0.8.0 single-GPU evaluation: engine-only delta vs v0.7.1 controls, 4-pack × 2-drafter matrix, lossless tuning, production gates, RadixArk re-conversion, 7-of-7 section-transplant isolation | V80-001…007 |
+| DF2-DOMAIN-ADAPT | 2026-12-18→19 | DFlash2 domain adaptation: Phase-2 negative, low-LR sweep, model soup, v0.10.0 verification, soup_a050 promotion | DF2-001…005 |
+| MGG-VS-QWEN4 | 2026-12-20 | Muse Glimmer 1.5 30B vs Qwen4-35B-A3B on v0.10.0: single-user speed, deep eval, concurrency, NIAH, tool probes | MGG-001…009 |
 
-The five campaigns are distinct software/model/topology eras; cross-campaign
-throughput comparisons are invalid and never made. FC1/FC2 and q4opt are DEC8
-sub-streams, not separate generations.
+The eight campaigns are distinct software/model/topology eras;
+cross-campaign throughput comparisons are invalid and never made. FC1/FC2
+and q4opt are DEC8 sub-streams, not separate generations. The three
+v0.8.0-era campaigns (V080, DF2, MGG, 2026-12-18→20) are single-GPU
+integration-era records; they are never spliced with the DEC5 dual-GPU
+ladder or the DEC7/DEC8 campaign letter schemes.
+
+### Recent campaign eras (v0.8.0 → v0.10.0)
+
+The three 2026-12-18→20 campaigns extend the track beyond the December
+study eras; each keeps its own scope:
+
+- **V080 — Basalt `v0.8.0` single-GPU evaluation (2026-12-18):**
+  engine-only delta **+5–9% decode** at fixed pack/drafter vs the `v0.7.1`
+  controls (RadixArk NVFP4); the 4-pack × 2-drafter matrix (`official-nvfp4`
+  fastest prefill: 39,517 tok/s pp16K; struct decode 1,354 tok/s);
+  lossless-tuning nulls; production gates (`radixark-nvfp4` 7/7 + 14/14
+  functional; `official-nvfp4` 6/7 — P3 fail; decision record 005:
+  throughput alone does not promote); the re-conversion hypothesis (speed
+  CONFIRMED layout-driven — prefill within ±0.5% of the official pack with
+  byte-identical expert codes; reliability REFUTED under the gate
+  protocol); and the 7-of-7 section-transplant isolation **no-winner
+  negative** (V80-001…007). Report:
+  [basalt-v0.8.0-single-gpu.md](basalt-v0.8.0-single-gpu.md).
+- **DF2 — DFlash2 domain adaptation + model soup (2026-12-18→19):**
+  Phase-2 full training a negative result (warm-start forgetting; not
+  promoted); low-LR sweep (`5e-5` best); `soup_a050` promoted on `v0.10.0`
+  (engine speedup +6.3–+8.2% decode at unchanged acceptance; 5/5
+  byte-identical lossless). The end-to-end gains (+71.3% prefill,
+  +31.7/+25.0/+22.2% decode) are **stacked** across engine + layout +
+  drafter changes — not a controlled comparison (DF2-001…005). Case
+  study: [dflash2-domain-adaptation.md](case-studies/dflash2-domain-adaptation.md).
+- **MGG — Muse Glimmer 1.5 30B vs Qwen4-35B-A3B on `v0.10.0`
+  (2026-12-20):** matched-concurrency scope only — comparisons exist at
+  c=1 and c=4 with Qwen4 ahead (674.0 vs 284.7; 1,476.4 vs 559.1 agg
+  tok/s); Muse demonstrated 1,810.9 agg tok/s at c=64 (configured
+  `--max-running 64`) with Qwen4 untested above its configured
+  `--max-running 4` — **no comparative high-concurrency winner is
+  declared** (MGG-006); 16/16 deterministic eval both models (small suite,
+  not a reliability gate); NIAH retrieval only (MGG-001…009). Case
+  study: [muse-glimmer-vs-qwen4.md](case-studies/muse-glimmer-vs-qwen4.md).
+
+The interactive surfaces cover all eras from the same canonical dataset:
+the [explorer](explorer/README.md) (filter, compare, download) and the
+[dashboard](dashboard/README.md) (chart-first view).
 
 ## Key findings
 
@@ -288,11 +333,12 @@ verification classifications are defined in
 | Artifact | Contents |
 |---|---|
 | [`data/evidence-index.csv`](data/evidence-index.csv) | One row per source evidence record (stable `evidence_id`; campaign, hardware, engine, workload, sample count, verification class, limitations). |
-| [`data/measurements.csv`](data/measurements.csv) | One row per measurement value (metric, value, unit, baseline, derivation, verification level). |
-| [`data/schema.md`](data/schema.md) | Dataset schema, units conventions, the seven verification classifications, derivation rules. |
+| [`data/measurements.csv`](data/measurements.csv) | One row per measurement value (metric, value, unit, baseline, derivation, verification level). Produced/extended deterministically by [`data/integrate_recent_campaigns.py`](data/integrate_recent_campaigns.py) from the campaign JSON records under the documented reconstruction rules in schema.md. |
+| [`data/schema.md`](data/schema.md) | Dataset schema, units conventions, the seven verification classifications, derivation rules, and the 2026-12-20 research-integrity metadata extension (column vocabularies + reconstruction sources/method/confidence). |
 | [`data/chart-data/`](data/chart-data/) | Per-chart series; every plotted value carries its source reference. |
 | [`charts/`](charts/) | Deterministically regenerated SVG charts + `generate.py`. |
-| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer: filter, inspect, guarded-compare, and download the measured dataset (no backend, no tracking). |
+| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer: multi-select filters over model/quantization/engine/hardware/workload dimensions, research paths, guarded 2–4-way comparison, detail views, and CSV/JSON download (no backend, no tracking; URL-shareable filter state). |
+| [`proposed-research-plan.md`](proposed-research-plan.md) | Proposed matched benchmark campaigns (P1–P9): planning only — not executed; no GPU campaign runs without separate owner authorization. |
 
 The private audit record holds the full source-path mapping; it never enters
 this repository. Sanitized source references point at campaign directories and
@@ -377,15 +423,16 @@ The complete list is [limitations.md](limitations.md).
 
 ## Corrections
 
-The source study's self-corrections (C1–C21) and this integration's
+The source study's self-corrections (C1–C21), this integration's
 reconciliation notes (C22–C34, including the 2026-12-15 recovery-pass
-corrections C33–C34) ship in full, including corrections that changed
+corrections C33–C34), and the 2026-12-20 research-integrity corrections
+C35–C38) ship in full, including corrections that changed
 published numbers and discrepancies left flagged where the records do not
 support a resolution: [corrections.md](corrections.md).
 
 ## Case studies and directory map
 
-Four decision-focused case studies:
+Six case studies — four decision-focused, plus the two 2026-12-18→20 campaign studies:
 
 1. [Dual-GPU PCIe tradeoff](case-studies/dual-gpu-pcie-tradeoff.md): expert
    placement over PCIe Gen4 x16 (decision records 001/002).
@@ -395,16 +442,22 @@ Four decision-focused case studies:
    reliability decision that rejected the fastest candidate (DR 005).
 4. [Quantization and efficiency](case-studies/quantization-and-efficiency.md):
    speculative decoding, KV precision, pack calibration (DR 004).
+5. [DFlash2 domain adaptation & model soup](case-studies/dflash2-domain-adaptation.md):
+   lossless drafter fine-tuning, the soup Pareto frontier, and the `v0.10.0`
+   verification/promotion (DF2-001…005; corrections C36–C37).
+6. [Muse Glimmer 1.5 30B vs Qwen4-35B-A3B](case-studies/muse-glimmer-vs-qwen4.md):
+   the `v0.10.0` head-to-head with matched-concurrency scope (MGG-001…009;
+   corrections C35/C38).
 
 | File | Purpose |
 |---|---|
-| [findings.md](findings.md) | Headline findings F1–F10 with verification levels and evidence IDs. |
+| [findings.md](findings.md) | Headline findings F1–F13 with verification levels and evidence IDs. |
 | [methodology.md](methodology.md) | Measurement classes, harness discipline, ABBA ordering, cache-artifact rule, statistics limits. |
 | [hardware-and-software.md](hardware-and-software.md) | Campaign-era provenance: engines, models, packs, drivers, launch configurations, era boundaries. |
 | [power-and-efficiency.md](power-and-efficiency.md) | Power in watts (GPU-telemetry scope), energy figures with metric definitions, illustrative operating costs. |
 | [limitations.md](limitations.md) | Scope, measurement, comparability, attribution, and statistical limits. |
 | [negative-results.md](negative-results.md) | Preserved failures, nulls, and the undiagnosed platform fault. |
-| [corrections.md](corrections.md) | The study's self-correction history (C1–C21) and integration reconciliation (C22–C34, incl. recovery-pass corrections C33–C34). |
-| [case-studies/](case-studies/) | Four engineering case studies. |
+| [corrections.md](corrections.md) | The study's self-correction history (C1–C21), integration reconciliation (C22–C34, incl. recovery-pass corrections C33–C34), and research-integrity corrections (C35–C38). |
+| [case-studies/](case-studies/) | Six case studies (four decision-focused + two campaign-era). |
 | [data/](data/) | Machine-readable sanitized dataset. |
 | [charts/](charts/) | Regenerated visualizations + generator. |

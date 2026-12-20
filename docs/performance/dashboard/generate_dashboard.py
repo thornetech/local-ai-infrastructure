@@ -35,9 +35,10 @@ import charts_load  # noqa: E402
 import charts_power  # noqa: E402
 import charts_tables  # noqa: E402
 import charts_wholesystem  # noqa: E402
+import charts_recent  # noqa: E402
 
 MODULES = [charts_core, charts_scaling, charts_load, charts_power,
-           charts_wholesystem, charts_tables]
+           charts_wholesystem, charts_recent, charts_tables]
 
 SECTION_ORDER = [
     ("overview", "Overview"),
@@ -50,6 +51,7 @@ SECTION_ORDER = [
     ("power", "Power & efficiency"),
     ("whole-system", "Whole-system AC power"),
     ("reliability", "Reliability & production"),
+    ("recent-campaigns", "Recent campaigns (v0.8.0 → v0.10.0)"),
     ("hardware", "Hardware & platform"),
     ("negative-results", "Negative & inconclusive"),
     ("methodology", "Methodology"),
@@ -99,7 +101,73 @@ SECTION_LEDES = {
                 "measurements keep their campaign-era labels.",
     "negative-results": "Failures, nulls, rejected configurations, and one "
                         "undiagnosed platform fault.",
+    "recent-campaigns": "The v0.8.0 → v0.10.0 era campaigns (Basalt "
+                        "v0.8.0 single-GPU evaluation and RadixArk "
+                        "isolation, DFlash2 domain adaptation and model "
+                        "soup, Muse Glimmer vs Qwen4) from the same "
+                        "canonical dataset. Single-run scope on every "
+                        "figure; era-disjointness applies — these eras "
+                        "are never spliced with DEC-era figures.",
 }
+
+# Chart -> explorer deep links: prefiltered explorer states (the URL-hash
+# format is shared with the explorer generator; the dimension ids and
+# preset ids are its filter vocabulary). Absent = no link.
+EXPLORE_LINKS = {
+    "decode-context": {"f": {"campaign": ["DEC5-QWEN4"],
+                             "unitfam": ["Throughput (tok/s)"]}},
+    "dual-delta": {"preset": "single-vs-dual"},
+    "instances": {"f": {"gpuconfig": ["independent-instances"]}},
+    "cold-prefill": {"f": {"campaign": ["DEC5-QWEN4"],
+                           "unitfam": ["Time / latency"]}},
+    "ttft-cache": {"f": {"campaign": ["DEC5-QWEN4"],
+                         "unitfam": ["Time / latency"]}},
+    "vram-capacity": {"f": {"campaign": ["DEC5-QWEN4"],
+                            "unitfam": ["Memory / size"]}},
+    "conc-aggregate": {"f": {"campaign": ["DEC7-ENGINE-PACK",
+                                          "DEC8-NEXTGEN"],
+                             "concsem": ["offered-slots"]}},
+    "conc-per-request": {"f": {"campaign": ["DEC7-ENGINE-PACK",
+                                            "DEC8-NEXTGEN"],
+                               "concsem": ["offered-slots"]}},
+    "engine-delta": {"f": {"campaign": ["DEC7-ENGINE-PACK"]}},
+    "calib-deltas": {"preset": "radixark-vs-standard"},
+    "kv-costs": {"f": {"kvq": ["fp16"]}},
+    "dq-deltas": {"preset": "qwen4-packs"},
+    "spec-width": {"preset": "spec-decoding"},
+    "spec-accept": {"preset": "spec-decoding"},
+    "spec-speedup": {"preset": "spec-decoding"},
+    "power-averages": {"f": {"unitfam": ["Power (W)"]}},
+    "fc2-split": {"f": {"unitfam": ["Power (W)"]}},
+    "power-band": {"f": {"unitfam": ["Power (W)"]}},
+    "gate-useful-per-hour": {"f": {"campaign": ["DEC8-NEXTGEN"],
+                                   "unitfam": ["Reliability / count"]}},
+    "gate-scores": {"f": {"campaign": ["DEC8-NEXTGEN"],
+                          "unitfam": ["Reliability / count"]}},
+    "stream-throughput": {"f": {"campaign": ["DEC8-NEXTGEN"],
+                                "unitfam": ["Reliability / count"]}},
+    "class-reliability": {"f": {"campaign": ["DEC8-NEXTGEN"],
+                                "unitfam": ["Reliability / count"]}},
+    "retrieval-1m": {"preset": "long-context-retrieval"},
+    "mxfp8-bundle": {"f": {"weightq": ["mxfp8"]}},
+    "v080-pack-matrix": {"f": {"campaign": ["V080-SINGLE-GPU"],
+                               "metric": ["decode_tps_struct"]}},
+    "v080-engine-delta": {"f": {"campaign": ["V080-SINGLE-GPU"]}},
+    "mgg-concurrency": {"preset": "muse-vs-qwen4"},
+    "mgg-niah": {"preset": "long-context-retrieval"},
+    "df2-soup-pareto": {"preset": "dflash2-soup"},
+    "v010-prose-stack": {"preset": "engine-progression"},
+    "recent-reliability": {"preset": "coding-tool-reliability"},
+}
+
+
+def explore_href(state):
+    if not state:
+        return ""
+    from urllib.parse import quote
+    return PAGES_EXPLORER + "#s=" + quote(
+        json.dumps(state, sort_keys=True, separators=(",", ":")),
+        safe="")
 
 
 def load_chart_specs(ctx):
@@ -121,6 +189,9 @@ def load_chart_specs(ctx):
             s["section"] = "overview"
     for s in specs:
         s["csv"] = csv_for(s)
+        href = explore_href(EXPLORE_LINKS.get(s["id"]))
+        if href:
+            s["explore"] = href
     return specs
 
 
@@ -331,6 +402,9 @@ def chart_card_html(s):
                f'<table><thead><tr>{head}</tr></thead><tbody>{body}'
                f'</tbody></table></div></details>')
     src = " · ".join(s.get("sources", []))
+    exp = (f' · <a href="{s["explore"]}" target="_blank" rel="noopener">'
+           "explore these records in the explorer</a>") \
+        if s.get("explore") else ""
     if s.get("type") == "table":
         return f"""
 <article class="card chart-card" id="fig-{s['id']}" data-chart="{s['id']}">
@@ -344,7 +418,7 @@ def chart_card_html(s):
   <p class="q">{s['question']}</p>
   {note}
   {f'<ul class="caveats">{caveats}</ul>' if caveats else ''}
-  <p class="src">Sources: {src} · <a href="#fig-{s['id']}">share</a></p>
+  <p class="src">Sources: {src} · <a href="#fig-{s['id']}">share</a>{exp}</p>
   <div class="tbl-scroll" style="margin-top:6px"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>
 </article>"""
     return f"""
@@ -366,7 +440,7 @@ def chart_card_html(s):
   <div class="legend"></div>
   {note}
   {f'<ul class="caveats">{caveats}</ul>' if caveats else ''}
-  <p class="src">Sources: {src} · <a href="#fig-{s['id']}">share</a></p>
+  <p class="src">Sources: {src} · <a href="#fig-{s['id']}">share</a>{exp}</p>
   {tbl}
 </article>"""
 
@@ -455,6 +529,7 @@ CSS = r"""
 --c-gpu0:#58a6ff;--c-gpu1:#d29922;
 --c-base:#3fb959;--c-cand:#f85149;--c-neutral:#8b949e;--c-limit:#8b949e;
 --c-single:#58a6ff;--c-dual:#d29922;
+--c-muse:#79c0ff;--c-qwen4:#e3b341;--c-radixark:#39c5cf;--c-official:#bc8cff;--c-soup:#f778ba;
 --grid:#20262d;
 }
 html[data-theme="light"]{
@@ -467,6 +542,7 @@ html[data-theme="light"]{
 --c-gpu0:#0969da;--c-gpu1:#9a6700;
 --c-base:#1a7f37;--c-cand:#cf222e;--c-neutral:#5c6167;--c-limit:#5c6167;
 --c-single:#0969da;--c-dual:#9a6700;
+--c-muse:#0969da;--c-qwen4:#9a6700;--c-radixark:#1b7c83;--c-official:#8250df;--c-soup:#bf3989;
 --grid:#e3ded2;
 }
 *{box-sizing:border-box;margin:0}
@@ -623,7 +699,8 @@ const PALETTE_VAR = {conv:"--c-conv",struct:"--c-struct",prose:"--c-prose",
 fn:"--c-fn",fc1:"--c-fc1",q4opt:"--c-q4opt",kv8:"--c-kv8",kv16:"--c-kv16",
 dflash:"--c-dflash",mtp:"--c-mtp",plain:"--c-plain",gpu0:"--c-gpu0",
 gpu1:"--c-gpu1",base:"--c-base",cand:"--c-cand",neutral:"--c-neutral",
-single:"--c-single",dual:"--c-dual",
+single:"--c-single",dual:"--c-dual",muse:"--c-muse",qwen4:"--c-qwen4",
+radixark:"--c-radixark",official:"--c-official",soup:"--c-soup",
 limit:"--c-limit"};
 function color(key){
   const v = getComputedStyle(document.documentElement)
@@ -1327,6 +1404,10 @@ def downloads_html(ctx):
         with open(os.path.join(ctx.root, "data", name), encoding="utf-8",
                   newline="") as fh:
             return sum(1 for _ in csv.DictReader(fh))
+
+    def n_chart_data():
+        cd = os.path.join(ctx.root, "data", "chart-data")
+        return len([n for n in os.listdir(cd) if n.endswith(".csv")])
     items = [
         ("measurements.csv",
          f"All {len(ctx.measurements):,} measurement rows (canonical dataset)",
@@ -1346,7 +1427,8 @@ def downloads_html(ctx):
          "references",
          f"{GH_BASE}/blob/main/docs/performance/data/"
          "historical-references.csv"),
-        ("chart-data/", "20 chart-series CSVs with per-row provenance",
+        ("chart-data/",
+         f"{n_chart_data()} chart-series CSVs with per-row provenance",
          f"{GH_BASE}/tree/main/docs/performance/data/chart-data"),
         ("schema.md", "Dataset schema, units, derivation rules",
          f"{GH_PERF}/data/schema.md"),

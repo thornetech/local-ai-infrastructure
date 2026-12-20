@@ -248,3 +248,67 @@ labelled open.
   narrative ranges ("468–533 W", "GPU1 avg 20–32 W") match no CSV row set
   (456.2–532.9 W and 21.0–61.1 W respectively). This repository already
   cites the CSV values; that choice is hereby corroborated.
+
+## Research-integrity corrections (C35–C38, 2026-12-20 integration)
+
+Independent review of the three 2026-12-18→20 campaign integrations (V080,
+DF2, MGG) surfaced four presentation/provenance issues. The same convention
+as above applies: recorded values are quoted and preserved, the
+repository's own derived text is corrected, and open residuals are labelled
+as open.
+
+- **C35: the Muse verdict's "+17% above upstream's 400 W reference of
+  1,545 tok/s" is an uncontrolled external-reference comparison.** The Muse
+  case-study verdict quoted `1,545 tok/s` as an upstream 400 W reference.
+  Provenance established 2026-12-20 (fetched and verified; evidence
+  MGG-009): 1,545 tok/s is the upstream jesdga95/basalt
+  `docs/models/museglimmer.md` 64-request aggregate table — the "drafter on
+  (`--spec 16`)" row, `tools/batch_identity.py` harness, 256 tokens per
+  slot, RTX 5090 at a 400 W CONFIGURED limit, seed 1, cold engine, mean of
+  two runs. The campaign JSON's upstream block retains only the single-user
+  decode fixtures (292/999/199 tok/s; they sum to 1,490, not 1,545) and the
+  prefill figures. The verdict claim compares across differing configured
+  power limits (600 W here vs 400 W upstream — neither is measured
+  consumption), per-request output length (192 vs 256 tokens), harness
+  (deep-eval concurrency sweep vs `batch_identity.py`), seed (42 vs 1), run
+  count (single run vs mean of two), and engine-build state (the upstream
+  engine build is not stated; this platform runs non-stock LACT tuning).
+  The case-study verdict now discloses all of this and makes no efficiency
+  claim; no efficiency inference is drawn from throughput alone. The
+  historical verdict wording is quoted here, not silently edited away.
+- **C36: the v0.8.0 stock control values differ from the 2026-12-18 matrix
+  row (flagged; not reconciled).** The v0.10.0 verification table in
+  case-studies/dflash2-domain-adaptation.md records v0.8.0 stock control
+  values 655.6 / 1,353.7 / 498.0 tok/s (conv/struct/prose). The
+  2026-12-18 Basalt v0.8.0 matrix JSON row for the same pack/drafter
+  (`official-nvfp4` × `dflash2`) records 656 / 1,354 / 498. The control
+  re-run raw artifacts are not retained in the shipped campaign JSON. Both
+  value sets are recorded in the canonical dataset with explicit provenance
+  notes (the control rows carry verification_level=direct-open; the matrix
+  row is the JSON-traceable variant); the delta is single-run spread. The
+  discrepancy is flagged here, NOT reconciled.
+- **C37: the DFlash2 campaign JSON's target-checkpoint field names the
+  RadixArk family while the report values identify the official pack as the
+  splice base (flagged; not reconciled).**
+  `data/dflash2-domain-adaptation.json` records
+  `upstream.target_checkpoint = RadixArk/Qwen4-35B-A3B-NVFP4`, while the
+  campaign report's stock-control values and the v0.10.0 verification text
+  identify the official-NVFP4-09bc931b pack as the splice base: the
+  report's stock numbers match the official matrix row (39,517 / 656 / 1,354
+  / 498 class), not the RadixArk pack row (23,323 / 597 / 1,145 / 468), and
+  the smoke splice pack size 34,396,849,425 B matches the official pack
+  size class (~34.38 GB), not the 46 GB RadixArk pack. Both statements are
+  recorded; the discrepancy is flagged, NOT reconciled (the raw capture
+  artifacts live outside the shipped set). Canonical dataset rows use the
+  report-identified base pack.
+- **C38: the Muse verdict's "cleaner post-error tool-call handling" claim
+  is removed (no Qwen4 tool-probe result exists).** The Muse case-study
+  verdict claimed Qwen4-35B-A3B has "cleaner post-error tool-call
+  handling". No Qwen4 tool-probe result exists for that campaign: the
+  probe suite ran Muse-only (tag `v0.10.0-muse-glimmer`). The claim is
+  removed/scoped in the derived text; the supported statement is that the
+  Muse P3/P4 strict-suite issues are documented with the harness-vs-model
+  distinction (P3 case-sensitive harness lookup; P4 keyword-list miss, plus
+  a raw `<atem:function_calls>` markup leak on the post-error retry turn as
+  a model-artifact concern), and no Qwen4 tool-probe result exists. The
+  historical verdict wording is quoted here, not silently edited away.

@@ -16,6 +16,89 @@ review.
 
 ### Added
 
+- Campaign-level disclosures for the Muse Glimmer campaign, following
+  the independent 2026-12-20 evidence audit: every campaign measurement
+  is single-run (no repetition variance; per-row run basis in
+  `sample_count`); arm A's telemetry window is filtered to the bench
+  window (01:21:37–01:22:30) from an over-running capture — a runner
+  records-gap SIGTERM orphaned the idle-GPU sampler, while arm A's bench
+  had already completed all 7 measurements and was not rerun (a rerun
+  would clobber the window). Disclosed in the case-study verdict, the
+  MGG-003 evidence record, and the explorer path description; the
+  audit's other flags (unfinished private draft sections, private
+  workspace status files, destroyed step-3 temperature evidence in the
+  isolation campaign) exist only in private historical materials and
+  make no corresponding public claim.
+- Dynamic facet counts in the explorer: every filter option's count
+  is conditioned on all other active filters (plus search and numeric
+  ranges), never on the dimension's own selection — selecting one
+  option no longer leaves other options showing dataset-wide counts;
+  zero-result options stay visible, dimmed, and marked 0. A new
+  `facet-counts` validation check recomputes the counts
+  independently from the canonical dataset (partition, monotonicity,
+  and payload/CSV reconciliation over 22 facet columns and four
+  filter bases) and pins the generator mechanism; negative controls
+  cover payload tamper and canonical-value tamper, plus a real-tree
+  positive (175 registered).
+- Dashboard "Recent campaigns (v0.8.0 → v0.10.0)" section: six
+  interactive charts (v0.8.0 pack × drafter matrix, lossless tuning
+  sweep, DFlash2 engine matrix, DFlash2 with model soup, Muse
+  concurrency scaling, Muse GPU power) plus a Muse-vs-Qwen4
+  reliability table; every card links to the explorer with its
+  prefiltered state encoded in the URL hash, and the case studies
+  link into the explorer records they discuss (46 visualizations).
+- `dataset-integration` validation contract: the canonical CSVs are
+  reconciled against the campaign JSON sources (row existence,
+  numeric value equality parsed from the sources, evidence-record
+  and telemetry-window coverage, identifier and pack integrity, and
+  the research-integrity reconstruction rules); the dashboard and
+  explorer fidelity validators reconcile the embedded payload counts
+  against the canonical dataset.
+- `docs/performance/proposed-research-plan.md`: planning-only
+  proposal set (P1–P9) for future research, including the matched
+  Muse-vs-Qwen4 concurrency campaign (levels 1–64) from the external
+  review; nothing in it is executed or implied by current results.
+- Interactive explorer overhaul (research-path browser): multi-select
+  searchable filters across 36 dimensions (15 primary, 21 advanced;
+  model family / exact /
+  variant-pack, weight and KV-cache quantization kept as separate
+  dimensions, engine + version, GPU model / count, serving
+  configuration, metric, context, concurrency semantics, workload
+  family, plus a collapsible advanced set), explicit `(unrecorded)`
+  buckets so missing metadata is never silently hidden, numeric ranges
+  with visible exclusion counts, active-filter chips, shareable
+  URL-hash state with back/forward navigation, a sortable paginated
+  table with configurable columns, filtered CSV + JSON export, a full
+  measurement-detail drawer (identity, quantization, engine, hardware,
+  token accounting, provenance, related records, source-document
+  links), 2–4-way comparison with the integrity typing extended
+  (historical-reference cross-era side-by-side, insufficient-metadata,
+  incompatible refusal, GPU-scope placement-label refinement), 16
+  curated research paths, a charts view, and light/dark themes. The
+  embedded dataset is column-major-encoded (smaller self-contained
+  page; same fields, same fidelity gate).
+- The EXT-H1 negative control decodes the explorer's column-major
+  embedded payload and asserts each charted power average as a
+  value+unit pair — a stronger check than the former row-major
+  substring grep.
+- Canonical-dataset integration of the three 2026-12-18→20 campaigns
+  (V080-SINGLE-GPU, DF2-DOMAIN-ADAPT, MGG-VS-QWEN4): `measurements.csv`
+  grew from 2,584 to 3,212 rows (+628), `evidence-index.csv` from 126 to
+  147 records (+21), and the telemetry-window set gained the three
+  retained Muse arm windows (+3), via the deterministic idempotent
+  generator `docs/performance/data/integrate_recent_campaigns.py`
+  (`--check` byte-compares); 34 additive research-integrity metadata
+  columns (empty = unrecorded, surfaced explicitly, never hidden);
+  generated category tables keep the era-disjointness boundary (DEC-era
+  scoped; no cross-era splicing).
+- Documentation integration for the three new eras: campaign-timeline
+  rows and a "Recent campaign eras (v0.8.0 → v0.10.0)" subsection in
+  `docs/performance/README.md`; findings F11–F13; negative-results §11
+  (v0.8.0-era and adaptation negatives); the campaign-to-environment map
+  extended to the v0.8.0/v0.10.0 eras; the inventory §2 era table
+  extended with the three integration-era campaigns; root and research
+  README scope corrections (1.93× baseline boundary, 1M prompt-identity
+  distinction, Muse/DFlash2 bullet scopes, prose counts 3,212/147).
 - Basalt `v0.8.0` single-GPU Qwen4-35B-A3B evaluation
   (`docs/performance/basalt-v0.8.0-single-gpu.md`): the 10-run
   four-pack × two-drafter matrix and the lossless tuning sweep
@@ -81,6 +164,38 @@ review.
 
 ### Changed
 
+- Explorer visual density: the introductory header is reduced to two
+  short sentences; dataset scale, scope, and hardware detail move into an
+  expandable "Dataset scale, scope & hardware" section; research
+  paths move into a collapsible fold that opens automatically while
+  a path is active, so filters and measurements are visible
+  immediately. All disclosures are retained (moved, not removed).
+- Dataset refinements from the explorer overhaul: MGG workload strings
+  no longer embed model labels (workload describes the workload; model
+  identity lives in the model columns — matched cross-model comparisons
+  now type as controlled configuration comparisons); Muse deep-eval rows
+  carry their recorded KV-cache precision (nvfp4); DEC5/DEC7/DEC8 rows
+  whose recorded model text names no family inherit the campaign-era
+  Qwen4 family under a documented reconstruction rule (schema.md); DF2
+  comparison rows name their baselines.
+- Dashboard concurrency charts (`conc-aggregate` / `conc-per-request` /
+  `conc-ttft`) are scoped to their declared source campaigns
+  (DEC7/DEC8): rows from other eras never pool into their underlying
+  tables even when they share metric and concurrency semantics
+  (campaigns are disjoint eras).
+- Research-integrity corrections C35–C38 (2026-12-20 integration),
+  appended to the corrections history (append-only; C1–C34 verbatim):
+  the Muse verdict's "+17% above upstream's 400 W reference of 1,545
+  tok/s" is disclosed as an uncontrolled external-reference comparison
+  with no efficiency claim (C35); the v0.8.0 control-row discrepancy
+  against the 2026-12-18 matrix row is flagged, not reconciled (C36);
+  the DFlash2 campaign JSON target-checkpoint field vs the
+  report-identified splice base is flagged, not reconciled (C37); the
+  unsupported "cleaner post-error tool-call handling" claim is removed
+  — no Qwen4 tool-probe result exists (C38). The Muse case study now
+  carries the matched-concurrency scope (no comparative high-concurrency
+  winner is declared), the configured-vs-exercised context distinction,
+  and the harness-vs-model tool-probe split.
 - UPS example scripts (`examples/scripts/power-monitor.sh` and
   `shutdown-decision.sh`): recognized status tokens follow RFC 9271
   (NUT) section 5.1 through one shared conservative classifier;
@@ -121,6 +236,11 @@ review.
 
 ### Fixed
 
+- Explorer URL handling: a shared link carrying only a research-path
+  id now applies that path's deterministic filter state (previously
+  the path description rendered while the table stayed unfiltered),
+  and "Reset all" clears the comparison selection and output so no
+  stale comparison content survives a reset.
 - UPS scripts: missing or malformed telemetry warns, resets
   confirmations, and does not claim headroom; the displayed strike count
   always reflects the persisted state; strike-state writes are atomic

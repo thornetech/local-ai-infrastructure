@@ -19,6 +19,7 @@ Measure the engine-only delta from **Basalt `v0.7.1`** (`7f065b409ba3`) to **Bas
   - Lossless tuning sweep: [`data/basalt-v0.8.0-lossless-tuning.json`](data/basalt-v0.8.0-lossless-tuning.json)
   - Gates + re-conversion: [`data/basalt-v0.8.0-radixark-reconvert.json`](data/basalt-v0.8.0-radixark-reconvert.json)
   - 7-of-7 isolation campaign: [`data/basalt-v0.8.0-radixark-7of7.json`](data/basalt-v0.8.0-radixark-7of7.json)
+  - Explorer records: [all v0.8.0-era measurements](https://thornetech.github.io/local-ai-infrastructure/explorer/#s=%7B%22f%22%3A%7B%22campaign%22%3A%5B%22V080-SINGLE-GPU%22%5D%7D%7D) · [engine-progression path](https://thornetech.github.io/local-ai-infrastructure/explorer/#s=%7B%22preset%22%3A%22engine-progression%22%7D) — the canonical dataset rows behind this report (filter/compare/download; era-disjointness applies to the DEC-era rows in the same dataset).
 
 ## 1. Engine-Only Delta: `v0.7.1` vs `v0.8.0` (`RadixArk NVFP4`)
 

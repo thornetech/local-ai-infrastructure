@@ -65,9 +65,18 @@ def _cell_stats(values):
 
 
 def _conc_cells(ctx, metric):
-    """Recorded repetition rows per (campaign, workload, offered concurrency)."""
+    """Recorded rows per (campaign, workload, offered concurrency).
+
+    Scoped to the campaigns this chart declares (the CAMPAIGNS list:
+    DEC7/DEC8). Campaigns are disjoint eras — rows from any other
+    campaign (e.g. the 2026-12-20 Muse-vs-Qwen4 sweep) never pool into
+    these cells or appear in the underlying table, even when they carry
+    the same metric and concurrency semantics."""
+    camps = {c for c, _, _, _ in CAMPAIGNS}
     cells = {}
     for row in ctx.mrows(metric=metric):
+        if row["campaign"] not in camps:
+            continue
         conc = row["concurrency"]
         if conc == "":
             continue

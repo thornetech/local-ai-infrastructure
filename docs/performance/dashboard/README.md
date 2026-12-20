@@ -15,15 +15,18 @@ is added, removed, or altered.
   SVG charts, data embedded inline). **No backend, no accounts, no
   tracking, no analytics, no remote scripts, no CDN, no runtime external
   dependencies.**
-- 39 visualization specs: 32 interactive charts (line, grouped/stacked
-  bars, scatter, heatmap, range bands) and 7 table cards for evidence
+- 46 visualization specs: 38 interactive charts (line, grouped/stacked
+  bars, scatter, heatmap, range bands) and 8 table cards for evidence
   that is tabular by nature (single recorded cells, bundle evidence that
   must not be combined, documented absences).
 - Sections: Overview, GPU scaling, Context scaling, Concurrent serving,
   Engine & model packs, Quantization, Speculative decoding, Power &
-  efficiency, Whole-system AC power, Reliability & production, Hardware &
-  platform, Negative & inconclusive results, Methodology, Limitations,
-  Downloads.
+  efficiency, Whole-system AC power, Reliability & production, Recent
+  campaigns (v0.8.0 → v0.10.0), Hardware & platform, Negative &
+  inconclusive results, Methodology, Limitations, Downloads.
+- Chart cards link their underlying records into the interactive
+  explorer with a prefiltered deep link ("explore these records in the
+  explorer").
 - Per chart: the research question, exact-value tooltips (hover and
   tap), toggleable legend series, expand-to-fullscreen, CSV/SVG/PNG
   export, a shareable per-chart link (`#fig-<id>`), and an underlying
@@ -41,9 +44,10 @@ is added, removed, or altered.
 ## Relationship to the dataset explorer
 
 The [dataset explorer](../explorer/README.md) remains the full-dataset
-surface: all 2,584 measurement rows, seven presets, GPU classification,
-configuration filters, evidence and measurement-ID search, guarded typed
-comparisons, and CSV export. The dashboard links to it directly
+surface: all 3,212 measurement rows across every campaign era,
+multi-select research-path filters, GPU classification, configuration
+filters, evidence and measurement-ID search, guarded typed comparisons
+(2–4 measurements), and CSV/JSON export. The dashboard links to it directly
 ("Dataset explorer" in the navigation and the footer) and does not
 re-implement or replace it. The two artifacts are independently
 generated and independently byte-fidelity-gated; the Pages deployment

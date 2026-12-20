@@ -5,6 +5,7 @@
 **Upstream attribution:** `jesdga95/basalt` (`v0.8.0`, commit `bb70ebecd4`), `RadixArk/Qwen4-35B-A3B-NVFP4`, `RadixArk/Qwen4-35B-A3B-Dflash2` (`DFlash2DraftModel`, 395M params, `block_size=8`, target layers `[19, 23, 27, 31, 35]`), and `SpecForge` (offline capture + training framework).
 **Privacy note:** Training used sanitized local coding/agent conversations combined with public data; **zero transcript content** is included in this repository — only methodology, hyperparameters, and aggregate metrics.
 **Machine-readable dataset:** [`../data/dflash2-domain-adaptation.json`](../data/dflash2-domain-adaptation.json)
+**Explorer records:** [DFlash2 fine-tuning & model soup path](https://thornetech.github.io/local-ai-infrastructure/explorer/#s=%7B%22preset%22%3A%22dflash2-soup%22%7D) — the canonical dataset rows behind this report (filter/compare/download).
 
 ## Goal
 
@@ -48,7 +49,7 @@ Dropping LR **12×** (`6e-4 → 5e-5`) reduced held-out eval loss by **−1.30 n
 
 ## Phase 2.6: Weight-Space Model Soup Pareto Frontier (`stock` + `p25_lr5e5`)
 
-Because `p25_lr5e5` was warm-started from stock at low LR, both checkpoints lie in the same loss basin. Linear interpolation across all **81/81** tensors (`w(α) = (1 − α) · w_stock + α · w_ft`, `bf16` output with `float32` accumulation, **18m12s**, zero extra training) swept the exact Pareto frontier:
+Because `p25_lr5e5` was warm-started from stock at low LR, both checkpoints lie in the same loss basin. The interpolation is of the stock and fine-tuned DFlash2 **drafter** checkpoints — linear across all **81/81** tensors (`w(α) = (1 − α) · w_stock + α · w_ft`, `bf16` output with `float32` accumulation, **18m12s**, zero extra training); the target pack weights are unchanged, and target-pack losslessness is verified by the 5/5 byte-identical identity gate. The sweep covers the exact Pareto frontier:
 
 | Model (`α`) | `mid_loop` T=0.6 (`n=12`) | `mid_loop` T=0 (`n=12`) | `end_of_user` T=0.6 (`n=28`) | `end_of_user` T=0 (`n=68`) | `tg prose` (acc%) | `tg conv` (acc%) | `tg struct` (acc%) | Identity |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -78,3 +79,5 @@ Before promoting `soup_a050`, upstream released **Basalt `v0.10.0`**. Both the s
 - **`v0.10.0` engine speedup:** `+6.3%` to `+8.2%` decode across every fixture at unchanged acceptance rates.
 - **Stacking verified:** `soup_a050` (sha256 `7efa6ff0…`, `34,266,827,343 B`, `20` sections) stacks cleanly on `v0.10.0`, reaching **539.0 tok/s prose** (`+8.2%` vs `v0.8.0` stock, `+1.8%` vs `v0.10.0` stock) and **5/5 byte-identical** lossless output vs `v0.8.0` stock.
 - **End-to-end campaign gain (`v0.7.1 RadixArk` → `v0.10.0 soup_a050`):** prefill `+71.3%` (`22,907 → 39,238`), structured decode `+31.7%` (`1,088 → 1,433`), conversational decode `+25.0%` (`557 → 696`), prose decode `+22.2%` (`441 → 539`).
+- **Control-row provenance (corrections.md C36):** the `v0.8.0` stock control row (39,517 / 655.6 / 1,353.7 / 498.0) is recorded in this report's table; the control re-run raw artifacts are not retained in the shipped campaign JSON. The 2026-12-18 Basalt v0.8.0 matrix stock row (`official-nvfp4` × `dflash2`: 39,517 / 656 / 1,354 / 498) is the JSON-traceable variant; the delta is single-run spread. Flagged, not reconciled.
+- **Splice-base identity (corrections.md C37):** the campaign JSON's `upstream.target_checkpoint` field names the RadixArk checkpoint family, while this report's stock-control values and the verification text identify the official-NVFP4-09bc931b pack as the splice base; canonical dataset rows use the report-identified base pack.

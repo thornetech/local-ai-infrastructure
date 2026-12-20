@@ -8,8 +8,9 @@ behind every choice.
 
 This project documents the architecture, deployment practices, and
 engineering decisions behind a self-hosted inference environment using
-two RTX 5090 GPUs. Five benchmark campaign generations produced 2,584
-measurements covering throughput, time-to-first-token latency, memory
+two RTX 5090 GPUs. Five benchmark campaign generations plus three
+v0.8.0-era campaigns (2026-12-18→20) produced 3,212 measurements
+covering throughput, time-to-first-token latency, memory
 capacity, GPU power in watts, and production task reliability,
 reconciled into a machine-readable dataset where each headline number
 traces to a cited artifact with its scope, derivation, and limits. The
@@ -17,13 +18,16 @@ research inventory also preserves earlier historical work from the
 pre-basalt NInfer era.
 
 **Interactive dashboard:** [thornetech.github.io/local-ai-infrastructure](https://thornetech.github.io/local-ai-infrastructure/):
-the chart-first research view of the same dataset (39 visualizations: GPU
-scaling, context scaling, concurrency, power in watts, whole-system AC power, reliability).
+the chart-first research view of the same dataset (46 visualizations: GPU
+scaling, context scaling, concurrency, power in watts, whole-system AC power, reliability, and the recent v0.8.0 → v0.10.0 campaign eras).
 Offline copy: [`docs/performance/dashboard/`](docs/performance/dashboard/README.md).
 
 **Interactive explorer:** [thornetech.github.io/local-ai-infrastructure/explorer](https://thornetech.github.io/local-ai-infrastructure/explorer):
-filter, inspect, compare, and download the 2,584-measurement benchmark
-dataset (single static page). Offline copy: [`docs/performance/explorer/`](docs/performance/explorer/README.md).
+filter, inspect, compare (2–4 configurations), and download the
+3,212-measurement benchmark dataset across every campaign era —
+multi-select filters, research paths, URL-shareable state, CSV/JSON
+export (single static page). Offline copy:
+[`docs/performance/explorer/`](docs/performance/explorer/README.md).
 
 ## Architecture
 
@@ -65,16 +69,22 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
   tensor-parallel measurements exist on this platform or are claimed.
   [Case study](docs/performance/case-studies/dual-gpu-pcie-tradeoff.md) ·
   [record 002](docs/decision-records/002-expert-split-not-tensor-parallel.md)
-- **Two independent instances beat one big model for the measured
-  workload:** 1.93× aggregate decode (1,691.3 vs 878.0 tok/s) on a
-  short-output 128K retrieval task (not continuous batching, not sustained
-  long-form generation).
+- **Two independent instances outperformed one shared-model instance for
+  the measured workload:** 1.93× aggregate decode (1,691.3 vs 878.0 tok/s)
+  on a short-output 128K retrieval task (not continuous batching, not
+  sustained long-form generation). Baseline boundary (findings F4): the
+  comparison is two independent instances of the SAME model vs ONE
+  instance of that same model — not against a larger model, not against
+  tensor parallelism (no tensor-parallel measurements exist on this
+  platform), and not against a model split across GPUs.
   [Record 001](docs/decision-records/001-two-lanes-one-gpu-each.md)
 - **1M-token context fits one 32 GiB card.** ~11.5k tok/s cold prefill
-  (87.3 s client wall, cache-miss verified), int8 KV at 12,189 B/token,
-  peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom at measurement
-  time). Quality at 1M is **retrieval only**; no million-token
-  reasoning evaluation exists.
+  (87.3 s client wall, cache-miss verified; the 87.3 s wall / ~11.5k tok/s
+  figures include the 996,223-token reproduction prompt — RC1-R21 —
+  distinct from the exact 10⁶-token fixture, RC1-R05; do not merge the two
+  prompt identities), int8 KV at 12,189 B/token, peak VRAM 31,358–31,418
+  MiB of 32,607 (3.6–3.8% headroom at measurement time). Quality at 1M is
+  **retrieval only**; no million-token reasoning evaluation exists.
   [Case study](docs/performance/case-studies/one-million-context-single-gpu.md)
 - **Speculative decoding is workload-conditional.** Up to 3.42× on highly
   draftable structured prompts at 95.4% acceptance; 1.4–1.6× on
@@ -85,8 +95,8 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
 ### Recent single-GPU studies (`v0.8.0` – `v0.10.0`)
 
 - **Basalt `v0.8.0` & RadixArk section isolation:** +5–9% decode and −2.7 GiB VRAM on the same pack; `official-nvfp4` reaches 39.5k prefill / 1,354 struct decode (`6/7` tool probe), and section-transplant isolation proves the `P2` refusal is a code × layout-rounding interaction. [Report](docs/performance/basalt-v0.8.0-single-gpu.md)
-- **Domain-adapted DFlash2 & model soup (`v0.10.0`):** Low-LR (`5e-5`) warm-start fine-tuning + 50/50 weight interpolation (`soup_a050`) verified 5/5 byte-identical lossless; `v0.10.0` + `soup_a050` hits 695.7 conv / 1,432.7 struct / 539.0 prose tok/s. [Case study](docs/performance/case-studies/dflash2-domain-adaptation.md)
-- **Muse Glimmer 1.5 30B vs Qwen4-35B-A3B (`v0.10.0`):** Dense 30B NVFP4 (`19–20 GiB` VRAM, `1,810.9` agg tok/s at `c=64`, `512K` NIAH hit on `--kv nvfp4`) vs MoE 35B-A3B (`2.8×` faster prefill, `3×` faster task latency, `4.9–7.1×` faster long-context retrieval). [Case study](docs/performance/case-studies/muse-glimmer-vs-qwen4.md)
+- **Domain-adapted DFlash2 & model soup (`v0.10.0`):** Low-LR (`5e-5`) warm-start fine-tuning + 50/50 weight interpolation (`soup_a050`) verified 5/5 byte-identical lossless; `v0.10.0` + `soup_a050` hits 695.7 conv / 1,432.7 struct / 539.0 prose tok/s (the Phase-2 full-training arm was a negative result — warm-start forgetting, not promoted). [Case study](docs/performance/case-studies/dflash2-domain-adaptation.md)
+- **Muse Glimmer 1.5 30B vs Qwen4-35B-A3B (`v0.10.0`):** Dense 30B NVFP4 (`19–20 GiB` VRAM, `1,810.9` agg tok/s at `c=64` — Muse; configured `--max-running 64`; Qwen4 concurrency untested above its configured `--max-running 4`, no comparative winner is declared; `512K`-target NIAH hit (420,762 actual prompt tokens; nominal target ≠ tokenized length) on `--kv nvfp4`) vs MoE 35B-A3B (`2.8×` faster prefill, `3×` faster task latency, `4.9–7.1×` faster long-context retrieval). [Case study](docs/performance/case-studies/muse-glimmer-vs-qwen4.md)
 - **GPU power is reported in watts, scoped per figure.** Sampled
   single-GPU 1M decode runs: 535–572 W (GPU telemetry, ~1 s sampling); the
   configured 600 W per-card limit is never presented as consumption, and
@@ -147,11 +157,12 @@ owner-reported.
 - **Evidence scale:** ~100 experiment directories · ~350+ cells · ~430+
   invocations · ≥14,300 token-accounted requests · ≥212M prompt tokens
   (one campaign, verified floor) · ~44,460 retained telemetry samples ·
-  five campaign generations with retained measurements (plus the pre-basalt
-  NInfer era; six eras total). Counting units and full extent:
+  five campaign generations with retained measurements plus three
+  v0.8.0-era campaigns (2026-12-18→20) (plus the pre-basalt NInfer era;
+  nine eras total). Counting units and full extent:
   [`inventory.md`](docs/performance/inventory.md).
 
-Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
+Dataset: **3212 measurements** · **147 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 ## The 16 research categories
 
@@ -214,7 +225,7 @@ evidence-based engineering decision records:
 
 | You want to… | Go to |
 |---|---|
-| Read the whole research track | [`docs/performance/`](docs/performance/README.md) — findings F1–F10, methodology, limitations, corrections, charts |
+| Read the whole research track | [`docs/performance/`](docs/performance/README.md) — findings F1–F13, methodology, limitations, corrections, charts |
 | Inspect the raw dataset | [`measurements.csv`](docs/performance/data/measurements.csv) · [`evidence-index.csv`](docs/performance/data/evidence-index.csv) · [`schema.md`](docs/performance/data/schema.md) |
 | See what failed / cannot be claimed | [`negative-results.md`](docs/performance/negative-results.md) · [`limitations.md`](docs/performance/limitations.md) |
 | Run the operations runbooks | [`docs/operations/`](docs/operations/service-management.md) — service management, GPU allocation, backup & power, troubleshooting, worked example, monitoring |

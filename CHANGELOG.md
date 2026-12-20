@@ -16,8 +16,27 @@ review.
 
 ### Added
 
+- Dashboard "Recent campaigns (v0.8.0 → v0.10.0)" section: six
+  interactive charts (v0.8.0 pack × drafter matrix, lossless tuning
+  sweep, DFlash2 engine matrix, DFlash2 with model soup, Muse
+  concurrency scaling, Muse GPU power) plus a Muse-vs-Qwen4
+  reliability table; every card links to the explorer with its
+  prefiltered state encoded in the URL hash, and the case studies
+  link into the explorer records they discuss (46 visualizations).
+- `dataset-integration` validation contract: the canonical CSVs are
+  reconciled against the campaign JSON sources (row existence,
+  numeric value equality parsed from the sources, evidence-record
+  and telemetry-window coverage, identifier and pack integrity, and
+  the research-integrity reconstruction rules); the dashboard and
+  explorer fidelity validators reconcile the embedded payload counts
+  against the canonical dataset.
+- `docs/performance/proposed-research-plan.md`: planning-only
+  proposal set (P1–P9) for future research, including the matched
+  Muse-vs-Qwen4 concurrency campaign (levels 1–64) from the external
+  review; nothing in it is executed or implied by current results.
 - Interactive explorer overhaul (research-path browser): multi-select
-  searchable filters across 34 dimensions (model family / exact /
+  searchable filters across 36 dimensions (15 primary, 21 advanced;
+  model family / exact /
   variant-pack, weight and KV-cache quantization kept as separate
   dimensions, engine + version, GPU model / count, serving
   configuration, metric, context, concurrency semantics, workload
@@ -187,6 +206,11 @@ review.
 
 ### Fixed
 
+- Explorer URL handling: a shared link carrying only a research-path
+  id now applies that path's deterministic filter state (previously
+  the path description rendered while the table stayed unfiltered),
+  and "Reset all" clears the comparison selection and output so no
+  stale comparison content survives a reset.
 - UPS scripts: missing or malformed telemetry warns, resets
   confirmations, and does not claim headroom; the displayed strike count
   always reflects the persisted state; strike-state writes are atomic

@@ -333,11 +333,12 @@ verification classifications are defined in
 | Artifact | Contents |
 |---|---|
 | [`data/evidence-index.csv`](data/evidence-index.csv) | One row per source evidence record (stable `evidence_id`; campaign, hardware, engine, workload, sample count, verification class, limitations). |
-| [`data/measurements.csv`](data/measurements.csv) | One row per measurement value (metric, value, unit, baseline, derivation, verification level). |
-| [`data/schema.md`](data/schema.md) | Dataset schema, units conventions, the seven verification classifications, derivation rules. |
+| [`data/measurements.csv`](data/measurements.csv) | One row per measurement value (metric, value, unit, baseline, derivation, verification level). Produced/extended deterministically by [`data/integrate_recent_campaigns.py`](data/integrate_recent_campaigns.py) from the campaign JSON records under the documented reconstruction rules in schema.md. |
+| [`data/schema.md`](data/schema.md) | Dataset schema, units conventions, the seven verification classifications, derivation rules, and the 2026-12-20 research-integrity metadata extension (column vocabularies + reconstruction sources/method/confidence). |
 | [`data/chart-data/`](data/chart-data/) | Per-chart series; every plotted value carries its source reference. |
 | [`charts/`](charts/) | Deterministically regenerated SVG charts + `generate.py`. |
-| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer: filter, inspect, guarded-compare, and download the measured dataset (no backend, no tracking). |
+| [`explorer/`](explorer/README.md) | Self-contained interactive benchmark explorer: multi-select filters over model/quantization/engine/hardware/workload dimensions, research paths, guarded 2–4-way comparison, detail views, and CSV/JSON download (no backend, no tracking; URL-shareable filter state). |
+| [`proposed-research-plan.md`](proposed-research-plan.md) | Proposed matched benchmark campaigns (P1–P9): planning only — not executed; no GPU campaign runs without separate owner authorization. |
 
 The private audit record holds the full source-path mapping; it never enters
 this repository. Sanitized source references point at campaign directories and

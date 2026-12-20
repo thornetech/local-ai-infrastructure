@@ -81,6 +81,12 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
   conversational/prose fixtures; a width-2 configuration collapsed
   −31…−53% per workload into an engine auto-tuner trap (study headline:
   −40%). [Record 004](docs/decision-records/004-speculative-decoder-selection.md)
+
+### Recent single-GPU studies (`v0.8.0` – `v0.10.0`)
+
+- **Basalt `v0.8.0` & RadixArk section isolation:** +5–9% decode and −2.7 GiB VRAM on the same pack; `official-nvfp4` reaches 39.5k prefill / 1,354 struct decode (`6/7` tool probe), and section-transplant isolation proves the `P2` refusal is a code × layout-rounding interaction. [Report](docs/performance/basalt-v0.8.0-single-gpu.md)
+- **Domain-adapted DFlash2 & model soup (`v0.10.0`):** Low-LR (`5e-5`) warm-start fine-tuning + 50/50 weight interpolation (`soup_a050`) verified 5/5 byte-identical lossless; `v0.10.0` + `soup_a050` hits 695.7 conv / 1,432.7 struct / 539.0 prose tok/s. [Case study](docs/performance/case-studies/dflash2-domain-adaptation.md)
+- **Muse Glimmer 1.5 30B vs Qwen4-35B-A3B (`v0.10.0`):** Dense 30B NVFP4 (`19–20 GiB` VRAM, `1,810.9` agg tok/s at `c=64`, `512K` NIAH hit on `--kv nvfp4`) vs MoE 35B-A3B (`2.8×` faster prefill, `3×` faster task latency, `4.9–7.1×` faster long-context retrieval). [Case study](docs/performance/case-studies/muse-glimmer-vs-qwen4.md)
 - **GPU power is reported in watts, scoped per figure.** Sampled
   single-GPU 1M decode runs: 535–572 W (GPU telemetry, ~1 s sampling); the
   configured 600 W per-card limit is never presented as consumption, and

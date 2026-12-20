@@ -2108,10 +2108,8 @@ __WS_PANEL__
   function presetById(id){
     var f=null;PRESETS.forEach(function(p){if(p.id===id)f=p;});return f;}
   function presetLabel(id){var p=presetById(id);return p?p.label:id;}
-  function applyPreset(id){
-    var p=presetById(id);
-    if(!p)return;
-    state.preset=id;
+  // Apply a path's deterministic filter state to `state` (no UI sync).
+  function applyPresetState(p){
     state.f={};
     if(p.state){
       Object.keys(p.state.f||{}).forEach(function(k){
@@ -2125,6 +2123,12 @@ __WS_PANEL__
       state.q="";
     }
     state.page=1;
+  }
+  function applyPreset(id){
+    var p=presetById(id);
+    if(!p)return;
+    state.preset=id;
+    applyPresetState(p);
     syncFilterInputs();
     renderPathDesc();
     manualChange(true);
@@ -2278,6 +2282,7 @@ __WS_PANEL__
     state.page=1;
     state.preset=null;
     state.cmp=[];
+    document.getElementById("compare-out").innerHTML="";
     state.view="table";
     closeDetail();
     syncFilterInputs();
@@ -2335,7 +2340,9 @@ __WS_PANEL__
       if(v)state.ranges[k]=[v[0],v[1]];});
     state.q=o.q||"";
     state.sort=o.sort||null;
-    state.preset=(o.preset&&presetById(o.preset))?o.preset:null;
+    var hp=(o.preset&&presetById(o.preset))?o.preset:null;
+    state.preset=hp;
+    if(hp)applyPresetState(presetById(hp));
     state.cmp=(o.cmp||[]).filter(function(id){return !!ROW_BY_ID[id];}).slice(0,4);
     var view=o.view||"table";
     state.page=1;

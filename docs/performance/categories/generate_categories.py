@@ -79,6 +79,17 @@ WS = {
     "ledger": _read("whole-system-gap-ledger.csv"),
 }
 
+# 2026-12-20 research-integrity extension: the generated category tables
+# remain the DEC-era + whole-system surface (publication rule: "campaigns
+# are disjoint eras; cross-campaign comparison is invalid"). The v0.8.0+
+# era campaigns (Basalt v0.8.0 single-GPU, DFlash2 domain adaptation,
+# Muse Glimmer vs Qwen4) are published from the same canonical dataset in
+# their campaign documents, case studies, the interactive dashboard, and
+# the interactive explorer; their rows are excluded from the generated
+# category tables unless a table explicitly opts in (include_new_era).
+NEW_ERA_CAMPAIGNS = {"V080-SINGLE-GPU", "DF2-DOMAIN-ADAPT",
+                     "MGG-VS-QWEN4"}
+
 # ---------------------------------------------------------------- helpers
 
 def _is_float(text):
@@ -133,7 +144,7 @@ def _num(v):
 
 def q(rows=None, campaign=None, experiments=None, metric=None, unit=None,
       workload=None, context=None, mid=None, nonempty=None,
-      sort_key=None, reverse=False, limit=None):
+      sort_key=None, reverse=False, limit=None, include_new_era=False):
     """Query helper: filter measurement rows by field predicates.
 
     campaign/experiments/unit/context/mid: exact or comma-list membership
@@ -142,9 +153,15 @@ def q(rows=None, campaign=None, experiments=None, metric=None, unit=None,
     nonempty: list of field names that must be non-empty.
     sort_key: field name, tuple/list of field names, or callable(row)->sort
     value.
+    include_new_era: the v0.8.0+ era campaign rows are excluded by
+    default (era-disjointness publication rule); set True only for a
+    table that explicitly renders them.
     """
     rows = MEAS if rows is None else rows
     out = rows
+    if not include_new_era:
+        out = [r for r in out
+               if (r.get("campaign") or "") not in NEW_ERA_CAMPAIGNS]
 
     def _match(field, want, row):
         have = (row.get(field) or "").strip()
@@ -232,6 +249,8 @@ def measurement_table(rows, columns, sort_key=None, limit=None,
 
 
 def tel_table(rows, columns, sort_key=None):
+    rows = [r for r in rows
+            if (r.get("campaign") or "") not in NEW_ERA_CAMPAIGNS]
     if sort_key:
         rows = sorted(rows, key=sort_key)
     if not rows:
@@ -305,6 +324,7 @@ table_specs.register(TABLES, table, {
     "q": q, "fmt": fmt, "md_table": md_table, "measurement_table":
     measurement_table, "tel_table": tel_table, "his_table": his_table,
     "stat": stat, "_num": _num, "vdisp": vdisp,
+    "NEW_ERA_CAMPAIGNS": NEW_ERA_CAMPAIGNS,
 })
 
 # ---------------------------------------------------------------- render

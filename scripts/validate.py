@@ -912,11 +912,17 @@ CHECKS["config-consistency"] = check_config_consistency
 # -------------------------------------------------- evidence track
 
 EVIDENCE_ID_RE = re.compile(r"^(?:RC1-[RS]\d{2,3}|CMP7-\d{3}|NGC-\d{3}|"
-                            r"REC[4578THN]-\d{2,3})$")
+                            r"REC[4578THN]-\d{2,3}|V80-\d{3}|DF2-\d{3}|"
+                            r"MGG-\d{3})$")
 MEASUREMENT_ID_RE = re.compile(r"^M\d{3,}$")
+# 2026-12-20 research-integrity extension: the three campaigns merged
+# after the dataset freeze (Basalt v0.8.0 single-GPU era, DFlash2 domain
+# adaptation, Muse Glimmer vs Qwen4) join the campaign vocabulary.
 CAMPAIGN_VOCAB = {"DEC1-HISTORICAL", "DEC4-FLASHNEXT", "DEC5-QWEN4",
-                  "DEC7-ENGINE-PACK", "DEC8-NEXTGEN", "NINFER-ERA"}
-CAMPAIGN_TOKENS = ("DEC1", "DEC4", "DEC5", "DEC7", "DEC8", "NINFER")
+                  "DEC7-ENGINE-PACK", "DEC8-NEXTGEN", "NINFER-ERA",
+                  "V080-SINGLE-GPU", "DF2-DOMAIN-ADAPT", "MGG-VS-QWEN4"}
+CAMPAIGN_TOKENS = ("DEC1", "DEC4", "DEC5", "DEC7", "DEC8", "NINFER",
+                   "V080", "DF2", "MGG")
 VERIFICATION_CLASSES = {"MEASURED", "INDEPENDENTLY RE-DERIVED",
                         "HISTORICALLY DOCUMENTED", "DERIVED", "ESTIMATED",
                         "UNVERIFIED", "EXCLUDED"}
@@ -929,7 +935,11 @@ UNIT_VOCAB = {"%", "B", "B/token", "GB/s", "GiB", "GB", "J", "kJ", "KB/token",
               "J/token", "cells",
               # Phase 6J additions (schema.md documents each):
               "tokens", "tokens/draft", "C", "windows", "tasks", "count",
-              "ms/window"}
+              "ms/window",
+              # 2026-12-20 research-integrity additions (schema.md
+              # documents each):
+              "nats", "probes (of 7)", "probes (of 10)", "probes (of 2)",
+              "tasks (of 16)", "checks (of 14)", "prompts (of 5)"}
 NONNUMERIC_UNITS = {"unit tests / solved"}
 POWER_UNITS = {"W", "Wh", "J", "kJ", "kWh", "J/token"}
 SCOPE_TOKENS = ("scope", "telemetry", "gpu", "wall", "configured", "limit",
@@ -945,6 +955,52 @@ MEASUREMENT_6J_COLS = ["data_class", "gpu_config", "gpu_scope", "concurrency",
                        "concurrency_semantics", "spec_config", "cache_state",
                        "stat_summary", "variability_sd", "comparison_class",
                        "telemetry_ref", "sampling_interval_s", "experiment_id"]
+# 2026-12-20 research-integrity extension (schema.md: "Research-integrity
+# metadata extension"): additive columns distinguishing model identity,
+# quantization dimensions (weight vs KV-cache are NEVER merged), engine and
+# serving configuration, hardware state, workload token accounting, and
+# evaluation disposition. Empty = unrecorded; the explorer and exports
+# surface the explicit unrecorded state rather than hiding rows.
+MEASUREMENT_RI_COLS = [
+    "model_family", "model_exact", "model_variant", "architecture",
+    "total_params_b", "active_params_b", "variant_class", "pack_provider",
+    "calibration_variant", "drafter_model",
+    "weight_quant", "dense_quant", "kv_quant", "activation_quant",
+    "drafter_quant",
+    "engine_build", "serving_mode", "max_running_requests", "batch_config",
+    "spec_method", "spec_width", "spec_depth", "tuning_config",
+    "gpu_model", "gpu_count", "vram_capacity_mib", "pcie_config",
+    "p2p_status", "power_limit_w", "hardware_tuning",
+    "context_nominal", "context_actual_tokens", "output_tokens",
+    "disposition",
+]
+RI_VOCABS = {
+    "architecture": {"moe", "dense"},
+    "variant_class": {"base", "fine-tune", "model-soup", "reconverted",
+                      "section-transplant", "control"},
+    "pack_provider": {"RadixArk", "engine-author", "Meta", "derived"},
+    "calibration_variant": {"modelopt-calibrated", "error-feedback-gptq",
+                            "nvfp4-qat-release", "unrecorded"},
+    "drafter_model": {"dflash2-395m", "dflash2-395m-finetuned",
+                      "dflash2-meta-assistant", "mtp", "none"},
+    "weight_quant": {"nvfp4", "mxfp8"},
+    "dense_quant": {"q6_k", "q8_0", "int8-row"},
+    "kv_quant": {"int8", "fp16", "nvfp4"},
+    "drafter_quant": {"bf16-raw", "q8_0-tensors"},
+    "serving_mode": {"bench", "gate-serve", "serve"},
+    "spec_method": {"dflash2", "mtp", "plain", "none", "suffix-drafts"},
+    "gpu_model": {"RTX 5090"},
+    "pcie_config": {"gen4-x16"},
+    "p2p_status": {"patched-enabled"},
+    "hardware_tuning": {"lact-nonstock"},
+    "disposition": {"pass", "fail", "rejected", "not-promoted", "promoted",
+                    "negative-result", "control"},
+    "gpu_count": {"1", "2"},
+}
+RI_NUMERIC_COLS = ["total_params_b", "active_params_b",
+                   "max_running_requests", "spec_width", "spec_depth",
+                   "context_actual_tokens", "power_limit_w",
+                   "vram_capacity_mib"]
 DATA_CLASSES = {"empirical", "repetition", "telemetry-summary",
                 "historical-reference", "synthetic"}
 GPU_CONFIGS = {"single", "dual-peer", "dual-layer-split",
@@ -1044,6 +1100,10 @@ def check_evidence_dataset(root):
     for col in MEASUREMENT_6J_COLS:
         if col not in meas_fields:
             problems.append(f"measurements.csv missing Phase 6J column: {col}")
+    for col in MEASUREMENT_RI_COLS:
+        if col not in meas_fields:
+            problems.append(f"measurements.csv missing research-integrity "
+                            f"column: {col}")
     if problems:
         return fail("evidence-dataset", problems)
 
@@ -1248,6 +1308,37 @@ def check_evidence_dataset(root):
             if data_class and data_class != "empirical":
                 problems.append(f"{mid}: script-verified measurement row "
                                 f"carries data_class {data_class!r}")
+        # ---- 2026-12-20 research-integrity column checks ----
+        for col, vocab in RI_VOCABS.items():
+            val = (row.get(col) or "").strip()
+            if val and val not in vocab:
+                problems.append(f"{mid}: {col} {val!r} outside the "
+                                "documented research-integrity vocabulary")
+        for col in RI_NUMERIC_COLS:
+            val = (row.get(col) or "").strip()
+            if val and not _is_number(val):
+                problems.append(f"{mid}: {col} {val!r} not numeric")
+        # quantization-dimension separation: the recorded free-text
+        # configuration and the structured columns must agree, and weight
+        # vs KV-cache quantization are never merged into one field.
+        ql = (row.get("quantization") or "").lower()
+        wq = (row.get("weight_quant") or "").strip()
+        kvq = (row.get("kv_quant") or "").strip()
+        if "mxfp8 experts" in ql and wq and wq != "mxfp8":
+            problems.append(f"{mid}: weight_quant {wq!r} contradicts the "
+                            "recorded MXFP8 experts configuration")
+        if "nvfp4 experts" in ql and wq and wq != "nvfp4":
+            problems.append(f"{mid}: weight_quant {wq!r} contradicts the "
+                            "recorded NVFP4 experts configuration")
+        if re.search(r"kv int8", ql) and kvq and kvq != "int8":
+            problems.append(f"{mid}: kv_quant {kvq!r} contradicts the "
+                            "recorded KV int8 configuration")
+        if re.search(r"kv fp16", ql) and kvq and kvq != "fp16":
+            problems.append(f"{mid}: kv_quant {kvq!r} contradicts the "
+                            "recorded KV fp16 configuration")
+        if re.search(r"kv nvfp4", ql) and kvq and kvq != "nvfp4":
+            problems.append(f"{mid}: kv_quant {kvq!r} contradicts the "
+                            "recorded KV nvfp4 configuration")
         # duplicate-ingestion guard: rows identical across ALL config-
         # distinguishing fields are double-ingestions. The key includes
         # gpu_config, gpu_scope, quantization, engine_version, concurrency,
@@ -1301,7 +1392,8 @@ def check_claim_references(root):
     with open(meas_path, newline="", encoding="utf-8") as handle:
         meas_ids = {r["measurement_id"] for r in _csv.DictReader(handle)}
     token_re = re.compile(r"\b(?:RC1-[RSV]\d{2,3}|CMP7-\d{3}|NGC-\d{3}|"
-                          r"REC[4578THN]-\d{2,3}|M\d{3,})\b")
+                          r"REC[4578THN]-\d{2,3}|V80-\d{3}|DF2-\d{3}|"
+                          r"MGG-\d{3}|M\d{3,})\b")
     checked = 0
     targets = ["README.md", "bench/README.md", "docs/reproducing.md"]
     for rel in repo_files(root, "docs/performance", (".md",)):

@@ -47,6 +47,20 @@ MEASUREMENT_FIELDS = [
     "concurrency_semantics", "spec_config", "cache_state", "stat_summary",
     "variability_sd", "comparison_class", "telemetry_ref",
     "sampling_interval_s", "experiment_id",
+    # 2026-12-20 research-integrity extension (additive; schema.md
+    # documents each column and the reconstruction rules for historical
+    # rows; empty = unrecorded, surfaced explicitly, never hidden).
+    "model_family", "model_exact", "model_variant", "architecture",
+    "total_params_b", "active_params_b", "variant_class", "pack_provider",
+    "calibration_variant", "drafter_model",
+    "weight_quant", "dense_quant", "kv_quant", "activation_quant",
+    "drafter_quant",
+    "engine_build", "serving_mode", "max_running_requests", "batch_config",
+    "spec_method", "spec_width", "spec_depth", "tuning_config",
+    "gpu_model", "gpu_count", "vram_capacity_mib", "pcie_config",
+    "p2p_status", "power_limit_w", "hardware_tuning",
+    "context_nominal", "context_actual_tokens", "output_tokens",
+    "disposition",
 ]
 
 

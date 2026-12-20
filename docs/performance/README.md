@@ -36,7 +36,7 @@ computed fields (DEC7 CMP7-010: "no inflated or fabricated figures found";
 DEC8 NGC-012: 80/80 per-config checks matched). Negative results, rejected
 configs, one undiagnosed fault, and the full correction history are preserved.
 
-Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
+Dataset: **3212 measurements** · **147 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(Recomputed from the canonical CSVs by the `research-counts` validator; the
 research extent (~100 experiment directories, ~350+ cells, ≥14,300

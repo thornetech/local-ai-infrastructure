@@ -29,6 +29,7 @@ def register(TABLES, table, H):
     MEAS = H["MEAS"]
     TEL = H["TEL"]
     HIS = H["HIS"]
+    _NEW_ERA = H.get("NEW_ERA_CAMPAIGNS", frozenset())
 
     # Campaign-purity: table ids encode their era (tNN_<era>_*). Each grid
     # table and q-based table renders ONLY its own era's rows — the
@@ -98,6 +99,13 @@ def register(TABLES, table, H):
                    context_order=None, experiment_re=None, limit=None):
         def g(r, f):
             return (r.get(f) or "").strip()
+
+        # Era-disjointness publication rule: the v0.8.0+ era campaigns
+        # are excluded from the generated category tables (their rows
+        # are published in the campaign documents / dashboard / explorer
+        # from the same canonical dataset).
+        rows = [r for r in rows
+                if (r.get("campaign") or "") not in _NEW_ERA]
 
         camp = _derive_campaign(_CUR["tid"])
         if camp:

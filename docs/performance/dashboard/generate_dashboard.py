@@ -1327,6 +1327,10 @@ def downloads_html(ctx):
         with open(os.path.join(ctx.root, "data", name), encoding="utf-8",
                   newline="") as fh:
             return sum(1 for _ in csv.DictReader(fh))
+
+    def n_chart_data():
+        cd = os.path.join(ctx.root, "data", "chart-data")
+        return len([n for n in os.listdir(cd) if n.endswith(".csv")])
     items = [
         ("measurements.csv",
          f"All {len(ctx.measurements):,} measurement rows (canonical dataset)",
@@ -1346,7 +1350,8 @@ def downloads_html(ctx):
          "references",
          f"{GH_BASE}/blob/main/docs/performance/data/"
          "historical-references.csv"),
-        ("chart-data/", "20 chart-series CSVs with per-row provenance",
+        ("chart-data/",
+         f"{n_chart_data()} chart-series CSVs with per-row provenance",
          f"{GH_BASE}/tree/main/docs/performance/data/chart-data"),
         ("schema.md", "Dataset schema, units, derivation rules",
          f"{GH_PERF}/data/schema.md"),

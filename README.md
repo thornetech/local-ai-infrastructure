@@ -151,7 +151,7 @@ owner-reported.
   NInfer era; six eras total). Counting units and full extent:
   [`inventory.md`](docs/performance/inventory.md).
 
-Dataset: **2584 measurements** · **126 evidence records** · **19 charts** · **24 chart datasets** · **14 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
+Dataset: **3212 measurements** · **147 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 ## The 16 research categories
 

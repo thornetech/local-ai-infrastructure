@@ -873,6 +873,71 @@ def main():
                 real_root, "dataset-integration",
                 "positive: dataset integration passes on the real tree")
 
+        # 2026-12-20 facet-count contract: a payload/CSV facet divergence
+        # and a tampered canonical family value must both be rejected.
+        ehtml_rel = os.path.join("docs/performance/explorer/index.html")
+        if os.path.isfile(meas) and os.path.isfile(
+                os.path.join(real_root, ehtml_rel)):
+            tmp = make_temp_copy(real_root, base)
+            ehtml_path = os.path.join(tmp, ehtml_rel)
+            import json as _json_fc
+            import re as _re_fc
+            with open(ehtml_path, encoding="utf-8") as fh:
+                _text = fh.read()
+            _m = _re_fc.search(
+                r'(<script type="application/json" id="explorer-data">)'
+                r'(.*?)(</script>)', _text, _re_fc.S)
+            _tampered = False
+            if _m:
+                _pl = _json_fc.loads(_m.group(2).replace("<\\/", "</"))
+                _flds = _pl.get("fields", [])
+                if "weight_quant" in _flds:
+                    _ci = _flds.index("weight_quant")
+                    for _arr in _pl.get("measurements", []):
+                        if _ci < len(_arr) and _arr[_ci] == "nvfp4":
+                            _arr[_ci] = "nvfp4-tampered"
+                            _tampered = True
+                            break
+            if _tampered:
+                _new = _json_fc.dumps(_pl, ensure_ascii=False,
+                                      separators=(",", ":"))
+                _repl = (_text[:_m.start(2)] + _new.replace("</", "<\\/")
+                         + _text[_m.end(2):])
+                with open(ehtml_path, "w", encoding="utf-8") as fh:
+                    fh.write(_repl)
+            controls.expect_validate_rejects(
+                tmp, "facet-counts",
+                "negative: tampered payload facet value rejected")
+            shutil.rmtree(tmp)
+
+            tmp = make_temp_copy(real_root, base)
+            tam_path = os.path.join(tmp, meas)
+            import csv as _csv_fc
+            with open(tam_path, newline="", encoding="utf-8") as fh:
+                rdr = _csv_fc.DictReader(fh)
+                tam_fields = rdr.fieldnames
+                tam_rows = list(rdr)
+            _done = False
+            for _r in tam_rows:
+                if _r.get("model_family") == "Muse-Glimmer-1.5-30B":
+                    _r["model_family"] = "Muse-Tampered"
+                    _done = True
+                    break
+            with open(tam_path, "w", newline="", encoding="utf-8") as fh:
+                wtr = _csv_fc.DictWriter(fh, fieldnames=tam_fields,
+                                         lineterminator="\n")
+                wtr.writeheader()
+                wtr.writerows(tam_rows)
+            assert _done, "no Muse row found to tamper"
+            controls.expect_validate_rejects(
+                tmp, "facet-counts",
+                "negative: tampered canonical family value rejected")
+            shutil.rmtree(tmp)
+
+            controls.expect_validate_ok_or_skip(
+                real_root, "facet-counts",
+                "positive: facet counts pass on the real tree")
+
         tmp = make_temp_copy(real_root, base)
         append(os.path.join(tmp, "docs/performance/README.md"),
                "\nSee RC1-R99 for details.\n")

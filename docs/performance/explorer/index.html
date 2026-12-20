@@ -44,6 +44,10 @@ header{border-bottom:1px solid var(--line);background:var(--panel);
 .theme-btn{margin-left:auto}
 .scale{margin:0 0 .55rem;font-size:.78rem;color:var(--muted);line-height:1.5}
 .scale strong{color:var(--fg)}
+  .scope{margin:0 0 .5rem}
+  .scope summary{font-size:.78rem;color:var(--muted);cursor:pointer}
+  .scope .scale{margin:.4rem 0 .25rem}
+  .scope-note{margin:0;font-size:.75rem;color:var(--muted);line-height:1.5}
 
 /* ---------- toolbar ---------- */
 .toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;
@@ -113,6 +117,8 @@ details.adv .inner{padding:0 .7rem .7rem}
 .ms-list input[type=checkbox]{accent-color:var(--accent)}
 .ms-list .n{color:var(--muted);font-size:.72rem;margin-left:auto}
 .ms-list .hide{display:none}
+  .ms-list label.zero{opacity:.42}
+  .ms-list label.zero .n{font-style:italic}
 .ms-actions{display:flex;gap:.4rem;padding:.3rem .45rem;border-top:1px solid var(--line)}
 .ms-actions button{font-size:.72rem;padding:.15rem .45rem}
 
@@ -174,7 +180,8 @@ td.num.pos{color:var(--ok)} td.num.neg{color:var(--warn)}
 
 /* ---------- presets / paths ---------- */
 .paths{margin:0 0 .9rem}
-.paths h2{font-size:.95rem;margin:0 0 .35rem}
+  .paths summary{font-size:.95rem;font-weight:600;cursor:pointer;margin:0 0 .35rem}
+  .paths summary:hover{color:var(--accent)}
 .paths .note{font-size:.78rem;color:var(--muted);margin:.15rem 0 .5rem;max-width:80rem}
 .path-grid{display:flex;flex-wrap:wrap;gap:.4rem}
 .path-btn{font:inherit;font-size:.78rem;padding:.32rem .6rem;border:1px solid var(--line);
@@ -284,11 +291,7 @@ footer a{color:var(--accent)}
       <h1>Benchmark explorer</h1>
       <p class="sub">Filter, inspect, compare, and download the measured
       benchmark evidence for <code>local-ai-infrastructure</code>.
-      Historical research data only — every row is a measured / derived /
-      historically-documented / estimated record from the sanitized
-      dataset; synthetic fixture output is separate and not shown here.
-      Results are identified by model, quantization, engine, and workload —
-      not by internal campaign codes.</p>
+      Historical research data only.</p>
       <nav class="hd-links" aria-label="Repository documentation">
         <a href="https://github.com/thornetech/local-ai-infrastructure">repository</a>
         <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/README.md">research index</a>
@@ -300,7 +303,15 @@ footer a{color:var(--accent)}
       <button type="button" class="btn theme-btn" id="theme-toggle"
         aria-label="Toggle light and dark theme">Dark</button>
     </div>
-    <p class="scale"><strong>Dataset scale:</strong> 3,212 measurements · 147 evidence records · 1,220 repetition records · 17 telemetry windows · 442 historical references · 16 research categories (the explorer embeds the measurement rows with joined evidence metadata plus the full evidence catalog; the remaining catalogs live in the repository dataset). <strong>Tested on:</strong> 2× NVIDIA GeForce RTX 5090 (31.84 GiB each, PCIe peer-to-peer, no NVLink) · Ubuntu 26.04.1 · kernel 7.0.0-44-generic · NVIDIA driver 620.70.06 · CUDA 13.4 · basalt engine eras v0.6.0–v0.10.0 — <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/hardware-reference.md">hardware &amp; software</a> · <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/data/schema.md">dataset &amp; schema</a></p>
+    <details class="scope">
+      <summary>Dataset scale, scope &amp; hardware</summary>
+      <p class="scale"><strong>Dataset scale:</strong> 3,212 measurements · 147 evidence records · 1,220 repetition records · 17 telemetry windows · 442 historical references · 16 research categories (the explorer embeds the measurement rows with joined evidence metadata plus the full evidence catalog; the remaining catalogs live in the repository dataset). <strong>Tested on:</strong> 2× NVIDIA GeForce RTX 5090 (31.84 GiB each, PCIe peer-to-peer, no NVLink) · Ubuntu 26.04.1 · kernel 7.0.0-44-generic · NVIDIA driver 620.70.06 · CUDA 13.4 · basalt engine eras v0.6.0–v0.10.0 — <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/hardware-reference.md">hardware &amp; software</a> · <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/data/schema.md">dataset &amp; schema</a></p>
+      <p class="scope-note">Every row is a measured / derived /
+      historically-documented / estimated record from the sanitized
+      dataset; synthetic fixture output is separate and not shown here.
+      Results are identified by model, quantization, engine, and workload —
+      not by internal campaign codes.</p>
+    </details>
     <div class="toolbar" role="search">
       <div class="searchbox">
         <input type="search" id="f-search" autocomplete="off"
@@ -361,16 +372,17 @@ footer a{color:var(--accent)}
 </aside>
 
 <main>
-  <section class="paths" aria-labelledby="paths-title">
-    <h2 id="paths-title">Research paths</h2>
+  <details class="paths" id="paths-fold">
+    <summary id="paths-title">Research paths</summary>
     <p class="note">Curated entry points over the same verified data: each
     path states its research question, applies a deterministic filter
     state (shareable via the URL), and lists its evidence scope and
     limitations. Only paths supported by retained measurements are exposed.
-    Manual filtering clears the active path.</p>
+    Manual filtering clears the active path; the fold opens automatically
+    while a path is active.</p>
     <div class="path-grid" id="path-buttons" role="group" aria-labelledby="paths-title"></div>
     <div id="path-desc" hidden></div>
-  </section>
+  </details>
 
   <div class="chips" id="chips" aria-live="polite"></div>
   <p class="status" id="status" aria-live="polite"></p>
@@ -747,6 +759,19 @@ footer a{color:var(--accent)}
         return UNREC;}}
   ];
   var DIM_BY_ID={};DIMENSIONS.forEach(function(d){DIM_BY_ID[d.id]=d;});
+  // Option universe per dimension: every value observed across the full
+  // dataset (so facet-filtered options with zero results stay visible
+  // and countable); static dimensions use their declared list.
+  var DIM_UNIVERSE={};
+  DIMENSIONS.forEach(function(d){
+    if(d.static){
+      DIM_UNIVERSE[d.id]=d.options.map(function(o){
+        var m=o.match(/value="([^"]+)"/);return m?m[1]:"";});
+    }else{
+      var s={};ROWS.forEach(function(r){s[d.value(r)]=1;});
+      DIM_UNIVERSE[d.id]=Object.keys(s).sort();
+    }
+  });
 
   // --- state ----------------------------------------------------------------
   var state={
@@ -795,16 +820,28 @@ footer a{color:var(--accent)}
     wrap.appendChild(btn);wrap.appendChild(pop);
     host.appendChild(wrap);
 
+    // Facet counts: conditioned on every OTHER active filter (plus the
+    // search query and numeric ranges) — a dimension never zeroes its
+    // own options. The option universe is the full dataset vocabulary,
+    // so options excluded by other filters stay visible with a zero
+    // count instead of disappearing.
     function counts(){
       var c={};
       ROWS.forEach(function(r){
+        if(!facetBasePasses(r,dim.id))return;
         var v=dim.value(r);
         c[v]=(c[v]||0)+1;});
       return c;
     }
+    function optLabel(v,n,checked){
+      return '<label'+(n===0?' class="zero" title="0 rows under the '+
+        'other active filters"':"")+'><input type="checkbox" value="'+
+        esc(v)+'"'+(checked?" checked":"")+'>'+esc(v)+
+        '<span class="n">'+n+"</span></label>";
+    }
     function renderList(){
       var c=counts();
-      var vals=Object.keys(c).sort();
+      var vals=DIM_UNIVERSE[dim.id];
       if(dim.static){
         // Closed vocabulary: render the static option markup, ordered by
         // the dimension's declared list, with live counts appended.
@@ -813,18 +850,19 @@ footer a{color:var(--accent)}
           var v=m?m[1]:"";
           var n=c[v]||0;
           var checked=(state.f[dim.id]||[]).indexOf(v)!==-1;
-          return o.replace("</label>",
+          var out=o.replace("</label>",
             '<span class="n">'+n+"</span></label>").replace(
             '<input type="checkbox"',
             '<input type="checkbox"'+(checked?" checked":""));
+          if(n===0)out=out.replace("<label>",
+            '<label class="zero" title="0 rows under the other active filters">');
+          return out;
         }).join("");
       }else{
         list.innerHTML=vals.map(function(v){
-          var n=c[v];
+          var n=c[v]||0;
           var checked=(state.f[dim.id]||[]).indexOf(v)!==-1;
-          return '<label><input type="checkbox" value="'+esc(v)+'"'+
-            (checked?" checked":"")+'>'+esc(v)+
-            '<span class="n">'+n+"</span></label>";
+          return optLabel(v,n,checked);
         }).join("");
       }
       Array.prototype.forEach.call(list.querySelectorAll("input[type=checkbox]"),
@@ -911,6 +949,36 @@ footer a{color:var(--accent)}
 
   // --- filtering (OR within a dimension, AND across dimensions) -----------
   var lastExcluded={ctx:0,conc:0,val:0};
+  // Range evaluation shared by the result filter and the facet-count
+  // base: the first range that excludes the row, or null. Rows without
+  // a parseable number are excluded by an active range (counted for
+  // the status line), never treated as zero.
+  function rangeExclusion(r){
+    var rc=state.ranges.ctx, rn=state.ranges.conc, rv=state.ranges.val;
+    if(rc[0]!==null||rc[1]!==null){
+      var n=ctxNumber(r.context_length);
+      if(n===null)return "ctx";
+      if(rc[0]!==null&&n<rc[0])return "ctx";
+      if(rc[1]!==null&&n>rc[1])return "ctx";
+    }
+    if(rn[0]!==null||rn[1]!==null){
+      var c=concNumber(r);
+      if(c===null)return "conc";
+      if(rn[0]!==null&&c<rn[0])return "conc";
+      if(rn[1]!==null&&c>rn[1])return "conc";
+    }
+    if(rv[0]!==null||rv[1]!==null){
+      var iv=rowNumber(r);
+      if(iv===null)return "val";
+      if(rv[0]!==null&&iv[1]<rv[0])return "val";
+      if(rv[1]!==null&&iv[0]>rv[1])return "val";
+    }
+    return null;
+  }
+  function queryOk(r){
+    var q=state.q.trim().toLowerCase();
+    return !q||searchHay(r).indexOf(q)!==-1;
+  }
   function matchesDims(r){
     for(var id in state.f){
       var sel=state.f[id];
@@ -933,35 +1001,28 @@ footer a{color:var(--accent)}
       (r.serving_mode||"")+" "+(r.spec_method||"")+" "+
       (r.model_exact||"")+" "+(r.variant_class||"")).toLowerCase();
   }
+  // Facet-count base: every active constraint EXCEPT the dimension being
+  // counted (a dimension's own multi-select never zeroes its options,
+  // preserving OR-within-dimension semantics), plus the search query and
+  // the numeric ranges. Single source of truth for the option counts.
+  function facetBasePasses(r,excludeId){
+    for(var id in state.f){
+      if(id===excludeId)continue;
+      var sel=state.f[id];
+      if(!sel||!sel.length)continue;
+      var dim=DIM_BY_ID[id];
+      if(!dim)continue;
+      if(sel.indexOf(dim.value(r))===-1)return false;
+    }
+    return rangeExclusion(r)===null&&queryOk(r);
+  }
   function filtered(){
     lastExcluded={ctx:0,conc:0,val:0};
-    var q=state.q.trim().toLowerCase();
-    var rc=state.ranges.ctx, rn=state.ranges.conc, rv=state.ranges.val;
-    var ctxActive=(rc[0]!==null||rc[1]!==null);
-    var concActive=(rn[0]!==null||rn[1]!==null);
-    var valActive=(rv[0]!==null||rv[1]!==null);
     return ROWS.filter(function(r){
       if(!matchesDims(r))return false;
-      if(ctxActive){
-        var n=ctxNumber(r.context_length);
-        if(n===null){lastExcluded.ctx++;return false;}
-        if(rc[0]!==null&&n<rc[0])return false;
-        if(rc[1]!==null&&n>rc[1])return false;
-      }
-      if(concActive){
-        var c=concNumber(r);
-        if(c===null){lastExcluded.conc++;return false;}
-        if(rn[0]!==null&&c<rn[0])return false;
-        if(rn[1]!==null&&c>rn[1])return false;
-      }
-      if(valActive){
-        var iv=rowNumber(r);
-        if(iv===null){lastExcluded.val++;return false;}
-        if(rv[0]!==null&&iv[1]<rv[0])return false;
-        if(rv[1]!==null&&iv[0]>rv[1])return false;
-      }
-      if(q&&searchHay(r).indexOf(q)===-1)return false;
-      return true;
+      var ex=rangeExclusion(r);
+      if(ex){lastExcluded[ex]++;return false;}
+      return queryOk(r);
     });
   }
 
@@ -1933,6 +1994,7 @@ footer a{color:var(--accent)}
     syncPathButtons();
     if(!p){host.hidden=true;host.innerHTML="";return;}
     host.hidden=false;
+    var fold=document.getElementById("paths-fold");if(fold)fold.open=true;
     var n=p.state?filtered().length:null;
     var visuals=(p.visuals||[]).length;
     host.innerHTML="<h3>"+esc(p.label)+"</h3>"+

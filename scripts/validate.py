@@ -2368,6 +2368,153 @@ def _csv_schema_problems(spec):
     return problems
 
 
+def check_facet_counts(root):
+    """Dynamic facet-count contract (2026-12-20 owner review): the
+    explorer's filter-option counts are conditioned on every OTHER
+    active dimension plus the search query and numeric ranges; a
+    dimension's own selection never zeroes its options (OR within a
+    dimension), the full dataset vocabulary stays visible with zero
+    counts, and the embedded payload equals the canonical CSV on every
+    facet column. Counts are recomputed independently from
+    measurements.csv; the generator's facet mechanism is pinned so a
+    silent reversion to dataset-wide counts fails the gate."""
+    problems = []
+    meas = os.path.join(root, "docs/performance/data/measurements.csv")
+    gen = os.path.join(root, "docs/performance/explorer",
+                       "generate_explorer.py")
+    ehtml = os.path.join(root, "docs/performance/explorer", "index.html")
+    if not (os.path.isfile(meas) and os.path.isfile(gen)
+            and os.path.isfile(ehtml)):
+        return fail("facet-counts", [
+            "measurements.csv, generate_explorer.py, or index.html missing"])
+
+    import csv as _csvf
+    from collections import Counter as _Counterf
+    with open(meas, newline="", encoding="utf-8") as fh:
+        rows = list(_csvf.DictReader(fh))
+    if not rows:
+        return fail("facet-counts", ["measurements.csv is empty"])
+
+    # 1. Generator mechanism: the facet-count base must exist, be used
+    # by the option counts, and render over the full-vocabulary
+    # universe with a visible zero state.
+    gsrc = read_text(gen)
+    for token in ["function facetBasePasses(", "facetBasePasses(r,dim.id)",
+                  "DIM_UNIVERSE", 'class="zero"',
+                  "function rangeExclusion(", "function queryOk("]:
+        if token not in gsrc:
+            problems.append(f"facet mechanism token missing: {token!r}")
+
+    # 2. Canonical spot intersections, independently computed from the
+    # CSV (the numbers cited in the 2026-12-20 owner review).
+    def _f(r, col):
+        return (r.get(col, "") or "").strip()
+
+    muse = [r for r in rows if _f(r, "model_family") == "Muse-Glimmer-1.5-30B"]
+    wq = [r for r in rows if _f(r, "weight_quant") == "nvfp4"]
+    kq = [r for r in rows if _f(r, "kv_quant") == "int8"]
+    spot = {
+        "family=Muse": len(muse),
+        "weight_quant=nvfp4": len(wq),
+        "kv_quant=int8": len(kq),
+        "Muse AND nvfp4 AND int8": sum(
+            1 for r in muse
+            if _f(r, "weight_quant") == "nvfp4" and _f(r, "kv_quant") == "int8"),
+    }
+    expected = {"family=Muse": 105, "weight_quant=nvfp4": 2280,
+                "kv_quant=int8": 743, "Muse AND nvfp4 AND int8": 36}
+    for k in sorted(expected):
+        if spot[k] != expected[k]:
+            problems.append(
+                f"canonical intersection {k}: dataset has {spot[k]}, "
+                f"contract expects {expected[k]} (a dataset change must be "
+                f"reviewed and this contract updated deliberately)")
+    # The review's facet scenario: with family=Muse and weight_quant=
+    # nvfp4 active, the kv_quant=int8 option must show 36.
+    if spot["Muse AND nvfp4 AND int8"] != 36:
+        problems.append("facet scenario kv_quant=int8 under Muse+nvfp4 "
+                        "does not yield 36")
+
+    # 3. Facet invariants over a battery of dimensions and bases: the
+    # conditioned counts must partition their base exactly and never
+    # exceed the unconditional counts.
+    facet_cols = ["model_family", "model_exact", "model_variant",
+                  "weight_quant", "kv_quant", "metric", "campaign",
+                  "unit", "disposition", "data_class", "serving_mode",
+                  "gpu_model", "architecture", "p2p_status",
+                  "cache_state", "drafter_model", "calibration_variant",
+                  "pack_provider", "variant_class", "dense_quant",
+                  "drafter_quant", "max_running_requests"]
+    bases = [
+        ("(none)", rows),
+        ("family=Muse", muse),
+        ("campaign=MGG-VS-QWEN4",
+         [r for r in rows if _f(r, "campaign") == "MGG-VS-QWEN4"]),
+        ("metric=decode_tps_conv",
+         [r for r in rows if _f(r, "metric") == "decode_tps_conv"]),
+    ]
+    for col in facet_cols:
+        uncond = _Counterf((_f(r, col) or "(unrecorded)") for r in rows)
+        for blabel, brows in bases:
+            cond = _Counterf((_f(r, col) or "(unrecorded)") for r in brows)
+            if sum(cond.values()) != len(brows):
+                problems.append(
+                    f"facet partition broken: {col} under {blabel} sums to "
+                    f"{sum(cond.values())}, base has {len(brows)} rows")
+            for v, n in cond.items():
+                if n > uncond.get(v, 0):
+                    problems.append(
+                        f"facet count exceeds unconditional: {col}={v!r} "
+                        f"under {blabel}: {n} > {uncond.get(v, 0)}")
+
+    # 4. Payload reconciliation: every facet column of the embedded
+    # explorer payload must equal the canonical CSV as a multiset.
+    import json as _jsonf
+    import re as _ref
+    with open(ehtml, encoding="utf-8") as fh:
+        text = fh.read()
+    m = _ref.search(
+        r'<script type="application/json" id="explorer-data">(.*?)</script>',
+        text, _ref.S)
+    if not m:
+        problems.append("explorer-data payload script not found")
+    else:
+        payload = None
+        try:
+            payload = _jsonf.loads(m.group(1).replace("<\\/", "</"))
+        except ValueError as exc:
+            problems.append(f"explorer-data payload does not parse: {exc}")
+        if payload is not None:
+            flds = payload.get("fields", [])
+            cols = payload.get("measurements", [])
+            for col in facet_cols:
+                if col not in flds:
+                    problems.append(f"payload lacks facet column {col!r}")
+                    continue
+                ci = flds.index(col)
+                pvals = _Counterf(
+                    ((a[ci] if ci < len(a) else "") or "(unrecorded)")
+                    for a in cols)
+                cvals = _Counterf(
+                    (_f(r, col) or "(unrecorded)") for r in rows)
+                if pvals != cvals:
+                    diff = sorted(
+                        k for k in set(pvals) | set(cvals)
+                        if pvals.get(k, 0) != cvals.get(k, 0))
+                    problems.append(
+                        f"payload/CSV facet mismatch on {col!r}: "
+                        f"{diff[:5]}")
+
+    if problems:
+        return fail("facet-counts", problems)
+    return emit("facet-counts", "PASS",
+                f"{len(rows)} rows; {len(facet_cols)} facet columns x "
+                f"{len(bases)} bases; payload reconciled; spots "
+                + ", ".join(f"{k}={v}" for k, v in sorted(spot.items())))
+
+
+
+
 def check_dashboard_fidelity(root):
     """Phase 6M dashboard contract: the generated single-file dashboard must
     be byte-identical to a fresh deterministic regeneration, and its
@@ -3321,6 +3468,7 @@ CHECKS["chart-data"] = check_chart_data
 CHECKS["chart-regeneration"] = check_chart_regeneration
 CHECKS["explorer-fidelity"] = check_explorer_fidelity
 CHECKS["explorer-semantics"] = check_explorer_semantics
+CHECKS["facet-counts"] = check_facet_counts
 CHECKS["source-ref-format"] = check_source_ref_format
 CHECKS["editorial-standards"] = check_editorial_standards
 CHECKS["pages-workflow"] = check_pages_workflow

@@ -59,9 +59,13 @@ python3 -m http.server -d docs/performance/explorer 8000
   pack provider, variant class, dense quantization, drafter quantization,
   max running requests, tuning configuration, context token accounting.
 - **Behavior**: multi-select everywhere (OR within a dimension, AND
-  across dimensions); searchable option lists with live counts; a
-  visible chip per active filter with one-click removal; reset all;
-  live result counts.
+  across dimensions); searchable option lists with **dynamic facet
+  counts** — each option's count is conditioned on every *other*
+  active filter (plus the search query and numeric ranges), so a
+  dimension's own selection never zeroes its options; the full
+  dataset vocabulary stays visible, with zero-result options dimmed
+  and marked `0`; a visible chip per active filter with one-click
+  removal; reset all; live result counts.
 - **Explicit unknown metadata**: every dimension offers an
   `(unrecorded)` option — rows are never silently hidden for missing
   metadata, and filtering on a missing value is a deliberate, visible

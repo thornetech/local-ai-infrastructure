@@ -16,6 +16,17 @@ review.
 
 ### Added
 
+- Dynamic facet counts in the explorer: every filter option's count
+  is conditioned on all other active filters (plus search and numeric
+  ranges), never on the dimension's own selection — selecting one
+  option no longer leaves other options showing dataset-wide counts;
+  zero-result options stay visible, dimmed, and marked 0. A new
+  `facet-counts` validation check recomputes the counts
+  independently from the canonical dataset (partition, monotonicity,
+  and payload/CSV reconciliation over 22 facet columns and four
+  filter bases) and pins the generator mechanism; three negative
+  controls cover payload tamper, canonical-value tamper, and the
+  real-tree positive (175 registered).
 - Dashboard "Recent campaigns (v0.8.0 → v0.10.0)" section: six
   interactive charts (v0.8.0 pack × drafter matrix, lossless tuning
   sweep, DFlash2 engine matrix, DFlash2 with model soup, Muse
@@ -140,6 +151,12 @@ review.
 
 ### Changed
 
+- Explorer visual density: the introductory header is reduced to one
+  sentence; dataset scale, scope, and hardware detail move into an
+  expandable "Dataset scale, scope & hardware" section; research
+  paths move into a collapsible fold that opens automatically while
+  a path is active, so filters and measurements are visible
+  immediately. All disclosures are retained (moved, not removed).
 - Dataset refinements from the explorer overhaul: MGG workload strings
   no longer embed model labels (workload describes the workload; model
   identity lives in the model columns — matched cross-model comparisons

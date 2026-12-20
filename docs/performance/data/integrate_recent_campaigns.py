@@ -155,6 +155,16 @@ def reconstruct(row):
         fam = "Qwen4-35B-A3B"
     elif "flash" in mlow:
         fam = "Qwen3.8-FlashNext"
+    if not fam and camp in ("DEC5-QWEN4", "DEC7-ENGINE-PACK",
+                            "DEC8-NEXTGEN"):
+        # Campaign-era inference (documented in schema.md): the DEC5
+        # study and the DEC7/DEC8 engine/pack comparisons are Qwen4-
+        # family campaigns ("later engine/pack-comparison campaigns on
+        # the current model family", findings.md); rows whose recorded
+        # model text names another family were caught above. DEC1
+        # (attribution UNRESOLVED) and NInfer-era rows are excluded.
+        fam = "Qwen4-35B-A3B"
+
     if fam:
         _fill(row, "model_family", fam)
         _fill(row, "model_exact", fam)
@@ -1511,16 +1521,16 @@ def build_mgg(j_mgg, state):
             "tuning_config": (f"--kv {kv} --spec {spec} "
                               f"--max-context {arm['max_context']}"),
         }
-        wl_arm = (f" Muse arm {letter} (--kv {kv}, --spec {spec}, "
-                  f"--max-context {arm['max_context']})")
-        lim_arm = ("single-GPU basalt-bench (GPU 0; --gpu 0), seed 42, "
-                   "model-specific museglimmer fixtures")
+        lim_arm = (f"single-GPU basalt-bench (GPU 0; --gpu 0), seed 42, "
+                   f"model-specific museglimmer fixtures; Muse arm "
+                   f"{letter} (--kv {kv}, --spec {spec}, --max-context "
+                   f"{arm['max_context']})")
         for depth in arm["prefill_depths"]:
             rows.append(mgg_row(state, "MGG-002", "MGG-BENCH",
                                 "prefill_tps",
                                 fnum(r["pp_tok_s"][str(depth)]), "tok/s",
                                 workload="basalt-bench prefill ladder "
-                                "(seed 42)" + wl_arm,
+                                "(seed 42)",
                                 context_length=str(depth), limits=lim_arm,
                                 **base))
         for fx in ("conv", "struct", "prose"):
@@ -1529,21 +1539,21 @@ def build_mgg(j_mgg, state):
                                 "decode_tps_" + fx, fnum(tgr["tok_s"]),
                                 "tok/s",
                                 workload="basalt-bench fixture decode "
-                                "(seed 42)" + wl_arm, limits=lim_arm,
+                                "(seed 42)", limits=lim_arm,
                                 **base))
             if spec:
                 rows.append(mgg_row(state, "MGG-002", "MGG-BENCH",
                                     "accept_pct_" + fx,
                                     fnum(tgr["accept_pct"]), "%",
                                     workload="basalt-bench fixture "
-                                    "acceptance (engine-reported)" + wl_arm,
+                                    "acceptance (engine-reported)",
                                     limits="engine-reported acceptance; "
                                     + lim_arm, **base))
                 rows.append(mgg_row(state, "MGG-002", "MGG-BENCH",
                                     "draft_len_" + fx, fnum(tgr["draft_len"]),
                                     "tokens/draft",
                                     workload="basalt-bench fixture draft "
-                                    "length (engine-reported)" + wl_arm,
+                                    "length (engine-reported)",
                                     limits=lim_arm, **base))
 
     # --- MGG-003: retained arm telemetry windows --------------------------
@@ -1603,7 +1613,8 @@ def build_mgg(j_mgg, state):
     eval_models = (
         ("muse_glimmer_15_30b", "Muse Glimmer 1.5 30B",
          dict(MGG_MODEL, quantization="NVFP4 QAT release weights; "
-              "KV nvfp4"), "gpu0", "Muse arm-B config (--kv nvfp4)"),
+              "KV nvfp4", kv_quant="nvfp4"),
+         "gpu0", "Muse arm-B config (--kv nvfp4)"),
         ("qwen4_35b_a3b_soup50", "Qwen4-35B-A3B soup_a050",
          {"model": "Qwen4-35B-A3B soup_a050 (7efa6ff0)",
           "model_family": "Qwen4-35B-A3B",
@@ -1637,7 +1648,7 @@ def build_mgg(j_mgg, state):
             rows.append(mgg_row(state, "MGG-005", "MGG-EVAL",
                                 "eval_task_wall_s", fnum(t["wall_s"]), "s",
                                 workload=f"deterministic task {t['task']} "
-                                f"({t['kind']}) — {label}",
+                                f"({t['kind']})",
                                 limits=(f"pass={str(t['pass']).lower()}; "
                                         f"completion tokens {t['comp_tok']}; "
                                         + note),
@@ -1646,7 +1657,7 @@ def build_mgg(j_mgg, state):
         avg_row = mgg_row(state, "MGG-005", "MGG-EVAL",
                           "eval_avg_task_wall_s", fnum(round(mean_wall, 2)),
                           "s",
-                          workload=f"mean per-task wall time — {label}",
+                          workload="mean per-task wall time",
                           limits="mean of the 16 per-task wall_s rows; "
                           + note, vclass="DERIVED",
                           vlevel="script-verified",
@@ -1663,8 +1674,7 @@ def build_mgg(j_mgg, state):
         rows.append(mgg_row(state, "MGG-005", "MGG-EVAL",
                             "eval_tasks_passed", str(blk["eval_passed"]),
                             "tasks (of 16)",
-                            workload=f"deterministic 16-task suite — "
-                            f"{label}",
+                            workload="deterministic 16-task suite",
                             limits="16/16 PASS (both models); " + note,
                             disposition="pass", samples="16 tasks",
                             **base))
@@ -1697,7 +1707,7 @@ def build_mgg(j_mgg, state):
                    "c=4"))
         for cell in blk["concurrency"]:
             c = cell["concurrency"]
-            common = dict(workload=f"concurrency sweep c={c} — {label}",
+            common = dict(workload=f"concurrency sweep c={c}",
                           concurrency=str(c), samples="1 sweep cell")
             rows.append(mgg_row(state, "MGG-006", "MGG-CONCURRENCY",
                                 "aggregate_tps", fnum(cell["agg_tok_s"]),
@@ -1743,8 +1753,7 @@ def build_mgg(j_mgg, state):
                                 "niah_retrieval_wall_s", fnum(n["wall_s"]),
                                 "s",
                                 workload=(f"needle-in-a-haystack "
-                                          f"retrieval {tk}K target — "
-                                          f"{label}"),
+                                          f"retrieval {tk}K target"),
                                 limits=f"HIT (passcode {n['reply_head']}); "
                                 f"{n['prompt_tokens']:,} actual prompt "
                                 f"tokens for the {tk}K nominal target; "
@@ -1755,7 +1764,7 @@ def build_mgg(j_mgg, state):
                                 "prompt_tokens", str(n["prompt_tokens"]),
                                 "tokens",
                                 workload=f"NIAH actual tokenized prompt "
-                                f"({tk}K target) — {label}",
+                                f"({tk}K target)",
                                 limits="actual tokenized input length "
                                 "(distinct from the nominal target); " + note,
                                 **common, **base))

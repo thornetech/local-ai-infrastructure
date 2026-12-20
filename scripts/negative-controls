@@ -1248,7 +1248,31 @@ def main():
             with open(ehtml, encoding="utf-8") as fh:
                 ehtml_text = fh.read()
             miss_csv = [v for v in six if v not in mvals]
-            miss_html = [v for v in six if ('"value":"' + v + '"') not in ehtml_text]
+            # The explorer embeds the canonical dataset column-major
+            # (2026-12-20 redesign): decode the embedded payload and
+            # require each charted average to be discoverable as a
+            # value+unit PAIR (unit "W") — a stronger check than the
+            # former row-major substring grep, which could match an
+            # unrelated occurrence of the same literal.
+            import json as _json6
+            import re as _re6
+            m6 = _re6.search(
+                r'<script type="application/json" id="explorer-data">(.*?)</script>',
+                ehtml_text, _re6.S)
+            html_wvals = set()
+            if m6:
+                try:
+                    payload6 = _json6.loads(m6.group(1).replace("<\\/", "</"))
+                    flds6 = payload6.get("fields", [])
+                    if "unit" in flds6 and "value" in flds6:
+                        ui6, vi6 = flds6.index("unit"), flds6.index("value")
+                        for arr6 in payload6.get("measurements", []):
+                            if (ui6 < len(arr6) and arr6[ui6] == "W"
+                                    and vi6 < len(arr6)):
+                                html_wvals.add(arr6[vi6])
+                except ValueError:
+                    pass
+            miss_html = [v for v in six if v not in html_wvals]
             controls.expect(
                 "positive: all six charted power averages discoverable "
                 f"({len(six)} values in dataset + explorer)",

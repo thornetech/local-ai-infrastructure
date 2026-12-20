@@ -820,6 +820,59 @@ def main():
             controls.expect_validate_rejects(tmp, "evidence-dataset", label)
             shutil.rmtree(tmp)
 
+        # 2026-12-20 dataset-integration contract: tampered integrated
+        # value, tampered DERIVED arithmetic, deleted campaign rows
+        # (discoverability), and a quantization-dimension contradiction
+        # (weight vs KV-cache are never merged).
+        if os.path.isfile(os.path.join(real_root, meas)):
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, meas), ",1810.9,", ",1811.0,")
+            controls.expect_validate_rejects(
+                tmp, "dataset-integration",
+                "negative: tampered integrated measurement value rejected")
+            shutil.rmtree(tmp)
+
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, meas),
+                       "597 / 557 - 1 = +7.2%",
+                       "597 / 557 - 1 = +9.9%")
+            controls.expect_validate_rejects(
+                tmp, "dataset-integration",
+                "negative: tampered DERIVED derivation rejected")
+            shutil.rmtree(tmp)
+
+            tmp = make_temp_copy(real_root, base)
+            drop_path = os.path.join(tmp, meas)
+            import csv as _csv_drop
+            with open(drop_path, newline="", encoding="utf-8") as fh:
+                rdr = _csv_drop.DictReader(fh)
+                drop_fields = rdr.fieldnames
+                kept = [r for r in rdr
+                        if r.get("campaign") != "DF2-DOMAIN-ADAPT"]
+            with open(drop_path, "w", newline="", encoding="utf-8") as fh:
+                wtr = _csv_drop.DictWriter(fh, fieldnames=drop_fields,
+                                           lineterminator="\n")
+                wtr.writeheader()
+                wtr.writerows(kept)
+            controls.expect_validate_rejects(
+                tmp, "dataset-integration",
+                "negative: deleted campaign rows rejected "
+                "(discoverability)")
+            shutil.rmtree(tmp)
+
+            tmp = make_temp_copy(real_root, base)
+            replace_in(os.path.join(tmp, meas),
+                       "NVFP4 QAT release weights; KV int8",
+                       "NVFP4 QAT release weights; KV fp16")
+            controls.expect_validate_rejects(
+                tmp, "evidence-dataset",
+                "negative: quantization dimension contradiction rejected")
+            shutil.rmtree(tmp)
+
+            controls.expect_validate_ok_or_skip(
+                real_root, "dataset-integration",
+                "positive: dataset integration passes on the real tree")
+
         tmp = make_temp_copy(real_root, base)
         append(os.path.join(tmp, "docs/performance/README.md"),
                "\nSee RC1-R99 for details.\n")

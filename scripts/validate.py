@@ -1377,6 +1377,386 @@ def check_evidence_dataset(root):
                 "measurements: schema/uniqueness/units/ranges/derivations ok")
 
 
+# ---- 2026-12-20 research-integrity integration contract ------------------
+RI_CAMPAIGNS = ("V080-SINGLE-GPU", "DF2-DOMAIN-ADAPT", "MGG-VS-QWEN4")
+
+
+def _ri_fnum(x):
+    """Mirror of integrate_recent_campaigns.fnum (recorded precision)."""
+    if isinstance(x, bool):
+        return "1" if x else "0"
+    if isinstance(x, int):
+        return str(x)
+    fx = float(x)
+    if fx.is_integer():
+        return str(int(fx))
+    return repr(fx)
+
+
+def _ri_bench_fields():
+    """campaign-JSON bench field -> (metric, unit, context-field)."""
+    m = {}
+    for d in ("16384", "32768", "65536", "131072", "262144", "524288"):
+        m[f"pp{d}_tps"] = ("prefill_tps", "tok/s", d)
+    for fx in ("conv", "struct", "prose"):
+        m[f"tg_{fx}_tps"] = ("decode_tps_" + fx, "tok/s", None)
+        m[f"tg_{fx}_acc"] = ("accept_pct_" + fx, "%", None)
+        m[f"tg_{fx}_dlen"] = ("draft_len_" + fx, "tokens/draft", None)
+    m["peak_vram_mib"] = ("vram_peak_mib", "MiB", None)
+    m["peak_power_w"] = ("power_peak_w", "W", None)
+    m["avg_power_w"] = ("power_avg_w", "W", None)
+    m["peak_temp_c"] = ("temp_peak_c", "C", None)
+    m["ready_s"] = ("ready_s", "s", None)
+    return m
+
+
+def check_dataset_integration(root):
+    """The 2026-12-20 integration contract over the canonical dataset:
+    every campaign JSON record's values are present in the CSVs
+    (re-derivation), every new-era campaign is discoverable, model /
+    variant classification is consistent, DERIVED arithmetic identities
+    recompute, and the generated explorer payload carries the full
+    canonical field surface (so every known model/quantization appears
+    in the runtime-derived filters)."""
+    import csv
+    import json
+    problems = []
+    data_dir = os.path.join(root, "docs/performance/data")
+    meas_path = os.path.join(data_dir, "measurements.csv")
+    idx_path = os.path.join(data_dir, "evidence-index.csv")
+    tel_path = os.path.join(data_dir, "telemetry-summaries.csv")
+    expl_path = os.path.join(root, "docs/performance/explorer",
+                             "index.html")
+    for p in (meas_path, idx_path, tel_path, expl_path):
+        if not os.path.isfile(p):
+            problems.append(f"dataset-integration: missing {p}")
+    if problems:
+        return fail("dataset-integration", problems)
+
+    def jload(name):
+        with open(os.path.join(data_dir, name), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    with open(meas_path, newline="", encoding="utf-8") as fh:
+        meas = list(csv.DictReader(fh))
+    with open(idx_path, newline="", encoding="utf-8") as fh:
+        evid = list(csv.DictReader(fh))
+    with open(tel_path, newline="", encoding="utf-8") as fh:
+        tels = list(csv.DictReader(fh))
+
+    def has(eid=None, exp=None, metric=None, value=None, unit=None,
+            context=None, campaign=None):
+        for r in meas:
+            if eid is not None and r.get("evidence_id") != eid:
+                continue
+            if exp is not None and r.get("experiment_id") != exp:
+                continue
+            if campaign is not None and r.get("campaign") != campaign:
+                continue
+            if metric is not None and r.get("metric") != metric:
+                continue
+            if value is not None and r.get("value") != value:
+                continue
+            if unit is not None and r.get("unit") != unit:
+                continue
+            if context is not None and r.get("context_length") != context:
+                continue
+            return r
+        return None
+
+    # 1. campaign discoverability -----------------------------------------
+    for camp in RI_CAMPAIGNS:
+        if not any(r.get("campaign") == camp for r in evid):
+            problems.append(f"campaign {camp}: no evidence record "
+                            "(not discoverable)")
+        if not any(r.get("campaign") == camp for r in meas):
+            problems.append(f"campaign {camp}: no measurement row "
+                            "(not discoverable)")
+
+    # 2. campaign JSON re-derivation ---------------------------------------
+    fields = _ri_bench_fields()
+
+    def check_bench(rec, eid, exp, label):
+        for key, (metric, unit, ctx) in fields.items():
+            if key not in rec:
+                continue
+            if not has(eid=eid, exp=exp, metric=metric,
+                       value=_ri_fnum(rec[key]), unit=unit, context=ctx):
+                problems.append(f"{label}: {key}={rec[key]!r} not found "
+                                f"as {metric} ({unit}) under {eid}/"
+                                f"{exp} — canonical value missing or "
+                                "tampered")
+
+    j_single = jload("basalt-v0.8.0-single-gpu.json")
+    for rec in j_single:
+        check_bench(rec, "V80-001", "V080-MATRIX",
+                    f"v0.8.0 matrix run {rec.get('run_id')}")
+    j_tuning = jload("basalt-v0.8.0-lossless-tuning.json")
+    for rec in j_tuning:
+        check_bench(rec, "V80-002", "V080-TUNING",
+                    f"tuning run {rec.get('run_id')}")
+    j_rc = jload("basalt-v0.8.0-radixark-reconvert.json")
+    check_bench(j_rc["bench_reconvert"]["record"], "V80-004",
+                "V080-RECONVERT", "re-conversion bench")
+    j_7of7 = jload("basalt-v0.8.0-radixark-7of7.json")
+    check_bench(j_7of7["speed"]["v1_bench"], "V80-006", "V080-V1-BENCH",
+                "v1-gguf bench")
+
+    # gate + negative-result records
+    for val in ("7", "6"):
+        if not has(eid="V80-003", metric="tool_probe_passed", value=val):
+            problems.append(f"V80-003: tool-probe result {val}/7 missing")
+    if not has(eid="V80-003", metric="acceptance_functional_passed",
+               value="14"):
+        problems.append("V80-003: 14/14 functional acceptance missing")
+    if not has(eid="V80-003", metric="tool_probe_P3_multistep_passed",
+               value="0"):
+        problems.append("V80-003: official-pack P3 failure record missing")
+    if not has(eid="V80-005", metric="winner_variants_passed", value="0"):
+        problems.append("V80-005: 7-of-7 no-winner record missing")
+    for pct in ("24.37", "98.49", "2.74"):
+        if not has(eid="V80-005", metric="section_diff_differing_pct",
+                   value=pct):
+            problems.append(f"V80-005: section diff {pct}% missing")
+    if not has(eid="V80-004", metric="hypothesis_reliability_transfer",
+               value="0"):
+        problems.append("V80-004: reliability-refuted verdict missing")
+
+    j_df2 = jload("dflash2-domain-adaptation.json")
+    for m in j_df2["phase26_model_soup_pareto"]:
+        for key in ("mid_loop_t06", "mid_loop_t0", "end_of_user_t06",
+                    "end_of_user_t0"):
+            if not has(exp="DF2-SOUP",
+                       metric="heldout_tps_" + key,
+                       value=_ri_fnum(m[key])):
+                problems.append(f"DF2-SOUP {m['model']}: heldout "
+                                f"{key}={m[key]} missing")
+        for fx in ("prose", "conv", "struct"):
+            if not has(exp="DF2-SOUP", metric="decode_tps_" + fx,
+                       value=_ri_fnum(m[f"tg_{fx}_tps"])):
+                problems.append(f"DF2-SOUP {m['model']}: tg_{fx} missing")
+    for run in j_df2["basalt_v010_verification"]["runs"]:
+        if not has(exp="DF2-V010", metric="prefill_tps", context="16384",
+                   value=_ri_fnum(run["pp16384_tps"])):
+            problems.append(f"DF2-V010 {run['pack']}: pp16384 missing")
+        for fx in ("conv", "struct", "prose"):
+            if not has(exp="DF2-V010", metric="decode_tps_" + fx,
+                       value=_ri_fnum(run[f"tg_{fx}_tps"])):
+                problems.append(f"DF2-V010 {run['pack']}: tg_{fx} missing")
+    for delta in ("+6.7", "+8.2", "+6.3"):
+        if not has(metric="decode_tps_delta_vs_v080_stock_pct",
+                   value=delta):
+            problems.append(f"DF2: v0.10.0 engine speedup {delta}% missing")
+    e2e_metrics = {
+        "+71.3": "prefill_tps_delta_end_to_end_pct",
+        "+31.7": "decode_tps_delta_end_to_end_struct_pct",
+        "+25.0": "decode_tps_delta_end_to_end_conv_pct",
+        "+22.2": "decode_tps_delta_end_to_end_prose_pct",
+    }
+    for delta, metric in e2e_metrics.items():
+        if not has(metric=metric, value=delta):
+            problems.append(f"DF2: end-to-end gain {delta}% missing")
+    for delta in ("-16.7", "-14.5", "-37.4"):
+        if not has(metric="decode_tps_regression_vs_stock_pct",
+                   value=delta):
+            problems.append(f"DF2: phase-2 regression {delta}% missing")
+    if not has(metric="heldout_end_of_user_t0_regression_pct",
+               value="-15.8"):
+        problems.append("DF2: phase-2 held-out regression -15.8% missing")
+
+    j_mgg = jload("muse-glimmer-vs-qwen4.json")
+    res = j_mgg["muse_glimmer_results"]
+    for letter in ("A", "B", "C"):
+        r = res[f"arm_{letter}"]
+        for depth, val in r["pp_tok_s"].items():
+            if not has(eid="MGG-002", metric="prefill_tps",
+                       context=str(depth), value=_ri_fnum(val)):
+                problems.append(f"MGG-002 arm {letter}: pp{depth} missing")
+        for fx in ("conv", "struct", "prose"):
+            t = r[f"tg_{fx}"]
+            if not has(eid="MGG-002", metric="decode_tps_" + fx,
+                       value=_ri_fnum(t["tok_s"])):
+                problems.append(f"MGG-002 arm {letter}: tg_{fx} missing")
+            if int(j_mgg["bench_protocol"]["arms"]
+                   [0]["spec"]) and letter != "C":
+                if not has(eid="MGG-002", metric="accept_pct_" + fx,
+                           value=_ri_fnum(t["accept_pct"])):
+                    problems.append(f"MGG-002 arm {letter}: accept_{fx} "
+                                    "missing")
+    for letter, samples in (("A", 55), ("B", 352), ("C", 119)):
+        t = res["telemetry_summary"][f"arm_{letter}"]
+        row = next((x for x in tels
+                    if x.get("telemetry_id") == f"TELMGG-{letter}"), None)
+        if row is None:
+            problems.append(f"MGG-003: telemetry window TELMGG-{letter} "
+                            "missing")
+            continue
+        if row.get("samples") != str(samples):
+            problems.append(f"TELMGG-{letter}: samples {row.get('samples')}"
+                            f" != {samples}")
+        if row.get("avg_w") != _ri_fnum(t["power_draw_w"]["mean"]):
+            problems.append(f"TELMGG-{letter}: avg_w drift")
+        if row.get("max_w") != _ri_fnum(t["power_draw_w"]["max"]):
+            problems.append(f"TELMGG-{letter}: max_w drift")
+    deep = j_mgg["deep_eval"]
+    for key in ("muse_glimmer_15_30b", "qwen4_35b_a3b_soup50"):
+        blk = deep[key]
+        if not has(exp="MGG-EVAL", metric="eval_tasks_passed",
+                   value=str(blk["eval_passed"])):
+            problems.append(f"MGG-005 {key}: eval score missing")
+        for cell in blk["concurrency"]:
+            # aggregate rows carry the concurrency column, not the
+            # context column; match on value + concurrency.
+            ok = any(
+                r.get("metric") == "aggregate_tps"
+                and r.get("value") == _ri_fnum(cell["agg_tok_s"])
+                and r.get("concurrency") == str(cell["concurrency"])
+                and r.get("experiment_id") == "MGG-CONCURRENCY"
+                for r in meas)
+            if not ok:
+                problems.append(
+                    f"MGG-006 {key} c={cell['concurrency']}: "
+                    f"aggregate {cell['agg_tok_s']} missing")
+        for n in blk["niah"]:
+            if not has(exp="MGG-NIAH", metric="niah_retrieval_wall_s",
+                       value=_ri_fnum(n["wall_s"])):
+                problems.append(f"MGG-007 {key} {n['target_k']}K: wall "
+                                "missing")
+            if not has(exp="MGG-NIAH", metric="prompt_tokens",
+                       value=str(n["prompt_tokens"])):
+                problems.append(f"MGG-007 {key} {n['target_k']}K: actual "
+                                "token count missing")
+
+    # actual-token column coverage (the nominal-vs-actual rule)
+    actual = {r.get("context_actual_tokens", "") for r in meas}
+    for need in ("26473", "105340", "210473", "420762", "27489",
+                 "109786", "219490"):
+        if need not in actual:
+            problems.append(f"MGG-007: actual token count {need} missing "
+                            "from context_actual_tokens")
+    if not has(exp="MGG-RELIABILITY", metric="tool_probe_passed",
+               value="5"):
+        problems.append("MGG-008: strict 5/7 tool-suite record missing")
+    if not has(exp="MGG-RELIABILITY", metric="vision_probes_passed",
+               value="2"):
+        problems.append("MGG-008: vision 2/2 record missing")
+
+    # 3. DERIVED arithmetic identities recompute ----------------------------
+    ratio_re = re.compile(
+        r"([+-]?[\d,]+(?:\.\d+)?)\s*/\s*([+-]?[\d,]+(?:\.\d+)?)"
+        r"\s*-\s*1\s*=\s*([+-][\d.]+)\s*%")
+    sub_re = re.compile(r"([+-]?[\d,]+)\s*-\s*([\d,]+)\s*=\s*"
+                        r"([+-][\d,]+)")
+    checked = 0
+    for r in meas:
+        if r.get("verification_class") != "DERIVED":
+            continue
+        deriv = r.get("derivation", "") or ""
+        m = ratio_re.search(deriv)
+        if m:
+            a = float(m.group(1).replace(",", ""))
+            b = float(m.group(2).replace(",", ""))
+            x = float(m.group(3))
+            if b != 0 and abs((a / b - 1) * 100 - x) > 0.051:
+                problems.append(f"{r.get('measurement_id')}: derivation "
+                                f"{m.group(0)!r} does not recompute "
+                                f"({(a / b - 1) * 100:+.2f}% vs {x:+.2f}%)")
+            checked += 1
+            continue
+        m = sub_re.search(deriv)
+        if m:
+            a = int(m.group(1).replace(",", ""))
+            b = int(m.group(2).replace(",", ""))
+            c = int(m.group(3).replace(",", ""))
+            if a - b != c:
+                problems.append(f"{r.get('measurement_id')}: derivation "
+                                f"{m.group(0)!r} does not recompute "
+                                f"({a - b} != {c})")
+            checked += 1
+
+    # 4. model / variant classification consistency -------------------------
+    for r in meas:
+        mid = r.get("measurement_id", "?")
+        fam = (r.get("model_family") or "").strip()
+        arch = (r.get("architecture") or "").strip()
+        if fam == "Qwen4-35B-A3B":
+            if arch != "moe" or r.get("total_params_b") != "35" \
+                    or r.get("active_params_b") != "3":
+                problems.append(f"{mid}: Qwen4 row misclassified "
+                                f"(arch={arch!r})")
+        elif fam == "Muse-Glimmer-1.5-30B":
+            if arch != "dense" or r.get("total_params_b") != "30":
+                problems.append(f"{mid}: Muse row misclassified "
+                                f"(arch={arch!r})")
+        elif fam == "Qwen3.8-FlashNext":
+            if arch:
+                problems.append(f"{mid}: FlashNext architecture recorded "
+                                "though unrecorded in campaign artifacts")
+        mv = (r.get("model_variant") or "").strip()
+        vc = (r.get("variant_class") or "").strip()
+        if mv.startswith("soup") and vc != "model-soup":
+            problems.append(f"{mid}: soup variant {mv} not classified "
+                            f"model-soup (got {vc!r})")
+        if "reconvert" in mv and vc != "reconverted":
+            problems.append(f"{mid}: reconvert variant not classified")
+        if "7of7-var" in mv and vc != "section-transplant":
+            problems.append(f"{mid}: transplant variant not classified")
+        if (r.get("disposition") or "") == "control" \
+                and "v0.7.1" not in (r.get("engine_version") or ""):
+            problems.append(f"{mid}: control disposition without a "
+                            "v0.7.1 engine version")
+
+    # 5. explorer payload field coverage ------------------------------------
+    with open(expl_path, encoding="utf-8") as fh:
+        etext = fh.read()
+    m6 = re.search(
+        r'<script type="application/json" id="explorer-data">(.*?)</script>',
+        etext, re.S)
+    if not m6:
+        problems.append("explorer payload script tag not found")
+    else:
+        payload = json.loads(m6.group(1).replace("<\\/", "</"))
+        pfields = payload.get("fields", [])
+        need_fields = set(MEASUREMENT_COLS + MEASUREMENT_6J_COLS
+                          + MEASUREMENT_RI_COLS)
+        missing = need_fields - set(pfields)
+        if missing:
+            problems.append(f"explorer payload missing canonical fields: "
+                            f"{sorted(missing)[:6]}")
+        meta = payload.get("meta", {})
+        if meta.get("measurement_count") != len(meas):
+            problems.append("explorer payload measurement_count drift")
+        if meta.get("evidence_count") != len(evid):
+            problems.append("explorer payload evidence_count drift")
+        # every known classification value must be reachable in the
+        # payload (the runtime filter options derive from it)
+        if pfields:
+            for col in ("model_family", "model_exact", "model_variant",
+                        "weight_quant", "kv_quant", "architecture",
+                        "disposition", "engine_version"):
+                if col not in pfields:
+                    continue
+                ci = pfields.index(col)
+                payload_vals = {row[ci] for row in payload.get(
+                    "measurements", []) if ci < len(row)}
+                csv_vals = {(r.get(col) or "").strip() for r in meas}
+                csv_vals.discard("")
+                gap = csv_vals - payload_vals
+                if gap:
+                    problems.append(f"explorer payload missing values for "
+                                    f"{col}: {sorted(gap)[:5]}")
+
+    if problems:
+        return fail("dataset-integration", problems)
+    return emit("dataset-integration", "PASS",
+                f"{len(evid)} evidence records / {len(meas)} measurements: "
+                "campaign re-derivation, classification consistency, "
+                f"derived arithmetic ({checked} identities), and explorer "
+                "payload coverage ok")
+
+
+CHECKS["dataset-integration"] = check_dataset_integration
+
 def check_claim_references(root):
     """Every evidence/measurement ID cited in public docs must resolve;
     V-row (private audit scheme) citations are rejected."""
@@ -1587,6 +1967,17 @@ def check_explorer_fidelity(root):
                 problems.append(
                     f"embedded measurement count {n_embed} != measurements.csv "
                     f"{n_meas}")
+            # 2026-12-20: the evidence catalog embedded alongside the
+            # measurement rows must agree with evidence-index.csv.
+            with open(os.path.join(root, "docs/performance/data",
+                                   "evidence-index.csv"),
+                      encoding="utf-8", newline="") as fh:
+                n_ev = sum(1 for _ in _csv.DictReader(fh))
+            n_ev_embed = data.get("meta", {}).get("evidence_count")
+            if n_ev_embed != n_ev:
+                problems.append(
+                    f"embedded evidence count {n_ev_embed} != "
+                    f"evidence-index.csv {n_ev}")
     except Exception as exc:  # parse failure is a real fidelity problem
         problems.append(f"explorer data parse error: {exc!r}")
     if problems:
@@ -1639,7 +2030,12 @@ def check_explorer_semantics(root):
             "Comparison refused",
             'value="independent-instances"',
             'value="unspecified"',
-            '"gpu_classification"']
+            '"gpu_classification"',
+            # 2026-12-20 redesign mechanism contracts: URL-shareable
+            # state, hash navigation, exports, comparison selection,
+            # numeric-aware sorting, and the explicit unrecorded state.
+            "location.hash", "hashchange", "writeHash", "exportCsv",
+            "exportJson", "toggleCompare", "sortVal", "(unrecorded)"]
     for token in need:
         if token not in src:
             problems.append(f"explorer semantics contract token missing: "
@@ -2008,6 +2404,16 @@ def check_dashboard_fidelity(root):
         if payload.get("meta", {}).get("measurement_count") != n_meas:
             problems.append("payload measurement_count drifts from "
                             "measurements.csv")
+        # 2026-12-20: the payload's evidence count must agree with
+        # evidence-index.csv (dashboard and explorer reconcile with the
+        # same canonical sources).
+        with open(os.path.join(root, "docs", "performance", "data",
+                               "evidence-index.csv"), encoding="utf-8",
+                  newline="") as fh:
+            n_ev = sum(1 for _ in _csv.DictReader(fh))
+        if payload.get("meta", {}).get("evidence_count") != n_ev:
+            problems.append("payload evidence_count drifts from "
+                            "evidence-index.csv")
         # 2026-12-20: "recent-campaigns" joins the section vocabulary
         # (the v0.8.0 → v0.10.0 era section); the palette joins five
         # documented model-family/pack series keys (CSS variables

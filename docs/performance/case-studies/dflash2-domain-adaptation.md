@@ -63,3 +63,18 @@ Because `p25_lr5e5` was warm-started from stock at low LR, both checkpoints lie 
 - **Losslessness verified end-to-end:** Every spliced checkpoint across Phases 1, 2, 2.5, and 2.6 passed **5/5 byte-identical** `seeded_identity.py` checks.
 - **Model souping beats pure fine-tuning on the balance:** `soup_a025` beats stock on **all 4 unseen held-out splits**, `tg prose`, and `tg conv` acceptance while keeping `tg struct` within −1.6%. `soup_a050` hits peak `end_of_user` T=0.6 (`1,187.1`) and `tg prose` (`502.8`) with +2.9% `mid_loop` T=0.6.
 - **Limitations:** Single-host, single-repetition (`-r 1`) measurements on `1,434` training rows; held-out `mid_loop` sample size is small (`n=12`); modest gains reflect the small training corpus rather than a fundamental DFlash2 ceiling. Larger structured-JSON/code replay corpora remain the next lever for pushing `mid_loop` and `tg struct` simultaneously.
+
+## Basalt `v0.10.0` Verification & Promotion (`a4cfc94`, 2026-12-19)
+
+Before promoting `soup_a050`, upstream released **Basalt `v0.10.0`**. Both the stock `official-nvfp4` pack and `soup_a050` were benchmarked on `v0.10.0` (single RTX 5090, GPU 1, `-p 16384 -t conv,struct,prose --seed 42`):
+
+| Config (Single RTX 5090) | `pp16K` | `tg conv` (acc%) | `tg struct` (acc%) | `tg prose` (acc%) | Identity |
+|---|---:|---:|---:|---:|---|
+| `v0.8.0` stock | 39,517 | 655.6 (60.2%) | 1,353.7 (93.3%) | 498.0 (49.0%) | baseline |
+| `v0.8.0` `soup_a050` | 39,423 | 649.6 (59.7%) | 1,307.6 (90.2%) | 502.8 (50.6%) | **5/5 exact** |
+| **`v0.10.0` stock** | **39,517** | **699.4 (+6.7%, 60.2%)** | **1,465.2 (+8.2%, 93.3%)** | **529.3 (+6.3%, 49.0%)** | — |
+| **`v0.10.0` `soup_a050`** | 39,238 | **695.7 (+6.1%, 59.5%)** | **1,432.7 (+5.8%, 90.3%)** | **539.0 (+8.2%, 50.7%)** | **5/5 exact** |
+
+- **`v0.10.0` engine speedup:** `+6.3%` to `+8.2%` decode across every fixture at unchanged acceptance rates.
+- **Stacking verified:** `soup_a050` (sha256 `7efa6ff0…`, `34,266,827,343 B`, `20` sections) stacks cleanly on `v0.10.0`, reaching **539.0 tok/s prose** (`+8.2%` vs `v0.8.0` stock, `+1.8%` vs `v0.10.0` stock) and **5/5 byte-identical** lossless output vs `v0.8.0` stock.
+- **End-to-end campaign gain (`v0.7.1 RadixArk` → `v0.10.0 soup_a050`):** prefill `+71.3%` (`22,907 → 39,238`), structured decode `+31.7%` (`1,088 → 1,433`), conversational decode `+25.0%` (`557 → 696`), prose decode `+22.2%` (`441 → 539`).

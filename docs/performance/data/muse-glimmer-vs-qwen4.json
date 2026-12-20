@@ -1,0 +1,720 @@
+{
+  "campaign": "muse-glimmer-vs-qwen4",
+  "dates_utc": [
+    "2026-12-20"
+  ],
+  "hardware": "reference workstation, single RTX 5090 (32 GiB, sm_120, CUDA 13.4, 600 W power limit), GPU 0 only for this campaign; the second GPU and its serving lane were untouched throughout",
+  "upstream": {
+    "engine": "jesdga95/basalt v0.10.0 (a4cfc94)",
+    "dense_checkpoint": "meta-models/Muse-Glimmer-1.5-30B-NVFP4 (Meta Muse Glimmer 1.5 30B, Apache-2.0, NVFP4 QAT release)",
+    "drafter_checkpoint": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant (Meta DFlash 2 drafter, Apache-2.0)",
+    "comparison_target": "Qwen4-35B-A3B official NVFP4 pack (stock official-NVFP4-09bc931b and soup_a050), same engine version and protocol"
+  },
+  "privacy_note": "Aggregate metrics and methodology only; no hostnames, usernames, local paths or private addresses.",
+  "conversion": {
+    "source_repos": [
+      "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+      "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant"
+    ],
+    "source_bytes": {
+      "checkpoint": 17430148363,
+      "drafter": 1870271176
+    },
+    "command": "tools/convert/convert.py --checkpoint DIR --drafter DIR --out Muse-Glimmer-1.5-30B-NVFP4.basalt",
+    "verify": "tools/convert/convert.py --verify PACK --checkpoint DIR --drafter DIR",
+    "verify_result": "pass (exit 0, 88 s; gguf+meta section sha256 ok; 2,931 release tensors byte-identical in the pack)",
+    "pack_bytes": 19307681456,
+    "pack_sha256": "653c7117d974c760b4de28c837c5ec30187bf7a10c12219ffac3a5fc012ebd61"
+  },
+  "bench_protocol": {
+    "tool": "basalt-bench v0.10.0",
+    "gpu": "0 (single-GPU; --gpu 0)",
+    "fixtures": "data/bench/museglimmer (model-specific ids, passed explicitly with --fixtures)",
+    "decode_fixtures": [
+      "conv",
+      "struct",
+      "prose"
+    ],
+    "seed": 42,
+    "repetitions": 1,
+    "telemetry": "nvidia-smi -i 0, 1 s cadence: power.draw, memory.used, temperature.gpu, clocks.gr, clocks.mem, utilization.gpu",
+    "power_limit_w": 600,
+    "arms": [
+      {
+        "arm": "A",
+        "kv": "int8",
+        "spec": 16,
+        "prefill_depths": [
+          16384,
+          32768,
+          65536,
+          131072
+        ],
+        "max_context": 262144
+      },
+      {
+        "arm": "B",
+        "kv": "nvfp4",
+        "spec": 16,
+        "prefill_depths": [
+          16384,
+          32768,
+          65536,
+          131072,
+          262144,
+          524288
+        ],
+        "max_context": 1048576
+      },
+      {
+        "arm": "C",
+        "kv": "int8",
+        "spec": 0,
+        "prefill_depths": [
+          16384,
+          32768,
+          65536,
+          131072
+        ],
+        "max_context": 262144
+      }
+    ]
+  },
+  "muse_glimmer_results": {
+    "arm_A": {
+      "pp_tok_s": {
+        "16384": 14190.4,
+        "32768": 12342.6,
+        "65536": 10050.2,
+        "131072": 7296.05
+      },
+      "tg_conv": {
+        "tok_s": 309.901,
+        "accept_pct": 20.334,
+        "draft_len": 14.77
+      },
+      "tg_struct": {
+        "tok_s": 1157.71,
+        "accept_pct": 97.1083,
+        "draft_len": 14.9073
+      },
+      "tg_prose": {
+        "tok_s": 234.514,
+        "accept_pct": 13.4727,
+        "draft_len": 14.8448
+      },
+      "lossy": []
+    },
+    "arm_B": {
+      "pp_tok_s": {
+        "16384": 13962.9,
+        "32768": 11931.2,
+        "65536": 9337.41,
+        "131072": 6466.96,
+        "262144": 3996.19,
+        "524288": 2261.3
+      },
+      "tg_conv": {
+        "tok_s": 362.801,
+        "accept_pct": 25.3687,
+        "draft_len": 14.6811
+      },
+      "tg_struct": {
+        "tok_s": 1173.93,
+        "accept_pct": 97.9762,
+        "draft_len": 14.9239
+      },
+      "tg_prose": {
+        "tok_s": 218.17,
+        "accept_pct": 12.3484,
+        "draft_len": 14.807
+      },
+      "lossy": []
+    },
+    "arm_C": {
+      "pp_tok_s": {
+        "16384": 14629.5,
+        "32768": 12645.9,
+        "65536": 10227.0,
+        "131072": 7383.07
+      },
+      "tg_conv": {
+        "tok_s": 104.71,
+        "accept_pct": 0,
+        "draft_len": 0
+      },
+      "tg_struct": {
+        "tok_s": 102.33,
+        "accept_pct": 0,
+        "draft_len": 0
+      },
+      "tg_prose": {
+        "tok_s": 105.02,
+        "accept_pct": 0,
+        "draft_len": 0
+      },
+      "lossy": []
+    },
+    "telemetry_summary": {
+      "arm_A": {
+        "window": [
+          "2026-12-20T01:21:37Z",
+          "2026-12-20T01:22:30Z"
+        ],
+        "samples": 55,
+        "power_draw_w": {
+          "mean": 447.8,
+          "max": 600.6
+        },
+        "memory_used_mib": {
+          "mean": 17268.5,
+          "max": 19272.0
+        },
+        "temperature_gpu_c": {
+          "mean": 39.6,
+          "max": 52.0
+        },
+        "clocks_gr_mhz": {
+          "mean": 2735.4,
+          "max": 2970.0
+        },
+        "clocks_mem_mhz": {
+          "mean": 14252.0,
+          "max": 14701.0
+        },
+        "utilization_gpu_pct": {
+          "mean": 76.3,
+          "max": 100.0
+        }
+      },
+      "arm_B": {
+        "window": [
+          "2026-12-20T01:26:28Z",
+          "2026-12-20T01:32:20Z"
+        ],
+        "samples": 352,
+        "power_draw_w": {
+          "mean": 503.9,
+          "max": 597.4
+        },
+        "memory_used_mib": {
+          "mean": 19862.8,
+          "max": 20372.0
+        },
+        "temperature_gpu_c": {
+          "mean": 51.4,
+          "max": 55.1
+        },
+        "clocks_gr_mhz": {
+          "mean": 2853.1,
+          "max": 2955.0
+        },
+        "clocks_mem_mhz": {
+          "mean": 14461.0,
+          "max": 14501.0
+        },
+        "utilization_gpu_pct": {
+          "mean": 97.1,
+          "max": 100.0
+        }
+      },
+      "arm_C": {
+        "window": [
+          "2026-12-20T01:32:21Z",
+          "2026-12-20T01:34:19Z"
+        ],
+        "samples": 119,
+        "power_draw_w": {
+          "mean": 456.9,
+          "max": 600.5
+        },
+        "memory_used_mib": {
+          "mean": 16329.2,
+          "max": 17392.0
+        },
+        "temperature_gpu_c": {
+          "mean": 48.2,
+          "max": 58.3
+        },
+        "clocks_gr_mhz": {
+          "mean": 2855.5,
+          "max": 2962.0
+        },
+        "clocks_mem_mhz": {
+          "mean": 14502.7,
+          "max": 14701.0
+        },
+        "utilization_gpu_pct": {
+          "mean": 92.3,
+          "max": 100.0
+        }
+      }
+    }
+  },
+  "qwen4_baseline_v0100": {
+    "note": "measured 2026-12-19 on the workstation's second physical GPU (index 1; engine_info.gpus bus 0000:41:00.0 = index 1; the engine's recorded --gpu 0 is its remapped single-card view), its serving lane stopped for the window; --kv int8 --max-context 1048576 --spec 8 --drafter dflash2, -p 16384 -t conv,struct,prose --seed 42, -r 1; same GPU model and 600 W limit as this campaign's card",
+    "stock": {
+      "pp16384_tok_s": 39516.6,
+      "tg_conv_tok_s": 699.405,
+      "tg_conv_accept_pct": 60.1511,
+      "tg_struct_tok_s": 1465.25,
+      "tg_struct_accept_pct": 93.2519,
+      "tg_prose_tok_s": 529.334,
+      "tg_prose_accept_pct": 49.0148
+    },
+    "soup_a050": {
+      "pp16384_tok_s": 39237.6,
+      "tg_conv_tok_s": 695.658,
+      "tg_conv_accept_pct": 59.4901,
+      "tg_struct_tok_s": 1432.7,
+      "tg_struct_accept_pct": 90.2754,
+      "tg_prose_tok_s": 539.011,
+      "tg_prose_accept_pct": 50.7197
+    }
+  },
+  "upstream_reference_400w": {
+    "note": "docs/models/museglimmer.md, RTX 5090 at 400 W, seed 1, mean of two runs (reference only; this campaign measured at the 600 W card limit)",
+    "decode_spec16_tok_s": {
+      "conv": 292,
+      "struct": 999,
+      "prose": 199
+    },
+    "decode_spec0_tok_s": {
+      "conv": 91,
+      "struct": 89,
+      "prose": 90
+    },
+    "prefill_tok_s": {
+      "16384": 10268,
+      "32768": 9154,
+      "65536": 7409,
+      "131072": 5295
+    }
+  },
+  "reliability": {
+    "serve": {
+      "host": "127.0.0.1",
+      "port": 8082,
+      "gpu": 0,
+      "flags": "--kv int8 --spec 16 --vision dynamic --max-context 262144",
+      "healthy_after_s": 14
+    },
+    "tool_probe": {
+      "suite": "full",
+      "tag": "v0.10.0-muse-glimmer",
+      "P1_basic": "pass",
+      "P2_direct": "pass",
+      "P3_multistep": {
+        "strict_metric": "comparison_uses_both=false",
+        "observed": "two rounds of tool calls; final comparison uses both returned values; the probe's city lookup is case-sensitive, so the London call fell back to the probe's default 15/cloudy values"
+      },
+      "P4_error": {
+        "strict_metric": "recognized_error=false (keyword list misses 'timed out')",
+        "observed": "error recognized in prose ('The weather service timed out, so I'll try again'); artifact: raw <atem:function_calls> dialect markup leaked into message content on the post-error retry turn"
+      },
+      "P5_structured": "pass",
+      "P6_phrasing": "pass",
+      "P7_template": "pass"
+    },
+    "text": {
+      "reply": "PONG",
+      "pass": true,
+      "note": "first attempt with max_tokens=16 returned empty (the dialect spends tokens on reasoning first); rechecked with 256"
+    },
+    "vision": {
+      "hexagon_value": {
+        "reply": "The highlighted hexagon shows Routed experts at 63.3 GiB.",
+        "pass": true
+      },
+      "title": {
+        "reply": "The title text at the top is \"Inside a .basalt file\".",
+        "pass": true
+      }
+    }
+  },
+  "deep_eval": {
+    "muse_glimmer_15_30b": {
+      "eval_score": "16/16",
+      "eval_passed": 16,
+      "eval_total": 16,
+      "eval_tasks": [
+        {
+          "task": "math_1",
+          "kind": "exact",
+          "pass": true,
+          "detail": "287663",
+          "wall_s": 1.64,
+          "comp_tok": 351
+        },
+        {
+          "task": "math_2",
+          "kind": "exact",
+          "pass": true,
+          "detail": "66.67",
+          "wall_s": 1.29,
+          "comp_tok": 588
+        },
+        {
+          "task": "math_3",
+          "kind": "exact",
+          "pass": true,
+          "detail": "401",
+          "wall_s": 1.11,
+          "comp_tok": 623
+        },
+        {
+          "task": "math_4",
+          "kind": "exact",
+          "pass": true,
+          "detail": "50",
+          "wall_s": 0.87,
+          "comp_tok": 427
+        },
+        {
+          "task": "logic_1",
+          "kind": "exact",
+          "pass": true,
+          "detail": "Alice",
+          "wall_s": 1.28,
+          "comp_tok": 527
+        },
+        {
+          "task": "logic_2",
+          "kind": "exact",
+          "pass": true,
+          "detail": "10",
+          "wall_s": 0.95,
+          "comp_tok": 423
+        },
+        {
+          "task": "logic_3",
+          "kind": "exact",
+          "pass": true,
+          "detail": "NO",
+          "wall_s": 1.2,
+          "comp_tok": 477
+        },
+        {
+          "task": "logic_4",
+          "kind": "exact",
+          "pass": true,
+          "detail": "5",
+          "wall_s": 0.82,
+          "comp_tok": 393
+        },
+        {
+          "task": "json_1",
+          "kind": "json",
+          "pass": true,
+          "detail": "{\"host\": \"alpha.local\", \"port\": 8443, \"tls\": true}",
+          "wall_s": 0.27,
+          "comp_tok": 145
+        },
+        {
+          "task": "json_2",
+          "kind": "json",
+          "pass": true,
+          "detail": "{\"apple\": 3, \"banana\": 2, \"cherry\": 1}",
+          "wall_s": 0.62,
+          "comp_tok": 320
+        },
+        {
+          "task": "code_1",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.49,
+          "comp_tok": 274
+        },
+        {
+          "task": "code_2",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 1.57,
+          "comp_tok": 605
+        },
+        {
+          "task": "code_3",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.78,
+          "comp_tok": 382
+        },
+        {
+          "task": "code_4",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 1.28,
+          "comp_tok": 634
+        },
+        {
+          "task": "code_5",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 1.23,
+          "comp_tok": 646
+        },
+        {
+          "task": "code_6",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 1.43,
+          "comp_tok": 587
+        }
+      ],
+      "concurrency": [
+        {
+          "concurrency": 1,
+          "completion_tokens": 192,
+          "wall_s": 0.67,
+          "agg_tok_s": 284.7,
+          "errors": 0
+        },
+        {
+          "concurrency": 4,
+          "completion_tokens": 768,
+          "wall_s": 1.37,
+          "agg_tok_s": 559.1,
+          "errors": 0
+        },
+        {
+          "concurrency": 8,
+          "completion_tokens": 1536,
+          "wall_s": 2.32,
+          "agg_tok_s": 661.5,
+          "errors": 0
+        },
+        {
+          "concurrency": 16,
+          "completion_tokens": 3072,
+          "wall_s": 3.04,
+          "agg_tok_s": 1011.8,
+          "errors": 0
+        },
+        {
+          "concurrency": 32,
+          "completion_tokens": 6144,
+          "wall_s": 4.15,
+          "agg_tok_s": 1480.2,
+          "errors": 0
+        },
+        {
+          "concurrency": 64,
+          "completion_tokens": 12288,
+          "wall_s": 6.79,
+          "agg_tok_s": 1810.9,
+          "errors": 0
+        }
+      ],
+      "niah": [
+        {
+          "target_k": 32,
+          "prompt_tokens": 26473,
+          "wall_s": 2.48,
+          "hit": true,
+          "reply_head": "ORION-32-2268"
+        },
+        {
+          "target_k": 128,
+          "prompt_tokens": 105340,
+          "wall_s": 14.85,
+          "hit": true,
+          "reply_head": "ORION-128-4877"
+        },
+        {
+          "target_k": 256,
+          "prompt_tokens": 210473,
+          "wall_s": 45.28,
+          "hit": true,
+          "reply_head": "ORION-256-9009"
+        },
+        {
+          "target_k": 512,
+          "prompt_tokens": 420762,
+          "wall_s": 155.3,
+          "hit": true,
+          "reply_head": "ORION-512-1311"
+        }
+      ]
+    },
+    "qwen4_35b_a3b_soup50": {
+      "eval_score": "16/16",
+      "eval_passed": 16,
+      "eval_total": 16,
+      "eval_tasks": [
+        {
+          "task": "math_1",
+          "kind": "exact",
+          "pass": true,
+          "detail": "287663",
+          "wall_s": 0.29,
+          "comp_tok": 304
+        },
+        {
+          "task": "math_2",
+          "kind": "exact",
+          "pass": true,
+          "detail": "66.67",
+          "wall_s": 0.35,
+          "comp_tok": 338
+        },
+        {
+          "task": "math_3",
+          "kind": "exact",
+          "pass": true,
+          "detail": "401",
+          "wall_s": 0.56,
+          "comp_tok": 633
+        },
+        {
+          "task": "math_4",
+          "kind": "exact",
+          "pass": true,
+          "detail": "50",
+          "wall_s": 0.32,
+          "comp_tok": 352
+        },
+        {
+          "task": "logic_1",
+          "kind": "exact",
+          "pass": true,
+          "detail": "Alice",
+          "wall_s": 0.2,
+          "comp_tok": 135
+        },
+        {
+          "task": "logic_2",
+          "kind": "exact",
+          "pass": true,
+          "detail": "10",
+          "wall_s": 0.32,
+          "comp_tok": 334
+        },
+        {
+          "task": "logic_3",
+          "kind": "exact",
+          "pass": true,
+          "detail": "NO",
+          "wall_s": 0.43,
+          "comp_tok": 358
+        },
+        {
+          "task": "logic_4",
+          "kind": "exact",
+          "pass": true,
+          "detail": "5",
+          "wall_s": 0.26,
+          "comp_tok": 243
+        },
+        {
+          "task": "json_1",
+          "kind": "json",
+          "pass": true,
+          "detail": "{\"host\": \"alpha.local\", \"port\": 8443, \"tls\": true}",
+          "wall_s": 0.12,
+          "comp_tok": 79
+        },
+        {
+          "task": "json_2",
+          "kind": "json",
+          "pass": true,
+          "detail": "{\"apple\": 3, \"banana\": 2, \"cherry\": 1}",
+          "wall_s": 0.09,
+          "comp_tok": 70
+        },
+        {
+          "task": "code_1",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.6,
+          "comp_tok": 445
+        },
+        {
+          "task": "code_2",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.18,
+          "comp_tok": 149
+        },
+        {
+          "task": "code_3",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.4,
+          "comp_tok": 345
+        },
+        {
+          "task": "code_4",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.59,
+          "comp_tok": 575
+        },
+        {
+          "task": "code_5",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.39,
+          "comp_tok": 380
+        },
+        {
+          "task": "code_6",
+          "kind": "code",
+          "pass": true,
+          "detail": "OK",
+          "wall_s": 0.79,
+          "comp_tok": 649
+        }
+      ],
+      "concurrency": [
+        {
+          "concurrency": 1,
+          "completion_tokens": 192,
+          "wall_s": 0.28,
+          "agg_tok_s": 674.0,
+          "errors": 0
+        },
+        {
+          "concurrency": 4,
+          "completion_tokens": 768,
+          "wall_s": 0.52,
+          "agg_tok_s": 1476.4,
+          "errors": 0
+        }
+      ],
+      "niah": [
+        {
+          "target_k": 32,
+          "prompt_tokens": 27489,
+          "wall_s": 0.73,
+          "hit": true,
+          "reply_head": "ORION-32-2268"
+        },
+        {
+          "target_k": 128,
+          "prompt_tokens": 109786,
+          "wall_s": 3.02,
+          "hit": true,
+          "reply_head": "ORION-128-4877"
+        },
+        {
+          "target_k": 256,
+          "prompt_tokens": 219490,
+          "wall_s": 6.35,
+          "hit": true,
+          "reply_head": "ORION-256-9009"
+        }
+      ]
+    }
+  }
+}

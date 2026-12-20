@@ -1,0 +1,65 @@
+{
+  "campaign": "dflash2-domain-adaptation",
+  "dates_utc": ["2026-12-18", "2026-12-19"],
+  "hardware": "reference workstation, single RTX 5090 (32 GiB, sm_120, CUDA 13.4)",
+  "upstream": {
+    "engine": "jesdga95/basalt v0.8.0 (bb70ebecd4)",
+    "target_checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+    "drafter_checkpoint": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "trainer": "SpecForge (offline capture + warm-start training)"
+  },
+  "privacy_note": "Aggregate metrics and hyperparameters only; zero raw transcript content.",
+  "dataset": {
+    "train_rows": 1434,
+    "heldout_rows": 367,
+    "smoke_rows": 100,
+    "max_length": 8192,
+    "capture_context_length": 8256,
+    "cache_gib": { "full": 18.0, "heldout": 5.0, "smoke": 1.8 }
+  },
+  "phase1_smoke": {
+    "capture_s": 58,
+    "captured_rows": 94,
+    "train_steps": 100,
+    "train_duration_s": 122,
+    "step_time_s": 0.3892,
+    "peak_vram_alloc_gib": 15.63,
+    "peak_vram_reserved_gib": 19.42,
+    "loss_step5_to_100": [8.5694, 5.6576, 2.6285],
+    "acc_step5_to_100": [0.4456, 0.6212, 0.8113],
+    "identity_exact_match": "5/5"
+  },
+  "phase2_lr6e4": {
+    "lr": 0.0006,
+    "max_steps": 4000,
+    "duration_s": 1813,
+    "selected_step": 2500,
+    "eval_avg_loss": 6.8298,
+    "eval_avg_acc": 0.4939,
+    "eval_simulated_acc_len": 2.8739,
+    "identity_exact_match": "5/5",
+    "tool_probes": { "stock": "8/10", "ft": "8/10", "regressions": 0 },
+    "promoted": false
+  },
+  "phase25_lr_sweep": [
+    { "run": "p25_lr1e5", "lr": 1e-5, "best_step": 800, "eval_avg_loss": 6.5745, "eval_avg_acc": 0.4546, "eval_simulated_acc_len": 2.6250 },
+    { "run": "p25_lr3e5", "lr": 3e-5, "best_step": 800, "eval_avg_loss": 5.7736, "eval_avg_acc": 0.4775, "eval_simulated_acc_len": 2.7894 },
+    { "run": "p25_lr5e5", "lr": 5e-5, "best_step": 700, "eval_avg_loss": 5.5262, "eval_avg_acc": 0.4862, "eval_simulated_acc_len": 2.8543 }
+  ],
+  "phase26_model_soup_pareto": [
+    { "model": "stock", "alpha": 0.00, "mid_loop_t06": 306.0, "mid_loop_t0": 371.0, "end_of_user_t06": 1174.2, "end_of_user_t0": 1153.9, "tg_prose_tps": 498.0, "tg_prose_acc": 49.0, "tg_conv_tps": 655.2, "tg_conv_acc": 60.2, "tg_struct_tps": 1353.1, "tg_struct_acc": 93.3, "identity": "baseline" },
+    { "model": "soup_a025", "alpha": 0.25, "mid_loop_t06": 309.5, "mid_loop_t0": 372.1, "end_of_user_t06": 1184.4, "end_of_user_t0": 1154.9, "tg_prose_tps": 499.5, "tg_prose_acc": 49.8, "tg_conv_tps": 654.9, "tg_conv_acc": 60.3, "tg_struct_tps": 1331.5, "tg_struct_acc": 91.7, "identity": "5/5 exact" },
+    { "model": "soup_a050", "alpha": 0.50, "mid_loop_t06": 314.9, "mid_loop_t0": 375.5, "end_of_user_t06": 1187.1, "end_of_user_t0": 1153.1, "tg_prose_tps": 502.8, "tg_prose_acc": 50.6, "tg_conv_tps": 649.6, "tg_conv_acc": 59.7, "tg_struct_tps": 1307.6, "tg_struct_acc": 90.2, "identity": "5/5 exact" },
+    { "model": "soup_a075", "alpha": 0.75, "mid_loop_t06": 315.6, "mid_loop_t0": 378.1, "end_of_user_t06": 1181.1, "end_of_user_t0": 1150.2, "tg_prose_tps": 501.7, "tg_prose_acc": 51.3, "tg_conv_tps": 651.2, "tg_conv_acc": 59.3, "tg_struct_tps": 1282.3, "tg_struct_acc": 88.4, "identity": "5/5 exact" },
+    { "model": "p25_lr5e5", "alpha": 1.00, "mid_loop_t06": 323.4, "mid_loop_t0": 379.7, "end_of_user_t06": 1177.1, "end_of_user_t0": 1144.5, "tg_prose_tps": 497.9, "tg_prose_acc": 50.7, "tg_conv_tps": 648.5, "tg_conv_acc": 59.6, "tg_struct_tps": 1238.6, "tg_struct_acc": 86.4, "identity": "5/5 exact" }
+  ],
+  "basalt_v010_verification": {
+    "engine": "jesdga95/basalt v0.10.0 (a4cfc94)",
+    "promoted_pack_sha256_prefix": "7efa6ff0",
+    "promoted_pack_bytes": 34266827343,
+    "runs": [
+      { "engine": "v0.10.0", "pack": "stock", "pp16384_tps": 39516.6, "tg_conv_tps": 699.4, "tg_conv_acc": 60.2, "tg_struct_tps": 1465.2, "tg_struct_acc": 93.3, "tg_prose_tps": 529.3, "tg_prose_acc": 49.0 },
+      { "engine": "v0.10.0", "pack": "soup_a050", "pp16384_tps": 39237.6, "tg_conv_tps": 695.7, "tg_conv_acc": 59.5, "tg_struct_tps": 1432.7, "tg_struct_acc": 90.3, "tg_prose_tps": 539.0, "tg_prose_acc": 50.7, "identity_vs_v080_stock": "5/5 exact" }
+    ]
+  }
+}

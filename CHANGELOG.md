@@ -16,6 +16,37 @@ review.
 
 ### Added
 
+- Basalt `v0.8.0` single-GPU Qwen4-35B-A3B evaluation
+  (`docs/performance/basalt-v0.8.0-single-gpu.md`): the 10-run
+  four-pack × two-drafter matrix and the lossless tuning sweep
+  (`data/basalt-v0.8.0-single-gpu.json`,
+  `data/basalt-v0.8.0-lossless-tuning.json`); the production
+  reliability gates for the two NVFP4 packs on `v0.8.0` (tool-probe
+  7/7 vs 6/7 — the official pack failing parallel tool calls;
+  acceptance 14/14 functional on both packs); and the re-conversion
+  hypothesis test (`data/basalt-v0.8.0-radixark-reconvert.json`):
+  RadixArk weights in the published pack's fast layout match the
+  official pack's prefill/decode speed within ±0.5% (speed is
+  layout-driven) but score 6/7 + 13/14 functional under the gate
+  protocol (the official pack's parallel-call failure is weights-side;
+  the refusal required the re-converted pack's specific codes ×
+  layout-roundings combination) — a negative result for the
+  both-properties-at-once hypothesis, recorded per decision record 005.
+- Basalt `v0.8.0` RadixArk 7-of-7 isolation campaign
+  (`docs/performance/basalt-v0.8.0-single-gpu.md` §6,
+  `data/basalt-v0.8.0-radixark-7of7.json`): cross-pack section
+  transplants of the re-converted pack's three differing sections
+  (IQ4_NL n-gram table, int8-row dense, FP8 hyper-connections), a
+  second-checkout expert-code revision, and an fp16 dense-scale form —
+  each gated under the production reliability protocol (tool probe ×3 +
+  15-check acceptance). No variant reaches 7/7 + 14/14: the table
+  transplant fixes the acceptance-side `plus_city` refusal only, the
+  official dense bytes are semantically incompatible with the
+  RadixArk-sourced pack, and the refusal is robust across RadixArk
+  revisions — attribution narrows to the expert codes × the int8-row
+  dense form. Recorded as a negative result per decision record 005;
+  the best partial (table transplant) benches at official-class speed
+  with 14/14 functional acceptance.
 - Benchmark recovery and publication: `measurements.csv` grew from the
   156-row baseline to 2,584 measurements, with 126 evidence records,
   1,220 repetition records, 14 telemetry windows, and 442

@@ -238,6 +238,9 @@ border-bottom:1px solid var(--line)}
     <p class="hw">Tested hardware: Dual NVIDIA GeForce RTX 5090 · AMD
     Threadripper PRO 5955WX · 128 GB DDR4 ECC quad-channel · PCIe Gen4 x16
     per GPU · patched and enabled PCIe P2P</p>
+    <p class="hw">Reference architecture:
+    <a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/diagrams/reference-architecture.svg">topology diagram (SVG)</a>
+    — one systemd serving lane per GPU, independent VRAM budgets.</p>
     <p class="scale">Dataset scale: 3,212 measurements ·
     147 evidence records · 1,220 repetition records ·
     17 telemetry windows · 442 historical references ·
@@ -2065,7 +2068,11 @@ function setTheme(t){
   tt.textContent = t === "dark" ? "light mode" : "dark mode";
   tt.setAttribute("aria-label",
     "Theme: switch to " + (t === "dark" ? "light" : "dark") + " mode");
-  try { localStorage.setItem("dashboard-theme", t); } catch (e){}
+  try {
+    localStorage.setItem("lai-theme", t);
+    localStorage.setItem("dashboard-theme", t);
+    localStorage.setItem("explorer-theme", t);
+  } catch (e){}
   document.querySelectorAll(".chart-mount svg").forEach(() => {});
   rendered.forEach(id => {
     const card = document.getElementById("fig-" + id);
@@ -2074,10 +2081,19 @@ function setTheme(t){
 }
 document.getElementById("theme-toggle").addEventListener("click", () =>
   setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+function readStoredTheme(){
+  try {
+    return localStorage.getItem("lai-theme") ||
+           localStorage.getItem("dashboard-theme") ||
+           localStorage.getItem("explorer-theme");
+  } catch (e){ return null; }
+}
+function preferredTheme(){
+  return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
 (function initTheme(){
-  let t = null;
-  try { t = localStorage.getItem("dashboard-theme"); } catch (e){}
-  if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  let t = readStoredTheme();
+  if (!t) t = preferredTheme();
   setTheme(t);
 })();
 

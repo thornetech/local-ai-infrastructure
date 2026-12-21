@@ -1,5 +1,10 @@
 # Local AI Infrastructure & Inference Benchmarks
 
+[![CI](https://github.com/thornetech/local-ai-infrastructure/actions/workflows/ci.yml/badge.svg)](https://github.com/thornetech/local-ai-infrastructure/actions/workflows/ci.yml)
+[![Pages](https://github.com/thornetech/local-ai-infrastructure/actions/workflows/pages.yml/badge.svg)](https://github.com/thornetech/local-ai-infrastructure/actions/workflows/pages.yml)
+
+![Rendered public dashboard: hero statistics, sidebar section navigation, and evidence-linked chart cards over the 3,212-measurement benchmark dataset](docs/screenshots/dashboard-hero.png)
+
 A dual-GPU Linux inference platform built to evaluate how hardware
 configuration, model optimization, concurrency, and operational
 safeguards affect inference workloads, documented as a deployable
@@ -29,6 +34,18 @@ multi-select filters, research paths, URL-shareable state, CSV/JSON
 export (single static page). Offline copy:
 [`docs/performance/explorer/`](docs/performance/explorer/README.md).
 
+## 30-second tour
+
+1. **Topology** — [reference architecture](docs/diagrams/reference-architecture.svg):
+   one systemd serving lane per GPU, independent VRAM budgets, no PCIe model split.
+2. **Signature finding** — [production gate beats peak throughput](docs/performance/case-studies/production-gate-case-study.md):
+   the fastest candidate measured +10% useful tasks/hour and was rejected at
+   the 0.95 tool-class reliability gate.
+3. **The data** — [interactive explorer](https://thornetech.github.io/local-ai-infrastructure/explorer/):
+   start from a featured research path (Muse Glimmer vs Qwen4, single vs dual
+   GPU, quantization packs, power & efficiency) or filter all 3,212
+   measurements.
+
 ## Architecture
 
 ![Reference architecture: an optional UI layer talks over loopback to two
@@ -51,61 +68,57 @@ evidence IDs are in [`docs/performance/findings.md`](docs/performance/findings.m
 
 - **Production reliability beat peak throughput.**
   The fastest candidate to reach the reliability gate measured **+10%
-  useful tasks/hour** over the production baseline (3,089.2 vs 2,810.0,
-  same 900-second mixed-tool stream) and was **rejected** at the gate:
-  tool-class reliability 0.833 (190/228 tool tasks) and overall accuracy
-  0.9333 (798/855) against a 0.95 threshold. The failures were
-  deterministic "no tools available" refusals, not latency. Production kept
-  the conservative configuration and re-verified acceptance 14/14, twice.
+  useful tasks/hour** over baseline (3,089.2 vs 2,810.0 useful tasks, same
+  900-second mixed-tool stream) and was **rejected** at the 0.95 tool-class
+  gate (0.833, 190/228 tool tasks); the failures were deterministic tool
+  refusals, not latency. Production kept the conservative configuration.
   [Case study](docs/performance/case-studies/production-gate-case-study.md) ·
   [record 005](docs/decision-records/005-production-gate-beats-peak-throughput.md)
 - **Dual-GPU expert splitting is a prefill-oriented PCIe tradeoff.** Up to
-  ~1.8× prefill at ≥250K context against decode regressions of 10.8–32.8%
-  on the shipped peer ladder at 32K–500K (the study-recorded corrected
-  range is 2.4–32.8% config-dependent; its 2.4% floor is not itemized in
-  the shipped dataset, findings F3). Mechanism measured: 12.6–74.7% of
-  decode expert reads cross PCIe. A placement-policy confound is
-  disclosed; expert splitting is **not** tensor parallelism, and no
-  tensor-parallel measurements exist on this platform or are claimed.
+  ~1.8× prefill at ≥250K context against 10.8–32.8% decode regressions on
+  the shipped ladder (corrected study range 2.4–32.8%, config-dependent;
+  findings F3); 12.6–74.7% of decode expert reads cross PCIe. Placement-
+  policy confound disclosed; expert splitting is **not** tensor
+  parallelism, and no tensor-parallel measurements exist on this platform.
   [Case study](docs/performance/case-studies/dual-gpu-pcie-tradeoff.md) ·
   [record 002](docs/decision-records/002-expert-split-not-tensor-parallel.md)
 - **Two independent instances outperformed one shared-model instance for
   the measured workload:** 1.93× aggregate decode (1,691.3 vs 878.0 tok/s)
-  on a short-output 128K retrieval task (not continuous batching, not
-  sustained long-form generation). Baseline boundary (findings F4): the
-  comparison is two independent instances of the SAME model vs ONE
-  instance of that same model — not against a larger model, not against
-  tensor parallelism (no tensor-parallel measurements exist on this
-  platform), and not against a model split across GPUs.
+  on a short-output 128K retrieval task — not continuous batching, not
+  sustained long-form generation; two independent instances of the SAME
+  model vs ONE of that model (findings F4), not tensor parallelism and not
+  a model split across GPUs.
   [Record 001](docs/decision-records/001-two-lanes-one-gpu-each.md)
 - **1M-token context fits one 32 GiB card.** ~11.5k tok/s cold prefill
-  (87.3 s client wall, cache-miss verified; the 87.3 s wall / ~11.5k tok/s
-  figures include the 996,223-token reproduction prompt — RC1-R21 —
-  distinct from the exact 10⁶-token fixture, RC1-R05; do not merge the two
-  prompt identities), int8 KV at 12,189 B/token, peak VRAM 31,358–31,418
-  MiB of 32,607 (3.6–3.8% headroom at measurement time). Quality at 1M is
-  **retrieval only**; no million-token reasoning evaluation exists.
+  (cache-miss verified), int8 KV at 12,189 B/token, peak VRAM
+  31,358–31,418 MiB of 32,607 (3.6–3.8% headroom). The 996,223-token
+  reproduction prompt and the exact 10⁶ fixture are distinct recorded
+  identities (findings F1). Quality at 1M is **retrieval only**; no
+  million-token reasoning evaluation exists.
   [Case study](docs/performance/case-studies/one-million-context-single-gpu.md)
 - **Speculative decoding is workload-conditional.** Up to 3.42× on highly
   draftable structured prompts at 95.4% acceptance; 1.4–1.6× on
   conversational/prose fixtures; a width-2 configuration collapsed
-  −31…−53% per workload into an engine auto-tuner trap (study headline:
-  −40%). [Record 004](docs/decision-records/004-speculative-decoder-selection.md)
+  −31…−53% per workload into an engine auto-tuner trap.
+  [Record 004](docs/decision-records/004-speculative-decoder-selection.md)
 
 ### Recent single-GPU studies (`v0.8.0` – `v0.10.0`)
 
 - **Basalt `v0.8.0` & RadixArk section isolation:** +5–9% decode and −2.7 GiB VRAM on the same pack; `official-nvfp4` reaches 39.5k prefill / 1,354 struct decode (`6/7` tool probe), and section-transplant isolation proves the `P2` refusal is a code × layout-rounding interaction. [Report](docs/performance/basalt-v0.8.0-single-gpu.md)
 - **Domain-adapted DFlash2 & model soup (`v0.10.0`):** Low-LR (`5e-5`) warm-start fine-tuning + 50/50 weight interpolation (`soup_a050`) verified 5/5 byte-identical lossless; `v0.10.0` + `soup_a050` hits 695.7 conv / 1,432.7 struct / 539.0 prose tok/s (the Phase-2 full-training arm was a negative result — warm-start forgetting, not promoted). [Case study](docs/performance/case-studies/dflash2-domain-adaptation.md)
-- **Muse Glimmer 1.5 30B vs Qwen4-35B-A3B (`v0.10.0`):** Dense 30B NVFP4 (`19–20 GiB` VRAM, `1,810.9` agg tok/s at `c=64` — Muse; configured `--max-running 64`; Qwen4 concurrency untested above its configured `--max-running 4`, no comparative winner is declared; `512K`-target NIAH hit (420,762 actual prompt tokens; nominal target ≠ tokenized length) on `--kv nvfp4`) vs MoE 35B-A3B (`2.8×` faster prefill, `3×` faster task latency, `4.9–7.1×` faster long-context retrieval). [Case study](docs/performance/case-studies/muse-glimmer-vs-qwen4.md)
+- **Muse Glimmer 1.5 30B vs Qwen4-35B-A3B (`v0.10.0`):** dense 30B NVFP4
+  (`19–20 GiB` VRAM; `1,810.9` agg tok/s at `c=64`, Muse configured
+  `--max-running 64`; Qwen4 untested above its `--max-running 4`, so no
+  comparative winner is declared) vs MoE 35B-A3B (`2.8×` prefill, `3×`
+  task latency, `4.9–7.1×` long-context retrieval).
+  [Case study](docs/performance/case-studies/muse-glimmer-vs-qwen4.md)
 - **GPU power is reported in watts, scoped per figure.** Sampled
   single-GPU 1M decode runs: 535–572 W (GPU telemetry, ~1 s sampling); the
   configured 600 W per-card limit is never presented as consumption, and
   GPU telemetry is never equated with whole-system wall power. Whole-system
-  AC wall telemetry was recorded continuously from 2026-10-27 through
-  2026-12-17 (99.878% of the record span supported); benchmark harnesses did
-  not natively log wall telemetry, so wall correlation is retrospective;
-  the results are published in the Whole-system AC wall-power category
-  with explicit scope labels. No electricity-cost figures are published.
+  AC wall telemetry (2026-10-27→12-17, 99.878% of span supported) is
+  retrospective correlation, published with explicit scope labels; no
+  electricity-cost figures are published.
   [Power & efficiency](docs/performance/power-and-efficiency.md)
 
 Negative results are published alongside the findings: CPU worker scaling

@@ -66,7 +66,22 @@ pre-basalt rows are attributed references, not controlled comparisons.
 | campaign | experiment | metric | value | unit |
 |---|---:|---:|---:|---:|
 | DEC4-FLASHNEXT |  | prefill_tps_collapse | 811.6 | tok/s |
+| DEC4-FLASHNEXT | DEC4-PEER-STRESS | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-STRESS | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-STRESS | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-STRESS | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-STRESS | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-STRESS | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-TIMING | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-TIMING | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-TIMING | stress_aborted | 0 | count |
+| DEC4-FLASHNEXT | DEC4-PEER-TIMING | stress_aborted | 0 | count |
+| DEC7-ENGINE-PACK | DEC7-ACCEPTANCE | acceptance_swap_free_gib | 6.8 | GiB |
+| DEC7-ENGINE-PACK | DEC7-UPGRADE | upgrade_swap_used_gib | 7.9 | GiB |
 | DEC8-NEXTGEN |  | mxfp8_identity_sizes_failed | 3 | sizes |
+| DEC8-NEXTGEN | DEC8-F1-MEMORY | fc1_swap_activity_mib | 0 | MiB |
+| DEC8-NEXTGEN | DEC8-F1-MEMORY | fc1_swap_transient_mib | 179 | MiB |
+| DEC8-NEXTGEN | DEC8-F2-VERDICT | e_soak_swap_free_min_gib | 5.6 | GiB |
 
 Cache-thrash matrix (A concurrent-session 21.4 t/s 0% reuse vs D 61.1 t/s 49.955%); width-2 collapse; MXFP8 bundle; 1M-struct collapse; ple-io-ram swap storm; FC2 batch-identity failures; E-phase deferred; DMTP unsupported; KV-nvfp4 single-rep.
 
@@ -145,12 +160,12 @@ provenance gap: the hash pins file identity, not route.
 | DEC1 (2026-12-01) | UNRESOLVED (C34) | prefill_tps |  | tok/s | no |
 | DEC1 (2026-12-01) | UNRESOLVED (C34) | prefill_tps |  | tok/s | no |
 | DEC1 (2026-12-01) | UNRESOLVED (C34) | prefill_tps |  | tok/s | no |
-| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_reference_tps | 0.03 | tok/s | no |
-| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_reference_tps | 0.08 | tok/s | no |
-| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_reference_tps | 0.08 | tok/s | no |
-| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_reference_tps | 0.19 | tok/s | no |
-| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_reference_tps | 0.19 | tok/s | no |
-| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_reference_tps | 0.08 | tok/s | no |
+| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_elapsed_s | 0.03 | s | no |
+| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_elapsed_s | 0.08 | s | no |
+| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_elapsed_s | 0.08 | s | no |
+| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_elapsed_s | 0.19 | s | no |
+| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_elapsed_s | 0.19 | s | no |
+| DEC1 (2026-12-01) | UNRESOLVED (C34) | warm_cache_elapsed_s | 0.08 | s | no |
 | NINFER (2026-07→2026-09) | Qwen3.6-27B | acceptance_pct | 77.9 | % | no |
 | NINFER (2026-07→2026-09) | Qwen3.6-27B | acceptance_pct | 73.4 | % | no |
 | NINFER (2026-07→2026-09) | Qwen3.6-27B | acceptance_pct | 78.8 | % | no |

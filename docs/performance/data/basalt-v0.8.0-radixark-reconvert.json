@@ -95,7 +95,7 @@
     "P7_template": "pass"
    }
   },
-  "dangus_acceptance": {
+  "research_c_acceptance": {
    "radixark-nvfp4": {
     "functional": "14/14",
     "expected_fail": "3_identity_gpu - the script pins a pre-v0.8.0 identity (v0.7.3-era engine SHA; official-pack SHA/path), so it fails by design on v0.8.0 with either pack; identity pin, not functional"
@@ -170,7 +170,7 @@
     },
     "P2_text_head": "I need to be straightforward with you: I don't actually have access to a weather tool. There is no `get_weather` function available to me in this conversation.\n"
    },
-   "dangus_acceptance": {
+   "research_c_acceptance": {
     "functional": "13/14",
     "statuses": {
      "1_health": "PASS",
@@ -187,7 +187,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "verdict_raw": "FAIL_ROLLBACK_CANDIDATE",
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)"
@@ -207,7 +207,7 @@
     },
     "reproduced": true
    },
-   "dangus_acceptance": {
+   "research_c_acceptance": {
     "functional": "13/14",
     "reproduced_failures": [
      "3_identity_gpu",

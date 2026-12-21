@@ -16,6 +16,43 @@ review.
 
 ### Added
 
+- Evidence-integration phase 2 (2026-12-21): 1,264 recovery-package
+  measurement rows integrated into the canonical dataset (4,476 rows /
+  177 records; IDs allocated from the M3213+ block with gaps where ties
+  were suppressed); 172 semantic duplicate ties suppressed per the
+  dataset duplicate-key contract (auditable ledger kept privately);
+  6 rows remain quarantined (3 ENERGY attachment decision, 3 empty
+  evidence FK); 30 recovery-series evidence records (`RCV-<FAM>-nn`)
+  integrated; five source-honest measurement units added to
+  `UNIT_VOCAB` with schema-documented semantics (the `flag` unit is
+  categorical, not physical); corrections C42–C44; unit-vocabulary and
+  verdict/flag-encoding negative controls added; dataset-derived
+  surfaces regenerated.
+  Disclosure pass: internal service/harness aliases and owner-personal
+  references in published rows and evidence records were rewritten to
+  owner-neutral wording, and private directory/script names inside
+  source references were sanitized (values and verdicts unchanged);
+  179 dec8 verification fields were filled per the package's extraction
+  convention (MEASURED / direct-open); two range-orientation swaps
+  (M4331/M4332 recorded min/max were transposed; values preserved).
+
+- Evidence-integration phase 3 (2026-12-21, pre-publication review):
+  identity contract extended — the duplicate key now carries
+  `tuning_config`, so identical values across distinct worker/engine
+  configurations (DEC5 cpu-workers 8/23/31) stay distinguishable; 9
+  distinct-condition rows restored and 3 empty-evidence-FK rows
+  integrated under `RCV-DEC8-03` per the dec8 reconciliation mapping
+  (163 semantic ties remain suppressed; per-run/per-check detail lives
+  in the private candidates and the deferred repetition layers).
+  Model-family coverage reconciled: 566 rows corrected or filled (511
+  blanks filled by campaign convention; 55 generic/pack labels replaced
+  by the authoritative family) — Qwen4-35B-A3B 3,510 ·
+  Qwen3.8-FlashNext 873 · Muse 105 · unrecorded 0). Internal aliases
+  hardened: v0.8.0 JSON keys and the integration
+  script renamed to neutral identifiers (coordinated); the privacy
+  scrub gained case-insensitive alias matching (capitalized/lowercase/
+  two-word) with regression controls; 4,488 measurements / 177 records.
+
 - Public-usability polish (portfolio review follow-up, 2026-12-21): the
   README gains a 30-second tour, CI/Pages status badges, and a
   rendered-dashboard hero screenshot (`docs/screenshots/`); the explorer

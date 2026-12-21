@@ -69,6 +69,46 @@ geometry. Publish TTFT reduction + reuse ratio instead (methodology §1;
 **DEC5 prefill ladder (best-of-3, per cell)**
 | experiment | metric | workload | context | gpu | quant | engine | config | value | sd | unit |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DEC5-ABBA-CALIB | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17999 | 19 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17986 | 7 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17980 | 12 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17978 | 2 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17712 | 13 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17693 | 13 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17684 | 0 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17684 | 0 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17863 | 7 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17916 | 54 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17901 | 48 | tok/s |
+| DEC5-ABBA-CALIB | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17858 | 68 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 18001 | 17 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17991 | 14 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17990 | 5 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17981 | 3 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17712 | 13 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17703 | 0 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17684 | 0 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17839 | 27 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17849 | 81 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17796 | 20 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17935 | 14 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17998 | 21 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp131072 | 262144 | single | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16932 | 15 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp131072 | 262144 | single | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16930 | 6 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp131072 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17975 | 5 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17703 | 0 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp16384 | 262144 | single | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16751 | 12 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp16384 | 262144 | single | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16718 | 12 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17675 | 13 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17949 | 34 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp32768 | 262144 | single | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16834 | 6 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp32768 | 262144 | single | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16830 | 12 | tok/s |
+| DEC5-ABBA-KV | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17873 | 75 | tok/s |
+| DEC5-CPU-WORKERS | prefill_tps | prefill | 1000000 | dual-peer | kv precision unrecorded | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17127.1 |  | tok/s |
+| DEC5-CPU-WORKERS | prefill_tps | prefill | 1000000 | dual-peer | kv precision unrecorded | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17132.5 |  | tok/s |
+| DEC5-CPU-WORKERS | prefill_tps | prefill | 1000000 | dual-peer | kv precision unrecorded | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17134.2 |  | tok/s |
+| DEC5-CPU-WORKERS | prefill_tps | prefill | 1000000 | dual-peer | kv precision unrecorded | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17135.8 |  | tok/s |
+| DEC5-CPU-WORKERS | prefill_tps | prefill | 1000000 | dual-peer | kv precision unrecorded | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17154.0 |  | tok/s |
 | DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | short | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 700.7 |  | tok/s |
 | DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | short | dual-peer | kv int8 (peer 1;1) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 761.9 |  | tok/s |
 | DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | short | dual-peer | kv fp16 (peer 3,2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 650.5 |  | tok/s |
@@ -84,9 +124,52 @@ geometry. Publish TTFT reduction + reuse ratio instead (methodology §1;
 | DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 1000000 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 11556.6 |  | tok/s |
 | DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 1000000 | dual-peer | kv int8 (peer 1;1) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 20937.8 |  | tok/s |
 | DEC5-FINAL-SCALING | prefill_tps | prefill (best-of-3 serve lines) | 1000000 | dual-peer | kv fp16 (peer 3,2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17171.1 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 11;9) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 10871.8 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 13971.5 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17138.0 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 4;3) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 10861.2 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 5;3) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16855.7 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 1;1) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 6909.3 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 1;1) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 8814.4 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 13989.6 |  | tok/s |
+| DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17121.0 |  | tok/s |
+| DEC5-MILLION-CONTEXT | prefill_tps | pp1000000 | 1048576 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | — | 11466 |  | tok/s |
+| DEC5-MILLION-CONTEXT | prefill_tps | pp250000 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | — | 17075 |  | tok/s |
+| DEC5-MILLION-CONTEXT | prefill_tps | pp500000 | 524288 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | — | 15033 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 10862.4 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 10876.5 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 10884.4 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 20843.3 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 20900.4 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 20923.6 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 11625.6 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 11629.0 |  | tok/s |
+| DEC5-PEER-MILLION | prefill_tps | prefill | 1000000 | dual-peer | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 11629.3 |  | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17997 | 12 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17980 | 9 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17981 | 7 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17975 | 2 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16309 | 1971 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17693 | 13 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17684 | 0 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16313 | 1938 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17940 | 61 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17911 | 34 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17858 | 54 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17987 | 5 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=mtp | 17959 | 7 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp131072 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=plain | 17964 | 0 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 16363 | 1895 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=mtp | 16237 | 1888 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp16384 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=plain | 16110 | 1912 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17925 | 55 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=mtp | 17763 | 0 | tok/s |
+| DEC5-SINGLE-SPEC | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=plain | 17806 | 34 | tok/s |
+| DEC5-SPLIT | prefill_tps | pp16384 | 262144 | dual-layer-split | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=mtp | 16872 | 278 | tok/s |
+| DEC5-SPLIT | prefill_tps | pp32768 | 262144 | dual-layer-split | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=mtp | 17037 | 99 | tok/s |
 | — | prefill_tps | 1M peer prompt-split int8 expert-cache 5120+5120 (FAILED split) | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | basalt 0.6.2 @ 0b31983148 | — | 11625.6–11629.3 |  | tok/s |
 | — | prefill_tps | 1M-token retrieval prefill (cold) | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | basalt (server-mode) | — | 11483.7 |  | tok/s |
-| — | prefill_tps | CPU expert-pool workers 8/15/23/31 (1M prompt, dual) | 1000000 | — | NVFP4 experts + Q6_K dense; KV int8 | basalt 0.6.2 @ 0b31983148 | — | 17127.1–17154.0 |  | tok/s |
+| — | prefill_tps | CPU expert-pool workers 8/15/23/31 (1M prompt, dual) | 1000000 | — | NVFP4 experts + Q6_K dense; KV precision unrecorded | basalt 0.6.2 @ 0b31983148 | — | 17127.1–17154.0 |  | tok/s |
 | — | prefill_tps | 131K prefill layer-split dual + MTP | 262144 | — | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | — | 27437 |  | tok/s |
 
 Best-of-3 convention; warm-path t/s-over-total-prompt is a cache artifact and is not published as throughput. The 996,223-vs-10⁶ prompt distinction is preserved where relevant.
@@ -341,8 +424,10 @@ first-request effects).
 | DEC7-TPM-P2 | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.0 @ bf55f01d0fca | drafter=dflash2;spec=8 | 13.546 | 0.0 | s |
 | DEC7-TPM-P2 | ttft_s | struct | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 13.188 | 0.0 | s |
 | DEC7-TPM-P2 | ttft_s | struct | 250000 | single | FP8 HC / int8 dense / IQ4_NL n-gram | basalt v0.7.1 @ 7f065b409ba3 | drafter=dflash2;spec=8 | 9.223 | 0.0 | s |
+| DEC7-TTFT-PROBE | ttft_probe_baseline_median_s | ttft-probe | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | — | 0.2598 |  | s |
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | — | -0.01 |  | s |
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | — | -0.05 |  | s |
+| DEC7-TTFT-PROBE | ttft_probe_delay_median_s | ttft-probe | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | — | -0.03 |  | s |
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | — | 5.5 |  | s |
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | post-1M TTFT tail probe | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 @ 7f065b409ba3 | — | 5.6 |  | s |
 | — | ttft_1m_a_s | 1M TTFT, config A (0.6.2-dev + RadixArk NVFP4) | 1000000 | — | NVFP4 experts + Q6_K dense | basalt 0.6.2-dev @ 0b31983148e9 | — | 88.237 |  | s |

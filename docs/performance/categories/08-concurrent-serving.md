@@ -63,6 +63,30 @@ everywhere; no synthetic-fixture-runner output appears in this category
 | experiment | concurrency | workload | engine | semantics | metric | value | unit |
 |---|---:|---:|---:|---:|---:|---:|---:|
 |  |  | D8 8-slot active concurrency, short prompts, n=8 | basalt v0.7.1 @ 7f065b409ba3 |  | concurrent_decode_aggregate_tps | 1305.75 | tok/s |
+| DEC7-ACCEPTANCE | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 146.4 | tok/s |
+| DEC7-ACCEPTANCE | 1 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 146.5003 | tok/s |
+| DEC7-ACCEPTANCE | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 78.8 | tok/s |
+| DEC7-ACCEPTANCE | 1 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 78.9149 | tok/s |
+| DEC7-ACCEPTANCE | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 465.45 | tok/s |
+| DEC7-ACCEPTANCE | 1 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 466.2753 | tok/s |
+| DEC7-ACCEPTANCE | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 151.15 | tok/s |
+| DEC7-ACCEPTANCE | 2 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 75.9044 | tok/s |
+| DEC7-ACCEPTANCE | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 80.3 | tok/s |
+| DEC7-ACCEPTANCE | 2 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 40.2614 | tok/s |
+| DEC7-ACCEPTANCE | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 556.15 | tok/s |
+| DEC7-ACCEPTANCE | 2 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 296.9731 | tok/s |
+| DEC7-ACCEPTANCE | 3 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 153.6 | tok/s |
+| DEC7-ACCEPTANCE | 3 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 51.3438 | tok/s |
+| DEC7-ACCEPTANCE | 3 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 81.5 | tok/s |
+| DEC7-ACCEPTANCE | 3 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 27.2225 | tok/s |
+| DEC7-ACCEPTANCE | 3 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 661.75 | tok/s |
+| DEC7-ACCEPTANCE | 3 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 242.0516 | tok/s |
+| DEC7-ACCEPTANCE | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 157.15 | tok/s |
+| DEC7-ACCEPTANCE | 4 | 32k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 39.3439 | tok/s |
+| DEC7-ACCEPTANCE | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 80.9 | tok/s |
+| DEC7-ACCEPTANCE | 4 | 64k | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 20.4124 | tok/s |
+| DEC7-ACCEPTANCE | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_aggregate_tps | 732.8 | tok/s |
+| DEC7-ACCEPTANCE | 4 | short | basalt v0.7.1 @ 7f065b409ba3 | active-slots | research_c_per_request_tps | 199.9196 | tok/s |
 | DEC7-CACHE |  | concurrent_cached | basalt 0.6.2-dev @ 0b31983148e9 | n-a | aggregate_tps | 21.4 | tok/s |
 | DEC7-CACHE |  | concurrent_cached | basalt v0.7.0 @ bf55f01d0fca | n-a | aggregate_tps | 31.3 | tok/s |
 | DEC7-CACHE |  | concurrent_cached | basalt v0.7.1 @ 7f065b409ba3 | n-a | aggregate_tps | 26.1 | tok/s |
@@ -307,6 +331,10 @@ FC1 A short n1..n8 = 535.4/693.25/863.45/985.3/749.95 tok/s; the n=8 dip (749.95
 |  | mxfp8_energy_per_useful_task_wh | official MXFP8 pack |  | 0.1576 | Wh | MXFP8 arm net Wh per useful task (its only measured win: -10.4% vs NVFP4 arm 0.1759) |
 |  | useful_tasks_per_hour_stream | official NVFP4 pack (09bc931b...) |  | 3089.2 | useful/h | q4opt W2 900 s stream, candidate C (v0.7.3 + official NVFP4) |
 |  | w1_energy_per_useful_task_delta_pct | RadixArk NVFP4 pack |  | -29.2 | % | q4opt W1 (v0.7.1 window) energy per useful task, B vs A |
+| DEC8-ENERGY | fc1_mxfp8_vs_nvfp4_energy_per_useful_task_delta_pct | official MXFP8 (70435cde) | single | -10.4 | % | FC1 MXFP8 vs NVFP4 net Wh per useful task delta |
+| DEC8-ENERGY | fc1_nvfp4_net_wh_per_useful_task | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 0.1759 | Wh | FC1 A-stream (NVFP4) net Wh per useful task |
+| DEC8-F2-VERDICT | dual_vs_single_pass_rate_delta_pct | Qwen3.8 Flash Next (177f9b70) | dual-peer | 0.3 | % | mixed-tool stream |
+| DEC8-F2-VERDICT | dual_vs_single_useful_per_hour_delta_pct | Qwen3.8 Flash Next (177f9b70) | dual-peer | 81.9 | useful/h | mixed-tool stream |
 | DEC8-STREAMS | latency_p50_s | Qwen4-35B-A3B RadixArk NVFP4 (d8766aa8) | single | 1444.24 | s | mixed-tool stream |
 | DEC8-STREAMS | latency_p50_s | official MXFP8 (70435cde) | single | 472.38 | s | mixed-tool stream |
 | DEC8-STREAMS | latency_p50_s | Qwen3.8 Flash Next (177f9b70) | single | 470.66 | s | mixed-tool stream |

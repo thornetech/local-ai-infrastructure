@@ -125,8 +125,9 @@ geometry).
 - Profiling attempts: `--profile --wait-stats` invalidated the probe; nsys
   node-level graph tracing incompatible with verify-window capture
   (aborted); graph-level tracing worked with small overhead.
-- GPU1 VRAM bandwidth was never measured (probe reports 0 for the peer
-  card).
+- GPU1 VRAM bandwidth: probe read failed (0 GB/s) in 10 of 12 DEC4 probe
+  runs; spec-comparison run-4/run-5 recorded working GPU1 reads of
+  1590/1592 GB/s (C40); no systematic GPU1 characterization exists.
 
 ## 6. Concurrency validation
 

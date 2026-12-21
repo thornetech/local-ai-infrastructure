@@ -913,7 +913,12 @@ CHECKS["config-consistency"] = check_config_consistency
 
 EVIDENCE_ID_RE = re.compile(r"^(?:RC1-[RS]\d{2,3}|CMP7-\d{3}|NGC-\d{3}|"
                             r"REC[4578THN]-\d{2,3}|V80-\d{3}|DF2-\d{3}|"
-                            r"MGG-\d{3})$")
+                            r"MGG-\d{3}|"
+                            # 2026-12-21 evidence-integration phase 2:
+                            # recovery-series records (schema.md documents
+                            # the RCV-<FAM>-nn namespace; collision-checked
+                            # against every pre-existing id column).
+                            r"RCV-[A-Z0-9]+-\d{2})$")
 MEASUREMENT_ID_RE = re.compile(r"^M\d{3,}$")
 # 2026-12-20 research-integrity extension: the three campaigns merged
 # after the dataset freeze (Basalt v0.8.0 single-GPU era, DFlash2 domain
@@ -939,7 +944,12 @@ UNIT_VOCAB = {"%", "B", "B/token", "GB/s", "GiB", "GB", "J", "kJ", "KB/token",
               # 2026-12-20 research-integrity additions (schema.md
               # documents each):
               "nats", "probes (of 7)", "probes (of 10)", "probes (of 2)",
-              "tasks (of 16)", "checks (of 14)", "prompts (of 5)"}
+              "tasks (of 16)", "checks (of 14)", "prompts (of 5)",
+              # 2026-12-21 evidence-integration phase-2 additions
+              # (schema.md documents each; source-honest measurement
+              # units; the flag unit is categorical, not physical):
+              "KiB/s", "lines", "samples", "gates passed (of 4)",
+              "flag (1=true 0=false)"}
 NONNUMERIC_UNITS = {"unit tests / solved"}
 POWER_UNITS = {"W", "Wh", "J", "kJ", "kWh", "J/token"}
 SCOPE_TOKENS = ("scope", "telemetry", "gpu", "wall", "configured", "limit",
@@ -1194,9 +1204,12 @@ def check_evidence_dataset(root):
                 if not text or not _is_number(text):
                     continue
                 v = _num(text)
+                # "degradation" is a signed-delta family: a degradation
+                # percent may legitimately be negative (2026-12-21 review;
+                # published negative deltas already use delta-family names).
                 if any(k in metric_l for k in ("delta", "change", "deficit",
                                                  "loss", "gain", "regression",
-                                                 "improvement")):
+                                                 "improvement", "degradation")):
                     if v < -100:
                         problems.append(f"{mid}: delta percent {v} below -100")
                 elif any(k in metric_l for k in ("pct", "share", "acceptance",
@@ -1357,6 +1370,12 @@ def check_evidence_dataset(root):
                    (row.get("spec_config") or "").strip(),
                    (row.get("cache_state") or "").strip(),
                    (row.get("baseline") or "").strip(),
+                   # 2026-12-21 identity-contract extension: tuning_config
+                   # carries engine-flag / worker-count conditions (e.g. the
+                   # DEC5 cpu-workers sweep); identical values across
+                   # distinct tuning configurations are distinct
+                   # measurements, not double-ingestions.
+                   (row.get("tuning_config") or "").strip(),
                    value or f"{vmin}..{vmax}")
         # Count-unit rows are harness diagnostic counters (overlap_pairs,
         # errors, window/task counts); identical values across config
@@ -2421,8 +2440,8 @@ def check_facet_counts(root):
             1 for r in muse
             if _f(r, "weight_quant") == "nvfp4" and _f(r, "kv_quant") == "int8"),
     }
-    expected = {"family=Muse": 105, "weight_quant=nvfp4": 2280,
-                "kv_quant=int8": 743, "Muse AND nvfp4 AND int8": 36}
+    expected = {"family=Muse": 105, "weight_quant=nvfp4": 3029,
+                "kv_quant=int8": 1230, "Muse AND nvfp4 AND int8": 36}
     for k in sorted(expected):
         if spot[k] != expected[k]:
             problems.append(
@@ -3546,15 +3565,21 @@ def check_whole_system_datasets(root):
         r"MP\b|Phase 7" r"[ABCD](\.\d)?\b|\bP-0" r"[1-8]\b|\bR-0"
         r"[1-9]\b|\bCA-" r"[1-6]\b|\bCC-" r"[1-6]\b|\bGrade "
         r"[ABCD]\b|\bje" r"lly\b")
+    banned_alias = re.compile(
+        # Case-insensitive alias forms the case-sensitive ban above misses
+        # (the two-word owner alias and the lowercase service alias);
+        # assembled from fragments like the ban itself so no shipped file
+        # embeds the literal tokens.
+        r"dan" r"gus|tendy" r"\s*man", re.IGNORECASE)
     for rel in repo_files(root, None, (".md", ".csv", ".svg", ".html",
-                                       ".py", ".yml", ".txt")):
+                                       ".py", ".yml", ".txt", ".json")):
         path = os.path.join(root, rel)
         try:
             text = read_text(path)
         except (OSError, UnicodeError, ValueError):
             continue
         for i, line in enumerate(text.splitlines(), 1):
-            if banned.search(line):
+            if banned.search(line) or banned_alias.search(line):
                 problems.append(f"{rel}:{i}: private/internal token present")
     if problems:
         return fail("whole-system-datasets", problems[:12])

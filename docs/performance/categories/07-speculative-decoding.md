@@ -124,6 +124,77 @@ above the spec bars; struct 3.42× derived).
 **Acceptance ladders and production spec-8 acceptance**
 | experiment | workload | context | accept % | spec |
 |---|---:|---:|---:|---:|
+| DEC4-MTP-WINDOW | conv | 131072 | 70.3 | window=32768 |
+| DEC4-MTP-WINDOW | conv | 131072 |  | window=8192 |
+| DEC4-MTP-WINDOW | conv | 131072 |  | window=65536 |
+| DEC4-MTP-WINDOW | prose | 131072 | 65.0 | window=32768 |
+| DEC4-MTP-WINDOW | prose | 131072 |  | window=8192 |
+| DEC4-MTP-WINDOW | prose | 131072 |  | window=65536 |
+| DEC4-MTP-WINDOW | struct | 131072 | 98.0 | window=32768 |
+| DEC4-MTP-WINDOW | struct | 131072 |  | window=8192 |
+| DEC4-MTP-WINDOW | struct | 131072 |  | window=65536 |
+| DEC4-SUFFIX | conv | 131072 |  | suffix=3 |
+| DEC4-SUFFIX | conv | 131072 |  | suffix=0 |
+| DEC4-SUFFIX | conv | 131072 |  | suffix=5 |
+| DEC4-SUFFIX | prose | 131072 |  | suffix=3 |
+| DEC4-SUFFIX | prose | 131072 |  | suffix=0 |
+| DEC4-SUFFIX | prose | 131072 |  | suffix=5 |
+| DEC4-SUFFIX | struct | 131072 |  | suffix=3 |
+| DEC4-SUFFIX | struct | 131072 |  | suffix=0 |
+| DEC4-SUFFIX | struct | 131072 |  | suffix=5 |
+| DEC5-ABBA-CALIB | conv | 262144 | 69.9 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-CALIB | conv | 262144 | 75.6 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-CALIB | prose | 262144 | 64.6 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-CALIB | prose | 262144 | 67.3 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-CALIB | struct | 262144 | 95.2 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-CALIB | struct | 262144 | 96.0 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-DQ8 | conv | 262144 | 75.6 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-DQ8 | conv | 262144 | 68.8 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-DQ8 | prose | 262144 | 67.3 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-DQ8 | prose | 262144 | 60.6 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-DQ8 | struct | 262144 | 96.0 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-DQ8 | struct | 262144 | 95.8 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | conv | 262144 | 75.6 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | conv | 262144 | 72.7 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | conv | 262144 | 72.6 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | prose | 262144 | 67.3 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | prose | 262144 | 64.8 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | struct | 262144 | 96.0 | drafter=dflash2;spec=8 |
+| DEC5-ABBA-KV | struct | 262144 | 94.3 | drafter=dflash2;spec=8 |
+| DEC5-CPU-WORKERS | conv | 1000000 | 70.2 | drafter=dflash2;spec=8 |
+| DEC5-CPU-WORKERS | conv | 1000000 | 70.2 | drafter=dflash2;spec=8 |
+| DEC5-CPU-WORKERS | conv | 1000000 | 70.2 | drafter=dflash2;spec=8 |
+| DEC5-CPU-WORKERS | conv | 1000000 | 70.2 | drafter=dflash2;spec=8 |
+| DEC5-DUAL-FP16 | conv | 1000000 | 74.0 | drafter=mtp |
+| DEC5-DUAL-FP16 | conv | 500000 | 65.2 | drafter=mtp |
+| DEC5-DUAL-FP16 | prose | 1000000 | 59.0 | drafter=mtp |
+| DEC5-DUAL-FP16 | prose | 500000 | 60.4 | drafter=mtp |
+| DEC5-DUAL-FP16 | struct | 1000000 | 79.9 | drafter=mtp |
+| DEC5-DUAL-FP16 | struct | 500000 | 78.4 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 1000000 | 67.1 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 1000000 | 69.0 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 250000 | 67.5 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 250000 | 65.5 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 32768 | 67.6 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 32768 | 70.3 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 500000 | 69.1 | drafter=mtp |
+| DEC5-DUAL-LONG | conv | 500000 | 63.1 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 1000000 | 60.9 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 1000000 | 55.3 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 250000 | 57.5 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 250000 | 56.6 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 32768 | 64.6 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 32768 | 58.1 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 500000 | 59.1 | drafter=mtp |
+| DEC5-DUAL-LONG | prose | 500000 | 57.9 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 1000000 | 77.1 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 1000000 | 78.1 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 250000 | 85.0 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 250000 | 78.1 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 32768 | 76.1 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 32768 | 70.9 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 500000 | 79.2 | drafter=mtp |
+| DEC5-DUAL-LONG | struct | 500000 | 75.5 | drafter=mtp |
 | DEC5-FINAL-SCALING | conv | short | 75.2 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | short | 75.3 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | conv | short | 72.0 | drafter=dflash2;spec=8 |
@@ -169,6 +240,55 @@ above the spec bars; struct 3.42× derived).
 | DEC5-FINAL-SCALING | struct | 1000000 | 94.5 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | struct | 1000000 | 94.6 | drafter=dflash2;spec=8 |
 | DEC5-FINAL-SCALING | struct | 1000000 | 94.9 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 64.7 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 73.4 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 70.2 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 74.4 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 74.9 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 73.5 | drafter=dflash2;spec=8 |
+| DEC5-FP16-TUNING | conv | 1000000 | 74.9 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | conv | 1000000 | 67.2 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | conv | 250000 | 71.3 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | conv | 32768 | 74.7 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | conv | 500000 | 75.2 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | prose | 1000000 | 65.2 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | prose | 250000 | 57.8 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | prose | 32768 | 63.1 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | prose | 500000 | 62.4 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | struct | 1000000 | 94.6 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | struct | 250000 | 95.2 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | struct | 32768 | 94.0 | drafter=dflash2;spec=8 |
+| DEC5-LONG-DECODE | struct | 500000 | 94.4 | drafter=dflash2;spec=8 |
+| DEC5-PEER-DFLASH2 | conv | 32768 | 74.9 | drafter=dflash2;spec=8 |
+| DEC5-PEER-DFLASH2 | conv | 500000 | 71.2 | drafter=dflash2;spec=8 |
+| DEC5-PEER-DFLASH2 | prose | 32768 | 63.1 | drafter=dflash2;spec=8 |
+| DEC5-PEER-DFLASH2 | prose | 500000 | 55.7 | drafter=dflash2;spec=8 |
+| DEC5-PEER-DFLASH2 | struct | 32768 | 93.9 | drafter=dflash2;spec=8 |
+| DEC5-PEER-DFLASH2 | struct | 500000 | 94.4 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | conv | 1000000 | 74.2 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | conv | 1000000 | 71.3 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | conv | 1000000 | 74.4 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | prose | 1000000 | 73.4 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | prose | 1000000 | 65.1 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | prose | 1000000 | 64.9 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | struct | 1000000 | 94.6 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | struct | 1000000 | 94.6 | drafter=dflash2;spec=8 |
+| DEC5-PEER-MILLION | struct | 1000000 | 94.3 | drafter=dflash2;spec=8 |
+| DEC5-PLE-IO | conv | 262144 | 69.7 | drafter=dflash2;spec=8 |
+| DEC5-PLE-IO | conv | 262144 | 69.9 | drafter=dflash2;spec=8 |
+| DEC5-PLE-IO | conv | 262144 | 69.8 | drafter=dflash2;spec=8 |
+| DEC5-PLE-IO | prose | 262144 | 64.6 | drafter=dflash2;spec=8 |
+| DEC5-PLE-IO | struct | 262144 | 95.3 | drafter=dflash2;spec=8 |
+| DEC5-PLE-IO | struct | 262144 | 95.2 | drafter=dflash2;spec=8 |
+| DEC5-SINGLE-SPEC | conv | 262144 | 69.3 | drafter=dflash2;spec=8 |
+| DEC5-SINGLE-SPEC | conv | 262144 | 68.2 | drafter=mtp |
+| DEC5-SINGLE-SPEC | prose | 262144 | 64.6 | drafter=dflash2;spec=8 |
+| DEC5-SINGLE-SPEC | prose | 262144 | 63.4 | drafter=mtp |
+| DEC5-SINGLE-SPEC | struct | 262144 | 95.4 | drafter=dflash2;spec=8 |
+| DEC5-SINGLE-SPEC | struct | 262144 | 75.3 | drafter=mtp |
+| DEC5-SPLIT | conv | 262144 | 70.3 | drafter=mtp |
+| DEC5-SPLIT | prose | 262144 | 61.1 | drafter=mtp |
+| DEC5-SPLIT | struct | 262144 | 85.1 | drafter=mtp |
 | DEC7-TPM-GRID | conv | 1000000 | 82 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 250000 | 80 | drafter=dflash2;spec=8 |
 | DEC7-TPM-GRID | conv | 32768 | 81 | drafter=dflash2;spec=8 |
@@ -259,6 +379,16 @@ above the spec bars; struct 3.42× derived).
 | DEC7-TPM-P2 | struct | 250000 | 99 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | 32768 | 100 | drafter=dflash2;spec=8 |
 | DEC7-TPM-P2 | struct | short | 58 | drafter=dflash2;spec=8 |
+| DEC7-UPGRADE | upgrade-phase-B-probe | short | 69 |  |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (a post) |  | 75.1 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (b baseline) |  | 66.8 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (b post) |  | 75.2 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (c post) |  | 75.3 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (d baseline) |  | 63.0 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (d post) |  | 73.7 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (e-cand-dflash2 post) |  | 69.5 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance capture (kv baseline) |  | 69.5 | drafter=dflash2;spec=8 |
+| DEC8-SPEC-ACCEPT | spec-acceptance stream-phase (CAND e-cand stream window) |  | 75.0 | drafter=dflash2;spec=8 |
 
 Acceptance is engine-reported, not externally validated (standing caveat). Rendered DEC5 struct cells span 94.0–96.1% across ladder scopes; findings.md F2 quotes 94.0–95.2% for the long-decode single series vs MTP 70.9–78.1% (evidence RC1-R05..R09/R12/R14; MTP acceptance rows are not retained in the published set). CAND supersession 69.5%→75.0% stream-phase (C24 correction recorded; campaign-record narrative).
 

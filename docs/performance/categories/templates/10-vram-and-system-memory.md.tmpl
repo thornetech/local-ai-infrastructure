@@ -124,8 +124,9 @@ verdict is a conservative partial-load lower bound.
 
 ## Limitations
 
-- **GPU1 VRAM bandwidth was never measured** (probe reports 0 for the
-  peer card); a documented gap, not an oversight.
+- **GPU1 VRAM bandwidth has no systematic characterization** (failed
+  probe read in 10 of 12 DEC4 runs; working reads 1590/1592 GB/s in spec
+  run-4/5 — C40); a documented gap, not an oversight.
 - KV precision was never explicitly logged in any run; int8/fp16
   identity rests on directory names + kv-slot byte signatures.
 - The three RAM-bandwidth methodologies are not interchangeable; the

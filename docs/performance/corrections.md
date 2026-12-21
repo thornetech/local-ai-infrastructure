@@ -312,3 +312,71 @@ as open.
   a raw `<atem:function_calls>` markup leak on the post-error retry turn as
   a model-artifact concern), and no Qwen4 tool-probe result exists. The
   historical verdict wording is quoted here, not silently edited away.
+
+## Evidence-integration corrections (C39–C41, 2026-12-21 integration phase 1)
+
+Independent investigation of the nine handoff integrity flags against the
+private recovery package confirmed three published-repo errors. The
+convention above applies: recorded values are quoted and preserved, the
+repository's own derived text is corrected, and open residuals are
+labelled as open.
+
+- **C39: the six DEC1 warm-cache historical rows recorded elapsed seconds
+  under a tok/s unit and a `_tps` metric name.** `historical-references.csv`
+  keys `DEC1-run1..6-warmcache` (evidence RECH-001) carry the cache-hit
+  elapsed seconds (0.03–0.19 s) in `value` with unit `tok/s` and metric
+  `warm_cache_reference_tps`; the recorded quantity is elapsed seconds on
+  the 19,302-token repeated prompt. The rows are corrected to unit `s` and
+  metric `warm_cache_elapsed_s`, with the corresponding true cache-hit
+  rates (99,914–559,550 tok/s) named in `limitations`; recorded values are
+  preserved and the derived category tables are regenerated. Published
+  prose already quoted the true rates; no prose change was needed.
+- **C40: M099's "GPU1 VRAM bandwidth NEVER measured" limitation is
+  falsified by retained artifacts.** spec-comparison run-4/run-5
+  results.txt record working GPU1 VRAM-copy reads of 1590/1592 GB/s from
+  the same probe; the 0 GB/s reads in the other 10 probe runs are read
+  failures (GPU1 was serving 11,727 experts during them), not physical
+  zeros. The wording in `measurements.csv` (M099), `evidence-index.csv`
+  (RC1-R36, RC1-S06), `limitations.md`, `methodology.md`,
+  `hardware-reference.md`, decision record 001, and the generated category
+  text (table specs and templates, regenerated) is corrected to state the
+  failed-read/working-read split. M099's band remains GPU0-only; no
+  systematic GPU1 characterization is claimed. Original wording is quoted
+  here, not silently edited away.
+- **C41: the 287 published DEC7_CONC repetition rows labelled `rep2` hold
+  per-cell medians, not raw rep-2 values.** Each row's value is the per-cell
+  median from `concurrency-runs.csv` (median arithmetic verified against
+  `A-concurrency.jsonl` rep1/rep2 on a sampled cell; the measurement rows
+  M1069+ already carry `median-of-2 reps`). The rows are relabelled
+  `rep_label` `rep2` → `median` with matching key suffixes and a
+  limitations disclosure; recorded values are unchanged. True raw per-rep
+  values enter only via the separate repetition-layer integration.
+
+## Evidence-integration phase-2 corrections (C42–C44, 2026-12-21)
+
+- **C42: M089's "KV int8" attribution is removed as unsupported.** No
+  retained artifact records the KV dtype for the DEC5 cpu-workers family
+  (a grep of the campaign tree finds no `--kv`/`int8`/`fp16` line; the
+  study row is the only source of the claim). The row's quantization
+  field now reads "KV precision unrecorded"; the slot-byte signature
+  (185,724,416 B at 1,048,576 tokens, an exact match to the fp16 elastic
+  line) is retained as inferred supporting evidence only — it is not a
+  confirmed dtype. The conflict is disclosed per row on the integrated
+  cpu-workers rows: 8 published rows carry the disclosure; 12 further
+  candidate rows were suppressed by the dataset duplicate-key contract
+  (zero-scaling recorded identical values across worker configs, and the
+  duplicate key carries no worker-count dimension); their per-run values
+  remain in the private candidates and repetition layers.
+- **C43: the A8 incomplete stage is documented cell-exactly and excluded
+  from unsupported aggregate comparisons.** CMP7-015 now enumerates the
+  three missing cells (64k-n2-rep2, 64k-n4-rep2, 64k-n8-rep2; 21/24
+  retained; interrupted attempt, not rerun) per the verified
+  A8-concurrency.jsonl cell enumeration; A8 aggregates remain narrative
+  only and are not re-published as value rows.
+- **C44: M099's failure-mode interpretation is labelled as inference.**
+  The falsified part of the original claim ("GPU1 VRAM bandwidth NEVER
+  measured") is directly evidenced by the spec-comparison run-4/run-5
+  working reads (1590/1592 GB/s). Whether the 0 GB/s reads are read
+  failures (versus physical zeros) is inference — GPU1 was serving 11,727
+  experts during those runs, but no probe-failure log line exists. The
+  C40 wording carries that label in M099's limitations.

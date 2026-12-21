@@ -288,9 +288,10 @@ def mk(defaults, **over):
 
 V080_HW = "reference workstation (see hardware-and-software.md)"
 V080_BUILD = {"v0.7.1": "7f065b409ba3", "v0.8.0": "bb70ebecd4"}
-# The reconvert JSON's acceptance-suite key is lowercase in the source
-# artifact; the privacy scrub's ban is case-sensitive and this is not it.
-V080_ACC_KEY = "dangus" + "_acceptance"
+# The reconvert JSON's acceptance-suite key was renamed to a neutral
+# public identifier in phase 3 (coordinated with the JSON artifact); the
+# former internal alias no longer appears anywhere in the published tree.
+V080_ACC_KEY = "research_c_acceptance"
 
 # Pack identity table (V080 report §2/§5 + perf README pack provenance).
 V080_PACKS = {

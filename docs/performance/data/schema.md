@@ -169,6 +169,7 @@ tables, charts, and the explorer stay synchronized with the dataset.
 | `codes (of 3)`, `tasks (of 18)`, `tasks (of 12)`, `unit tests / solved`, `cells`, `score`, `sizes` | Count-style / score units. Only `unit tests / solved` is a validator allowlist entry (`NONNUMERIC_UNITS`) for compact non-numeric score strings; the rest carry numeric values. |
 | Recovery additions: `tokens`, `tokens/draft`, `C`, `windows`, `tasks`, `count`, `ms/window` | `tokens` = recorded token counts (prompt/completion populations); `tokens/draft` = mean accepted tokens per draft round (draft length); `C` = degrees Celsius (GPU temperature as recorded); `windows` = stress-test window counts; `tasks` = task counts; `count` = dimensionless recorded counts (e.g. error/overlap counters); `ms/window` = milliseconds per engine window. |
 | 2026-12-20 additions: `nats`, `probes (of 7)`, `probes (of 10)`, `probes (of 2)`, `tasks (of 16)`, `checks (of 14)`, `prompts (of 5)` | `nats` = information-theoretic loss units (drafter eval loss); the count-style suite units carry the numeric passed count with the suite size in the unit (e.g. `5` `probes (of 7)`); the expected-fail identity pin (`3_identity_gpu`) is excluded from the functional count and documented per row. |
+| 2026-12-21 phase-2 additions: `KiB/s`, `lines`, `samples`, `gates passed (of 4)`, `flag (1=true 0=false)` | Source-honest measurement units from the recovery-package integration: `KiB/s` = binary-prefix bandwidth (physical); `lines` and `samples` = dimensionless recorded counts; `gates passed (of 4)` = count-style suite unit carrying the passed count with the suite size in the unit; `flag (1=true 0=false)` = CATEGORICAL boolean encoding (0/1) — deliberately not a physical unit and excluded from physical-unit comparisons. Verdict-style encodings remain under `unit tests / solved` (`NONNUMERIC_UNITS`). |
 
 The table above is non-exhaustive; the authoritative machine-readable
 vocabulary is `UNIT_VOCAB` in `scripts/validate.py` (kept in sync by the
@@ -218,16 +219,20 @@ The data layers answer different questions; not every evidence record
 carries a measurement row, and that is by design:
 
 - `evidence-index.csv` is the **complete sanitized inventory**: one row per
-  source evidence record (147 at this integration: `RC1-Rnn`/`RC1-Snn` study
+  source evidence record (177 at this integration: `RC1-Rnn`/`RC1-Snn` study
   rows, `CMP7-nnn` engine/pack comparison, `NGC-nnn` next-gen comparison,
-  and the 2026-12-20 `V80-nnn`/`DF2-nnn`/`MGG-nnn` campaign records).
+  the 2026-12-20 `V80-nnn`/`DF2-nnn`/`MGG-nnn` campaign records, and the
+  30 `RCV-<FAM>-nn` recovery-series records added 2026-12-21).
   It is the traceability key for every claim, quantitative or not.
 - `measurements.csv` is the **quantitative subset**: one row per individual
-  measured or derived value (3,212 rows: the 156 preserved baseline rows,
-  the 2,428 rows of the 2026-12-15 recovery, plus 628 rows integrated
-  2026-12-20 from the six campaign JSON records). Each row references an
-  `evidence_id`; the 3,212 rows reference 96 distinct evidence records.
-  The other 51 inventory records deliberately carry no measurement row.
+  measured or derived value (4,488 rows: the 156 preserved baseline rows,
+  the 2,428 rows of the 2026-12-15 recovery, the 628 rows integrated
+  2026-12-20 from the six campaign JSON records, plus the 1,276
+  recovery-package rows integrated 2026-12-21 after 163 semantic
+  duplicate ties were suppressed per the duplicate-key contract).
+  Each row references an `evidence_id`; the 4,488 rows reference 133
+  distinct evidence records.
+  The other 44 inventory records deliberately carry no measurement row.
   Their role is one of: qualitative findings; negative results;
   methodology/provenance records (identity hashes, build stamps, acceptance
   and re-derivation records); historical context (superseded or excluded
@@ -248,7 +253,7 @@ carries a measurement row, and that is by design:
   where the series is background ladder or micro-sweep data.
 
 Net relationship: every chart value and every quantitative claim traces to
-an `evidence_id`; a subset of those records (96 of 147 at this integration)
+an `evidence_id`; a subset of those records (133 of 177 at this integration)
 also carry explicit `measurements.csv` rows; the remainder are qualitative,
 negative, provenance, or historical-context records, or quantitative
 records reflected in prose/charts, that anchor the documentation without

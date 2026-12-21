@@ -94,7 +94,7 @@ interchangeable and must never be conflated**:
 | PCIe host→device bandwidth | 27.3–28.4 GB/s | measured-historical |
 | GPU↔GPU staged peer copy | 24.8–25.1 GB/s | measured-historical |
 | GPU↔GPU peer round-trip time | 22.9 µs | measured-historical |
-| GPU 0 VRAM bandwidth probe | 1,579–1,585 GB/s | measured-historical (GPU 1 was never measured — documented gap) |
+| GPU 0 VRAM bandwidth probe | 1,579–1,585 GB/s | measured-historical (GPU1 probe read failed in 10 of 12 runs; working reads 1590/1592 GB/s in spec run-4/5 — C40; no systematic GPU1 characterization) |
 | System RAM bandwidth | 74.7–74.8 GB/s (engine probe); 81.9–85.9 GB/s (guard harness); 66–70 GB/s under load | measured-historical — three methodologies; pick one and stay with it |
 | CPU pool-worker scaling | 8→15→23→31 workers: zero throughput effect on GPU-bound workloads | measured-historical (negative result: CPU was not the bottleneck) |
 
@@ -339,7 +339,9 @@ The architecture is useful without dual flagship GPUs:
   no-stock-versus-patched-comparison limitations there apply here.
 - Theoretical and illustrative figures state their assumptions inline;
   recompute them for your hardware before planning around them.
-- Documented gaps: GPU 1 VRAM bandwidth was never measured; campaign
-  clock/throttle telemetry did not exist; one multi-GPU retest on the
-  newest engine era was skipped. See [`bench/README.md`](../bench/README.md)
-  for the full evidence-boundary statement.
+- Documented gaps: GPU 1 VRAM bandwidth has no systematic characterization
+  (probe read failed in 10 of 12 DEC4 runs; working reads 1590/1592 GB/s in
+  spec-comparison run-4/5 — C40); campaign clock/throttle telemetry did not
+  exist; one multi-GPU retest on the newest engine era was skipped. See
+  [`bench/README.md`](../bench/README.md) for the full evidence-boundary
+  statement.

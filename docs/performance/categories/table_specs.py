@@ -648,7 +648,9 @@ def register(TABLES, table, H):
         "Peak VRAM by context (the 1M headroom card)",
         "1M peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom; "
         "measured, not guaranteed). Allocation ≠ resident ≠ peak. GPU1 VRAM "
-        "bandwidth was never measured (documented gap).",
+        "bandwidth: failed probe read in 10 of 12 DEC4 runs; working reads "
+        "1590/1592 GB/s in spec run-4/5 (C40); no systematic GPU1 "
+        "characterization.",
         lambda: mt(q(MEAS, metric=r"peak_vram_mib|vram_peak_mib",
                      sort_key="context_length"),
                    [("experiment", "experiment_id"),
@@ -863,8 +865,9 @@ def register(TABLES, table, H):
         "Per-arm RAM bandwidth and host memory probes",
         "Host non-temporal bandwidth 81.9–85.9 GB/s across 93 guard files "
         "(checksum 11.00); under-load 66–70 GB/s. Three RAM methodologies "
-        "coexist; never compare across them. GPU1 VRAM bandwidth never "
-        "measured.",
+        "coexist; never compare across them. GPU1 VRAM bandwidth: failed "
+        "probe read in 10 of 12 runs; working reads 1590/1592 GB/s in spec "
+        "run-4/5 (C40).",
         lambda: mt(q(MEAS, unit="GB/s", sort_key="metric"),
                    [("metric", "metric"), ("value", vdisp),
                     ("unit", "unit"), ("workload", "workload")]))

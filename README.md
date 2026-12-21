@@ -175,7 +175,7 @@ owner-reported.
   nine eras total). Counting units and full extent:
   [`inventory.md`](docs/performance/inventory.md).
 
-Dataset: **3212 measurements** · **147 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
+Dataset: **4497 measurements** · **177 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 ## The 16 research categories
 

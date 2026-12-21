@@ -12,7 +12,7 @@ the reason is stated. Synthetic fixture output (`bench/`), mock dry-run data,
 superseded duplicates, and derived copies are excluded from empirical totals
 and listed separately (§7).
 
-Dataset: **3212 measurements** · **147 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
+Dataset: **4497 measurements** · **177 evidence records** · **19 charts** · **24 chart datasets** · **17 telemetry windows** · **1220 repetition records** · **442 historical-reference records** · **16 research categories**
 
 *(Counts above are the published-dataset totals; the `research-counts`
 validator recomputes them from the canonical CSVs and fails on drift. The

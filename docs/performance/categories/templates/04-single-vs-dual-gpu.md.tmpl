@@ -161,8 +161,9 @@ placement-policy confound note).
 - The dual-fp16 1M decode outlier (152/188/158 tok/s with expert-cache hit
   collapse 47.7–68.5%) is not representative; the later re-run
   (224/578/203) is published with the mechanism (RC1-R31).
-- GPU1 VRAM bandwidth was never measured (the probe reports 0 for the peer
-  card).
+- GPU1 VRAM bandwidth: failed probe read in 10 of 12 DEC4 runs; working
+  reads 1590/1592 GB/s in spec-comparison run-4/5 (C40); no systematic
+  GPU1 characterization.
 - Power figures are GPU telemetry, never wall power; the 364 W single-arm
   figure is campaign-record (telemetry lost; C30); the 600 W figure is a
   configured limit, never consumption

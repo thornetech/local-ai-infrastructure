@@ -154,7 +154,9 @@ cost in [category 04](04-single-vs-dual-gpu.md).
   different machine's cuda-samples output, provenance unknown).
 - No PCIe Gen5 data exists (platform ceiling Gen4 x16); a Gen5 comparison
   would require different hardware.
-- GPU1 VRAM bandwidth was never measured (documented gap).
+- GPU1 VRAM bandwidth has no systematic characterization (failed probe
+  read in 10 of 12 runs; working reads 1590/1592 GB/s in spec run-4/5 —
+  C40; documented gap).
 - The expert-read range spans recorded dual/peer configurations with
   different expert-cache layouts; the 1M peer prompt-split win exists in
   exactly one recorded layout (int8 expert-cache 2048+8192).

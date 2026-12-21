@@ -22,7 +22,9 @@ each?
 
 - No NVLink; GPU↔GPU traffic crosses PCIe Gen4 x16 (measured peer copy
   24.8–25.1 GB/s vs ~1,580 GB/s VRAM-class bandwidth: a GPU0 probe;
-  GPU1 never measured, a documented gap in [`hardware-reference.md`](../hardware-reference.md)).
+  GPU1 has no systematic characterization (failed probe read in 10 of 12
+  runs; working reads 1590/1592 GB/s in spec run-4/5 — C40), a documented
+  gap in [`hardware-reference.md`](../hardware-reference.md)).
 - VRAM is not poolable across GPUs for a single process unless the engine
   explicitly splits the model (and that split has measured costs; record
   002).

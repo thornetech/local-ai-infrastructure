@@ -96,6 +96,7 @@ before production adoption (CMP7-005).
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | -0.05 | s | v0.7.1 post-1M TTFT tail is OPEN/reproducible (no fix claim, CMP7-006); 250K triggers nothing; replicate-level values recovered here. |
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | 5.5 | s | v0.7.1 post-1M TTFT tail is OPEN/reproducible (no fix claim, CMP7-006); 250K triggers nothing; replicate-level values recovered here. |
 | DEC7-TTFT-PROBE | ttft_probe_delay_s | 5.6 | s | v0.7.1 post-1M TTFT tail is OPEN/reproducible (no fix claim, CMP7-006); 250K triggers nothing; replicate-level values recovered here. |
+| DEC7-TTFT-PROBE | ttft_probe_delay_median_s | -0.03 | s | 250K post-long-context TTFT delay median: negative (no tail at 250K — the anomaly is 1M-specific, CMP7-006); the 1M delay median 5.55 is already published (M152) and NOT re-extracted |
 
 OPEN and reproducible: +5.5 s on the next short request after a 1M context; −0.01/−0.05 s at 250K; baseline 0.2598 s median. No fix claim. Probe rounds are replicate-level detail (CMP7-006).
 
@@ -113,6 +114,7 @@ stays labeled open.
 |  | struct_1m_decode_tps | NVFP4 experts | 24.1 | tok/s | second Phase-1 disqualifier alongside the tool gate |
 | DEC8-1M-PROBES | decode_tps | NVFP4 experts + Q6_K dense | 144.6 | tok/s | n=1 VARIANCE-FLAGGED probe; |
 | DEC8-1M-PROBES | decode_tps | as recorded | 146.6 | tok/s | n=1 VARIANCE-FLAGGED probe; |
+| DEC8-1M-PROBES | decode_tps | NVFP4 experts + Q6_K dense | 23.2 | tok/s | n=1 VARIANCE-FLAGGED probe; residue sibling of the ingested q4opt-q1/a 1M probes (DEC8-Q4OPT-LADDERS); struct 23.2 tok/s is the campaign-window counterpart of the production confirmation 24.1 (M119/NGC-010, 3 reps) |
 | DEC8-FC1-LADDER | decode_tps | NVFP4 experts + Q6_K dense | 191.7 | tok/s | n=1 VARIANCE-FLAGGED probe; |
 | DEC8-FC1-LADDER | decode_tps | MXFP8 experts | 151.9 | tok/s | n=1 VARIANCE-FLAGGED probe; |
 | DEC8-Q4OPT-LADDERS | decode_tps | NVFP4 experts + Q6_K dense | 137.6 | tok/s | n=1 VARIANCE-FLAGGED probe; |

@@ -220,10 +220,43 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | — | 134.0 |  | tok/s |
 | DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | as recorded | basalt v0.7.1 | — | 277.3 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 400.0 |  | tok/s |
 | DEC8-1M-PROBES | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | — | 223.5 |  | tok/s |
 | DEC8-1M-PROBES | decode_tps | prose | 1000000 | single | as recorded | basalt v0.7.1 | — | 230.3 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | prose | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 371.6 |  | tok/s |
 | DEC8-1M-PROBES | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | — | 144.6 |  | tok/s |
 | DEC8-1M-PROBES | decode_tps | struct | 1000000 | single | as recorded | basalt v0.7.1 | — | 146.6 |  | tok/s |
+| DEC8-1M-PROBES | decode_tps | struct | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 23.2 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 680.3 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | conv | short | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 516.6 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 715.5 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | prose | short | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 540.3 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 634.1 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | struct | short | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 522.7 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 676.6 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | conv | 8192 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 566.8 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | prose | 8192 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 661.4 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | prose | 8192 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 440.0 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | struct | 8192 | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 651.1 |  | tok/s |
+| DEC8-F1-MEMORY | decode_tps | struct | 8192 | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 530.6 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | conv | short | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 188.0 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | conv | short | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 685.0 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | prose | short | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 219.1 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | prose | short | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 499.7 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | struct | short | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 126.5 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | struct | short | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 687.1 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | conv | 32768 | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 206.2 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | conv | 32768 | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 679.4 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | prose | 32768 | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 211.3 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | prose | 32768 | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 535.5 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | struct | 32768 | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 184.7 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | struct | 32768 | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 578.2 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | conv | 131072 | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 163.4 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | conv | 131072 | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 623.1 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | prose | 131072 | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 156.0 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | prose | 131072 | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 565.4 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | struct | 131072 | independent-instances | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 155.9 |  | tok/s |
+| DEC8-F2-VERDICT | decode_tps | struct | 131072 | independent-instances | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 699.6 |  | tok/s |
 | DEC8-FC1-LADDER | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 692.35 |  | tok/s |
 | DEC8-FC1-LADDER | decode_tps | conv | short | single | MXFP8 experts | basalt 0.7.2 | drafter=dflash2;spec=8 | 565.9 |  | tok/s |
 | DEC8-FC1-LADDER | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | basalt 0.7.2 | drafter=dflash2;spec=8 | 623.0 |  | tok/s |
@@ -268,16 +301,22 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC8-FC1-LADDER | decode_tps | struct | 1000000 | single | MXFP8 experts | basalt 0.7.2 | — | 151.9 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | conv | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 186.65 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | conv | short | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 354.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 204.9 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | prose | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 196.2 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | prose | short | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 314.85 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 216.1 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | struct | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 135.7 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | struct | short | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 384.7 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | short | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 186.4 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 226.3 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | conv | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 415.3 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | conv | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 200.2 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | prose | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 203.2 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | prose | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 312.4 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | prose | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 219.8 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | struct | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 192.9 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | struct | 8192 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 441.75 |  | tok/s |
+| DEC8-FC2-LADDER | decode_tps | struct | 8192 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 176.8 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | conv | 32768 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 232.0 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | conv | 32768 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 383.25 |  | tok/s |
 | DEC8-FC2-LADDER | decode_tps | prose | 32768 | single | NVFP4 experts + DQ6_K dense | basalt 0.7.3 | drafter=dflash2;spec=8 | 211.0 |  | tok/s |
@@ -306,14 +345,20 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 632.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 713.7 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 529.95 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 645.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 554.6 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 529.1 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 546.35 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 582.95 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 470.55 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 488.4 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 624.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 661.8 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 635.85 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 671.35 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 310.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 615.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | short | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 727.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 561.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 601.65 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 8192 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 714.15 |  | tok/s |
@@ -330,14 +375,20 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 541.25 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 677.9 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 540.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 645.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 710.4 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 525.55 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 524.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 540.6 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 472.7 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 555.8 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 599.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 522.45 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 597.8 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 553.6 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 457.5 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 565.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 32768 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 688.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 587.1 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 660.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 65536 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 662.8 |  | tok/s |
@@ -354,26 +405,35 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 579.55 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 656.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 445.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 633.2 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 636.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 386.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 493.7 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 548.35 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 410.25 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 408.4 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 504.4 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 559.4 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 519.65 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 591.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 491.85 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 417.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 131072 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 609.8 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 463.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 473.05 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 578.0 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 164.3 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | conv | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 651.4 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 387.65 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 417.95 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 486.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 116.05 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | prose | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 559.4 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | drafter=dflash2;spec=8 | 426.2 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.3 | drafter=dflash2;spec=8 | 599.4 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 715.65 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | MXFP8 experts | basalt v0.7.3 | drafter=dflash2;spec=8 | 473.1 |  | tok/s |
+| DEC8-Q4OPT-LADDERS | decode_tps | struct | 250000 | single | NVFP4 | basalt v0.7.3 | drafter=dflash2;spec=8 | 627.8 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 experts + Q6_K dense | basalt v0.7.1 | — | 250.0 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | NVFP4 | basalt v0.7.3 | — | 511.5 |  | tok/s |
 | DEC8-Q4OPT-LADDERS | decode_tps | conv | 1000000 | single | MXFP8 experts | basalt v0.7.3 | — | 291.8 |  | tok/s |
@@ -415,6 +475,54 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | C2 | 512.9 |  | tok/s |
 | DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | D1 | 505.9 |  | tok/s |
 | DEC4-AFFINITY-ADV | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | D2 | 511.3 |  | tok/s |
+| DEC4-CCD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=0;CCD_GROUPS=0 | 392.5–393.0 |  | tok/s |
+| DEC4-CCD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1;CCD_GROUPS=0 | 392.4–393.4 |  | tok/s |
+| DEC4-CCD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1;CCD_GROUPS=1 | 392.6–393.4 |  | tok/s |
+| DEC4-CCD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=0 | 393.2–394.8 |  | tok/s |
+| DEC4-CCD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1 | 392.8–393.3 |  | tok/s |
+| DEC4-CCD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=0;CCD_GROUPS=0 | 327.0–328.9 |  | tok/s |
+| DEC4-CCD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1;CCD_GROUPS=0 | 327.3–329.1 |  | tok/s |
+| DEC4-CCD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1;CCD_GROUPS=1 | 327.4–328.0 |  | tok/s |
+| DEC4-CCD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=0 | 330.0–330.3 |  | tok/s |
+| DEC4-CCD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1 | 327.4–328.5 |  | tok/s |
+| DEC4-CCD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=0;CCD_GROUPS=0 | 509.6–510.4 |  | tok/s |
+| DEC4-CCD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1;CCD_GROUPS=0 | 505.1–510.3 |  | tok/s |
+| DEC4-CCD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1;CCD_GROUPS=1 | 508.7–510.3 |  | tok/s |
+| DEC4-CCD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=0 | 504.9–513.1 |  | tok/s |
+| DEC4-CCD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | CCD_PIN=1 | 509.5–510.1 |  | tok/s |
+| DEC4-EXP-BASELINE | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | engine=prod | 395.5–396.2 |  | tok/s |
+| DEC4-EXP-BASELINE | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | engine=experimental | 392.9–398.5 |  | tok/s |
+| DEC4-EXP-BASELINE | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | engine=prod | 330.5–331.0 |  | tok/s |
+| DEC4-EXP-BASELINE | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | engine=experimental | 329.5–330.6 |  | tok/s |
+| DEC4-EXP-BASELINE | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | engine=prod | 510.3–512.2 |  | tok/s |
+| DEC4-EXP-BASELINE | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | engine=experimental | 509.7–512.4 |  | tok/s |
+| DEC4-GOVERNOR | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | workers=15 | 392.9–397.4 |  | tok/s |
+| DEC4-GOVERNOR | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | workers=8 | 388.4–389.5 |  | tok/s |
+| DEC4-GOVERNOR | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | workers=15 | 327.9–328.3 |  | tok/s |
+| DEC4-GOVERNOR | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | workers=8 | 319.1–323.3 |  | tok/s |
+| DEC4-GOVERNOR | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | workers=15 | 508.1–509.2 |  | tok/s |
+| DEC4-GOVERNOR | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | workers=8 | 494.1–504.1 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_conv | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=32768 | 380.2 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_conv | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=8192 | 384.8–389.8 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_conv | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=65536 | 353.8–354.4 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_prose | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=32768 | 338.3 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_prose | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=8192 | 343.9–343.9 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_prose | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=65536 | 335.9–336.6 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_struct | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=32768 | 648.2 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_struct | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=8192 | 654.2–654.9 |  | tok/s |
+| DEC4-MTP-WINDOW | decode_tps_struct | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | window=65536 | 629.9–630.6 |  | tok/s |
+| DEC4-P2P-HEAD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | P2P_HEAD=0 | 398.2–399.5 |  | tok/s |
+| DEC4-P2P-HEAD | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | P2P_HEAD=1 | 395.2–399.6 |  | tok/s |
+| DEC4-P2P-HEAD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | P2P_HEAD=0 | 330.2–332.9 |  | tok/s |
+| DEC4-P2P-HEAD | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | P2P_HEAD=1 | 330.8–331.0 |  | tok/s |
+| DEC4-P2P-HEAD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | P2P_HEAD=0 | 511.1–511.8 |  | tok/s |
+| DEC4-P2P-HEAD | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 + experimental unstamped | P2P_HEAD=1 | 511.5–512.2 |  | tok/s |
+| DEC4-PROFILING | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | arm=A | 395.9 |  | tok/s |
+| DEC4-PROFILING | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | arm=B | 90.9 |  | tok/s |
+| DEC4-PROFILING | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | arm=A | 328.1 |  | tok/s |
+| DEC4-PROFILING | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | arm=B | 83.5 |  | tok/s |
+| DEC4-PROFILING | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | arm=A | 510.1 |  | tok/s |
+| DEC4-PROFILING | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | arm=B | 83.3 |  | tok/s |
 | DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-1-mtp-8 | 393.5 |  | tok/s |
 | DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-2-mtp-4 | 406.8 |  | tok/s |
 | DEC4-SPEC-SWEEPS | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-3-mtp-6 | 388.4 |  | tok/s |
@@ -433,6 +541,27 @@ chart01 basis; annotates the 32K dual first-request warm-up artifact and the
 | DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-4-mtp-6 | 479.9 |  | tok/s |
 | DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-5-mtp-4 | 459.6 |  | tok/s |
 | DEC4-SPEC-SWEEPS | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | run-6-mtp-8 | 509.9 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=4 | 405.9–410.3 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=6 | 387.8–392.9 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=2 | 247.2 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=8 | 398.6 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=4 | 341.2–344.7 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=6 | 336.1–338.7 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=2 | 225.9–226.0 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_prose | prose | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=8 | 330.3 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=4 | 451.2–464.4 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=6 | 481.6–491.6 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=2 | 235.9–236.9 |  | tok/s |
+| DEC4-SPEC-WIDTH | decode_tps_struct | struct | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | width=8 | 505.6 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_conv | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=3 | 382.7–385.5 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_conv | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=0 | 379.4–393.5 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_conv | conv | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=5 | 372.2–376.0 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_prose | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=3 | 338.0–338.5 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_prose | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=0 | 338.8–339.5 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_prose | prose | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=5 | 343.4–345.7 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_struct | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=3 | 648.1–649.1 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_struct | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=0 | 646.3–647.9 |  | tok/s |
+| DEC4-SUFFIX | decode_tps_struct | struct | 131072 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | suffix=5 | 643.8–645.0 |  | tok/s |
 | DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | A1 | 397.3 |  | tok/s |
 | DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | A2 | 393.6 |  | tok/s |
 | DEC4-WORKER-GOV | decode_tps_conv | conv | 262144 | dual-peer | NVFP4 experts + DQ6_K dense | basalt 0.6.0 @ dc1b6cf34d | B1 | 395.5 |  | tok/s |

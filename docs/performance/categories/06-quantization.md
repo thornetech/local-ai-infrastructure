@@ -76,7 +76,47 @@ Calibration (calibrated NVFP4 expert scales), DQ8, and KV int8-vs-fp16: ABBA ×2
 **MXFP8 rejection bundle**
 | metric | value | unit | workload | source |
 |---|---:|---:|---:|---:|
+| acceptance_coexistence_all_complete | True | unit tests / solved | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_gpu0_vram_mib | 22222–24376 | MiB | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_gpu1_vram_mib | 22616–25646 | MiB | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_ttft_median_port8082 | 0.232 | s | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_ttft_median_port8083 | 0.43 | s | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_wall_max_port8082 | 0.285 | s | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_wall_max_port8083 | 0.536 | s | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| acceptance_coexistence_window_s | 0.55 | s | acceptance-coexistence | DEC7/basalt-v0.7.1-comparison/10-research-c-acceptance/concurrency/RESEARCH_C-coexistence.json |
+| correctness_identity | False | unit tests / solved | correctness | DEC7/basalt-v0.7.1-comparison/04-results/A-correctness.json |
+| correctness_identity | False | unit tests / solved | correctness | DEC7/basalt-v0.7.1-comparison/04-results/C-correctness.json |
+| correctness_identity | False | unit tests / solved | correctness | DEC7/basalt-v0.7.1-comparison/04-results/D-correctness.json |
 | fc1_mxfp8_avg_gpu_power_w | 471.4 | W | FC1 B-stream (MXFP8) average GPU power (GPU1) | 18 section 7 |
+| fc1_mxfp8_vs_nvfp4_energy_per_useful_task_delta_pct | -10.4 | % | FC1 MXFP8 vs NVFP4 net Wh per useful task delta | 18-fc1-results-comparison.md section 7 |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
+| identity_all_slots_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
+| identity_batch_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_batch_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_batch_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_batch_identical | True | unit tests / solved | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
+| identity_together_tps | 597.0739 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_together_tps | 637.2398 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_together_tps | 921.8938 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/A-batch-identity.json + A-engine-level.log |
+| identity_together_tps | 676.4243 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_together_tps | 743.8761 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_together_tps | 945.4262 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/B-batch-identity.json + B-engine-level.log |
+| identity_together_tps | 634.6923 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_together_tps | 725.7235 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_together_tps | 934.3558 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/C-batch-identity.json + C-engine-level.log |
+| identity_together_tps | 839.6401 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
+| identity_together_tps | 1025.8908 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
+| identity_together_tps | 1468.3268 | tok/s | identity-batch | DEC7/basalt-v0.7.1-comparison/06-correctness/identity/D-batch-identity.json + D-engine-level.log |
 | mxfp8_250k_conv_delta_pct | -71.6 | % | q4opt W2 250k conv: C 578.0 vs D 164.3 tok/s | 21 section 1; validation note |
 | mxfp8_250k_conv_tps | 164.3 | tok/s | q4opt W2 250k conversational decode, MXFP8 arm (D) | 21-q4opt-final-report.md section 1 |
 | mxfp8_coexistence_peak_demand_gib | 147 | GiB | B-alone (MXFP8, RSS 57.7 GiB) + FlashNext (~89 GiB estimate) peak demand vs ~117 GiB available on 128 GiB host | 18 sections 8/11; owner decision register |
@@ -146,6 +186,8 @@ Official-pack rows are identified by the recorded pack composition (FP8 HC exper
 **KV precision (int8 / fp16 / nvfp4 subtest)**
 | metric | value | unit | baseline | source |
 |---|---:|---:|---:|---:|
+| fc1_mxfp8_vs_nvfp4_energy_per_useful_task_delta_pct | -10.4 | % | NVFP4 arm 0.1759 Wh/task | 18-fc1-results-comparison.md section 7 |
+| fc1_nvfp4_net_wh_per_useful_task | 0.1759 | Wh | B MXFP8 arm 0.1576 Wh/task | 18-fc1-results-comparison.md section 7 |
 | kv_bytes_per_token | 12189 | B/token |  | DEC5/qwen4-peer-million-20261205-034820/int8-2048/logs/engine.log |
 | kv_bytes_per_token | 22109 | B/token |  | DEC5/qwen4-peer-million-20261205-034820/fp16-2048/logs/engine.log |
 | kv_slot_bytes_per_slot | 138014208 | B |  | DEC5/qwen4-kv-20261205-022858/run-1-int8/logs/engine.log |

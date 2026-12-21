@@ -179,7 +179,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
     "7_tools": {
@@ -253,7 +253,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
     "7_tools": {
@@ -327,7 +327,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
     "7_tools": {
@@ -401,7 +401,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
     "7_tools": {
@@ -475,7 +475,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
     "7_tools": {
@@ -549,7 +549,7 @@
      "11_omp_compat": "PASS",
      "12_perf_sanity": "PASS",
      "13_error_scan": "PASS",
-     "14_dangus_side": "PASS"
+     "14_research_c_side": "PASS"
     },
     "expected_fail": "3_identity_gpu (hardcoded pre-v0.8.0 identity pin)",
     "7_tools": {

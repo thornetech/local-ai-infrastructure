@@ -103,8 +103,9 @@ they are never compared across methodologies.
 | DEC5-FINAL-SCALING | short | vram_peak_mib | 14616 | MiB | gpu1 |
 | DEC5-FINAL-SCALING | short | vram_peak_mib | 8014 | MiB | gpu0 |
 | DEC5-FINAL-SCALING | short | vram_peak_mib | 14616 | MiB | gpu1 |
+| DEC7-ACCEPTANCE | unrecorded | acceptance_gpu1_concurrency_peak_vram_mib | 28114 | MiB | gpu1 |
 
-1M peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom; measured, not guaranteed). Allocation ≠ resident ≠ peak. GPU1 VRAM bandwidth was never measured (documented gap).
+1M peak VRAM 31,358–31,418 MiB of 32,607 (3.6–3.8% headroom; measured, not guaranteed). Allocation ≠ resident ≠ peak. GPU1 VRAM bandwidth: failed probe read in 10 of 12 DEC4 runs; working reads 1590/1592 GB/s in spec run-4/5 (C40); no systematic GPU1 characterization.
 
 Chart: [vram-peak.svg](../charts/vram-peak.svg) (peak-VRAM-by-context
 plot; pp-only points tagged per C17).
@@ -154,6 +155,7 @@ plot; pp-only points tagged per C17).
 | DEC5-PEAKS | vram_peak_mib | 31376 | MiB | gpu0 |
 | DEC5-PEAKS | vram_peak_mib | 24490 | MiB | gpu0 |
 | DEC5-PEAKS | vram_peak_mib | 27446 | MiB | gpu0 |
+| DEC7-ACCEPTANCE | acceptance_gpu1_concurrency_peak_vram_mib | 28114 | MiB | gpu1 |
 
 DEC7 8-slot peaks 28,894/30,554/30,432 MiB (C27 exact values) and the DEC7-D GPU0 peak 31,704 MiB live in the recovered telemetry windows (category 09, t09_windows), not in this table; the DEC8 FC1 VRAM 98.1% utilization (MXFP8 saturation) row renders below.
 
@@ -167,7 +169,13 @@ t09_windows).
 **System RAM demand, swap, and MemAvailable floors**
 | metric | value | unit | campaign | limitations |
 |---|---:|---:|---:|---:|
+| acceptance_mem_available_post_gib | 29.6–30.1 | GiB | DEC7-ENGINE-PACK | production research service basalt-qwen4-research.service (owner-managed research lane, GPU 1, port 8083, 4 slots), Basalt v0.7.1 + RadixArk pack (config C), post-upgrade acceptance; MemAvailable across all post-upgrade test windows (restart freed the old engine: 57.8 GiB RSS + 2.5 GiB swap); pre-upgrade 13-14.8 GiB (below the 15 GiB warning threshold — structural, investigated: PSI 0, si/so ~0, no OOM) |
+| acceptance_swap_free_gib | 6.8 | GiB | DEC7-ENGINE-PACK | production research service basalt-qwen4-research.service (owner-managed research lane, GPU 1, port 8083, 4 slots), Basalt v0.7.1 + RadixArk pack (config C), post-upgrade acceptance; swap free post-upgrade (was 4.0/8.0 pre; old engine 2.5 GiB freed at exit); si/so deltas ~0 (max blip 28 KiB); PSI some/full avg10 <=0.09 |
+| e_soak_swap_free_min_gib | 5.6 | GiB | DEC8-NEXTGEN | E-phase coexistence soak window (partial-load operation; soak/conc cells guard-deferred at WARN — 19 section 11); Q4 GPU0 2 slots + FN GPU1 4 slots |
+| fc1_swap_activity_mib | 0 | MiB | DEC8-NEXTGEN | 19-final-comparison.md section 8 RAM/VRAM table (curated [M] record; raw sampler cross-check in metrics-fc1*.jsonl did not reproduce these values under naive window attribution — see reconciliation; window 2026-12-11); no swap activity recorded in window |
+| fc1_swap_transient_mib | 179 | MiB | DEC8-NEXTGEN | 19-final-comparison.md section 8 RAM/VRAM table (curated [M] record; raw sampler cross-check in metrics-fc1*.jsonl did not reproduce these values under naive window attribution — see reconciliation; window 2026-12-11); transient swap activity in window |
 | mxfp8_coexistence_peak_demand_gib | 147 | GiB | DEC8-NEXTGEN | E-phase full-load coexistence UNMEASURED (deferred at guard WARN); verdict rests on partial-load operation (conservative lower bound) |
+| upgrade_swap_used_gib | 7.9 | GiB | DEC7-ENGINE-PACK | production service basalt-qwen4-personal.service (owner, GPU 0, port 8082, 2 slots), Basalt v0.7.1 + official pack 82d6bdee, post-upgrade live probe; swap 7.9/8.0 GiB used — DORMANT (si/so=0, pre-existing; headroom nearly exhausted; engines oom_score_adj=1000 by design) |
 
 ple-io-ram swap storm at 128 GiB (not viable; ple-io direct viable) is published negative-results narrative; the ple-io family rows are not part of the published measurement set. MXFP8 114.6 GiB peak demand (campaign record) vs the 13.4 GiB MemAvailable floor → coexistence infeasible; the shipped coexistence row carries a separate estimated figure; decision record 006 reconciles the two. Two cards are two independent 32 GiB budgets.
 
@@ -183,6 +191,38 @@ verdict is a conservative partial-load lower bound.
 **Memory / VRAM / PCIe / peer bandwidth probes**
 | metric | value | unit | campaign | workload |
 |---|---:|---:|---:|---:|
+| kernel_copy_gbps | 27.6 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: 1 copy, whole |
+| kernel_copy_gbps | 20.5 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: 16 chunks back to back |
+| kernel_copy_gbps | 5.5 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: 16 chunks, host callback between |
+| kernel_copy_gbps | 14.5 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: 4 chunks, host callback between |
+| kernel_copy_gbps | 9.5 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: 8 chunks, host callback between |
+| kernel_copy_gbps | 25.7 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: burst of 10 whole copies |
+| kernel_copy_gbps | 0.0 | GB/s | DEC4-FLASHNEXT | peer rings beside 2.76 MB copy into the peer (pinned host  source, other stream), scenario: no copy |
+| kernel_group_transfer_gbps | 1380 | GB/s | DEC4-FLASHNEXT | T=1 group transfer bandwidth, first recorded value (7 groups, 19.4 MB) |
+| kernel_group_transfer_gbps | 1512 | GB/s | DEC4-FLASHNEXT | T=1 group transfer bandwidth, second recorded value (7 groups, 19.4 MB) |
+| kernel_group_transfer_gbps | 2174 | GB/s | DEC4-FLASHNEXT | T=3 group transfer bandwidth, first recorded value (21 groups, 58.1 MB) |
+| kernel_group_transfer_gbps | 2190 | GB/s | DEC4-FLASHNEXT | T=3 group transfer bandwidth, second recorded value (21 groups, 58.1 MB) |
+| kernel_group_transfer_gbps | 2222 | GB/s | DEC4-FLASHNEXT | T=8 group transfer bandwidth, first recorded value (34 groups, 94.0 MB) |
+| kernel_group_transfer_gbps | 2231 | GB/s | DEC4-FLASHNEXT | T=8 group transfer bandwidth, second recorded value (34 groups, 94.0 MB) |
+| kernel_grouped_phase_gbps | 1820 | GB/s | DEC4-FLASHNEXT | T=3 grouped phase down |
+| kernel_grouped_phase_gbps | 1660 | GB/s | DEC4-FLASHNEXT | T=3 grouped phase gate/up+SwiGLU |
+| kernel_staged_copy_gbps | 24.8 | GB/s | DEC4-FLASHNEXT | T=1 staged copy (1 blobs, 2.8 MB, 16 blocks) |
+| kernel_staged_copy_gbps | 24.8 | GB/s | DEC4-FLASHNEXT | T=1 staged copy (1 blobs, 2.8 MB, 32 blocks) |
+| kernel_staged_copy_gbps | 24.8 | GB/s | DEC4-FLASHNEXT | T=1 staged copy (1 blobs, 2.8 MB, 64 blocks) |
+| kernel_staged_copy_gbps | 24.8 | GB/s | DEC4-FLASHNEXT | T=1 staged copy (1 blobs, 2.8 MB, 8 blocks) |
+| kernel_staged_copy_gbps | 24.9 | GB/s | DEC4-FLASHNEXT | T=3 staged copy (2 blobs, 5.5 MB, 16 blocks) |
+| kernel_staged_copy_gbps | 25.0 | GB/s | DEC4-FLASHNEXT | T=3 staged copy (2 blobs, 5.5 MB, 32 blocks) |
+| kernel_staged_copy_gbps | 25.0 | GB/s | DEC4-FLASHNEXT | T=3 staged copy (2 blobs, 5.5 MB, 64 blocks) |
+| kernel_staged_copy_gbps | 24.9 | GB/s | DEC4-FLASHNEXT | T=3 staged copy (2 blobs, 5.5 MB, 8 blocks) |
+| kernel_staged_copy_gbps | 25.0 | GB/s | DEC4-FLASHNEXT | T=8 staged copy (4 blobs, 11.1 MB, 16 blocks) |
+| kernel_staged_copy_gbps | 25.0 | GB/s | DEC4-FLASHNEXT | T=8 staged copy (4 blobs, 11.1 MB, 32 blocks) |
+| kernel_staged_copy_gbps | 25.1 | GB/s | DEC4-FLASHNEXT | T=8 staged copy (4 blobs, 11.1 MB, 64 blocks) |
+| kernel_staged_copy_gbps | 25.1 | GB/s | DEC4-FLASHNEXT | T=8 staged copy (4 blobs, 11.1 MB, 8 blocks) |
+| kernel_vram_share_gbps | 1371 | GB/s | DEC4-FLASHNEXT | T=3 VRAM share (21 groups, 24 entries, 58.1 MB, past the L2) PF1 |
+| kernel_vram_share_gbps | 1297 | GB/s | DEC4-FLASHNEXT | T=3 VRAM share (21 groups, 24 entries, 58.1 MB, past the L2) PF2 |
+| kernel_vram_share_gbps | 1270 | GB/s | DEC4-FLASHNEXT | T=3 VRAM share (21 groups, 24 entries, 58.1 MB, past the L2) TMA |
+| kernel_vram_share_gbps | 1487 | GB/s | DEC4-FLASHNEXT | T=3 VRAM share (21 groups, 24 entries, 58.1 MB, past the L2) fused |
+| kernel_vram_share_gbps | 1687 | GB/s | DEC4-FLASHNEXT | T=3 VRAM share (21 groups, 24 entries, 58.1 MB, past the L2) grouped |
 | pcie_h2d_bandwidth | 27.3–28.4 | GB/s | DEC4-FLASHNEXT | PCIe host-to-device (engine probe, pcie_frac 0.55) |
 | peer_copy_bandwidth | 24.8–25.1 | GB/s | DEC4-FLASHNEXT | GPU-to-GPU staged copy (2.76 MB blobs) |
 | ram_bandwidth_nt_triad | 81.9–85.9 | GB/s | DEC4-FLASHNEXT | membench-nt 4-thread non-temporal triad |
@@ -225,8 +265,9 @@ RAM non-temporal 81.9–85.9 GB/s across 93 guard files (checksum 11.00); under-
 
 ## Limitations
 
-- **GPU1 VRAM bandwidth was never measured** (probe reports 0 for the
-  peer card); a documented gap, not an oversight.
+- **GPU1 VRAM bandwidth has no systematic characterization** (failed
+  probe read in 10 of 12 DEC4 runs; working reads 1590/1592 GB/s in spec
+  run-4/5 — C40); a documented gap, not an oversight.
 - KV precision was never explicitly logged in any run; int8/fp16
   identity rests on directory names + kv-slot byte signatures.
 - The three RAM-bandwidth methodologies are not interchangeable; the

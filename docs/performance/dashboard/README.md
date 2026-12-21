@@ -44,7 +44,7 @@ is added, removed, or altered.
 ## Relationship to the dataset explorer
 
 The [dataset explorer](../explorer/README.md) remains the full-dataset
-surface: all 3,212 measurement rows across every campaign era,
+surface: all 4,497 measurement rows across every campaign era,
 multi-select research-path filters, GPU classification, configuration
 filters, evidence and measurement-ID search, guarded typed comparisons
 (2–4 measurements), and CSV/JSON export. The dashboard links to it directly

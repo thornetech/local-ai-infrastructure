@@ -16,6 +16,15 @@ review.
 
 ### Added
 
+- Public-usability polish (portfolio review follow-up, 2026-12-21): the
+  README gains a 30-second tour, CI/Pages status badges, and a
+  rendered-dashboard hero screenshot (`docs/screenshots/`); the explorer
+  pins four featured research paths above the results, carries a
+  one-line reference-platform summary, and labels the quantization
+  column by recorded dimension (weight precision; KV-cache precision;
+  dense-layer form); the dashboard hero links the reference-architecture
+  diagram.
+
 - Campaign-level disclosures for the Muse Glimmer campaign, following
   the independent 2026-12-20 evidence audit: every campaign measurement
   is single-run (no repetition variance; per-row run basis in
@@ -163,6 +172,12 @@ review.
   behavior are pinned by the negative-control suite.
 
 ### Changed
+
+- Theme resolution unified across dashboard and explorer: an explicit
+  saved preference first (shared `lai-theme` key; legacy per-page keys
+  honored on read), then the OS preference, then a dark fallback; both
+  pages write all three keys so the choice follows the reader between
+  the two surfaces.
 
 - Explorer visual density: the introductory header is reduced to two
   short sentences; dataset scale, scope, and hardware detail move into an

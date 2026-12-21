@@ -420,6 +420,13 @@ td.num.pos{color:var(--ok)} td.num.neg{color:var(--warn)}
   font-size:.82rem;white-space:normal}
 #path-desc h3{margin:0 0 .3rem;font-size:.88rem}
 #path-desc .pl{margin:.25rem 0;color:var(--muted)}
+
+/* ---------- featured paths / platform strip / quantization note ---------- */
+.featured{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0 0 .6rem}
+.featured-label{font-size:.78rem;font-weight:600;color:var(--muted)}
+.platform-strip{margin:0 0 .7rem;font-size:.78rem;color:var(--muted);line-height:1.5}
+.quant-note{font-size:.72rem;color:var(--muted);margin:.3rem 0 .5rem;max-width:80rem}
+.quant-note a{color:var(--accent)}
 #path-desc .pl b{color:var(--fg)}
 
 /* ---------- detail drawer ---------- */
@@ -598,6 +605,9 @@ footer a{color:var(--accent)}
 </aside>
 
 <main>
+  <p class="platform-strip">Reference platform (historical, single-host):
+  2× RTX 5090 32 GiB · AMD Threadripper PRO 5955WX · 128 GB DDR4 ECC
+  quad-channel · PCIe Gen4 x16 per GPU · no NVLink · patched PCIe P2P.</p>
   <details class="paths" id="paths-fold">
     <summary id="paths-title">Research paths</summary>
     <p class="note">Curated entry points over the same verified data: each
@@ -610,10 +620,19 @@ footer a{color:var(--accent)}
     <div id="path-desc" hidden></div>
   </details>
 
+  <div class="featured" id="featured-paths" role="group"
+    aria-label="Featured research paths">
+    <span class="featured-label">Featured paths:</span>
+  </div>
+
   <div class="chips" id="chips" aria-live="polite"></div>
   <p class="status" id="status" aria-live="polite"></p>
 
   <section id="view-table" aria-label="Measurement table">
+    <p class="note quant-note">Quantization column: weight precision on the
+    first line; the second line labels the separate recorded dimensions —
+    KV-cache precision and dense-layer form — never merged with weight
+    precision (<a href="https://github.com/thornetech/local-ai-infrastructure/blob/main/docs/performance/data/schema.md">schema</a>).</p>
     <div class="tablewrap">
       <table id="results" aria-label="Measured benchmark records — the numeric source of truth">
         <thead><tr id="thead-row"></tr></thead>
@@ -1279,14 +1298,11 @@ __WS_PANEL__
       case "quant":{
         var w=r.weight_quant||"";
         var kv=r.kv_quant||"";
-        var parts=[];
-        if(w)parts.push(w);
-        if(kv)parts.push("KV "+kv);
-        var l1=parts.length?parts.join(" · "):"";
-        var l2=[r.dense_quant?("dense "+r.dense_quant):"",
-                r.drafter_quant?("drafter "+r.drafter_quant):""]
+        var l2=[kv?("KV-cache: "+kv):"",
+                r.dense_quant?("dense form: "+r.dense_quant):"",
+                r.drafter_quant?("drafter: "+r.drafter_quant):""]
           .filter(Boolean).join(" · ");
-        if(!l1&&!l2)l1="(unrecorded)";
+        var l1=w||(l2?"(weight precision unrecorded)":"(unrecorded)");
         var title=String(r.quantization||"").trim();
         return '<td class="cfg"'+(title?' title="recorded: '+esc(title)+'"':"")+
           '><div class="l1">'+esc(l1)+'</div><div class="l2">'+esc(l2)+
@@ -1748,7 +1764,7 @@ __WS_PANEL__
         "</code> "+esc(fmtValueUnit(r))+"</h3>"+
         '<div class="l1">'+esc(unrec(r.model_family||r.model))+"</div>"+
         '<div class="l2">'+esc(unrec(r.model_variant))+(r.architecture?" · "+esc(r.architecture):"")+"</div>"+
-        '<div class="l2">'+esc((r.weight_quant||"?")+" · KV "+(r.kv_quant||"?"))+(r.dense_quant?" · dense "+esc(r.dense_quant):"")+"</div>"+
+        '<div class="l2">'+esc(quantSummary(r))+"</div>"+
         '<div class="l2">'+esc(engineEra(r.engine_version))+(specSummary(r)?" · "+esc(specSummary(r)):"")+"</div>"+
         '<div class="l2">'+esc(gpuConfig(r))+" · "+esc(unrec(r.gpu_scope))+"</div>"+
         '<div class="l2">'+esc(unrec(r.workload))+"</div>"+
@@ -2221,23 +2237,30 @@ __WS_PANEL__
   }
   function syncPathButtons(){
     var host=document.getElementById("path-buttons");
-    Array.prototype.forEach.call(host.children,function(b){
-      b.setAttribute("aria-pressed",
+    Array.prototype.forEach.call(
+      document.querySelectorAll(
+        "#path-buttons .path-btn,#featured-paths .path-btn"),
+      function(b){b.setAttribute("aria-pressed",
         b.getAttribute("data-preset")===state.preset?"true":"false");});
+  }
+  var FEATURED_PATHS=["muse-vs-qwen4","single-vs-dual","qwen4-packs","gpu-power"];
+  function makePathButton(p){
+    var b=document.createElement("button");
+    b.type="button";b.className="path-btn";
+    b.setAttribute("data-preset",p.id);
+    b.setAttribute("aria-pressed","false");
+    b.textContent=p.label;
+    b.addEventListener("click",function(){
+      if(state.preset===p.id){clearPreset();manualChange(true);}
+      else{applyPreset(p.id);}});
+    return b;
   }
   function buildPaths(){
     var host=document.getElementById("path-buttons");
-    PRESETS.forEach(function(p){
-      var b=document.createElement("button");
-      b.type="button";b.className="path-btn";
-      b.setAttribute("data-preset",p.id);
-      b.setAttribute("aria-pressed","false");
-      b.textContent=p.label;
-      b.addEventListener("click",function(){
-        if(state.preset===p.id){clearPreset();manualChange(true);}
-        else{applyPreset(p.id);}});
-      host.appendChild(b);
-    });
+    PRESETS.forEach(function(p){host.appendChild(makePathButton(p));});
+    var feat=document.getElementById("featured-paths");
+    if(feat)FEATURED_PATHS.forEach(function(id){
+      var p=presetById(id);if(p)feat.appendChild(makePathButton(p));});
   }
   // --- charts view ----------------------------------------------------------
   function matchRows(pred){
@@ -2435,11 +2458,30 @@ __WS_PANEL__
   }
 
   // --- theme ----------------------------------------------------------------
+  function readStoredTheme(){
+    try{return localStorage.getItem("lai-theme")||
+      localStorage.getItem("dashboard-theme")||
+      localStorage.getItem("explorer-theme");}catch(e){return null;}
+  }
+  function preferredTheme(){
+    return (window.matchMedia&&
+      window.matchMedia("(prefers-color-scheme: light)").matches)
+      ?"light":"dark";}
+  function quantSummary(r){
+    var parts=[];
+    if(r.weight_quant)parts.push("weight: "+r.weight_quant);
+    if(r.kv_quant)parts.push("KV-cache: "+r.kv_quant);
+    if(r.dense_quant)parts.push("dense form: "+r.dense_quant);
+    if(r.drafter_quant)parts.push("drafter: "+r.drafter_quant);
+    return parts.length?parts.join(" · "):"(unrecorded)";
+  }
   function applyTheme(t){
     document.documentElement.setAttribute("data-theme",t);
     var b=document.getElementById("theme-toggle");
     b.textContent=t==="dark"?"Light":"Dark";
-    try{localStorage.setItem("explorer-theme",t);}catch(e){}
+    try{localStorage.setItem("lai-theme",t);
+        localStorage.setItem("dashboard-theme",t);
+        localStorage.setItem("explorer-theme",t);}catch(e){}
   }
 
   // --- column configuration --------------------------------------------------
@@ -2559,12 +2601,9 @@ __WS_PANEL__
     if(sp){
       state.pageSize=parseInt(sp,10)||50;
       document.getElementById("page-size").value=String(state.pageSize);}
-    var st=localStorage.getItem("explorer-theme");
-    applyTheme(st||(window.matchMedia&&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-      ?"dark":"light"));
+    applyTheme(readStoredTheme()||preferredTheme());
   }catch(e){
-    applyTheme("light");}
+    applyTheme(preferredTheme());}
   wireEvents();
   var restored=applyHashFromLocation();
   render();

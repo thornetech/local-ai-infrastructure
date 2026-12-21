@@ -225,12 +225,12 @@ carries a measurement row, and that is by design:
   30 `RCV-<FAM>-nn` recovery-series records added 2026-12-21).
   It is the traceability key for every claim, quantitative or not.
 - `measurements.csv` is the **quantitative subset**: one row per individual
-  measured or derived value (4,488 rows: the 156 preserved baseline rows,
+  measured or derived value (4,497 rows: the 156 preserved baseline rows,
   the 2,428 rows of the 2026-12-15 recovery, the 628 rows integrated
-  2026-12-20 from the six campaign JSON records, plus the 1,276
-  recovery-package rows integrated 2026-12-21 after 163 semantic
+  2026-12-20 from the six campaign JSON records, plus the 1,285
+  recovery-package rows integrated 2026-12-21 after 154 semantic
   duplicate ties were suppressed per the duplicate-key contract).
-  Each row references an `evidence_id`; the 4,488 rows reference 133
+  Each row references an `evidence_id`; the 4,497 rows reference 133
   distinct evidence records.
   The other 44 inventory records deliberately carry no measurement row.
   Their role is one of: qualitative findings; negative results;

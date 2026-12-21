@@ -12,7 +12,7 @@ No measurement is added, removed, or altered.
   embedded inline, column-major encoding). **No backend, no accounts, no
   tracking, no analytics, no remote scripts, no runtime external
   dependencies.**
-- Covers the **historical measured research** only: 4,488 measurement rows
+- Covers the **historical measured research** only: 4,497 measurement rows
   across every campaign era (DEC1, DEC4, DEC5, DEC7, DEC8, the v0.8.0-era
   campaigns `V080-SINGLE-GPU` / `DF2-DOMAIN-ADAPT` / `MGG-VS-QWEN4`, and
   the 2026-12-21 recovery-package integration), joined to their evidence

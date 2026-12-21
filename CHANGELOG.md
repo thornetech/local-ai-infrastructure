@@ -39,19 +39,22 @@ review.
 - Evidence-integration phase 3 (2026-12-21, pre-publication review):
   identity contract extended — the duplicate key now carries
   `tuning_config`, so identical values across distinct worker/engine
-  configurations (DEC5 cpu-workers 8/23/31) stay distinguishable; 9
-  distinct-condition rows restored and 3 empty-evidence-FK rows
-  integrated under `RCV-DEC8-03` per the dec8 reconciliation mapping
-  (163 semantic ties remain suppressed; per-run/per-check detail lives
-  in the private candidates and the deferred repetition layers).
-  Model-family coverage reconciled: 566 rows corrected or filled (511
-  blanks filled by campaign convention; 55 generic/pack labels replaced
-  by the authoritative family) — Qwen4-35B-A3B 3,510 ·
-  Qwen3.8-FlashNext 873 · Muse 105 · unrecorded 0). Internal aliases
-  hardened: v0.8.0 JSON keys and the integration
-  script renamed to neutral identifiers (coordinated); the privacy
-  scrub gained case-insensitive alias matching (capitalized/lowercase/
-  two-word) with regression controls; 4,488 measurements / 177 records.
+  configurations stay distinguishable; 9 cpu-workers distinct-condition
+  rows restored, 3 empty-evidence-FK rows integrated under
+  `RCV-DEC8-03` per the dec8 reconciliation mapping, and a second
+  restore pass recovered 9 more distinct-configuration rows (DQ8 arm,
+  chunk-8192, ple-io arms) that phase-2 suppression had collapsed
+  under the old key (3 same-config duplicate pairs suppressed in
+  exchange); 154 semantic ties remain suppressed, per-run/per-check
+  detail lives in the private candidates and the deferred repetition
+  layers. Model-family coverage reconciled: 566 rows corrected or
+  filled (511 blanks by campaign convention; 55 generic/pack labels
+  replaced by the authoritative family) — Qwen4-35B-A3B 3,519 ·
+  Qwen3.8-FlashNext 873 · Muse 105 · unrecorded 0. Internal aliases
+  hardened: v0.8.0 JSON keys and the integration script renamed to
+  neutral identifiers (coordinated); the privacy scrub gained
+  case-insensitive alias matching (capitalized/lowercase/two-word)
+  with regression controls; 4,497 measurements / 177 records.
 
 - Public-usability polish (portfolio review follow-up, 2026-12-21): the
   README gains a 30-second tour, CI/Pages status badges, and a

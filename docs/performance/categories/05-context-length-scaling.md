@@ -241,6 +241,7 @@ in [methodology.md](../methodology.md) §1.
 | DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17712 | 13 | tok/s |
 | DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17703 | 0 | tok/s |
 | DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17684 | 0 | tok/s |
+| DEC5-ABBA-DQ8 | prefill_tps | pp16384 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17712 | 13 | tok/s |
 | DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17839 | 27 | tok/s |
 | DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17849 | 81 | tok/s |
 | DEC5-ABBA-DQ8 | prefill_tps | pp32768 | 262144 | single | kv int8 | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17796 | 20 | tok/s |
@@ -372,6 +373,7 @@ in [methodology.md](../methodology.md) §1.
 | DEC5-FP16-TUNING | decode_tps_conv | conv | 1000000 | dual-peer | kv fp16 (peer 5;3) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 241 |  | tok/s |
 | DEC5-FP16-TUNING | decode_tps_conv | conv | 1000000 | dual-peer | kv fp16 (peer 1;1) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 239 |  | tok/s |
 | DEC5-FP16-TUNING | decode_tps_conv | conv | 1000000 | dual-peer | kv fp16 (peer 1;1) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 256 |  | tok/s |
+| DEC5-FP16-TUNING | decode_tps_conv | conv | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 246 |  | tok/s |
 | DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 11;9) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 10871.8 |  | tok/s |
 | DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 13971.5 |  | tok/s |
 | DEC5-FP16-TUNING | prefill_tps | prefill | 1000000 | dual-peer | kv fp16 (peer 3;2) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17138.0 |  | tok/s |
@@ -433,6 +435,7 @@ in [methodology.md](../methodology.md) §1.
 | DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17940 | 61 | tok/s |
 | DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17911 | 34 | tok/s |
 | DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17858 | 54 | tok/s |
+| DEC5-PLE-IO | prefill_tps | pp32768 | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 17911 | 61 | tok/s |
 | DEC5-PLE-IO | decode_tps_prose | prose | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 473 | 20 | tok/s |
 | DEC5-PLE-IO | decode_tps_prose | prose | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 488 | 0 | tok/s |
 | DEC5-PLE-IO | decode_tps_struct | struct | 262144 | single | NVFP4 experts + Q6_K dense (provenance unrecorded) | basalt 0.6.2 @ 0b31983148 | drafter=dflash2;spec=8 | 1155 | 14 | tok/s |

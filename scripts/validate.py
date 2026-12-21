@@ -2440,8 +2440,8 @@ def check_facet_counts(root):
             1 for r in muse
             if _f(r, "weight_quant") == "nvfp4" and _f(r, "kv_quant") == "int8"),
     }
-    expected = {"family=Muse": 105, "weight_quant=nvfp4": 3029,
-                "kv_quant=int8": 1230, "Muse AND nvfp4 AND int8": 36}
+    expected = {"family=Muse": 105, "weight_quant=nvfp4": 3038,
+                "kv_quant=int8": 1236, "Muse AND nvfp4 AND int8": 36}
     for k in sorted(expected):
         if spot[k] != expected[k]:
             problems.append(
@@ -3571,8 +3571,13 @@ def check_whole_system_datasets(root):
         # assembled from fragments like the ban itself so no shipped file
         # embeds the literal tokens.
         r"dan" r"gus|tendy" r"\s*man", re.IGNORECASE)
-    for rel in repo_files(root, None, (".md", ".csv", ".svg", ".html",
-                                       ".py", ".yml", ".txt", ".json")):
+    # 2026-12-21 owner directive: the privacy scrub covers every tree file,
+    # including extensionless tracked scripts (e.g. scripts/negative-controls);
+    # binary payloads skip via the decode guard below, and the gitignored
+    # owner-local config stays excluded (pattern source text).
+    for rel in repo_files(root, None, None):
+        if rel.endswith(".local.json"):
+            continue  # pattern source text; never scanned (as in disclosure-audit)
         path = os.path.join(root, rel)
         try:
             text = read_text(path)
